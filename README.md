@@ -1,1 +1,340 @@
-# Overview
+# 🏥 ft_transcendence — Clinic Booking System
+
+A unified monolithic web application for clinic appointment booking, queue management, real-time chat, and analytics.
+
+> Built with **NestJS** (Backend) + **React / Vite** (Frontend) + **PostgreSQL** + **Docker Compose**
+
+---
+
+## 📋 Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Quick Start (All Platforms)](#quick-start-all-platforms)
+- [Project Structure](#project-structure)
+- [Developer Roles & Ownership](#developer-roles--ownership)
+- [How to Work on Your Module](#how-to-work-on-your-module)
+- [Available Endpoints](#available-endpoints)
+- [Database (Prisma)](#database-prisma)
+- [Adding Dependencies](#adding-dependencies)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## Prerequisites
+
+You **only** need **two things** installed. Nothing else.
+
+| Tool | Version | Why | Install |
+|------|---------|-----|---------|
+| **Docker Desktop** | Latest | Runs the entire stack (DB, API, Frontend, Nginx) | [docker.com/get-docker](https://docs.docker.com/get-docker/) |
+| **Git** | Any | Clone and push code | [git-scm.com](https://git-scm.com/) |
+
+> **Cross-platform**: Docker handles everything inside containers, so it works identically on **macOS**, **Linux**, and **Windows**. No need to install Node.js, PostgreSQL, or anything else on your laptop.
+
+### Optional (for local development without Docker)
+If you want to run frontend or backend outside Docker for faster hot-reloading:
+| Tool | Version | Install |
+|------|---------|---------|
+| Node.js | 20.x LTS | [nodejs.org](https://nodejs.org/) |
+| npm | 10.x+ | Comes with Node.js |
+
+---
+
+## Quick Start (All Platforms)
+
+```bash
+# 1. Clone the repo
+git clone <your-repo-url>
+cd Trans
+
+# 2. Create your local .env file (only do this once)
+cp .env.example .env
+
+# 3. Build & start everything
+docker compose up --build
+```
+
+That's it! Wait for the build to finish (~2-3 minutes first time), then open:
+
+| Service | URL |
+|---------|-----|
+| **Frontend** | `https://localhost` |
+| **Backend API** | `https://localhost/api` |
+| **MinIO Console** | `http://localhost:9001` |
+
+> ⚠️ **HTTPS Warning**: Because we use self-signed SSL certificates for local development, your browser will show a security warning. Click **Advanced → Proceed to localhost** to bypass it. This is normal and expected.
+
+### Stopping the stack
+```bash
+docker compose down
+```
+
+### Rebuilding after code changes
+```bash
+docker compose up --build
+```
+
+### Full clean rebuild (if you have cache issues)
+```bash
+docker compose down
+docker compose build --no-cache
+docker compose up
+```
+
+---
+
+## Project Structure
+
+```
+Trans/
+├── backend/                  # NestJS API + WebSocket server
+│   ├── prisma/
+│   │   └── schema.prisma     # 🔑 Unified database schema (ALL devs)
+│   ├── src/
+│   │   ├── main.ts           # Entry point
+│   │   ├── app.module.ts     # Root module
+│   │   ├── app.controller.ts # Health check route
+│   │   ├── app.service.ts
+│   │   ├── prisma/           # Database service (shared)
+│   │   ├── gateway/          # WebSocket server (shared)
+│   │   ├── notifications/    # Dev 5 module
+│   │   └── analytics/        # Dev 5 module
+│   ├── Dockerfile
+│   └── package.json
+│
+├── frontend/                 # React + Vite + Tailwind + Shadcn UI
+│   ├── src/
+│   │   ├── main.tsx          # Entry point
+│   │   ├── app/
+│   │   │   ├── App.tsx       # Root component + routes
+│   │   │   ├── landing/      # Landing page
+│   │   │   ├── auth/         # Auth pages (Dev 1)
+│   │   │   ├── search/       # Search page
+│   │   │   ├── dashboard/    # Dashboard page
+│   │   │   ├── components/
+│   │   │   │   ├── ui/       # Shadcn UI components (shared)
+│   │   │   │   ├── AppHeader.tsx
+│   │   │   │   └── figma/
+│   │   │   └── pages/        # Specimen/demo page
+│   │   ├── hooks/
+│   │   │   └── useSocket.ts  # 🔌 WebSocket hook (shared)
+│   │   ├── i18n/             # Internationalization (EN/FR/AR)
+│   │   ├── styles/           # Global CSS + Tailwind + theme
+│   │   └── tokens.css        # Design tokens
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
+│
+├── nginx/
+│   ├── nginx.conf            # Reverse proxy config
+│   └── certs/                # Self-signed SSL certs
+│
+├── docker-compose.yml        # Orchestrates all services
+├── .env.example              # Template for environment variables
+├── .gitignore
+├── Dev1.md → Dev5.md         # Role descriptions per developer
+└── README.md                 # ← You are here
+```
+
+---
+
+## Developer Roles & Ownership
+
+| Dev | Role | Backend Modules | Frontend Pages |
+|-----|------|-----------------|----------------|
+| **Dev 1** | Auth & User Management | `src/auth/`, `src/users/` | `/login`, `/register`, `/profile` |
+| **Dev 2** | Clinic & Resources | `src/clinics/`, `src/resources/`, `src/schedules/` | `/find-book`, `/resources`, `/schedules`, `/staff` |
+| **Dev 3** | Booking & Documents | `src/bookings/`, `src/documents/` | `/dashboard`, `/booking/:id` |
+| **Dev 4** | Reception, Chat & Queue | `src/reception/`, `src/chat/`, `src/queue/` | `/live-queue`, `/chat`, `/reception`, `/doctor`, `/kiosk` |
+| **Dev 5** | Platform, Notifications & Analytics | `src/notifications/`, `src/analytics/`, `src/gateway/`, `src/prisma/` | `/notifications`, `/insights` |
+
+---
+
+## How to Work on Your Module
+
+### Backend (NestJS)
+1. Create your module folder under `backend/src/your-module/`
+2. Generate files using the NestJS CLI (optional):
+   ```bash
+   cd backend
+   npx nest generate module your-module
+   npx nest generate controller your-module
+   npx nest generate service your-module
+   ```
+3. Import your module in `backend/src/app.module.ts`
+4. If you need new database tables, add them to `backend/prisma/schema.prisma`
+
+### Frontend (React + Tailwind)
+1. Create your page folder under `frontend/src/app/your-page/`
+2. Use the existing Shadcn UI components from `frontend/src/app/components/ui/`
+3. Add your route in `frontend/src/app/App.tsx` (or `routes.tsx`)
+4. Import `useSocket` from `src/hooks/useSocket.ts` if you need real-time events
+
+### Running Outside Docker (Hot Reload)
+For faster development, you can run frontend or backend directly:
+
+**Frontend:**
+```bash
+cd frontend
+npm install        # only first time
+npm run dev        # starts at http://localhost:5173
+```
+
+**Backend:**
+```bash
+cd backend
+npm install        # only first time
+npx prisma generate   # generate Prisma types
+npm run start:dev     # starts at http://localhost:3000 with hot reload
+```
+
+> Note: When running outside Docker, make sure PostgreSQL is running (via Docker or locally) and update `DATABASE_URL` in your `.env` if needed.
+
+---
+
+## Available Endpoints
+
+### Backend API (`/api`)
+
+| Method | Route | Module | Description |
+|--------|-------|--------|-------------|
+| `GET` | `/` | Core | Health check |
+| `GET` | `/notifications` | Dev 5 | List user notifications |
+| `POST` | `/notifications/:id/read` | Dev 5 | Mark notification as read |
+| `POST` | `/notifications/read-all` | Dev 5 | Mark all as read |
+| `GET` | `/analytics/summary` | Dev 5 | Dashboard statistics |
+| `GET` | `/analytics/export` | Dev 5 | CSV data export |
+
+### WebSocket Events (Port 3000)
+
+| Event | Direction | Description |
+|-------|-----------|-------------|
+| `auth` | Client → Server | Authenticate with `{ userId }` |
+| `join-room` | Client → Server | Join a room (e.g., queue room) |
+| `leave-room` | Client → Server | Leave a room |
+| `notification` | Server → Client | Real-time notification push |
+
+---
+
+## Database (Prisma)
+
+The unified schema lives in `backend/prisma/schema.prisma`. **All devs share this single schema file.**
+
+### After modifying the schema:
+```bash
+cd backend
+
+# Push changes to the database (dev mode, no migration files)
+npx prisma db push
+
+# Regenerate the TypeScript types
+npx prisma generate
+```
+
+### View your database visually:
+```bash
+cd backend
+npx prisma studio
+# Opens a GUI at http://localhost:5555
+```
+
+### Schema conventions:
+- Table names: `PascalCase` (e.g., `Booking`, `QueueEntry`)
+- Field names: `camelCase` (e.g., `userId`, `createdAt`)
+- Every table should have `id`, `createdAt`, and `updatedAt`
+- Use `@relation` to link tables
+
+---
+
+## Adding Dependencies
+
+### Frontend
+```bash
+cd frontend
+npm install <package-name>
+# Example: npm install @tanstack/react-query
+```
+
+### Backend
+```bash
+cd backend
+npm install <package-name>
+# Example: npm install @nestjs/jwt passport-jwt
+```
+
+> **Important**: After installing new packages, run `docker compose up --build` to rebuild the containers with the updated `package-lock.json`.
+
+### Commonly Needed Packages
+
+| Package | For | Install in |
+|---------|-----|------------|
+| `@nestjs/jwt` | JWT auth tokens | Backend |
+| `passport`, `@nestjs/passport` | Auth strategies | Backend |
+| `@nestjs/swagger` | API documentation | Backend |
+| `multer`, `@nestjs/platform-express` | File uploads | Backend |
+| `@tanstack/react-query` | Data fetching | Frontend |
+| `zustand` | State management | Frontend |
+| `react-router-dom` | Routing (already installed via `react-router`) | Frontend |
+| `axios` | HTTP client | Frontend |
+| `date-fns` | Date formatting (already installed) | Frontend |
+| `recharts` | Charts (already installed) | Frontend |
+
+---
+
+## Troubleshooting
+
+### "Cannot connect to the Docker daemon"
+→ Open **Docker Desktop** and wait for it to show the green "Running" status.
+
+### "HTTPS security warning in browser"
+→ This is normal with self-signed certificates. Click **Advanced → Proceed to localhost**.
+
+### Build takes too long
+→ After the first build, Docker caches the layers. Subsequent builds are much faster.
+→ If you suspect cache issues: `docker compose build --no-cache`
+
+### "Port already in use"
+→ Stop any other services using ports 80, 443, 3000, 5432, or 9000/9001.
+```bash
+# macOS/Linux: find what's using a port
+lsof -i :3000
+```
+
+### Prisma errors after schema changes
+```bash
+cd backend
+npx prisma generate   # regenerate types
+npx prisma db push    # sync schema to database
+```
+
+### Backend crash-loops in Docker
+→ This is expected if the database hasn't finished initializing. Docker will auto-restart it. Wait 10-15 seconds.
+
+---
+
+## Git Workflow
+
+```bash
+# Create your feature branch
+git checkout -b dev1/auth-module
+
+# Work on your code...
+
+# Stage and commit
+git add .
+git commit -m "feat(auth): implement login endpoint"
+
+# Push
+git push origin dev1/auth-module
+
+# Create a Pull Request on GitHub
+```
+
+### Branch naming convention:
+- `dev1/feature-name` — Dev 1 branches
+- `dev2/feature-name` — Dev 2 branches
+- etc.
+
+---
+
+**Happy coding! 🚀**
