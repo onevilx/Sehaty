@@ -1,0 +1,59 @@
+{
+  "app_name": "Sihaty",
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "find_book": "Rechercher et réserver",
+    "my_bookings": "Mes réservations",
+    "documents": "Documents",
+    "live_queue": "File d'attente",
+    "chat": "Discussion",
+    "reception": "Réception",
+    "doctor": "Vue médecin",
+    "kiosk": "Borne d'enregistrement",
+    "resources": "Ressources",
+    "schedules": "Plannings",
+    "staff": "Personnel et comptes",
+    "insights": "Statistiques",
+    "notifications": "Notifications",
+    "profile": "Profil et paramètres"
+  },
+  "common": {
+    "search": "Rechercher…",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "no_results": "Aucun résultat.",
+    "confirm": "Confirmer",
+    "back": "Retour",
+    "next": "Suivant",
+    "submit": "Soumettre",
+    "logout": "Se déconnecter"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "mark_all_read": "Tout marquer comme lu",
+    "empty": "Aucune nouvelle notification !",
+    "booking_submitted": "Votre réservation a été soumise pour examen.",
+    "booking_approved": "Votre réservation a été approuvée !",
+    "booking_rejected": "Votre réservation a été refusée.",
+    "queue_moved": "Vous êtes maintenant #{{position}} dans la file.",
+    "patient_called": "C'est votre tour ! Veuillez vous rendre en salle."
+  },
+  "analytics": {
+    "title": "Statistiques",
+    "bookings_today": "Réservations aujourd'hui",
+    "total_bookings": "Total des réservations",
+    "avg_wait": "Temps d'attente moyen",
+    "doctor_load": "Charge des médecins",
+    "minutes": "min",
+    "export": "Exporter les données"
+  },
+  "language": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  }
+}

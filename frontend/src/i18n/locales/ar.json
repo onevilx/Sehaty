@@ -1,0 +1,59 @@
+{
+  "app_name": "صحتي",
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "find_book": "بحث وحجز",
+    "my_bookings": "حجوزاتي",
+    "documents": "المستندات",
+    "live_queue": "الطابور المباشر",
+    "chat": "المحادثة",
+    "reception": "الاستقبال",
+    "doctor": "عرض الطبيب",
+    "kiosk": "تسجيل الوصول",
+    "resources": "الموارد",
+    "schedules": "الجداول",
+    "staff": "الموظفون والحسابات",
+    "insights": "التحليلات",
+    "notifications": "الإشعارات",
+    "profile": "الملف الشخصي والإعدادات"
+  },
+  "common": {
+    "search": "بحث…",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "close": "إغلاق",
+    "loading": "جاري التحميل…",
+    "no_results": "لا توجد نتائج.",
+    "confirm": "تأكيد",
+    "back": "رجوع",
+    "next": "التالي",
+    "submit": "إرسال",
+    "logout": "تسجيل الخروج"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "mark_all_read": "تحديد الكل كمقروء",
+    "empty": "لا توجد إشعارات جديدة!",
+    "booking_submitted": "تم إرسال حجزك للمراجعة.",
+    "booking_approved": "تمت الموافقة على حجزك!",
+    "booking_rejected": "تم رفض حجزك.",
+    "queue_moved": "أنت الآن رقم #{{position}} في الطابور.",
+    "patient_called": "حان دورك! يرجى التوجه إلى غرفة الفحص."
+  },
+  "analytics": {
+    "title": "التحليلات",
+    "bookings_today": "حجوزات اليوم",
+    "total_bookings": "إجمالي الحجوزات",
+    "avg_wait": "متوسط وقت الانتظار",
+    "doctor_load": "عبء الأطباء",
+    "minutes": "دقيقة",
+    "export": "تصدير البيانات"
+  },
+  "language": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  }
+}

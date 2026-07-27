@@ -1,0 +1,94 @@
+import { Injectable } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
+import { PrismaService } from '../prisma/prisma.service';
+import { AppGateway } from '../gateway/app.gateway';
+
+@Injectable()
+export class NotificationsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gateway: AppGateway,
+  ) {}
+
+  /** Get all notifications for a user (newest first) */
+  async findAllForUser(userId: string) {
+    return this.prisma.notification.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  }
+
+  /** Mark a notification as read */
+  async markAsRead(id: string) {
+    return this.prisma.notification.update({
+      where: { id },
+      data: { isRead: true },
+    });
+  }
+
+  /** Mark all notifications for a user as read */
+  async markAllAsRead(userId: string) {
+    return this.prisma.notification.updateMany({
+      where: { userId, isRead: false },
+      data: { isRead: true },
+    });
+  }
+
+  /** Create a notification and push it live via WebSocket */
+  async create(userId: string, type: string, payload: Record<string, unknown> = {}) {
+    const notification = await this.prisma.notification.create({
+      data: { userId, type, payload: payload as any },
+    });
+
+    // Push live to the user's personal room
+    this.gateway.emitToUser(userId, 'notification', notification);
+
+    return notification;
+  }
+
+  // ============================================================
+  // EVENT LISTENERS — other devs emit these, you catch them here
+  // ============================================================
+
+  @OnEvent('booking.submitted')
+  async onBookingSubmitted(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'booking.submitted', {
+      bookingId: data.booking_id,
+      message: 'Your booking has been submitted for review.',
+    });
+  }
+
+  @OnEvent('booking.approved')
+  async onBookingApproved(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'booking.approved', {
+      bookingId: data.booking_id,
+      message: 'Your booking has been approved!',
+    });
+  }
+
+  @OnEvent('booking.rejected')
+  async onBookingRejected(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'booking.rejected', {
+      bookingId: data.booking_id,
+      message: 'Your booking has been rejected.',
+    });
+  }
+
+  @OnEvent('queue.moved')
+  async onQueueMoved(data: { user_id: string; booking_id: string; position: number }) {
+    await this.create(data.user_id, 'queue.moved', {
+      bookingId: data.booking_id,
+      position: data.position,
+      message: `You are now #${data.position} in the queue.`,
+    });
+  }
+
+  @OnEvent('patient.called')
+  async onPatientCalled(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'patient.called', {
+      bookingId: data.booking_id,
+      message: 'It\'s your turn! Please proceed to the consultation room.',
+    });
+  }
+}

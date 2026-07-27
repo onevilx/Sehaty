@@ -1,0 +1,59 @@
+{
+  "app_name": "Sihaty",
+  "nav": {
+    "dashboard": "Dashboard",
+    "find_book": "Find & Book",
+    "my_bookings": "My Bookings",
+    "documents": "Documents",
+    "live_queue": "Live Queue",
+    "chat": "Chat",
+    "reception": "Reception",
+    "doctor": "Doctor View",
+    "kiosk": "Check-in Kiosk",
+    "resources": "Resources",
+    "schedules": "Schedules",
+    "staff": "Staff & Accounts",
+    "insights": "Insights",
+    "notifications": "Notifications",
+    "profile": "Profile & Settings"
+  },
+  "common": {
+    "search": "Search…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "loading": "Loading…",
+    "no_results": "No results found.",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "logout": "Log out"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "mark_all_read": "Mark all as read",
+    "empty": "You're all caught up!",
+    "booking_submitted": "Your booking has been submitted for review.",
+    "booking_approved": "Your booking has been approved!",
+    "booking_rejected": "Your booking has been rejected.",
+    "queue_moved": "You are now #{{position}} in the queue.",
+    "patient_called": "It's your turn! Please proceed."
+  },
+  "analytics": {
+    "title": "Insights",
+    "bookings_today": "Bookings Today",
+    "total_bookings": "Total Bookings",
+    "avg_wait": "Avg. Wait Time",
+    "doctor_load": "Doctor Load",
+    "minutes": "min",
+    "export": "Export Data"
+  },
+  "language": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  }
+}

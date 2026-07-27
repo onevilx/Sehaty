@@ -1,0 +1,248 @@
+// ============================================================
+// SIHATY — Prisma Schema
+// Shared by all 5 devs. Each dev adds their own models below.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// DEV 1 — Identity & Access
+// ============================================================
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  passwordHash   String    @map("password_hash")
+  fullName       String    @map("full_name")
+  avatarUrl      String?   @map("avatar_url")
+  locale         String    @default("en")
+  twofaEnabled   Boolean   @default(false) @map("twofa_enabled")
+  twofaSecret    String?   @map("twofa_secret")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  accounts       Account[]
+  userRoles      UserRole[]
+  notifications  Notification[]
+  chatMessages   ChatMessage[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String @id @default(uuid())
+  userId            String @map("user_id")
+  provider          String // 'google' | '42'
+  providerAccountId String @map("provider_account_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("accounts")
+}
+
+model Role {
+  id   String @id @default(uuid())
+  name String @unique // 'patient' | 'receptionist' | 'doctor' | 'admin'
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id       String @id @default(uuid())
+  action   String // 'create' | 'read' | 'update' | 'delete'
+  resource String // 'booking' | 'resource' | ...
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ============================================================
+// DEV 2 — Clinic, Resources & Search
+// ============================================================
+model Clinic {
+  id   String @id @default(uuid())
+  name String
+
+  members   ClinicMember[]
+  resources Resource[]
+
+  @@map("clinics")
+}
+
+model ClinicMember {
+  id        String @id @default(uuid())
+  clinicId  String @map("clinic_id")
+  userId    String @map("user_id")
+  staffRole String @map("staff_role") // 'doctor' | 'receptionist' | 'admin'
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@map("clinic_members")
+}
+
+model Resource {
+  id             String @id @default(uuid())
+  clinicId       String @map("clinic_id")
+  type           String // 'doctor' | 'machine'
+  name           String
+  status         String @default("ONLINE") // ONLINE | OFFLINE | PAUSED | BROKEN | MAINTENANCE
+  avgServiceMin  Int    @map("avg_service_min")
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  slots        Slot[]
+  queueEntries QueueEntry[]
+
+  @@map("resources")
+}
+
+model Slot {
+  id         String   @id @default(uuid())
+  resourceId String   @map("resource_id")
+  startAt    DateTime @map("start_at")
+  endAt      DateTime @map("end_at")
+  status     String   @default("AVAILABLE") // AVAILABLE | HELD | BOOKED | BLOCKED
+
+  resource Resource  @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@map("slots")
+}
+
+// ============================================================
+// DEV 3 — Booking & Documents
+// ============================================================
+model Booking {
+  id         String   @id @default(uuid())
+  patientId  String   @map("patient_id")
+  resourceId String   @map("resource_id")
+  slotId     String?  @map("slot_id")
+  type       String   // 'consultation' | 'machine'
+  status     String   @default("DRAFT") // DRAFT → SUBMITTED → IN_REVIEW → APPROVED → IN_QUEUE → IN_PROGRESS → DONE | REJECTED | CANCELLED
+  period     String?  // MORNING | AFTERNOON | EVENING | null
+  qrToken    String?  @map("qr_token")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  slot         Slot?         @relation(fields: [slotId], references: [id])
+  documents    Document[]
+  chatSessions ChatSession[]
+  queueEntries QueueEntry[]
+
+  @@map("bookings")
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  bookingId String   @map("booking_id")
+  docType   String   @map("doc_type")
+  fileUrl   String   @map("file_url")
+  fileName  String   @map("file_name")
+  mimeType  String   @map("mime_type")
+  status    String   @default("UPLOADED") // UPLOADED | APPROVED | REJECTED
+  createdAt DateTime @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("documents")
+}
+
+// ============================================================
+// DEV 4 — Reception, Chat & Live Queue
+// ============================================================
+model ChatSession {
+  id              String   @id @default(uuid())
+  bookingId       String   @map("booking_id")
+  receptionistId  String?  @map("receptionist_id")
+  status          String   @default("OPEN") // OPEN | IDLE | CLOSED
+  openedAt        DateTime @default(now()) @map("opened_at")
+
+  booking  Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  senderId  String   @map("sender_id")
+  text      String
+  sentAt    DateTime @default(now()) @map("sent_at")
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender  User        @relation(fields: [senderId], references: [id])
+
+  @@map("chat_messages")
+}
+
+model QueueEntry {
+  id         String   @id @default(uuid())
+  bookingId  String   @map("booking_id")
+  resourceId String   @map("resource_id")
+  position   Int
+  status     String   @default("WAITING") // WAITING | CALLED | IN_PROGRESS | DONE
+  enqueuedAt DateTime @default(now()) @map("enqueued_at")
+
+  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  resource Resource @relation(fields: [resourceId], references: [id])
+
+  @@map("queue_entries")
+}
+
+// ============================================================
+// DEV 5 — Notifications & Analytics (YOUR TABLES)
+// ============================================================
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  type      String   // e.g. 'booking.submitted', 'booking.approved', 'queue.moved', 'patient.called'
+  payload   Json     @default("{}")
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model AnalyticsDaily {
+  id     String @id @default(uuid())
+  date   DateTime @db.Date
+  metric String   // 'bookings' | 'avg_wait' | 'doctor_load'
+  key    String   @default("")
+  value  Float
+
+  @@unique([date, metric, key])
+  @@map("analytics_daily")
+}

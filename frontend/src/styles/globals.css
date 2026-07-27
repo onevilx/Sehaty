@@ -1,0 +1,11 @@
+@keyframes ticket-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--spring) 55%, transparent); }
+  65%  { box-shadow: 0 0 0 22px transparent; }
+  to   { box-shadow: 0 0 0 0 transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-called {
+    animation: ticket-pulse 0.9s ease-out 1 both;
+  }
+}
