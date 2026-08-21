@@ -1,26 +1,174 @@
 import { createBrowserRouter } from "react-router";
-import LandingPage    from "./landing/LandingPage";
-import Specimen       from "./pages/Specimen";
-import { LoginPage, RegisterPage } from "./auth/AuthPage";
-import DashboardPage  from "./dashboard/DashboardPage";
-import SearchPage     from "./search/SearchPage";
+import { AppLayout } from "../components/layout/AppLayout";
+import { PublicLayout } from "../components/layout/PublicLayout";
+import { DevStub } from "./stubs/DevStub";
+
+// Dev 5 pages
+import LandingPage from "./landing/LandingPage";
+import PrivacyPolicy from "./legal/PrivacyPolicy";
+import TermsOfService from "./legal/TermsOfService";
+import NotificationCenter from "./notifications/NotificationCenter";
+import AdminDashboard from "./admin/AdminDashboard";
+import AnalyticsPage from "./admin/AnalyticsPage";
+import AuditLogPage from "./admin/AuditLogPage";
+import ClinicSettingsPage from "./admin/ClinicSettingsPage";
+import { InlineState } from "../components/ui/InlineState";
 
 function NotFound() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", gap: "16px", fontFamily: "'IBM Plex Sans Arabic', sans-serif", color: "var(--forest)", background: "var(--paper)" }}>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: "5rem", fontWeight: 600, color: "var(--line-strong)", lineHeight: 1 }}>404</span>
-      <p style={{ fontSize: "1.05rem", color: "var(--slate)", margin: 0 }}>Page not found.</p>
-      <a href="/" style={{ fontFamily: "'Readex Pro', sans-serif", fontSize: "1rem", color: "var(--forest)", fontWeight: 600, textUnderlineOffset: "3px" }}>← Back to home</a>
-    </div>
+    <InlineState
+      type="404"
+      action={{ label: "← Back to home", onClick: () => (window.location.href = "/") }}
+    />
   );
 }
 
 export const router = createBrowserRouter([
-  { path: "/",          Component: LandingPage  },
-  { path: "/specimen",  Component: Specimen     },
-  { path: "/login",      Component: LoginPage     },
-  { path: "/register",  Component: RegisterPage  },
-  { path: "/dashboard", Component: DashboardPage },
-  { path: "/search",    Component: SearchPage    },
-  { path: "*",          Component: NotFound      },
+  // ── Public routes ──
+  {
+    Component: PublicLayout,
+    children: [
+      { path: "/", Component: LandingPage },
+      { path: "/privacy", Component: PrivacyPolicy },
+      { path: "/terms", Component: TermsOfService },
+      // Dev 1 — Auth (stubs)
+      {
+        path: "/login",
+        element: (
+          <DevStub dev={1} page="Log in" specId="pb2"
+            description="Sign in form with email/password, Google OAuth, 42 Intra, rate limiting, and 2FA challenge." />
+        ),
+      },
+      {
+        path: "/register",
+        element: (
+          <DevStub dev={1} page="Register" specId="pb3"
+            description="Patient registration form with password strength meter, language preference, and consent checkbox." />
+        ),
+      },
+      {
+        path: "/forgot-password",
+        element: (
+          <DevStub dev={1} page="Password reset" specId="pb4"
+            description="Request → sent → new password. Three states of one route." />
+        ),
+      },
+    ],
+  },
+  // ── Authenticated routes ──
+  {
+    Component: AppLayout,
+    children: [
+      // Dev 3 — Patient
+      {
+        path: "/dashboard",
+        element: (
+          <DevStub dev={3} page="Patient Dashboard" specId="pt1"
+            description="Next appointment card, document status, upcoming appointments list, and booking shortcut." />
+        ),
+      },
+      {
+        path: "/book",
+        element: (
+          <DevStub dev={3} page="Booking Wizard" specId="pt4a"
+            description="5-step wizard: reason → resource → time → documents → review." />
+        ),
+      },
+      {
+        path: "/appointments",
+        element: (
+          <DevStub dev={3} page="Appointments" specId="pt6"
+            description="Appointment list with status badges, filters, and appointment detail view." />
+        ),
+      },
+      {
+        path: "/documents",
+        element: (
+          <DevStub dev={3} page="Document Locker" specId="pt5"
+            description="Uploaded documents with status (valid, illegible, expired), upload button, and per-booking grouping." />
+        ),
+      },
+      // Dev 2 — Search & Resources
+      {
+        path: "/search",
+        element: (
+          <DevStub dev={2} page="Search & Discovery" specId="pt2"
+            description="Search doctors and machines with filters for type, availability, and speciality." />
+        ),
+      },
+      // Dev 4 — Queue & Chat
+      {
+        path: "/queue",
+        element: (
+          <DevStub dev={4} page="Live Queue & ETA" specId="pt7"
+            description="Real-time queue position, ETA countdown, and 'YOU ARE NEXT' alert. Powered by WS /queue/:resourceId." />
+        ),
+      },
+      {
+        path: "/chat",
+        element: (
+          <DevStub dev={4} page="Chat with Reception" specId="pt9"
+            description="Per-booking chat thread with reception for document validation. Supports file attachments." />
+        ),
+      },
+      // Dev 5 — Notifications
+      { path: "/notifications", Component: NotificationCenter },
+      // Dev 1 — Profile & Settings
+      {
+        path: "/profile",
+        element: (
+          <DevStub dev={1} page="Profile & Family Circle" specId="pt11"
+            description="Patient profile, avatar, contact info, and family circle to manage dependents." />
+        ),
+      },
+      {
+        path: "/settings",
+        element: (
+          <DevStub dev={1} page="Settings & Security" specId="pt12"
+            description="Account settings, 2FA management, linked accounts, notification preferences, privacy & data export." />
+        ),
+      },
+      // ── Admin routes ──
+      { path: "/admin", Component: AdminDashboard },
+      {
+        path: "/admin/users",
+        element: (
+          <DevStub dev={1} page="User Management" specId="ad2"
+            description="User table with search, role badges, status, and create/edit/suspend actions." />
+        ),
+      },
+      {
+        path: "/admin/roles",
+        element: (
+          <DevStub dev={1} page="Roles & Permissions" specId="ad3"
+            description="RBAC matrix: roles × permissions grid with toggle switches." />
+        ),
+      },
+      {
+        path: "/admin/organizations",
+        element: (
+          <DevStub dev={2} page="Organizations" specId="ad4"
+            description="Clinic and organization management — members, contact info, operating hours." />
+        ),
+      },
+      {
+        path: "/admin/resources",
+        element: (
+          <DevStub dev={2} page="Doctors & Machines" specId="ad5"
+            description="Resource CRUD — add/edit doctors and machines, set average service time, and status." />
+        ),
+      },
+      {
+        path: "/admin/schedules",
+        element: (
+          <DevStub dev={2} page="Schedule Management" specId="adx6"
+            description="Weekly schedule grid per resource, exception management, and collision resolution." />
+        ),
+      },
+      { path: "/admin/analytics", Component: AnalyticsPage },
+      { path: "/admin/audit", Component: AuditLogPage },
+      { path: "/admin/settings", Component: ClinicSettingsPage },
+    ],
+  },
+  { path: "*", element: <NotFound /> },
 ]);

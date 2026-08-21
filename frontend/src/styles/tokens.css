@@ -1,0 +1,110 @@
+/* ============================================================
+   SEHATY — Broadsheet Design Tokens
+   From sehatynewversion.html specification
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Public+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&display=swap');
+
+:root {
+  /* ── Surface ── */
+  --color-bg: #E3E1DC;
+  --color-surface: #DAD7D0;
+  --color-text: #141414;
+  --color-divider: rgba(20, 20, 20, 0.16);
+
+  /* ── Accent — Cyan (interactive, live, good) ── */
+  --color-accent: #2B6CA3;
+  --color-accent-100: #EAF1F7;
+  --color-accent-200: #CFE0EC;
+  --color-accent-700: #204F79;
+  --color-accent-800: #193D5E;
+  --color-accent-900: #122943;
+
+  /* ── Accent 2 — Magenta (errors, blocked, exceptions) ── */
+  --color-accent-2: #8C4A34;
+  --color-accent-2-100: #F1E3DC;
+  --color-accent-2-200: #E2C7B7;
+  --color-accent-2-600: #8C4A34;
+  --color-accent-2-700: #763D2A;
+  --color-accent-2-800: #5F3122;
+  --color-accent-2-900: #432416;
+
+  /* ── Neutral ── */
+  --color-neutral-200: #EDEBE6;
+  --color-neutral-300: #DEDBD4;
+  --color-neutral-400: #C7C3BA;
+  --color-neutral-800: #2B2A28;
+
+  /* ── Typography ── */
+  --font-heading: 'Sora', sans-serif;
+  --font-body: 'Public Sans', 'Noto Sans', sans-serif;
+  --font-arabic: 'Noto Naskh Arabic', 'Source Serif 4', serif;
+
+  /* ── Shadows ── */
+  --shadow-md: 0 12px 28px rgba(20, 20, 20, 0.16);
+  --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.12);
+
+  /* ── Spacing scale (5 / 10 / 15 / 20 / 30 / 40px) ── */
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+
+  /* ── Grid ── */
+  --rail-width: 206px;
+  --content-max: 1240px;
+  --gutter: 20px;
+  --page-padding: 22px;
+
+  /* ── Radius — Broadsheet uses 0 (sharp) ── */
+  --radius: 0px;
+  --radius-full: 9999px;
+}
+
+[lang="ar"], [dir="rtl"] {
+  font-family: var(--font-arabic);
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+a { color: var(--color-accent); }
+a:hover { color: var(--color-accent-700); }
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
