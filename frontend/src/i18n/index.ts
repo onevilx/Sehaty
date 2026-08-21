@@ -1,9 +1,9 @@
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
-import en from './locales/en.json';
-import fr from './locales/fr.json';
-import ar from './locales/ar.json';
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import LanguageDetector from "i18next-browser-languagedetector";
+import en from "./locales/en.json";
+import fr from "./locales/fr.json";
+import ar from "./locales/ar.json";
 
 i18n
   .use(LanguageDetector)
@@ -14,17 +14,14 @@ i18n
       fr: { translation: fr },
       ar: { translation: ar },
     },
-    fallbackLng: 'en',
+    fallbackLng: "en",
     interpolation: { escapeValue: false },
   });
 
-// When language changes, update document direction
-i18n.on('languageChanged', (lng) => {
-  const dir = lng === 'ar' ? 'rtl' : 'ltr';
-  document.documentElement.setAttribute('dir', dir);
-  document.documentElement.setAttribute('lang', lng);
-  document.body.style.fontFamily =
-    lng === 'ar' ? 'var(--font-arabic)' : 'var(--font-body)';
+// Set document direction on language change
+i18n.on("languageChanged", (lng) => {
+  document.documentElement.dir = lng === "ar" ? "rtl" : "ltr";
+  document.documentElement.lang = lng;
 });
 
 export default i18n;
