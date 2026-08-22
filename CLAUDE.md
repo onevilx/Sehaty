@@ -40,3 +40,4 @@ I am Dev 2: **Clinic, Resources & Search.**
 2. List what exists, file by file, and explain in plain language what each currently does.
 3. Tell me what's already set up vs. what's missing for my part to start (e.g.: is NestJS scaffolded? Is Prisma configured? Is there a docker-compose for Postgres? Is there anything touching my 4 tables already?).
 4. Propose the first concrete file we should build together next, then stop and wait for me to say go.
+
