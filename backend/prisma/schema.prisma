@@ -16,15 +16,15 @@ datasource db {
 // DEV 1 — Identity & Access
 // ============================================================
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  fullName     String   @map("full_name")
-  avatarUrl    String?  @map("avatar_url")
-  locale       String   @default("en")
-  twofaEnabled Boolean  @default(false) @map("twofa_enabled")
-  twofaSecret  String?  @map("twofa_secret")
-  createdAt    DateTime @default(now()) @map("created_at")
+  id             String    @id @default(uuid())
+  email          String    @unique
+  passwordHash   String?   @map("password_hash")
+  fullName       String    @map("full_name")
+  avatarUrl      String?   @map("avatar_url")
+  locale         String    @default("en")
+  twofaEnabled   Boolean   @default(false) @map("twofa_enabled")
+  twofaSecret    String?   @map("twofa_secret")
+  createdAt      DateTime  @default(now()) @map("created_at")
 
   accounts      Account[]
   userRoles     UserRole[]
@@ -42,6 +42,7 @@ model Account {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([provider, providerAccountId])
   @@map("accounts")
 }
 
@@ -62,6 +63,7 @@ model Permission {
 
   rolePermissions RolePermission[]
 
+  @@unique([action, resource])
   @@map("permissions")
 }
 
