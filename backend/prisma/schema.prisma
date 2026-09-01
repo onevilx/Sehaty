@@ -18,7 +18,7 @@ datasource db {
 model User {
   id             String    @id @default(uuid())
   email          String    @unique
-  passwordHash   String    @map("password_hash")
+  passwordHash   String?   @map("password_hash")
   fullName       String    @map("full_name")
   avatarUrl      String?   @map("avatar_url")
   locale         String    @default("en")
@@ -42,6 +42,7 @@ model Account {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([provider, providerAccountId])
   @@map("accounts")
 }
 
@@ -62,6 +63,7 @@ model Permission {
 
   rolePermissions RolePermission[]
 
+  @@unique([action, resource])
   @@map("permissions")
 }
 
