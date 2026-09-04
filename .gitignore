@@ -3,3 +3,6 @@ dist/
 .env
 .DS_Store
 .npm/
+dev4_plan.md
+dev4_booking_lifecycle.mermaid
+
