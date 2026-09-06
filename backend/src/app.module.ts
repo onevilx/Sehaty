@@ -11,8 +11,11 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 // import { ReceptionModule } from './modules/reception/reception.module';
 // import { ReceptionController } from './src/modules/reception.controller';
+// import { ReceptionController } from './modules/reception/reception.controller';
+// import { ReceptionService } from './modules/reception/reception.service';
 import { ReceptionController } from './modules/reception/reception.controller';
 import { ReceptionService } from './modules/reception/reception.service';
+import { ReceptionModule } from './modules/reception/reception.module';
 // import { ReceptionController } 
 @Module({
   imports: [
@@ -24,6 +27,7 @@ import { ReceptionService } from './modules/reception/reception.service';
     AnalyticsModule,
     AuthModule,
     UsersModule,
+    ReceptionModule,
     // ReceptionModule,
   ],
   controllers: [AppController, ReceptionController],
