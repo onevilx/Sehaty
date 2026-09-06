@@ -9,7 +9,11 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
-
+// import { ReceptionModule } from './modules/reception/reception.module';
+// import { ReceptionController } from './src/modules/reception.controller';
+import { ReceptionController } from './modules/reception/reception.controller';
+import { ReceptionService } from './modules/reception/reception.service';
+// import { ReceptionController } 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -20,8 +24,9 @@ import { UsersModule } from './users/users.module';
     AnalyticsModule,
     AuthModule,
     UsersModule,
+    // ReceptionModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, ReceptionController],
+  providers: [AppService, ReceptionService],
 })
 export class AppModule {}
