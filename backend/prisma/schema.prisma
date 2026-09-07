@@ -199,6 +199,7 @@ model ChatMessage {
   sessionId String   @map("session_id")
   senderId  String   @map("sender_id")
   text      String
+  kind      String   @default("text")
   sentAt    DateTime @default(now()) @map("sent_at")
 
   session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
