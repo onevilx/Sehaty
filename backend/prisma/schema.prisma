@@ -16,20 +16,20 @@ datasource db {
 // DEV 1 — Identity & Access
 // ============================================================
 model User {
-  id             String    @id @default(uuid())
-  email          String    @unique
-  passwordHash   String?   @map("password_hash")
-  fullName       String    @map("full_name")
-  avatarUrl      String?   @map("avatar_url")
-  locale         String    @default("en")
-  twofaEnabled   Boolean   @default(false) @map("twofa_enabled")
-  twofaSecret    String?   @map("twofa_secret")
-  createdAt      DateTime  @default(now()) @map("created_at")
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String?  @map("password_hash")
+  fullName     String   @map("full_name")
+  avatarUrl    String?  @map("avatar_url")
+  locale       String   @default("en")
+  twofaEnabled Boolean  @default(false) @map("twofa_enabled")
+  twofaSecret  String?  @map("twofa_secret")
+  createdAt    DateTime @default(now()) @map("created_at")
 
-  accounts       Account[]
-  userRoles      UserRole[]
-  notifications  Notification[]
-  chatMessages   ChatMessage[]
+  accounts      Account[]
+  userRoles     UserRole[]
+  notifications Notification[]
+  chatMessages  ChatMessage[]
 
   @@map("users")
 }
@@ -114,14 +114,14 @@ model ClinicMember {
 }
 
 model Resource {
-  id             String @id @default(uuid())
-  clinicId       String @map("clinic_id")
-  type           String // 'doctor' | 'machine'
-  name           String
-  status         String @default("ONLINE") // ONLINE | OFFLINE | PAUSED | BROKEN | MAINTENANCE
-  avgServiceMin  Int    @map("avg_service_min")
+  id            String @id @default(uuid())
+  clinicId      String @map("clinic_id")
+  type          String // 'doctor' | 'machine'
+  name          String
+  status        String @default("ONLINE") // ONLINE | OFFLINE | PAUSED | BROKEN | MAINTENANCE
+  avgServiceMin Int    @map("avg_service_min")
 
-  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinic       Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   slots        Slot[]
   queueEntries QueueEntry[]
 
@@ -149,9 +149,9 @@ model Booking {
   patientId  String   @map("patient_id")
   resourceId String   @map("resource_id")
   slotId     String?  @map("slot_id")
-  type       String   // 'consultation' | 'machine'
+  type       String // 'consultation' | 'machine'
   status     String   @default("DRAFT") // DRAFT → SUBMITTED → IN_REVIEW → APPROVED → IN_QUEUE → IN_PROGRESS → DONE | REJECTED | CANCELLED
-  period     String?  // MORNING | AFTERNOON | EVENING | null
+  period     String? // MORNING | AFTERNOON | EVENING | null
   qrToken    String?  @map("qr_token")
   createdAt  DateTime @default(now()) @map("created_at")
 
@@ -182,11 +182,11 @@ model Document {
 // DEV 4 — Reception, Chat & Live Queue
 // ============================================================
 model ChatSession {
-  id              String   @id @default(uuid())
-  bookingId       String   @map("booking_id")
-  receptionistId  String?  @map("receptionist_id")
-  status          String   @default("OPEN") // OPEN | IDLE | CLOSED
-  openedAt        DateTime @default(now()) @map("opened_at")
+  id             String   @id @default(uuid())
+  bookingId      String   @map("booking_id")
+  receptionistId String?  @map("receptionist_id")
+  status         String   @default("OPEN") // OPEN | IDLE | CLOSED
+  openedAt       DateTime @default(now()) @map("opened_at")
 
   booking  Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   messages ChatMessage[]
@@ -228,7 +228,7 @@ model QueueEntry {
 model Notification {
   id        String   @id @default(uuid())
   userId    String   @map("user_id")
-  type      String   // e.g. 'booking.submitted', 'booking.approved', 'queue.moved', 'patient.called'
+  type      String // e.g. 'booking.submitted', 'booking.approved', 'queue.moved', 'patient.called'
   payload   Json     @default("{}")
   isRead    Boolean  @default(false) @map("is_read")
   createdAt DateTime @default(now()) @map("created_at")
@@ -240,9 +240,9 @@ model Notification {
 }
 
 model AnalyticsDaily {
-  id     String @id @default(uuid())
+  id     String   @id @default(uuid())
   date   DateTime @db.Date
-  metric String   // 'bookings' | 'avg_wait' | 'doctor_load'
+  metric String // 'bookings' | 'avg_wait' | 'doctor_load'
   key    String   @default("")
   value  Float
 
