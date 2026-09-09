@@ -9,6 +9,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { ResourcesModule } from './resources/resources.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module';
     AnalyticsModule,
     AuthModule,
     UsersModule,
+    ResourcesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

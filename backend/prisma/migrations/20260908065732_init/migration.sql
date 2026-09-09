@@ -14,7 +14,7 @@ CREATE TYPE "StaffRole" AS ENUM ('DOCTOR', 'RECEPTIONIST', 'ADMIN');
 CREATE TABLE "users" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
-    "password_hash" TEXT NOT NULL,
+    "password_hash" TEXT,
     "full_name" TEXT NOT NULL,
     "avatar_url" TEXT,
     "locale" TEXT NOT NULL DEFAULT 'en',
@@ -199,7 +199,13 @@ CREATE TABLE "analytics_daily" (
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "accounts_provider_provider_account_id_key" ON "accounts"("provider", "provider_account_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "roles_name_key" ON "roles"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "permissions_action_resource_key" ON "permissions"("action", "resource");
 
 -- CreateIndex
 CREATE INDEX "notifications_user_id_is_read_idx" ON "notifications"("user_id", "is_read");
