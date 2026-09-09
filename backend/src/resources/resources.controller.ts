@@ -25,6 +25,7 @@ export class ResourcesController {
   findAll(
     @Query('type') type?: string,
     @Query('status') status?: string,
+    @Query('q') q?: string,
     @Query('sort') sort?: string,
     @Query('page') page = '1',
     @Query('pageSize') pageSize = '10',
@@ -32,6 +33,7 @@ export class ResourcesController {
     return this.resourcesService.findAll({
       type,
       status,
+      q,
       sort,
       page: parseInt(page, 10),
       pageSize: parseInt(pageSize, 10),

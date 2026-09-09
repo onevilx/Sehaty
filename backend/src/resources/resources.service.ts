@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateResourceDto } from './dto/create-resource.dto';
 import { UpdateResourceDto } from './dto/update-resource.dto';
+import { contains } from 'class-validator';
 
 @Injectable()
 export class ResourcesService {
@@ -10,6 +11,7 @@ export class ResourcesService {
   async findAll(filters: {
     type?: string;
     status?: string;
+    q?: string;
     sort?: string;
     page: number;
     pageSize: number;
@@ -20,6 +22,9 @@ export class ResourcesService {
     }
     if (filters.status) {
       where.status = filters.status;
+    }
+    if (filters.q) {
+      where.name = { contains: filters.q, mode: 'insensitive' };
     }
     const [items, total] = await Promise.all([
       this.prisma.resource.findMany({
