@@ -1,0 +1,332 @@
+test register
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+and test also login the output is
+
+// {
+//     "user": {
+//         "id": "4b865f4d-eb3c-4afb-bf9c-a265e7103048",
+//         "email": "slot-test@example.com",
+//         "full_name": "Slot Test User",
+//         "avatar_url": null,
+//         "locale": "en",
+//         "twofa_enabled": false,
+//         "roles": [
+//             "patient"
+//         ],
+//         "created_at": "2026-09-11T04:01:06.341Z"
+//     },
+//     "access_token": "[REDACTED]"
+// }
+
+test 2
+GET http://localhost:3000/resources
+output
+{
+    "items": [
+        {
+            "id": "doc-dr-amina-fassi",
+            "clinicId": "clinic-main",
+            "type": "DOCTOR",
+            "name": "Dr Amina Fassi",
+            "status": "ONLINE",
+            "avgServiceMin": 22,
+            "createdAt": "2026-09-10T08:37:36.237Z",
+            "updatedAt": "2026-09-10T08:37:36.237Z"
+        },
+        {
+            "id": "doc-dr-leila-benomar",
+            "clinicId": "clinic-main",
+            "type": "DOCTOR",
+            "name": "Dr Leila Benomar",
+            "status": "ONLINE",
+            "avgServiceMin": 20,
+            "createdAt": "2026-09-10T08:37:36.237Z",
+            "updatedAt": "2026-09-10T08:37:36.237Z"
+        },
+        {
+            "id": "doc-dr-youssef-naciri",
+            "clinicId": "clinic-main",
+            "type": "DOCTOR",
+            "name": "Dr Youssef Naciri",
+            "status": "ONLINE",
+            "avgServiceMin": 18,
+            "createdAt": "2026-09-10T08:37:36.237Z",
+            "updatedAt": "2026-09-10T08:37:36.237Z"
+        },
+        {
+            "id": "machine-ecg",
+            "clinicId": "clinic-main",
+            "type": "MACHINE",
+            "name": "ECG",
+            "status": "ONLINE",
+            "avgServiceMin": 15,
+            "createdAt": "2026-09-10T08:37:36.237Z",
+            "updatedAt": "2026-09-10T08:37:36.237Z"
+        },
+        {
+            "id": "machine-ultrasound",
+            "clinicId": "clinic-main",
+            "type": "MACHINE",
+            "name": "Ultrasound",
+            "status": "ONLINE",
+            "avgServiceMin": 20,
+            "createdAt": "2026-09-10T08:37:36.237Z",
+            "updatedAt": "2026-09-10T08:37:36.237Z"
+        },
+        {
+            "id": "machine-x-ray",
+            "clinicId": "clinic-main",
+            "type": "MACHINE",
+            "name": "X-Ray",
+            "status": "ONLINE",
+            "avgServiceMin": 12,
+            "createdAt": "2026-09-10T08:37:36.237Z",
+            "updatedAt": "2026-09-10T08:37:36.237Z"
+        }
+    ],
+    "total": 6,
+    "page": 1,
+    "pageSize": 10
+}
+
+test 3
+GET http://localhost:3000/resources/RESOURCE_ID/slots?date=2026-09-11
+
+[
+    {
+        "id": "4c1ad937-ed81-4d86-a2d4-cebba97f8248",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T08:00:00.000Z",
+        "endAt": "2026-09-11T08:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "4192fe88-ba75-4fab-934c-002d8682ac03",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T08:30:00.000Z",
+        "endAt": "2026-09-11T09:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "a1c40906-7ad8-4c28-a2be-4de4ad0cb4db",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T09:00:00.000Z",
+        "endAt": "2026-09-11T09:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "019999f1-670b-425b-908e-28e7fadf1d01",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T09:30:00.000Z",
+        "endAt": "2026-09-11T10:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "6720fcb1-faab-4c86-91d1-d3933f8bf598",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T10:00:00.000Z",
+        "endAt": "2026-09-11T10:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "9c77e120-5728-46f3-a69a-91d61814cbd2",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T10:30:00.000Z",
+        "endAt": "2026-09-11T11:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "42bd48d0-eb14-46b1-8cfe-a5878d3e7c9b",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T11:00:00.000Z",
+        "endAt": "2026-09-11T11:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "2ac74523-5a01-447f-a3b8-7dabb30b7ac9",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T11:30:00.000Z",
+        "endAt": "2026-09-11T12:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "c803ef86-de93-49cb-a8bb-643a683bb36f",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T12:00:00.000Z",
+        "endAt": "2026-09-11T12:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "12dd03af-e999-48a9-9eda-dd3e24c962c6",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T12:30:00.000Z",
+        "endAt": "2026-09-11T13:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "221ab0d3-7709-4d96-881a-242fad661a9a",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T13:00:00.000Z",
+        "endAt": "2026-09-11T13:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "64599ae4-ae5c-41fb-b2fb-d1805208b471",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T13:30:00.000Z",
+        "endAt": "2026-09-11T14:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "86721dab-6e35-4e16-9749-701bf5cc2cfa",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T14:00:00.000Z",
+        "endAt": "2026-09-11T14:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "4a95c278-37c3-4671-8ea7-d89753fc2e9b",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T14:30:00.000Z",
+        "endAt": "2026-09-11T15:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "c912c0f8-b00a-4c6a-b6d9-347b99194fcb",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T15:00:00.000Z",
+        "endAt": "2026-09-11T15:30:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    },
+    {
+        "id": "2f212e5e-0349-41fa-b6a9-130a48d7a362",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T15:30:00.000Z",
+        "endAt": "2026-09-11T16:00:00.000Z",
+        "status": "AVAILABLE",
+        "heldByUserId": null,
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-10T08:37:36.237Z"
+    }
+]
+
+test 4
+POST http://localhost:3000/slots/2f212e5e-0349-41fa-b6a9-130a48d7a362/hold
+
+{
+    "message": "Access token is required",
+    "error": "Unauthorized",
+    "statusCode": 401
+}
+
+test 5 after give the access token output
+
+{
+    "id": "2f212e5e-0349-41fa-b6a9-130a48d7a362",
+    "status": "HELD"
+}
+
+test 5
+
+output
+
+    {
+        "id": "2f212e5e-0349-41fa-b6a9-130a48d7a362",
+        "resourceId": "machine-ultrasound",
+        "startAt": "2026-09-11T15:30:00.000Z",
+        "endAt": "2026-09-11T16:00:00.000Z",
+        "status": "HELD",
+        "heldByUserId": "4b865f4d-eb3c-4afb-bf9c-a265e7103048",
+        "holdToken": null,
+        "holdExpiresAt": null,
+        "createdAt": "2026-09-10T08:37:36.237Z",
+        "updatedAt": "2026-09-11T04:12:27.421Z"
+    }
+
+
+test 6
+output
+
+{
+    "message": "Slot is no longer available",
+    "error": "Conflict",
+    "statusCode": 409
+}

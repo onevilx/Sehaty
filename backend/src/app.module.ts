@@ -10,6 +10,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ResourcesModule } from './resources/resources.module';
+import { SlotsModule } from './slots/slots.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ResourcesModule } from './resources/resources.module';
     AuthModule,
     UsersModule,
     ResourcesModule,
+    SlotsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
