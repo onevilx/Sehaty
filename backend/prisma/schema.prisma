@@ -104,6 +104,7 @@ enum ResourceStatus {
   PAUSED
   BROKEN
   MAINTENANCE
+  RETIRED
 }
 
 enum SlotStatus {
@@ -126,6 +127,8 @@ model Clinic {
   members   ClinicMember[]
   resources Resource[]
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
   @@map("clinics")
 }
 
@@ -137,6 +140,9 @@ model ClinicMember {
 
   clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
+  @@unique([clinicId, userId])
+  @@index([clinicId])
+  @@index([userId])
   @@map("clinic_members")
 }
 
@@ -148,24 +154,64 @@ model Resource {
   status        ResourceStatus @default(ONLINE)
   avgServiceMin Int            @map("avg_service_min")
 
+
   clinic       Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  schedules Schedule[]
   slots        Slot[]
   queueEntries QueueEntry[]
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
   // queueEntries QueueEntry[] // Dev 4
+  @@index([clinicId])
+  @@index([clinicId, type, status])
+  @@index([name])
   @@map("resources")
+}
+
+model Schedule {
+  id         String @id @default(uuid())
+  resourceId String @map("resource_id")
+
+  dayOfWeek Int @map("day_of_week")
+
+  startTime String @map("start_time")
+  endTime   String @map("end_time")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([resourceId, dayOfWeek])
+  @@map("schedules")
 }
 
 model Slot {
   id         String     @id @default(uuid())
   resourceId String     @map("resource_id")
-  startAt    DateTime   @map("start_at")
-  endAt      DateTime   @map("end_at")
-  status     SlotStatus @default(AVAILABLE)
-  resource   Resource   @relation(fields: [resourceId], references: [id], onDelete: Cascade)
-  bookings   Booking[]
 
-  // bookings Booking[] // Dev 3
+  startAt DateTime @map("start_at")
+  endAt   DateTime @map("end_at")
+
+  status SlotStatus @default(AVAILABLE)
+
+  heldByUserId  String?   @map("held_by_user_id")
+  holdToken     String?   @unique @map("hold_token")
+  holdExpiresAt DateTime? @map("hold_expires_at")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  bookings Booking[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([resourceId, startAt, endAt])
+  @@index([resourceId, startAt])
+  @@index([resourceId, status, startAt])
+
   @@map("slots")
 }
 

@@ -38,6 +38,26 @@ export class ResourcesService {
     return { items, total, page: filters.page, pageSize: filters.pageSize };
   }
 
+  async getSlots(resourceId: string, date: string) {
+    const [y, m, d] = date.split('-').map(Number);
+    const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+    const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
+
+    return this.prisma.slot.findMany({
+      where: {
+        resourceId,
+        startAt: { gte: dayStart, lte: dayEnd },
+      },
+      select: {
+        id: true,
+        resourceId: true,
+        startAt: true,
+        endAt: true,
+        status: true,
+      },
+      orderBy: { startAt: 'asc' },
+    });
+  }
   create(createResourceDto: CreateResourceDto) {
     return 'This action adds a new resource';
   }

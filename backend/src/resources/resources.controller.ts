@@ -40,6 +40,11 @@ export class ResourcesController {
     });
   }
 
+  @Get(':id/slots')
+  getSlots(@Param('id') id: string, @Query('date') date: string) {
+    return this.resourcesService.getSlots(id, date);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.resourcesService.findOne(id);
