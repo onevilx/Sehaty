@@ -42,8 +42,8 @@ export class ResourcesService {
     const [y, m, d] = date.split('-').map(Number);
     const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
     const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
-
-    return this.prisma.slot.findMany({
+    const now = new Date();
+    const slots = await this.prisma.slot.findMany({
       where: {
         resourceId,
         startAt: { gte: dayStart, lte: dayEnd },
@@ -54,8 +54,19 @@ export class ResourcesService {
         startAt: true,
         endAt: true,
         status: true,
+        holdExpiresAt: true,
       },
       orderBy: { startAt: 'asc' },
+    });
+    return slots.map(({ holdExpiresAt, ...slot }) => {
+      const isExpiredHold =
+        slot.status === 'HELD' &&
+        holdExpiresAt !== null &&
+        holdExpiresAt <= now;
+      return {
+        ...slot,
+        status: isExpiredHold ? 'AVAILABLE' : slot.status,
+      };
     });
   }
   create(createResourceDto: CreateResourceDto) {
