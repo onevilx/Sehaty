@@ -11,9 +11,30 @@ const HOLD_DURATION_MS = 5 * 60 * 1000;
 @Injectable()
 export class SlotsService {
   constructor(private prisma: PrismaService) {}
+
+  private async recoverExpiredHold(id: string, now: Date) {
+    await this.prisma.slot.updateMany({
+      where: {
+        id,
+        status: 'HELD',
+        holdExpiresAt: {
+          lte: now,
+        },
+      },
+      data: {
+        status: 'AVAILABLE',
+        heldByUserId: null,
+        holdToken: null,
+        holdExpiresAt: null,
+      },
+    });
+  }
+
   async hold(id: string, userId: string) {
+    const now = new Date();
+    await this.recoverExpiredHold(id, now);
     const holdToken = randomBytes(32).toString('hex');
-    const holdExpiresAt = new Date(Date.now() + HOLD_DURATION_MS);
+    const holdExpiresAt = new Date(now.getTime() + HOLD_DURATION_MS);
     const result = await this.prisma.slot.updateMany({
       where: {
         id,
@@ -54,14 +75,31 @@ export class SlotsService {
     return { id, status: 'AVAILABLE' };
   }
 
-  async book(id: string) {
+  async book(id: string, userId: string, holdToken: string) {
+    const now = new Date();
     const result = await this.prisma.slot.updateMany({
-      where: { id, status: 'HELD' },
-      data: { status: 'BOOKED' },
+      where: {
+        id,
+        status: 'HELD',
+        heldByUserId: userId,
+        holdToken,
+        holdExpiresAt: {
+          gt: now,
+        },
+        resource: {
+          status: 'ONLINE',
+        },
+      },
+      data: {
+        status: 'BOOKED',
+        heldByUserId: null,
+        holdToken: null,
+        holdExpiresAt: null,
+      },
     });
 
     if (result.count === 0) {
-      throw new ConflictException('Slot must be held befor booking');
+      throw new ConflictException('Slot cannot be booked');
     }
     return { id, status: 'BOOKED' };
   }

@@ -4,6 +4,7 @@ import { Request } from 'express';
 import { ReleaseSlotDto } from './dto/release-slot.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { BookSlotDto } from './dto/book-slot.dto';
 
 @Controller('slots')
 export class SlotsController {
@@ -29,7 +30,12 @@ export class SlotsController {
   }
 
   @Post(':id/book')
-  book(@Param('id') id: string) {
-    return this.slotsService.book(id);
+  @UseGuards(JwtAuthGuard)
+  book(
+    @Param('id') id: string,
+    @Body() dto: BookSlotDto,
+    @Req() request: Request & { user: JwtPayload },
+  ) {
+    return this.slotsService.book(id, request.user.sub, dto.holdToken);
   }
 }
