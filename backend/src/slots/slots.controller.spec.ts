@@ -1,15 +1,36 @@
+jest.mock('@nestjs/jwt', () => ({
+  JwtService: class JwtService {},
+}));
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { SlotsController } from './slots.controller';
 import { SlotsService } from './slots.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 describe('SlotsController', () => {
   let controller: SlotsController;
 
+  const slotsServiceMock = {
+    hold: jest.fn(),
+    release: jest.fn(),
+    book: jest.fn(),
+  };
   beforeEach(async () => {
+    jest.resetAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SlotsController],
-      providers: [SlotsService],
-    }).compile();
+      providers: [
+        {
+          provide: SlotsService,
+          useValue: slotsServiceMock,
+        },
+      ],
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: () => true,
+      })
+      .compile();
 
     controller = module.get<SlotsController>(SlotsController);
   });
