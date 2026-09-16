@@ -8,15 +8,8 @@ import { GatewayModule } from './gateway/gateway.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './users/users.module';
-// import { ReceptionModule } from './modules/reception/reception.module';
-// import { ReceptionController } from './src/modules/reception.controller';
-// import { ReceptionController } from './modules/reception/reception.controller';
-// import { ReceptionService } from './modules/reception/reception.service';
-import { ReceptionController } from './modules/reception/reception.controller';
-import { ReceptionService } from './modules/reception/reception.service';
+import { UsersModule } from './users/users.module'
 import { ReceptionModule } from './modules/reception/reception.module';
-// import { ReceptionController } 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -28,9 +21,8 @@ import { ReceptionModule } from './modules/reception/reception.module';
     AuthModule,
     UsersModule,
     ReceptionModule,
-    // ReceptionModule,
   ],
-  controllers: [AppController, ReceptionController],
-  providers: [AppService, ReceptionService],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}
