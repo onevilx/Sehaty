@@ -174,4 +174,30 @@ describe('SlotsService', () => {
       reason: expect.any(ConflictException),
     });
   });
+  it('only attempts to hold a future slot on an online resource', async () => {
+    prismaMock.slot.updateMany
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValueOnce({ count: 1 });
+
+    await service.hold('slot-1', 'user-1');
+
+    expect(prismaMock.slot.updateMany).toHaveBeenNthCalledWith(2, {
+      where: {
+        id: 'slot-1',
+        status: 'AVAILABLE',
+        startAt: {
+          gt: expect.any(Date),
+        },
+        resource: {
+          status: 'ONLINE',
+        },
+      },
+      data: {
+        status: 'HELD',
+        heldByUserId: 'user-1',
+        holdToken: expect.any(String),
+        holdExpiresAt: expect.any(Date),
+      },
+    });
+  });
 });
