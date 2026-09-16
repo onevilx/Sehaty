@@ -1,20 +1,28 @@
-import { IsEnum, IsString, IsInt, Min, IsUUID, IsOptional } from "class-validator";
-import { ResourceType, ResourceStatus } from "@prisma/client";
+import {
+  IsEnum,
+  IsString,
+  IsInt,
+  Min,
+  IsOptional,
+  IsNotEmpty,
+} from 'class-validator';
+import { ResourceType, ResourceStatus } from '@prisma/client';
 export class CreateResourceDto {
-    @IsUUID()
-    clinicId!: string;
+  @IsString()
+  @IsNotEmpty()
+  clinicId!: string;
 
-    @IsEnum(ResourceType)
-    type!: ResourceType;
+  @IsEnum(ResourceType)
+  type!: ResourceType;
 
-    @IsString()
-    name!: string;
+  @IsString()
+  name!: string;
 
-    @IsInt()
-    @Min(1)
-    avgServiceMin!: number;
+  @IsInt()
+  @Min(1)
+  avgServiceMin!: number;
 
-    @IsOptional()
-    @IsEnum(ResourceStatus)
-    status?: ResourceStatus;
+  @IsOptional()
+  @IsEnum(ResourceStatus)
+  status?: ResourceStatus;
 }

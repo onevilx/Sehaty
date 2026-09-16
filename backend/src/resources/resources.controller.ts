@@ -55,11 +55,11 @@ export class ResourcesController {
     @Param('id') id: string,
     @Body() updateResourceDto: UpdateResourceDto,
   ) {
-    return this.resourcesService.update(+id, updateResourceDto);
+    return this.resourcesService.update(id, updateResourceDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.resourcesService.remove(+id);
+    return this.resourcesService.remove(id);
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateResourceDto } from './dto/create-resource.dto';
 import { UpdateResourceDto } from './dto/update-resource.dto';
@@ -69,18 +69,54 @@ export class ResourcesService {
       };
     });
   }
-  create(createResourceDto: CreateResourceDto) {
-    return 'This action adds a new resource';
+  async create(createResourceDto: CreateResourceDto) {
+    const clinic = await this.prisma.clinic.findUnique({
+      where: {
+        id: createResourceDto.clinicId,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!clinic) {
+      throw new NotFoundException('Clinic not found');
+    }
+    return this.prisma.resource.create({
+      data: createResourceDto,
+    });
   }
-  findOne(id: string) {
-    return this.prisma.resource.findUnique({ where: { id } });
+  async findOne(id: string) {
+    const resource = await this.prisma.resource.findUnique({
+      where: {
+        id,
+      },
+    });
+    if (!resource) {
+      throw new NotFoundException('Resource not found');
+    }
+    return resource;
   }
 
-  update(id: number, updateResourceDto: UpdateResourceDto) {
-    return `This action updates a #${id} resource`;
+  async update(id: string, updateResourceDto: UpdateResourceDto) {
+    await this.findOne(id);
+    return this.prisma.resource.update({
+      where: {
+        id,
+      },
+      data: updateResourceDto,
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} resource`;
+  async remove(id: string) {
+    await this.findOne(id);
+    return this.prisma.resource.update({
+      where: {
+        id,
+      },
+      data: {
+        status: 'RETIRED',
+      },
+    });
   }
 }
