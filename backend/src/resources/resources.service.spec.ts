@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ResourcesService } from './resources.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { ResourceType, ResourceStatus } from '@prisma/client';
+import { NotFoundException } from '@nestjs/common';
 
 describe('ResourcesService', () => {
   let service: ResourcesService;
@@ -8,10 +10,16 @@ describe('ResourcesService', () => {
     slot: {
       findMany: jest.fn(),
     },
+    clinic: {
+      findUnique: jest.fn(),
+    },
     resource: {
       findMany: jest.fn(),
       count: jest.fn(),
       findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
     },
   };
 
@@ -32,6 +40,45 @@ describe('ResourcesService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+  it('creates a resource when the clinic exists', async () => {
+    const createDto = {
+      clinicId: 'clinic-1',
+      type: ResourceType.MACHINE,
+      name: 'MRI machine',
+      avgServiceMin: 30,
+    };
+
+    const createdResource = {
+      id: 'resource-1',
+      ...createDto,
+      status: ResourceStatus.ONLINE,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    prismaMock.clinic.findUnique.mockResolvedValueOnce({
+      id: 'clinic-1',
+    });
+
+    prismaMock.resource.create.mockResolvedValueOnce(createdResource);
+
+    const result = await service.create(createDto);
+
+    expect(prismaMock.clinic.findUnique).toHaveBeenCalledWith({
+      where: {
+        id: 'clinic-1',
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    expect(prismaMock.resource.create).toHaveBeenCalledWith({
+      data: createDto,
+    });
+
+    expect(result).toEqual(createdResource);
   });
   it('reports an expired held slot as available', async () => {
     const startAt = new Date('2026-09-14T10:00:00.000Z');
@@ -92,5 +139,99 @@ describe('ResourcesService', () => {
     ]);
 
     expect(result[0]).not.toHaveProperty('holdExpiresAt');
+  });
+  it('rejects creation when the clinic does not exist', async () => {
+    const createDto = {
+      clinicId: 'missing-clinic',
+      type: ResourceType.MACHINE,
+      name: 'MRI machine',
+      avgServiceMin: 30,
+    };
+
+    prismaMock.clinic.findUnique.mockResolvedValueOnce(null);
+
+    await expect(service.create(createDto)).rejects.toThrow(NotFoundException);
+
+    expect(prismaMock.resource.create).not.toHaveBeenCalled();
+  });
+  it('updates only the provided resource fields', async () => {
+    const existingResource = {
+      id: 'resource-1',
+      clinicId: 'clinic-1',
+      type: ResourceType.MACHINE,
+      name: 'Old MRI name',
+      avgServiceMin: 30,
+      status: ResourceStatus.ONLINE,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    const updateDto = {
+      name: 'New MRI name',
+    };
+
+    const updatedResource = {
+      ...existingResource,
+      ...updateDto,
+    };
+
+    prismaMock.resource.findUnique.mockResolvedValueOnce(existingResource);
+    prismaMock.resource.update.mockResolvedValueOnce(updatedResource);
+
+    const result = await service.update('resource-1', updateDto);
+
+    expect(prismaMock.resource.update).toHaveBeenCalledWith({
+      where: {
+        id: 'resource-1',
+      },
+      data: updateDto,
+    });
+
+    expect(result).toEqual(updatedResource);
+  });
+  it('rejects updating a resource that does not exist', async () => {
+    prismaMock.resource.findUnique.mockResolvedValueOnce(null);
+
+    await expect(
+      service.update('missing-resource', {
+        name: 'New name',
+      }),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(prismaMock.resource.update).not.toHaveBeenCalled();
+  });
+  it('retires a resource without deleting it', async () => {
+    const existingResource = {
+      id: 'resource-1',
+      clinicId: 'clinic-1',
+      type: ResourceType.MACHINE,
+      name: 'MRI machine',
+      avgServiceMin: 30,
+      status: ResourceStatus.ONLINE,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    const retiredResource = {
+      ...existingResource,
+      status: ResourceStatus.RETIRED,
+    };
+
+    prismaMock.resource.findUnique.mockResolvedValueOnce(existingResource);
+    prismaMock.resource.update.mockResolvedValueOnce(retiredResource);
+
+    const result = await service.remove('resource-1');
+
+    expect(prismaMock.resource.update).toHaveBeenCalledWith({
+      where: {
+        id: 'resource-1',
+      },
+      data: {
+        status: 'RETIRED',
+      },
+    });
+
+    expect(prismaMock.resource.delete).not.toHaveBeenCalled();
+    expect(result).toEqual(retiredResource);
   });
 });
