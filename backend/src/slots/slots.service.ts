@@ -39,6 +39,12 @@ export class SlotsService {
       where: {
         id,
         status: 'AVAILABLE',
+        startAt: {
+          gt: now,
+        },
+        resource: {
+          status: 'ONLINE',
+        },
       },
       data: {
         status: 'HELD',
