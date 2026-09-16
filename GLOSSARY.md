@@ -43,6 +43,20 @@ controllers, modules, and tests.
 `POST /slots/:id/hold`. It is similar to a public function exposed over the
 network. Appears in controller files.
 
+**HTTP method** — The operation word at the start of a request: `GET` reads,
+`POST` starts or creates an action, `PATCH` changes part of a record, and
+`DELETE` removes or retires it. It is similar to choosing which public C++
+member function to call. Appears in controllers and `DEV2_API_TEST_FLOW.md`.
+
+**Query parameter** — An optional input written after `?` in a URL, such as
+`?status=ONLINE&page=1`. It is similar to passing named filter arguments to a
+function. Appears in `backend/src/resources/resources.controller.ts`.
+
+**Bearer token** — The standard `Authorization: Bearer <JWT>` header used to
+send a login token with a protected request. It is similar to passing a signed
+access credential before calling a protected function. Appears in protected
+Slot requests documented in `DEV2_API_TEST_FLOW.md`.
+
 **JWT (JSON Web Token)** — A signed token proving the identity and roles of the
 requesting user. Dev 1's authentication code validates it. Appears in
 `backend/src/auth/` and protected controllers.
@@ -70,11 +84,46 @@ is attempted afterward, whether the first block succeeds or throws. It is used
 for cleanup such as closing a database connection; RAII destructors provide a
 similar cleanup guarantee in C++.
 
+**Placeholder implementation** — Temporary code that has the correct function
+name or route but does not perform the real operation yet. It is similar to a
+C++ stub that only returns a fixed string. Appears in
+`backend/src/resources/resources.service.ts`.
+
+**Unary `+` conversion** — Writing `+value` asks JavaScript to convert a value
+to a number. It is loosely similar to parsing a numeric C string, but an invalid
+value becomes `NaN`. It must not be used for Resource IDs because Prisma defines
+them as strings. Appears in `backend/src/resources/resources.controller.ts`.
+
+**PartialType** — A NestJS helper that creates a DTO where every property from
+another DTO is optional. It is useful for PATCH requests, which change only the
+fields the client sends. Appears in
+`backend/src/resources/dto/update-resource.dto.ts`.
+
+**IsNotEmpty** — A `class-validator` decorator that rejects an empty string or
+another empty value in request data. It is similar to checking that a C++ input
+string is not empty before using it. Appears in
+`backend/src/resources/dto/create-resource.dto.ts`.
+
 ## Database and Prisma
 
 **Prisma** — The project's database client and schema tool. It converts
 TypeScript method calls into PostgreSQL queries. Appears in `backend/prisma/`
 and services using `PrismaService`.
+
+**Prisma `create()`** — Inserts one new row into a database table and returns
+the created record. It is similar to calling an insert function with a C++
+struct containing the new row's fields. Appears in
+`backend/src/resources/resources.service.ts`.
+
+**Soft deletion / retirement** — Removes a record from normal use by changing
+its status instead of physically deleting its database row. It preserves
+related history, similar to setting a C++ object's state to `RETIRED` while
+keeping the object stored. Used by Resource deletion in
+`backend/src/resources/resources.service.ts`.
+
+**Hard deletion** — Permanently removes a database row. Related foreign keys or
+cascade rules may block the operation or remove dependent data. It is not used
+for the normal Resource deletion workflow.
 
 **Migration** — A versioned description of database-structure changes. It is
 similar to applying ordered patches to a database schema. Appears in
