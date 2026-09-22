@@ -1,11 +1,15 @@
-jest.mock('@nestjs/mapped-types', () => ({
-  PartialType: () => class {},
-}));
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { ResourcesController } from './resources.controller';
 import { ResourcesService } from './resources.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
+jest.mock('@nestjs/mapped-types', () => ({
+  PartialType: () => class {},
+}));
+jest.mock('@nestjs/jwt', () => ({
+  JwtService: class JwtService {},
+}));
 describe('ResourcesController', () => {
   let controller: ResourcesController;
   const resourcesServiceMock = {
@@ -26,7 +30,16 @@ describe('ResourcesController', () => {
           useValue: resourcesServiceMock,
         },
       ],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: () => true,
+      })
+      .overrideGuard(RolesGuard)
+      .useValue({
+        canActivate: () => true,
+      })
+      .compile();
 
     controller = module.get<ResourcesController>(ResourcesController);
   });
