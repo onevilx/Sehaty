@@ -222,14 +222,7 @@ describe('ResourcesController authorization', () => {
         .expect(200)
         .expect(result);
 
-      expect(resourcesServiceMock.findAll).toHaveBeenCalledWith({
-        type: undefined,
-        status: undefined,
-        q: undefined,
-        sort: undefined,
-        page: 1,
-        pageSize: 10,
-      });
+      expect(resourcesServiceMock.findAll).toHaveBeenCalledWith({});
       expect(jwtServiceMock.verifyAsync).not.toHaveBeenCalled();
     });
 

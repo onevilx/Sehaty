@@ -107,6 +107,9 @@ At the slot layer, this endpoint is authenticated and checks the hold owner, tok
 
 The endpoint passed the happy-path test plus missing JWT, malformed token, wrong owner, wrong token, expired hold, and offline-resource tests.
 
+Simultaneous hold attempts are covered by both unit tests and a real-database
+concurrency test; exactly one requester can win an AVAILABLE Slot.
+
 Dev 3 should wait before using this as the final production booking action because creation of Dev 3's `Booking` record is not yet coordinated atomically with the slot change.
 
 Expired holds are recovered automatically every minute. The public slot list also treats an expired hold as `AVAILABLE` before cleanup runs, and the hold endpoint performs a final defensive recovery when the user selects it.
@@ -118,8 +121,8 @@ The slot confirmation rules are ready. The remaining integration requirement is 
 Also not ready:
 
 - Schedule-based slot generation
-- Finished resource CRUD
-- Automated slot lifecycle and concurrency tests
+- The final stabilized Resource search/detail contract, including query validation
+  and Clinic filtering
 
 ## Current integration flow
 
@@ -143,8 +146,7 @@ Dev 3 can build this part now. Coordinate with Dev 2 before connecting the final
 
 1. An agreed backend workflow for creating a `Booking` and confirming its slot together.
 2. Stable validation and error responses.
-3. Automated lifecycle and concurrency tests.
-4. Schedule-generated slots instead of seed-only availability.
+3. Schedule-generated slots instead of seed-only availability.
 
 ## Final booking responsibility for Dev 3
 

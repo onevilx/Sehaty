@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ResourcesService } from './resources.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ResourceType, ResourceStatus } from '@prisma/client';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, BadRequestException } from '@nestjs/common';
 
 describe('ResourcesService', () => {
   let service: ResourcesService;
@@ -95,7 +95,7 @@ describe('ResourcesService', () => {
         holdExpiresAt: expiredAt,
       },
     ]);
-
+    prismaMock.resource.findUnique.mockResolvedValueOnce({ id: 'resource-1' });
     const result = await service.getSlots('resource-1', '2026-09-14');
 
     expect(result).toEqual([
@@ -125,7 +125,7 @@ describe('ResourcesService', () => {
         holdExpiresAt: expiresAt,
       },
     ]);
-
+    prismaMock.resource.findUnique.mockResolvedValueOnce({ id: 'resource-1' });
     const result = await service.getSlots('resource-1', '2026-09-14');
 
     expect(result).toEqual([
@@ -233,5 +233,25 @@ describe('ResourcesService', () => {
 
     expect(prismaMock.resource.delete).not.toHaveBeenCalled();
     expect(result).toEqual(retiredResource);
+  });
+  it('rejects Slots for an unknown Resource', async () => {
+    prismaMock.resource.findUnique.mockResolvedValueOnce(null);
+
+    await expect(
+      service.getSlots('missing-resource', '2026-09-24'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(prismaMock.slot.findMany).not.toHaveBeenCalled();
+  });
+  it('rejects moving a Resource to another Clinic', async () => {
+    prismaMock.resource.findUnique.mockResolvedValueOnce({
+      id: 'resource-1',
+    });
+
+    await expect(
+      service.update('resource-1', { clinicId: 'clinic-2' }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(prismaMock.resource.update).not.toHaveBeenCalled();
   });
 });

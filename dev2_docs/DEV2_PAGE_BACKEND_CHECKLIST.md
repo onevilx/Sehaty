@@ -21,7 +21,7 @@ backend request needed to make it real.
 | `pt2` | Find care / advanced search | Backend partially ready; real frontend route is a stub |
 | `pt3` | Resource detail | Basic lookup only |
 | `ad4` | Organizations | Database foundation only |
-| `ad5` | Doctors and machines | Resource CRUD in progress |
+| `ad5` | Doctors and machines | Core Resource CRUD and admin authorization ready; richer fields/UI missing |
 | `adx6` | Schedule management | Basic Prisma model only |
 | `ds14` | Shared slot and period picker | Slot backend ready; component and periods missing |
 
@@ -43,6 +43,12 @@ backend request needed to make it real.
 - Start booking a Resource.
 
 ## Main request
+
+The following is a future page-design target, **not a request accepted by the
+current API**. Today, `GET /resources` accepts only `q`, `type`, `status`,
+`sort=name|avgServiceMin`, `page`, and `pageSize`. It rejects `clinicId` and
+unimplemented availability filters with `400`; the server will bind searches
+to the active Clinic in the later Clinic workflow.
 
 ```http
 GET /resources
@@ -68,14 +74,19 @@ GET /resources
 | `status` | Online/offline/etc. | `[x]` Basic support |
 | `page` | Requested result page | `[x]` Basic support |
 | `pageSize` | Results per page | `[x]` Basic support |
-| `sort` | Sort results | `[~]` Exists but allowed values are not validated |
-| `clinicId` | Keep results inside one organization | `[ ]` Missing |
+| `sort` | `name` or `avgServiceMin`, ascending | `[x]` Validated |
+| `clinicId` | Server-side active-Clinic scope, not a patient query parameter | `[ ]` Planned with Clinic workflow; public input rejected |
 | `date` | Find availability on a date | `[ ]` Missing |
 | `period` | Morning or afternoon availability | `[ ]` Missing |
 | `language` | Spoken language | `[ ]` Missing data and filter |
 | `maxWaitMin` | Maximum live waiting time | `[ ] [TEAM]` Dev 4 supplies queue data |
 
 ## Required result shape
+
+This is the future enriched page target. The accepted B2 list envelope is
+`{ items, total, page, pageSize }` with uppercase Prisma enums. Fields such as
+`nextAvailableAt`, `availableSlotCount`, and `waitingNow` are not implemented;
+`ONLINE` does not mean a Slot is currently available.
 
 ```json
 {
@@ -108,9 +119,10 @@ GET /resources
 - `[x]` Resource name, type, status and average service time exist.
 - `[x]` Basic text search exists.
 - `[x]` Basic pagination returns `total`.
-- `[ ]` Validate enum filters instead of accepting arbitrary strings.
-- `[ ]` Validate `sort`, `page`, and `pageSize`.
-- `[ ]` Add clinic scoping.
+- `[x]` Validate enum filters instead of accepting arbitrary strings.
+- `[x]` Validate `sort`, `page`, and `pageSize` (maximum 100).
+- `[ ]` Bind Resource search to the active Clinic server-side; public
+  `clinicId` input is rejected for the single-Clinic MVP.
 - `[ ]` Add Resource languages.
 - `[ ]` Add room and public description.
 - `[ ]` Add referral/document requirement information.
@@ -118,7 +130,8 @@ GET /resources
 - `[ ]` Calculate available slots for the selected date.
 - `[ ]` Keep unavailable Resources visible with their next free date.
 - `[TEAM]` Get queue waiting time from Dev 4.
-- `[DECIDE]` Agree on the public Resource response contract and enum casing.
+- `[x]` Keep the B2 `{ items, total, page, pageSize }` envelope and uppercase
+  Prisma enum values; frontend display mapping is separate.
 
 ---
 
@@ -174,10 +187,10 @@ confirm their real HTTP/WebSocket contract.
 ## Data and logic checklist
 
 - `[x]` Basic `GET /resources/:id` route exists.
-- `[~]` It returns a raw Resource row and returns `null` when missing.
+- `[x]` It returns a raw Resource row and returns `404` when missing.
 - `[x]` Slots can be listed for one date.
 - `[x]` Secure slot holding is complete.
-- `[ ]` Return `404` for an unknown Resource.
+- `[x]` Return `404` for an unknown Resource.
 - `[ ]` Return the Clinic name and address safely.
 - `[ ]` Add room, description, languages and photo URL.
 - `[ ]` Add booking modes and period capacity.
@@ -321,12 +334,15 @@ Doctors and machines are both stored as `Resource` rows.
 ## Requests
 
 ```http
-GET    /resources?clinicId=:clinicId&type=DOCTOR
+GET    /resources?type=DOCTOR
 POST   /resources
 GET    /resources/:id
 PATCH  /resources/:id
 DELETE /resources/:id
 ```
+
+The three write routes require a valid JWT with the global `admin` role. The
+GET routes remain public. Clinic-scoped authorization is still pending.
 
 ## Proposed complete Resource body
 
@@ -353,14 +369,18 @@ DELETE /resources/:id
 - `[x]` Resource DTO validates existing core fields.
 - `[x]` A valid Resource can be created.
 - `[x]` Invalid basic input returns `400`.
-- `[~]` Clinic existence check is written; its Postman `404` test is pending.
+- `[x]` Resource creation checks that the Clinic exists and returns `404` when it does not.
 - `[ ]` Add the agreed missing Resource fields to Prisma and DTOs.
-- `[ ]` Update an existing Resource.
-- `[ ]` Keep Resource IDs as strings; remove the incorrect unary `+` conversion.
-- `[ ]` Return `404` when a Resource does not exist.
-- `[ ]` Retire by setting `status = RETIRED`.
-- `[ ]` Never physically delete its slots or history.
-- `[ ]` Add automated CRUD tests.
+- `[x]` Update an existing Resource.
+- `[x]` Keep Resource IDs as strings; remove the incorrect unary `+` conversion.
+- `[x]` Return `404` when a Resource does not exist.
+- `[x]` Retire by setting `status = RETIRED`.
+- `[x]` Never physically delete its slots or history.
+- `[x]` Add automated CRUD tests.
+- `[x]` Require JWT authentication and the global `admin` role for writes.
+- `[x]` Keep Resource reads public.
+- `[x]` Add automated `401`, `403`, admin-success, and public-read tests.
+- `[ ]` Add Clinic-scoped authorization after the team freezes its membership rules.
 
 ## Values that should be derived instead of stored
 
@@ -602,36 +622,32 @@ reason
 This order minimizes rewriting and respects dependencies. We will still take one
 small, explained task at a time.
 
-1. Finish and test the current Clinic-existence check.
+1. Stabilize the Resource search/detail contract and query validation.
 2. Freeze the missing Clinic and Resource field contract.
-3. Create the Prisma migration for agreed fields.
-4. Finish Resource update, not-found and retirement logic.
-5. Add Resource CRUD tests.
-6. Apply Dev 1 admin and Clinic-scoping authorization.
-7. Complete the Resource search and detail backend responses.
-8. Build Schedule CRUD.
-9. Build schedule exception storage and safe rules.
-10. Generate slots from schedules.
-11. Build Clinic/Organization CRUD.
-12. Build ClinicMember management.
-13. Build period-capacity calculation.
-14. Freeze contracts with Dev 1, Dev 3, Dev 4 and Dev 5.
-15. Build the real Dev 2 frontend pages/components.
+3. Create only the approved Prisma migration for agreed fields.
+4. Build Schedule CRUD.
+5. Generate and safely regenerate Slots from Schedules.
+6. Build Clinic/Organization CRUD.
+7. Build ClinicMember management and Clinic scoping.
+8. Build period-capacity calculation.
+9. Freeze contracts with Dev 1, Dev 3, Dev 4 and Dev 5.
+10. Build the real Dev 2 frontend pages/components.
 
 ---
 
 # Current immediate task
 
-`Check clinic exists` is in progress.
-
-The service code is written and the backend build passes. The next verification
-is:
+B2 Resource search/detail validation and the single-Clinic PATCH restriction
+are verified. The next backend task is B3 Schedule CRUD:
 
 ```text
-POST /resources with a nonexistent non-empty clinicId
-→ 404 Clinic not found
-→ no Resource row created
+Agree on Schedule list/create contracts
+→ create Schedule DTO, module, controller, and service
+→ validate weekday and strict times
+→ reject overlaps for a Resource/day
+→ protect mutations with admin authorization
+→ add focused tests and pass the backend build
 ```
 
-After this audit document is accepted, we can turn its items into backlog tasks
-and then agree on a realistic deadline.
+Active-Clinic binding remains a later Clinic-workflow task; do not expose a
+public `clinicId` filter in this single-Clinic MVP.

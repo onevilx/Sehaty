@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateResourceDto } from './dto/create-resource.dto';
 import { UpdateResourceDto } from './dto/update-resource.dto';
@@ -39,6 +43,7 @@ export class ResourcesService {
   }
 
   async getSlots(resourceId: string, date: string) {
+    await this.findOne(resourceId);
     const [y, m, d] = date.split('-').map(Number);
     const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
     const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
@@ -100,6 +105,10 @@ export class ResourcesService {
 
   async update(id: string, updateResourceDto: UpdateResourceDto) {
     await this.findOne(id);
+
+    if (updateResourceDto.clinicId !== undefined) {
+      throw new BadRequestException('Resource clinic cannot be changed');
+    }
     return this.prisma.resource.update({
       where: {
         id,
