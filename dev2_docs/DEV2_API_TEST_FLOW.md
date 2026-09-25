@@ -43,21 +43,24 @@ Content-Type: application/json
 | Login helper | `POST /auth/login` | No | Returns a JWT |
 | List/search Resources | `GET /resources` | No | Paginated Resource list |
 | Get one Resource | `GET /resources/:id` | No | One Resource |
-| Create Resource | `POST /resources` | Not protected yet | New Resource |
-| Update Resource | `PATCH /resources/:id` | Not protected yet | Updated Resource |
-| Retire Resource | `DELETE /resources/:id` | Not protected yet | Same Resource with `RETIRED` status |
+| Create Resource | `POST /resources` | Admin JWT required | New Resource |
+| Update Resource | `PATCH /resources/:id` | Admin JWT required | Updated Resource |
+| Retire Resource | `DELETE /resources/:id` | Admin JWT required | Same Resource with `RETIRED` status |
 | List a Resource's Slots | `GET /resources/:id/slots?date=YYYY-MM-DD` | No | Slots for one UTC date |
 | Hold Slot | `POST /slots/:id/hold` | JWT required | Five-minute hold and secret token |
 | Release Slot | `POST /slots/:id/release` | JWT required | Slot becomes `AVAILABLE` |
 | Book Slot | `POST /slots/:id/book` | JWT required | Slot becomes `BOOKED` |
 
-Important current security gap:
+Resource write authorization:
 
 ```text
-POST, PATCH, and DELETE /resources are not admin-protected yet.
+POST, PATCH, and DELETE /resources require a valid admin JWT.
+Missing or invalid JWT -> 401 Unauthorized
+Authenticated non-admin -> 403 Forbidden
 ```
 
-Adding `JwtAuthGuard`, `RolesGuard`, and `@Roles('admin')` is Phase 3.
+Resource GET routes remain public. The write routes use `JwtAuthGuard`,
+`RolesGuard`, and `@Roles('admin')`.
 
 ## 3. Obtain a JWT for Slot requests
 
@@ -175,13 +178,14 @@ Combined example:
 GET {{baseUrl}}/resources?type=MACHINE&status=ONLINE&q=ecg&sort=name&page=1&pageSize=5
 ```
 
-Current limitations:
+Current B2 behavior:
 
-- There is no `clinicId` filter yet.
-- Query values and allowed sort fields do not have a dedicated validation DTO
-  yet.
-- Invalid `page`, `pageSize`, or `sort` values do not currently produce a
-  clean custom `400` response.
+- The single-Clinic MVP does not accept public `clinicId` filtering; sending
+  `clinicId` returns `400 Bad Request`.
+- `type` and `status` use uppercase Prisma enum values. `sort` accepts only
+  `name` or `avgServiceMin` (ascending).
+- `page` defaults to 1; `pageSize` defaults to 10 and is limited to 1–100.
+  Invalid enum, sort, or pagination values return `400 Bad Request`.
 
 ### 4.3 Get one Resource by ID
 
@@ -210,6 +214,7 @@ GET {{baseUrl}}/resources/machine-ecg
 
 ```http
 POST {{baseUrl}}/resources
+Authorization: Bearer {{token}}
 Content-Type: application/json
 ```
 
@@ -241,6 +246,8 @@ Optional status example:
 
 | Case | Expected result |
 | --- | --- |
+| No JWT or invalid JWT | `401 Unauthorized` |
+| Valid non-admin JWT | `403 Forbidden` |
 | Valid body and existing clinic | `201 Created` and the new Resource |
 | Clinic does not exist | `404 Not Found` with `Clinic not found` |
 | Empty `clinicId` | `400 Bad Request` |
@@ -257,6 +264,7 @@ the create DTO.
 
 ```http
 PATCH {{baseUrl}}/resources/{{resourceId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 ```
 
@@ -281,6 +289,8 @@ You can also change status:
 
 | Case | Expected result |
 | --- | --- |
+| No JWT or invalid JWT | `401 Unauthorized` |
+| Valid non-admin JWT | `403 Forbidden` |
 | Existing Resource and valid body | `200 OK` and the updated Resource |
 | Unknown Resource ID | `404 Not Found` with `Resource not found` |
 | Invalid field value | `400 Bad Request` |
@@ -289,8 +299,10 @@ You can also change status:
 `UpdateResourceDto` uses `PartialType`, so every create field is optional for a
 PATCH request. Fields not sent are not overwritten.
 
-Current limitation: `clinicId` is allowed in PATCH, but the service does not
-perform the same clean clinic-existence check used during creation.
+In the single-Clinic MVP, `clinicId` cannot be changed through PATCH. An admin
+PATCH body such as `{ "clinicId": "another-clinic" }` returns `400 Bad Request`
+with `Resource clinic cannot be changed`; a follow-up GET must show the original
+`clinicId`. The user manually confirmed this behavior for `clinic-main`.
 
 ### 4.6 Retire a Resource
 
@@ -298,6 +310,7 @@ perform the same clean clinic-existence check used during creation.
 
 ```http
 DELETE {{baseUrl}}/resources/{{resourceId}}
+Authorization: Bearer {{token}}
 ```
 
 #### Successful result: `200 OK`
@@ -319,6 +332,8 @@ The Resource still exists, but its status becomes `RETIRED`:
 
 Behavior:
 
+- A missing or invalid JWT returns `401 Unauthorized`.
+- A valid non-admin JWT returns `403 Forbidden`.
 - This is soft deletion, not physical deletion.
 - Existing Slots and history remain in the database.
 - New holds are rejected while the Resource is `RETIRED`.
@@ -373,8 +388,9 @@ Important behavior:
   cleanup job has not updated the row yet.
 - Past Slots can still appear in this historical list, but the hold endpoint
   refuses to hold them.
-- An unknown Resource ID currently returns an empty array rather than `404`.
-- The `date` query does not yet have a validation DTO.
+- An unknown Resource ID returns `404 Not Found`.
+- `date` is required and must be a real calendar date in strict `YYYY-MM-DD`
+  form; invalid or missing dates return `400 Bad Request`.
 
 ### 5.2 Hold an available future Slot
 
@@ -585,8 +601,8 @@ hold() recovers the requested expired Slot before trying a new hold
 9. Try to hold one of its AVAILABLE Slots and expect 409
 ```
 
-Warning: until Phase 3 is finished, Resource write requests are not restricted
-to admins.
+Use an admin JWT for steps 1, 4, 6, and 8. A patient JWT must return `403`, and
+a request without a JWT must return `401` without changing the Resource.
 
 ### Flow C: hold and release
 
@@ -644,7 +660,7 @@ Run focused Resource tests:
 
 ```bash
 cd backend
-npm test -- --runInBand src/resources/resources.service.spec.ts
+npm test -- --runInBand resources.controller.spec.ts resources.authorization.spec.ts
 ```
 
 Run focused Slot tests:
@@ -678,8 +694,8 @@ npm run build
 Latest verified state when this guide was created:
 
 ```text
-Resource service tests: 8 passed
-All backend unit tests:  26 passed across 6 suites
+Resource controller and authorization tests: 13 passed across 2 suites
+All backend unit tests:                    38 passed across 7 suites
 Backend build:           passed
 ```
 
@@ -688,7 +704,6 @@ Backend build:           passed
 This section prevents us from confusing the design mock with completed backend
 features.
 
-- Admin authorization on Resource write routes — Phase 3, next task.
 - Schedule CRUD and schedule-rule management.
 - Automatic Slot generation from schedules.
 - Capacity endpoint.

@@ -61,6 +61,14 @@ Slot requests documented in `DEV2_API_TEST_FLOW.md`.
 requesting user. Dev 1's authentication code validates it. Appears in
 `backend/src/auth/` and protected controllers.
 
+**Authentication** — Proving who the requester is, such as validating a JWT
+and loading its user identity. A missing or invalid JWT produces `401
+Unauthorized` on protected Resource routes.
+
+**Authorization** — Deciding what an authenticated user may do. A patient is
+authenticated but receives `403 Forbidden` when attempting an admin-only
+Resource mutation.
+
 **HTTP status code** — A numeric result describing an HTTP outcome, such as
 `201`, `400`, `401`, `403`, or `409`. It is similar to a structured result or
 error code in C. Appears in API responses and NestJS exceptions.
@@ -294,6 +302,11 @@ similar to a timer-triggered background function. Appears in
 external dependencies with mocks. It is similar to testing one C++ class with
 fake collaborators. Appears in `*.spec.ts`.
 
+**Focused HTTP integration test** — A test that sends an HTTP request through
+real NestJS routing, guards, and a controller while replacing the service with
+a mock. `resources.authorization.spec.ts` uses this level to verify `401`,
+`403`, admin success, and public Resource reads without using PostgreSQL.
+
 **End-to-end test** — A test of the complete path through HTTP, guards,
 controllers, services, Prisma, and a database. It is similar to running the
 assembled C++ program with real input and checking its output. The planned
@@ -305,6 +318,10 @@ production code is expected to behave.
 **Mock** — A controlled fake dependency used instead of a real service or
 database. It is similar to a fake C++ implementation of an interface. Appears
 in Jest test files.
+
+**Supertest** — A testing library that sends HTTP-style requests to the NestJS
+test application and checks status codes and response bodies. Appears in
+`resources.authorization.spec.ts`.
 
 **jest.fn()** — Creates a fake function that can return controlled values and
 record how it was called. Appears in Jest mocks.
