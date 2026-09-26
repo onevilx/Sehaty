@@ -1,5 +1,5 @@
 import { Injectable, ConflictException, NotFoundException, } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { BookingFsmService, BookingEvent, BookingStatus, InvalidTransitionError, } from './booking-fsm.service';
 import {ReviewActionDto} from './dto/review-action.dto';
 
