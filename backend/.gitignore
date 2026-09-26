@@ -3,5 +3,5 @@ node_modules
 .env
 
 /generated/prisma
-prisma/chat-test-data.sql
 socket-chat-test.js
+prisma/chat-test-data.sql
