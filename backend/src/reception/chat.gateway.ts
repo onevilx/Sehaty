@@ -7,7 +7,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { JwtService } from '@nestjs/jwt';
-import { JwtPayload } from '../../auth/interfaces/jwt-payload.interface';
+import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
