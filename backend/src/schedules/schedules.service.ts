@@ -13,6 +13,32 @@ import { Prisma } from '@prisma/client';
 export class SchedulesService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async runSerializableTransaction<T>(
+    operation: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        return await this.prisma.$transaction(operation, {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        });
+      } catch (error) {
+        const isTransactionConflict =
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2034';
+
+        if (!isTransactionConflict) {
+          throw error;
+        }
+        if (attempt === 3) {
+          throw new ConflictException(
+            'Schedule could not be saved because of a concurrent change',
+          );
+        }
+      }
+    }
+    throw new ConflictException('Schedule transaction failed');
+  }
+
   private ensureValidTimeRange(startTime: string, endTime: string) {
     if (startTime >= endTime) {
       throw new BadRequestException('startTime must be earlier than endTime');
@@ -25,6 +51,7 @@ export class SchedulesService {
     startTime: string,
     endTime: string,
     excludeScheduleId?: string,
+    database: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
     const where: Prisma.ScheduleWhereInput = {
       resourceId,
@@ -41,36 +68,41 @@ export class SchedulesService {
         not: excludeScheduleId,
       };
     }
-    return this.prisma.schedule.findFirst({
+    return database.schedule.findFirst({
       where,
     });
   }
 
   async create(createScheduleDto: CreateScheduleDto) {
-    await this.ensureResourceExists(createScheduleDto.resourceId);
-
     this.ensureValidTimeRange(
       createScheduleDto.startTime,
       createScheduleDto.endTime,
     );
 
-    const overlappingSchedule = await this.findOverlappingSchedule(
-      createScheduleDto.resourceId,
-      createScheduleDto.dayOfWeek,
-      createScheduleDto.startTime,
-      createScheduleDto.endTime,
-    );
-
-    if (overlappingSchedule) {
-      throw new ConflictException('Schedule overlaps an existing schedule');
-    }
-    return this.prisma.schedule.create({
-      data: createScheduleDto,
+    return this.runSerializableTransaction(async (tx) => {
+      await this.ensureResourceExists(createScheduleDto.resourceId, tx);
+      const overlappingSchedule = await this.findOverlappingSchedule(
+        createScheduleDto.resourceId,
+        createScheduleDto.dayOfWeek,
+        createScheduleDto.startTime,
+        createScheduleDto.endTime,
+        undefined,
+        tx,
+      );
+      if (overlappingSchedule) {
+        throw new ConflictException('Schedule overlaps an existing schedule');
+      }
+      return tx.schedule.create({
+        data: createScheduleDto,
+      });
     });
   }
 
-  private async ensureResourceExists(resourceId: string) {
-    const resource = await this.prisma.resource.findUnique({
+  private async ensureResourceExists(
+    resourceId: string,
+    database: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
+    const resource = await database.resource.findUnique({
       where: { id: resourceId },
       select: { id: true },
     });
@@ -97,8 +129,11 @@ export class SchedulesService {
     });
   }
 
-  async findOne(id: string) {
-    const schedule = await this.prisma.schedule.findUnique({
+  async findOne(
+    id: string,
+    database: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
+    const schedule = await database.schedule.findUnique({
       where: { id },
     });
     if (!schedule) {
@@ -111,28 +146,34 @@ export class SchedulesService {
     if (Object.keys(updateScheduleDto).length === 0) {
       throw new BadRequestException('At least one field must be provided');
     }
-    const existingSchedule = await this.findOne(id);
 
-    const dayOfWeek = updateScheduleDto.dayOfWeek ?? existingSchedule.dayOfWeek;
-    const startTime = updateScheduleDto.startTime ?? existingSchedule.startTime;
-    const endTime = updateScheduleDto.endTime ?? existingSchedule.endTime;
+    return this.runSerializableTransaction(async (tx) => {
+      const existingSchedule = await this.findOne(id, tx);
 
-    this.ensureValidTimeRange(startTime, endTime);
+      const dayOfWeek =
+        updateScheduleDto.dayOfWeek ?? existingSchedule.dayOfWeek;
+      const startTime =
+        updateScheduleDto.startTime ?? existingSchedule.startTime;
+      const endTime = updateScheduleDto.endTime ?? existingSchedule.endTime;
 
-    const overlappingSchedule = await this.findOverlappingSchedule(
-      existingSchedule.resourceId,
-      dayOfWeek,
-      startTime,
-      endTime,
-      id,
-    );
+      this.ensureValidTimeRange(startTime, endTime);
 
-    if (overlappingSchedule) {
-      throw new ConflictException('Schedule overlaps an existing schedule');
-    }
-    return this.prisma.schedule.update({
-      where: { id },
-      data: updateScheduleDto,
+      const overlappingSchedule = await this.findOverlappingSchedule(
+        existingSchedule.resourceId,
+        dayOfWeek,
+        startTime,
+        endTime,
+        id,
+        tx,
+      );
+
+      if (overlappingSchedule) {
+        throw new ConflictException('Schedule overlaps an existing schedule');
+      }
+      return tx.schedule.update({
+        where: { id },
+        data: updateScheduleDto,
+      });
     });
   }
 
