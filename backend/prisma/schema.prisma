@@ -123,6 +123,11 @@ enum StaffRole {
 model Clinic {
   id   String @id @default(uuid())
   name String
+  address String?
+  contactEmail  String? @map("contact_email")
+  phone String?
+  defaultLanguage String @default("en") @map("default_language")
+  timezone  String @default("Africa/Casablanca")
 
   members   ClinicMember[]
   resources Resource[]

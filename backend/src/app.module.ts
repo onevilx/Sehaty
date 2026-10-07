@@ -13,6 +13,7 @@ import { ResourcesModule } from './resources/resources.module';
 import { SlotsModule } from './slots/slots.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulesModule } from './schedules/schedules.module';
+import { SlotGenerationModule } from './slot-generation/slot-generation.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { SchedulesModule } from './schedules/schedules.module';
     ResourcesModule,
     SlotsModule,
     SchedulesModule,
+    SlotGenerationModule,
   ],
   controllers: [AppController],
   providers: [AppService],
