@@ -5,12 +5,15 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsException,
 } from '@nestjs/websockets';
 import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
+import { HttpException } from '@nestjs/common';
+
 
 type AuthenticatedSocket = Socket & {
   data: {
@@ -39,6 +42,13 @@ export class ChatGateway implements OnGatewayConnection {
   private readonly jwtService: JwtService,
 ) {}
 
+  private throwSocketError(error: unknown): never {
+  if (error instanceof HttpException) {
+    throw new WsException(error.message);
+  }
+
+  throw error;
+  }
   async handleConnection(client: AuthenticatedSocket) {
   const token = client.handshake.auth?.token;
 
@@ -67,6 +77,7 @@ export class ChatGateway implements OnGatewayConnection {
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: JoinChatPayload,
   ) {
+    try{
     const user = client.data.user;
 
     if (!user) {
@@ -85,8 +96,11 @@ export class ChatGateway implements OnGatewayConnection {
     client.emit('chat-history', {
       bookingId: payload.bookingId,
       messages,
-    });
-  } 
+    });} catch (error) {
+      console.error('join-chat:', error);
+      this.throwSocketError(error);
+    }
+  }
 
   @SubscribeMessage('send-chat-message')
   async handleSendChatMessage(
@@ -116,7 +130,7 @@ export class ChatGateway implements OnGatewayConnection {
     return message;
   } catch (error) {
     console.error('send-chat-message:', error);
-    throw error;
+    this.throwSocketError(error);
   }
 }
 
