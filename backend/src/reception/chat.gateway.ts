@@ -12,10 +12,10 @@ import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
 
-type AuthenticatedSocket = Socket & { 
+type AuthenticatedSocket = Socket & {
   data: {
-    user: JwtPayload; 
-  }; 
+    user?: JwtPayload;
+  };
 };
 
 interface JoinChatPayload {
@@ -64,22 +64,29 @@ export class ChatGateway implements OnGatewayConnection {
 
   @SubscribeMessage('join-chat')
   async handleJoinChat(
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: JoinChatPayload,
   ) {
-    const room = `booking:${payload.bookingId}`;
-    await client.join(room);
+    const user = client.data.user;
+
+    if (!user) {
+      client.disconnect();
+      return;
+    }
 
     const messages = await this.chatService.getHistory(
+      { userId: user.sub, roles: user.roles },
       payload.bookingId,
       payload.lastSeenMessageId,
     );
+
+    await client.join(`booking:${payload.bookingId}`);
 
     client.emit('chat-history', {
       bookingId: payload.bookingId,
       messages,
     });
-  }
+  } 
 
   @SubscribeMessage('send-chat-message')
   async handleSendChatMessage(
@@ -93,12 +100,15 @@ export class ChatGateway implements OnGatewayConnection {
   }
     try {
     const message = await this.chatService.sendMessage(
-      { userId: client.data.user.sub },
-      {
-        bookingId: payload.bookingId,
-        text: payload.text,
-        kind: payload.kind,
-      },
+    {
+      userId: client.data.user.sub,
+      roles: client.data.user.roles,
+    },
+    {
+      bookingId: payload.bookingId,
+      text: payload.text,
+      kind: payload.kind,
+    },
     );
 
     this.server.to(`booking:${message.bookingId}`).emit('chat-message', message);
