@@ -5,3 +5,4 @@ node_modules
 /generated/prisma
 socket-chat-test.js
 prisma/chat-test-data.sql
+socket-chat-authorization-test.js
