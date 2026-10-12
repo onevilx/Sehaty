@@ -3,6 +3,12 @@ import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { DevStub } from "./stubs/DevStub";
 
+import { LoginPage, RegisterPage, } from "./auth/AuthPage";
+import {
+  RequireAuth,
+  RequireRole,
+} from "../auth/AuthGuards";
+
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
@@ -31,20 +37,14 @@ export const router = createBrowserRouter([
       { path: "/", Component: LandingPage },
       { path: "/privacy", Component: PrivacyPolicy },
       { path: "/terms", Component: TermsOfService },
-      // Dev 1 — Auth (stubs)
+      // Dev 1 — Authentication
       {
         path: "/login",
-        element: (
-          <DevStub dev={1} page="Log in" specId="pb2"
-            description="Sign in form with email/password, Google OAuth, 42 Intra, rate limiting, and 2FA challenge." />
-        ),
+        Component: LoginPage,
       },
       {
         path: "/register",
-        element: (
-          <DevStub dev={1} page="Register" specId="pb3"
-            description="Patient registration form with password strength meter, language preference, and consent checkbox." />
-        ),
+        Component: RegisterPage,
       },
       {
         path: "/forgot-password",
@@ -57,7 +57,16 @@ export const router = createBrowserRouter([
   },
   // ── Authenticated routes ──
   {
-    Component: AppLayout,
+    /*every route in this group now require a valid authentication 
+    if ure in devolopment and u wanna skip that replace the "element" with a component:*/
+    
+    //Component: AppLayout,
+    element: (
+    <RequireAuth>
+      <AppLayout />
+    </RequireAuth>
+    ),
+    
     children: [
       // Dev 3 — Patient
       {
@@ -129,45 +138,87 @@ export const router = createBrowserRouter([
         ),
       },
       // ── Admin routes ──
-      { path: "/admin", Component: AdminDashboard },
       {
-        path: "/admin/users",
         element: (
-          <DevStub dev={1} page="User Management" specId="ad2"
-            description="User table with search, role badges, status, and create/edit/suspend actions." />
+          <RequireRole
+            role="admin"
+            redirectTo="/dashboard"
+          />
         ),
+        children: [
+          {
+            path: "/admin",
+            Component: AdminDashboard,
+          },
+          {
+            path: "/admin/users",
+            element: (
+              <DevStub
+                dev={1}
+                page="User Management"
+                specId="ad2"
+                description="User table with search, role badges, status, and create/edit/suspend actions."
+              />
+            ),
+          },
+          {
+            path: "/admin/roles",
+            element: (
+              <DevStub
+                dev={1}
+                page="Roles & Permissions"
+                specId="ad3"
+                description="RBAC matrix: roles × permissions grid with toggle switches."
+              />
+            ),
+          },
+          {
+            path: "/admin/organizations",
+            element: (
+              <DevStub
+                dev={2}
+                page="Organizations"
+                specId="ad4"
+                description="Clinic and organization management — members, contact info, operating hours."
+              />
+            ),
+          },
+          {
+            path: "/admin/resources",
+            element: (
+              <DevStub
+                dev={2}
+                page="Doctors & Machines"
+                specId="ad5"
+                description="Resource CRUD — add/edit doctors and machines, set average service time, and status."
+              />
+            ),
+          },
+          {
+            path: "/admin/schedules",
+            element: (
+              <DevStub
+                dev={2}
+                page="Schedule Management"
+                specId="adx6"
+                description="Weekly schedule grid per resource, exception management, and collision resolution."
+              />
+            ),
+          },
+          {
+            path: "/admin/analytics",
+            Component: AnalyticsPage,
+          },
+          {
+            path: "/admin/audit",
+            Component: AuditLogPage,
+          },
+          {
+            path: "/admin/settings",
+            Component: ClinicSettingsPage,
+          },
+        ],
       },
-      {
-        path: "/admin/roles",
-        element: (
-          <DevStub dev={1} page="Roles & Permissions" specId="ad3"
-            description="RBAC matrix: roles × permissions grid with toggle switches." />
-        ),
-      },
-      {
-        path: "/admin/organizations",
-        element: (
-          <DevStub dev={2} page="Organizations" specId="ad4"
-            description="Clinic and organization management — members, contact info, operating hours." />
-        ),
-      },
-      {
-        path: "/admin/resources",
-        element: (
-          <DevStub dev={2} page="Doctors & Machines" specId="ad5"
-            description="Resource CRUD — add/edit doctors and machines, set average service time, and status." />
-        ),
-      },
-      {
-        path: "/admin/schedules",
-        element: (
-          <DevStub dev={2} page="Schedule Management" specId="adx6"
-            description="Weekly schedule grid per resource, exception management, and collision resolution." />
-        ),
-      },
-      { path: "/admin/analytics", Component: AnalyticsPage },
-      { path: "/admin/audit", Component: AuditLogPage },
-      { path: "/admin/settings", Component: ClinicSettingsPage },
     ],
   },
   { path: "*", element: <NotFound /> },
