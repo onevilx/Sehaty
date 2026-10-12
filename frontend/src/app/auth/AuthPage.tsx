@@ -1,17 +1,33 @@
 import React, {
-  useState, useRef, useEffect, useLayoutEffect, useCallback, useId,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useId,
 } from "react";
+import {
+  useLocation,
+  useNavigate,
+} from "react-router";
+import { ApiError } from "../../auth/auth-api";
+import { useAuth } from "../../auth/AuthContext";
 import { Sun, Moon, ChevronDown, Check } from "lucide-react";
 import { Button } from "../components/ui/Button";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
 type Lang = "en" | "fr" | "ar";
-type LoginStep  = "credentials" | "twoFactor";
-type CredState  = "idle" | "loading" | "credentialError" | "rateLimited";
 type TwoFAState = "idle" | "loading" | "error";
-type RegState   = "idle" | "loading" | "success";
 
+interface RequestedLocation {
+  pathname?: string;
+  search?: string;
+  hash?: string;
+}
+
+interface LoginRouteState {
+  from?: RequestedLocation;
+}
 // ── Strings ────────────────────────────────────────────────────────────────────
 
 const STRINGS = {
@@ -211,10 +227,6 @@ function passwordStrength(pw: string): "weak" | "fair" | "strong" {
   if (pw.length < 6) return "weak";
   if (pw.length >= 10 && /[0-9!@#$%^&*_\-+=]/.test(pw)) return "strong";
   return "fair";
-}
-
-function fmtCountdown(s: number) {
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
 // ── Theme hook ─────────────────────────────────────────────────────────────────
@@ -686,7 +698,6 @@ function AuthCheckbox({ checked, onChange, disabled, children }: AuthCheckboxPro
       />
       {/* Visual checkbox — 24×24, radius 6 */}
       <span
-        onClick={() => !disabled && onChange(!checked)}
         style={{
           width: "24px",
           height: "24px",
@@ -874,65 +885,156 @@ function QueuePanelBg() {
 
 // ── Credentials form ──────────────────────────────────────────────────────────
 
-interface CredFormProps { s: typeof STRINGS["en"]; onSuccess: () => void; }
+interface CredFormProps {
+  s: typeof STRINGS["en"];
+}
 
-function CredentialsForm({ s, onSuccess }: CredFormProps) {
-  const [email, setEmail]         = useState("");
-  const [password, setPassword]   = useState("");
-  const [cred, setCred]           = useState<CredState>("idle");
-  const [attempts, setAttempts]   = useState(0);
-  const [countdown, setCountdown] = useState(120);
+function CredentialsForm({
+  s,
+}: CredFormProps) {
+  const [email, setEmail] =
+    useState("");
 
-  const isLoading = cred === "loading";
-  const isError   = cred === "credentialError";
-  const isLimited = cred === "rateLimited";
+  const [password, setPassword] =
+    useState("");
 
-  useEffect(() => {
-    if (!isLimited) return;
-    setCountdown(120);
-    const id = setInterval(() => setCountdown(c => {
-      if (c <= 1) { setCred("idle"); setAttempts(0); return 120; }
-      return c - 1;
-    }), 1000);
-    return () => clearInterval(id);
-  }, [isLimited]);
+  const [isLoading, setIsLoading] =
+    useState(false);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (isLoading || isLimited) return;
-    setCred("loading");
-    await sleep(1000);
-    if (email.trim().toLowerCase() === "demo@sehaty.ma") { onSuccess(); return; }
-    if (attempts >= 2) { setCred("rateLimited"); return; }
-    setAttempts(a => a + 1);
-    setCred("credentialError");
+  const [errorMessage, setErrorMessage] =
+    useState<string | null>(null);
+
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  function clearError() {
+    if (errorMessage) {
+      setErrorMessage(null);
+    }
+  }
+
+  async function submit(
+    event: React.FormEvent,
+  ) {
+    event.preventDefault();
+
+    if (isLoading) {
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const user = await login({
+        email,
+        password,
+      });
+
+      const routeState =
+        location.state as LoginRouteState | null;
+
+      const requestedLocation =
+        routeState?.from;
+
+      const requestedPath =
+        requestedLocation?.pathname
+          ? `${requestedLocation.pathname}${
+              requestedLocation.search ?? ""
+            }${
+              requestedLocation.hash ?? ""
+            }`
+          : null;
+
+      const defaultPath =
+        user.roles.includes("admin")
+          ? "/admin"
+          : "/dashboard";
+
+      navigate(
+        requestedPath ?? defaultPath,
+        { replace: true },
+      );
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        error.status === 401
+      ) {
+        setErrorMessage(
+          s.errors.credentials,
+        );
+      } else if (error instanceof Error) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage(
+          "Unable to sign in. Please try again.",
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
-    <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+    <form
+      onSubmit={submit}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "24px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "24px",
+        }}
+      >
         <AuthField
-          label={s.login.email} type="email" autoComplete="email"
+          label={s.login.email}
+          type="email"
+          autoComplete="email"
           placeholder={s.login.emailPlaceholder}
           value={email}
-          onChange={v => { setEmail(v); if (isError) setCred("idle"); }}
-          disabled={isLoading || isLimited}
-          error={isError ? s.errors.credentials : undefined}
+          onChange={(value) => {
+            setEmail(value);
+            clearError();
+          }}
+          disabled={isLoading}
+          error={errorMessage ?? undefined}
         />
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+          }}
+        >
           <PasswordField
             label={s.login.password}
             value={password}
-            onChange={v => { setPassword(v); if (isError) setCred("idle"); }}
-            disabled={isLoading || isLimited}
-            showLabel={s.login.show} hideLabel={s.login.hide}
+            onChange={(value) => {
+              setPassword(value);
+              clearError();
+            }}
+            disabled={isLoading}
+            showLabel={s.login.show}
+            hideLabel={s.login.hide}
           />
-          {/* Forgot link — textAlign: "end" respects logical direction */}
+
           <div style={{ textAlign: "end" }}>
             <a
               href="/forgot-password"
-              style={{ fontFamily: F.plex, fontSize: "15px", color: "var(--forest)", textDecoration: "underline", textUnderlineOffset: "3px" }}
+              style={{
+                fontFamily: F.plex,
+                fontSize: "15px",
+                color: "var(--forest)",
+                textDecoration: "underline",
+                textUnderlineOffset: "3px",
+              }}
             >
               {s.login.forgotPassword}
             </a>
@@ -940,17 +1042,23 @@ function CredentialsForm({ s, onSuccess }: CredFormProps) {
         </div>
       </div>
 
-      {isLimited && (
-        <p role="alert" style={{ fontFamily: F.plex, fontSize: "15px", color: "var(--status-hold)", margin: 0 }}>
-          {s.errors.rateLimited}{" "}
-          <span style={{ fontFamily: F.mono, fontVariantNumeric: "tabular-nums" }}>{fmtCountdown(countdown)}</span>
-        </p>
-      )}
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-        <Button type="submit" variant="primary" size="lg"
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px",
+        }}
+      >
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
           loading={isLoading}
-          disabled={isLoading || isLimited || !email || !password}
+          disabled={
+            isLoading ||
+            !email ||
+            !password
+          }
           className="w-full"
         >
           {s.login.signIn}
@@ -958,9 +1066,24 @@ function CredentialsForm({ s, onSuccess }: CredFormProps) {
 
         <OrDivider label={s.login.or} />
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-          <ProviderButton label={s.login.google}   mark={<GoogleMark />}   disabled={isLoading || isLimited} />
-          <ProviderButton label={s.login.fortytwo} mark={<FortytwoMark />} disabled={isLoading || isLimited} />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+          }}
+        >
+          <ProviderButton
+            label={s.login.google}
+            mark={<GoogleMark />}
+            disabled={isLoading}
+          />
+
+          <ProviderButton
+            label={s.login.fortytwo}
+            mark={<FortytwoMark />}
+            disabled={isLoading}
+          />
         </div>
       </div>
     </form>
@@ -1033,61 +1156,124 @@ interface RegisterFormProps {
 }
 
 function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail]       = useState("");
-  const [password, setPassword] = useState("");
-  const [agreed, setAgreed]     = useState(false);
-  const [state, setState]       = useState<RegState>("idle");
-  const selId = useId();
-  const isLoading = state === "loading";
-  const strength  = password.length > 0 ? passwordStrength(password) : null;
+  const [fullName, setFullName] =
+    useState("");
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (isLoading || !agreed || !fullName || !email || !password) return;
-    setState("loading");
-    await sleep(1200);
-    setState("success");
+  const [email, setEmail] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [agreed, setAgreed] =
+    useState(false);
+
+  const [isLoading, setIsLoading] =
+    useState(false);
+
+  const [errorMessage, setErrorMessage] =
+    useState<string | null>(null);
+
+  const selId = useId();
+
+  const strength =
+    password.length > 0
+      ? passwordStrength(password)
+      : null;
+
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  function clearRegistrationError() {
+    if (errorMessage) {
+      setErrorMessage(null);
+    }
   }
 
-  if (state === "success") {
-    return (
-      <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", padding: "16px 0" }}>
-        <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "var(--mint-pale)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 12l5 5L19 7" stroke="var(--on-brand)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </div>
-        <div>
-          <p style={{ fontFamily: F.readex, fontSize: "22px", fontWeight: 700, color: "var(--forest)", margin: "0 0 8px" }}>{s.register.successHeading}</p>
-          <p style={{ fontFamily: F.plex, fontSize: "16px", color: "var(--slate)", margin: 0 }}>{s.register.successBody}</p>
-        </div>
-        <a href="/login" style={{ fontFamily: F.plex, fontSize: "15px", color: "var(--forest)", textDecoration: "underline", textUnderlineOffset: "3px" }}>
-          {s.register.signIn}
-        </a>
-      </div>
-    );
+  async function submit(
+    event: React.FormEvent,
+  ) {
+    event.preventDefault();
+
+    if (
+      isLoading ||
+      !agreed ||
+      !fullName ||
+      !email ||
+      !password
+    ) {
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      await register({
+        email,
+        password,
+        full_name: fullName,
+      });
+
+      navigate(
+        "/dashboard",
+        { replace: true },
+      );
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrorMessage(error.message);
+      } else if (error instanceof Error) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage(
+          "Unable to create your account. Please try again.",
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
     <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
         <AuthField
-          label={s.register.fullName} type="text" autoComplete="name"
+          label={s.register.fullName}
+          type="text"
+          autoComplete="name"
           placeholder={s.register.namePlaceholder}
-          value={fullName} onChange={setFullName} disabled={isLoading}
+          value={fullName}
+          onChange={(value) => {
+            setFullName(value);
+            clearRegistrationError();
+          }}
+          disabled={isLoading}
         />
         <AuthField
-          label={s.register.email} type="email" autoComplete="email"
+          label={s.register.email}
+          type="email"
+          autoComplete="email"
           placeholder={s.register.emailPlaceholder}
-          value={email} onChange={setEmail} disabled={isLoading}
+          value={email}
+          onChange={(value) => {
+            setEmail(value);
+            clearRegistrationError();
+          }}
+          disabled={isLoading}
         />
 
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <PasswordField
-            label={s.register.password} value={password} onChange={setPassword}
-            disabled={isLoading} autoComplete="new-password"
-            showLabel={s.register.show} hideLabel={s.register.hide}
+            label={s.register.password}
+            value={password}
+            onChange={(value) => {
+              setPassword(value);
+              clearRegistrationError();
+            }}
+            disabled={isLoading}
+            autoComplete="new-password"
+            showLabel={s.register.show}
+            hideLabel={s.register.hide}
           />
           {strength && (
             <p style={{ fontFamily: F.plex, fontSize: "15px", lineHeight: "24px",
@@ -1138,6 +1324,22 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
         </span>
       </AuthCheckbox>
 
+      {errorMessage && (
+        <p
+          role="alert"
+          style={{
+            fontFamily: F.plex,
+            fontSize: "15px",
+            lineHeight: "22px",
+            color: "var(--coral-ink)",
+            margin: 0,
+            textAlign: "center",
+          }}
+        >
+          {errorMessage}
+        </p>
+      )}
+
       {/* Button in flex column so w-full resolves correctly; hint when disabled */}
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -1160,46 +1362,14 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
   );
 }
 
-// ── LoginCard — step-transition state machine ─────────────────────────────────
+// ── Login card ─────────────────────────────────────────────────────────────────
 
-function LoginCard({ s }: { s: typeof STRINGS["en"] }) {
-  const [step, setStep]         = useState<LoginStep>("credentials");
-  const [rendered, setRendered] = useState<LoginStep>("credentials");
-  const [opacity, setOpacity]   = useState(1);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const prevH   = useRef<number | null>(null);
-
-  useLayoutEffect(() => {
-    const el = bodyRef.current; if (!el) return;
-    const newH = el.scrollHeight;
-    if (prevH.current !== null && prevH.current !== newH) {
-      const from = prevH.current;
-      el.style.height = from + "px";
-      el.offsetHeight;
-      el.style.transition = "height 240ms ease-out";
-      el.style.height = newH + "px";
-      const t = setTimeout(() => { el.style.height = "auto"; el.style.transition = ""; }, 260);
-      prevH.current = newH;
-      return () => clearTimeout(t);
-    }
-    prevH.current = newH;
-  }, [rendered]);
-
-  useEffect(() => {
-    if (step === rendered) return;
-    setOpacity(0);
-    const t = setTimeout(() => { setRendered(step); setOpacity(1); }, 200);
-    return () => clearTimeout(t);
-  }, [step]);
-
-  return (
-    <div ref={bodyRef} style={{ overflow: "hidden", opacity, transition: "opacity 200ms ease" }}>
-      {rendered === "credentials"
-        ? <CredentialsForm s={s} onSuccess={() => setStep("twoFactor")} />
-        : <TwoFAForm s={s} onBack={() => setStep("credentials")} />
-      }
-    </div>
-  );
+function LoginCard({
+  s,
+}: {
+  s: typeof STRINGS["en"];
+}) {
+  return <CredentialsForm s={s} />;
 }
 
 // ── Auth Page ─────────────────────────────────────────────────────────────────
