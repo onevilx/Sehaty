@@ -64,6 +64,35 @@ export class ReceptionService {
 
 
     async getNextBookingForReview() {
+        const booking = await this.prisma.booking.findFirst({
+            where: {
+                status: 'IN_REVIEW',
+            },
+            orderBy: {
+                createdAt: 'asc',
+            },
+        });
         
+        return booking;
+    }
+
+
+    async getBookingById(bookingId: string) {
+        const booking = await this.prisma.booking.findUnique({
+            where: {id: bookingId},
+            select: {
+                id: true,
+                status: true,
+                patientId: true,
+                resourceId: true,
+                createdAt: true,
+            },
+        });
+
+        if(!booking) {
+            throw new NotFoundException(`Booking with id ${bookingId} not found`);
+        }
+
+        return booking;
     }
 }

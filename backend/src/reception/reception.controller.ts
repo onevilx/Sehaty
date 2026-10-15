@@ -1,4 +1,4 @@
-import { Controller, Body, Param, Post, UseGuards, Get} from '@nestjs/common';
+import { Controller, Body, Param, Post, UseGuards, Get, HttpStatus, HttpCode} from '@nestjs/common';
 import {Roles} from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {RolesGuard} from '../auth/guards/roles.guard';
@@ -9,7 +9,7 @@ import {ReviewActionDto} from './dto/review-action.dto';
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ReceptionController {
   constructor(private readonly receptionService: ReceptionService) {}
-
+  @HttpCode(HttpStatus.OK)
   @Post(':id/action')
   @Roles('receptionist', 'admin')
   reviewAction(
@@ -19,6 +19,10 @@ export class ReceptionController {
     return this.receptionService.reviewAction(bookingId, dto);
   }
 
+  @Get(':id')
+  getBookingById(@Param('id') bookingId: string) {
+    return this.receptionService.getBookingById(bookingId);
+  }
 
   @Get('next')
   @Roles('receptionist', 'admin')
