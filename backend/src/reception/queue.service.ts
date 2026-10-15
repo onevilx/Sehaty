@@ -97,8 +97,6 @@ export class QueueService {
       );
     }
 
-    // Transaction goes here.
-
     const res = await this.prisma.$transaction(async (tx) => {
       const waitingCount = await tx.queueEntry.count({
         where: {
