@@ -1,26 +1,44 @@
-import { Injectable } from '@nestjs/common';
+// import { Injectable, HttpStatus } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
-import { UpdateBookingDto } from './dto/update-booking.dto';
 
 @Injectable()
 export class BookingService {
-  create(createBookingDto: CreateBookingDto) {
-    return 'This action adds a new booking';
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(patientId: string, dto: CreateBookingDto) {
+    return this.prisma.booking.create({
+      data: {
+        patientId,
+        resourceId: dto.resourceId,
+        type: dto.type,
+        status: 'DRAFT',
+        slotId: null,
+      },
+    });
   }
 
-  findAll() {
-    return `This action returns all booking`;
+  findMine(patientId: string) {
+    return this.prisma.booking.findMany({
+      where: { patientId },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} booking`;
-  }
+  async findOneForPatient(id: string, patientId: string) {
+    const booking = await this.prisma.booking.findFirst({
+      where: { id, patientId },
+    });
 
-  update(id: number, updateBookingDto: UpdateBookingDto) {
-    return `This action updates a #${id} booking`;
-  }
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} booking`;
+    return booking;
   }
 }
