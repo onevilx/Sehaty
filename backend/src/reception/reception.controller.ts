@@ -4,11 +4,13 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {RolesGuard} from '../auth/guards/roles.guard';
 import {ReceptionService} from './reception.service';
 import {ReviewActionDto} from './dto/review-action.dto';
+import {QueueService} from './queue.service';
+
 
 @Controller('reviews')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ReceptionController {
-  constructor(private readonly receptionService: ReceptionService) {}
+  constructor(private readonly receptionService: ReceptionService, private readonly queueService: QueueService) {}
   @HttpCode(HttpStatus.OK)
   @Post(':id/action')
   @Roles('receptionist', 'admin')
@@ -28,5 +30,11 @@ export class ReceptionController {
   @Roles('receptionist', 'admin')
   getNextBookingForReview() {
     return this.receptionService.getNextBookingForReview();
+  }
+
+  @Post(':id/queue')
+  @Roles('receptionist', 'admin')
+  enqueueBooking(@Param('id') bookingId: string) {
+    return this.queueService.enqueueBooking(bookingId);
   }
 }
