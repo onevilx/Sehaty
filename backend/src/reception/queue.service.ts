@@ -6,23 +6,10 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { BookingFsmService } from './booking-fsm.service';
 import { BookingStatus } from './booking-fsm.service';
+import { ROLES_KEY } from 'src/auth/decorators/roles.decorator';
 
 @Injectable()
 export class QueueService {
-  /*
-    1. Find the booking by ID, including its resource.
-2. Throw 404 if it does not exist.
-3. If its status is already IN_QUEUE, return the existing QueueEntry.
-4. If it is not APPROVED, throw 409 Conflict.
-5. Verify the resource status is ONLINE; otherwise throw 409.
-6. Start a database transaction.
-7. Count current WAITING queue entries for that resource.
-8. Use the FSM with "check_in" to obtain IN_QUEUE.
-9. Update booking status to IN_QUEUE.
-10. Create QueueEntry at position count + 1.
-11. Return entry, position, and ETA:
-    position × resource.avgServiceMin. 
-    */
   constructor(
     private readonly prisma: PrismaService,
     private readonly bookingFsm: BookingFsmService,
@@ -41,6 +28,21 @@ export class QueueService {
 
     if (!booking) {
       throw new NotFoundException(`Booking with id ${bookingId} not found`);
+    }
+
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: {
+        id: true,
+        status: true,
+        avgServiceMin: true,
+      },
+    });
+
+    if (!resource) {
+      throw new NotFoundException(
+        `Resource with id ${booking.resourceId} not found`,
+      );
     }
 
     if (booking.status === 'IN_QUEUE') {
@@ -67,27 +69,16 @@ export class QueueService {
         );
       }
 
-      return existingQueueEntry;
+      return {
+        queueEntry: existingQueueEntry,
+        estimatedMinutes:
+          (existingQueueEntry.position - 1) * resource.avgServiceMin,
+      };
     }
 
     if (booking.status !== 'APPROVED') {
       throw new ConflictException(
         `Booking with id ${bookingId} is not approved and cannot be enqueued`,
-      );
-    }
-
-    const resource = await this.prisma.resource.findUnique({
-      where: { id: booking.resourceId },
-      select: {
-        id: true,
-        status: true,
-        avgServiceMin: true,
-      },
-    });
-
-    if (!resource) {
-      throw new NotFoundException(
-        `Resource with id ${booking.resourceId} not found`,
       );
     }
 
@@ -97,33 +88,32 @@ export class QueueService {
       );
     }
 
-    const res = await this.prisma.$transaction(async (tx) => {
+    const queueEntry = await this.prisma.$transaction(async (tx) => {
       const waitingCount = await tx.queueEntry.count({
         where: {
           resourceId: booking.resourceId,
           status: 'WAITING',
         },
       });
-      const position = waitingCount + 1;
 
-      const newBookingStatus = this.bookingFsm.transition(
+      const nextState = this.bookingFsm.transition(
         {
           id: booking.id,
           status: booking.status as BookingStatus,
         },
         'check_in',
       );
+
       await tx.booking.update({
         where: { id: booking.id },
-        data: {
-          status: newBookingStatus.status,
-        },
+        data: { status: nextState.status },
       });
-      const queueEntry = await tx.queueEntry.create({
+
+      return tx.queueEntry.create({
         data: {
           bookingId: booking.id,
           resourceId: resource.id,
-          position,
+          position: waitingCount + 1,
           status: 'WAITING',
         },
         select: {
@@ -135,13 +125,11 @@ export class QueueService {
           enqueuedAt: true,
         },
       });
-
-      return queueEntry;
     });
-    const estimatedMinutes = (res.position - 1) * resource.avgServiceMin;
+
     return {
-      queueEntry: res,
-      estimatedMinutes,
+      queueEntry,
+      estimatedMinutes: (queueEntry.position - 1) * resource.avgServiceMin,
     };
   }
 }
