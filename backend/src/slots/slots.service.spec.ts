@@ -110,6 +110,9 @@ describe('SlotsService', () => {
         holdExpiresAt: {
           gt: expect.any(Date),
         },
+        startAt: {
+          gt: expect.any(Date),
+        },
         resource: {
           status: 'ONLINE',
         },

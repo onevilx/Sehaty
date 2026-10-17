@@ -6,7 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateResourceDto } from './dto/create-resource.dto';
 import { UpdateResourceDto } from './dto/update-resource.dto';
-import { contains } from 'class-validator';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class ResourcesService {
@@ -43,15 +43,32 @@ export class ResourcesService {
   }
 
   async getSlots(resourceId: string, date: string) {
-    await this.findOne(resourceId);
-    const [y, m, d] = date.split('-').map(Number);
-    const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
-    const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: resourceId },
+      select: {
+        clinic: {
+          select: {
+            timezone: true,
+          },
+        },
+      },
+    });
+    if (!resource) {
+      throw new NotFoundException('Resource not found');
+    }
+    const localDay = DateTime.fromISO(date, {
+      zone: resource.clinic.timezone,
+    }).startOf('day');
+    if (!localDay.isValid || localDay.toISODate() !== date) {
+      throw new BadRequestException('Invalid clinic timezone or date');
+    }
+    const dayStart = localDay.toUTC().toJSDate();
+    const dayEnd = localDay.plus({ day: 1 }).startOf('day').toUTC().toJSDate();
     const now = new Date();
     const slots = await this.prisma.slot.findMany({
       where: {
         resourceId,
-        startAt: { gte: dayStart, lte: dayEnd },
+        startAt: { gte: dayStart, lt: dayEnd },
       },
       select: {
         id: true,
