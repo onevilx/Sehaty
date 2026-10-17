@@ -8,5 +8,6 @@ import { SlotsCleanupService } from './slots-cleanup.service';
   imports: [AuthModule],
   controllers: [SlotsController],
   providers: [SlotsService, SlotsCleanupService],
+  exports: [SlotsService],
 })
 export class SlotsModule {}

@@ -263,40 +263,6 @@ export class SlotGenerationService {
     };
   }
 
-  private async loadOverlappingSlots(
-    tx: Prisma.TransactionClient,
-    resourceId: string,
-    candidates: CalculatedSlot[],
-  ) {
-    if (candidates.length === 0) {
-      return [];
-    }
-
-    const firstStart = candidates[0].startAt;
-    const lastEnd = candidates[candidates.length - 1].endAt;
-
-    return tx.slot.findMany({
-      where: {
-        resourceId,
-        startAt: {
-          lt: lastEnd,
-        },
-        endAt: {
-          gt: firstStart,
-        },
-      },
-      select: {
-        id: true,
-        startAt: true,
-        endAt: true,
-        status: true,
-      },
-      orderBy: {
-        startAt: 'asc',
-      },
-    });
-  }
-
   private hasExactMatch(
     slot: CalculatedSlot,
     otherSlots: CalculatedSlot[],
@@ -330,27 +296,23 @@ export class SlotGenerationService {
     weekStartUtc: Date,
     weekEndUtc: Date,
   ) {
-    const retainedSlots: StoredSlot[] = [];
     const removableIds: string[] = [];
     let kept = 0;
     let protectedCount = 0;
 
     for (const slot of storedSlots) {
       if (this.mustProtectSlot(slot, now, weekStartUtc, weekEndUtc)) {
-        retainedSlots.push(slot);
         protectedCount++;
         continue;
       }
 
       if (this.hasExactMatch(slot, desiredSlots)) {
-        retainedSlots.push(slot);
         kept++;
         continue;
       }
       removableIds.push(slot.id);
     }
     return {
-      retainedSlots,
       removableIds,
       kept,
       protectedCount,

@@ -1,6 +1,6 @@
 # Dev2 slots checkpoint for Dev3
 
-Updated: 15 October 2026. Source branch: `dev2-HMSTRX`.
+Updated: 17 October 2026. Source branch: `dev2-HMSTRX`.
 
 This is a working integration checkpoint, not completion of all B4 work. The same NestJS application and database host both domains. Dev2 owns resource/schedule/slot rules; Dev3 owns Booking and Document rules.
 
@@ -28,7 +28,7 @@ Two merge concerns need coordination:
 
 POST success is currently 201. Missing/invalid authentication is 401; DTO validation may return 400. Keep hold tokens out of URLs and logs. Do not send the patient ID in the request body: identity comes from the JWT.
 
-Only offer future AVAILABLE slots to the patient. Availability is a snapshot; hold is the authoritative claim. Refresh on 409. Expired holds can be displayed as AVAILABLE before cleanup updates the stored row.
+Only offer future AVAILABLE slots to the patient. Availability is a snapshot; hold is the authoritative claim. Refresh on 409. Expired holds can be displayed as AVAILABLE before cleanup updates the stored row. New hold acquisition now checks that the entire interval exactly matches the current schedule, duration and Clinic timezone. Expired-hold recovery, current-schedule validation and claiming use one Serializable transaction. Slots with any linked Booking are not claimable. A P2034 abort returns 409 and requires the client to refresh/retry; hold does not automatically retry.
 
 ### Request examples for Dev3
 
@@ -92,7 +92,7 @@ Content-Type: application/json
 
 This draft route is on Dev3's branch, not implemented by the Dev2 checkpoint. Keep `slotId` null while drafting and uploading documents; the future atomic Submit action attaches the held slot.
 
-Timestamps are UTC (`Z`). Display them using the clinic IANA timezone, never a fixed offset. **Current limitation:** the public listing's date filter still uses UTC day boundaries, not clinic-local boundaries. Resource and slot listing responses do not currently include clinic timezone metadata. Calendar acceptance remains pending that fix and an agreed metadata contract.
+Timestamps are UTC (`Z`). Display them using the clinic IANA timezone, never a fixed offset. The public listing's date filter now means the Clinic's local date. It selects starts at or after local midnight and before the next local midnight, with both boundaries converted to UTC. Resource and slot listing responses do not currently include clinic timezone metadata. A timezone metadata contract and boundary verification remain pending. Invalid Clinic timezone/date returns 400; missing Resource returns 404.
 
 ## Admin generation: one operation
 
@@ -131,7 +131,7 @@ Current response fields:
 }
 ```
 
-`kept` counts matching unprotected stored rows. `protected` counts rows retained for safety. `existing` counts desired candidates already matched by stored rows; it can overlap conceptually with the other counters. `conflicts` counts skipped desired intervals. It is not the number of affected patients. `needsReview` is not implemented yet. A preserved BOOKED row can remain outside current work hours without a dedicated review entry.
+`kept` counts matching unprotected stored rows. `protected` counts rows retained for safety. `existing` counts desired candidates already matched by stored rows; it can overlap conceptually with the other counters. `conflicts` counts skipped desired intervals. It is not the number of affected patients. The product owner excluded `needsReview` from the MVP. A preserved BOOKED row can remain outside current work hours without a dedicated review entry.
 
 ## Final Submit is still a joint dependency
 
@@ -151,24 +151,43 @@ Draft + documents complete
   -> commit both, or roll back both
 ```
 
-Dev2's current `book()` uses the global Prisma service. A confirmation helper accepting Dev3's transaction client is still pending. It must include a fresh future-start check and Resource matching. The standalone route changes Slot status but creates no Booking. Cancellation/rejection restoration is also pending; temporary hold release cannot release a BOOKED slot.
+`SlotsModule` now exports `SlotsService`. Dev3 imports `SlotsModule` into its module and injects `SlotsService`; it must not register another independent service instance. The shared helper is implemented with this exact argument order:
+
+```ts
+await this.slotsService.confirmForBooking(
+  tx,
+  selectedSlotId,
+  booking.resourceId,
+  patientId,
+  holdToken,
+);
+```
+
+Dev3 must obtain `tx` from its existing Prisma transaction, `booking.resourceId` from the owned draft loaded by the server, and `patientId` from verified identity. The helper requires a transaction and Resource ID, then reuses the conditional `book()` operation with both. It checks owner/token, HELD, expiry, future start, matching Resource and ONLINE status; it clears hold data on success. It does not open or commit a transaction, validate documents, or save the Booking. Let errors escape the transaction callback so Slot and Booking changes roll back together. Submit integration, duplicate-submit handling and real-database rollback verification remain Dev2/Dev3 delivery gates.
+
+The standalone `/slots/:id/book` route remains Slot-only and creates no Booking. Cancellation/rejection restoration is also pending; temporary hold release cannot release a BOOKED slot. Existing holds acquired before a schedule edit remain protected: the current confirmation operation does not revalidate the schedule. Agree this behavior with Dev3 rather than assuming new-hold validation revokes existing holds.
 
 ## Verification and known gaps
 
-Fresh checks for this delivery: `npm run build` passed; `npm test -- --runInBand` passed 10 suites / 59 tests. The first test run was blocked by sandbox socket permissions; the rerun outside the sandbox passed. These are existing tests, not dedicated automated generation coverage. The real-database concurrency suite was not run for this delivery.
+The previous generation checkpoint passed `npm run build` and 10 suites / 59 tests. Those test results predate the current hold/confirmation/local-date changes. Automated tests are explicitly deferred by the product owner for this checkpoint; do not report the old 59-test result as current verification. Existing hold tests need transaction/current-schedule mocks, local-listing tests need Clinic timezone fixtures, and the database hold-concurrency fixture needs real schedules. Those updates and database transaction/concurrency checks are pending.
 
-User-run Postman checks demonstrated initial creation, repeated generation without extra rows, replacement after changed hours, BOOKED preservation, overlapping-candidate rejection, HELD preservation, and removal after an obsolete hold expired. No raw access or hold tokens are included here.
+User-run Postman checks demonstrated initial creation, repeated generation without extra rows, replacement after changed hours, BOOKED preservation, overlapping-candidate rejection, HELD preservation, and removal after an obsolete hold expired. New checks demonstrated rejection of an old slot after saving changed hours without Generate, subsequent synchronization, successful holding of a valid new slot, and release. Simultaneous operations, duration-change rejection, local-day boundaries, and joint Booking rollback have not been verified in this checkpoint. No raw access or hold tokens are included here.
 
-Local fixture, if using the same development database: Resource `115f0591-7271-46e3-acc5-7607648ddeeb`, Clinic `clinic-main`, MACHINE, duration 30. Last reported state for 19 October: a BOOKED interval 11:20-11:40 and two AVAILABLE intervals 15:00-16:00. Fixture IDs and states are local and may change. Login/register through Dev1; no shared password is embedded in this guide.
+Local fixture, if using the same development database: Resource `115f0591-7271-46e3-acc5-7607648ddeeb`, Clinic `clinic-main`, MACHINE, duration 30. Last reported state for 19 October: a BOOKED interval 11:20-11:40 and two intervals 17:00-18:00. The 17:00-17:30 hold was subsequently released. Fixture IDs and states are local and may change. Login/register through Dev1; no shared password is embedded in this guide. Old seed-only Slots without matching recurring schedules now fail new-hold validation; create schedules and run Generate for fresh fixtures.
 
 Still pending before B4 completion:
 
-- `needsReview` and correct distinction between outside working hours and a changed slot grid.
-- Clinic-local listing date boundaries and timezone metadata.
-- Booking confirmation and restoration helpers using the caller transaction.
-- Closing the schedule-save-to-Generate gap: current hold/book operations do not validate current schedules, so stale free slots may still be claimed before synchronization. No pause/version mechanism has been implemented.
+- Clinic timezone metadata in public read contracts and local-day boundary verification.
+- Dev3 Submit integration with the implemented confirmation helper, duplicate-submit handling, and joint rollback verification.
+- Cancellation/rejection restoration policy and helper using the caller transaction.
+- Verify new-hold schedule validation under simultaneous edits, duration changes and timezone changes. Existing HELD reservations remain protected; their final-confirmation policy must be agreed.
 - Dedicated tests for linked Booking rows, past/BLOCKED slots, timezone transitions, concurrent generation, generation versus hold/book, and rollback failures.
 - Fresh creation-time eligibility review for candidates calculated earlier in a long operation; conditional deletion already captures a newer time.
-- Removal of the unused `loadOverlappingSlots()` helper after final review.
+
+Cleanup removed the unused `loadOverlappingSlots()` helper, the unused retained-row array from stored-slot classification, and the unused Resource-service import. Other helpers are called internally or deliberately exported for Dev3.
+
+## Main-branch integration caution
+
+A read-only preview of committed Dev2 HEAD against the refreshed `origin/main` found conflict candidates in `.gitignore`, backend package files, `backend/prisma/schema.prisma`, and `backend/src/app.module.ts`. Main and Dev2 also carry competing initial migrations; resolving the schema text alone does not make both migration histories safe to apply. Reconcile these in an integration branch before merging to main. No main merge or schema reconciliation is included in this checkpoint. The preview excludes uncommitted safety changes and is not a certified final merge result.
 
 Older guides and the existing lifecycle HTML may describe separate regeneration. This delivery uses the single Generate decision above; those older documents are not the current synchronization contract.
