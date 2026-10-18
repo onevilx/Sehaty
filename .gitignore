@@ -3,7 +3,7 @@ dist/
 .env
 .DS_Store
 .npm/
-/home/gadyry/Projects/Sehaty/CLAUDE.md
+
 CLAUDE.md
 
 # Local dev guides (not for the shared repo)
@@ -11,3 +11,7 @@ DEV2_DEV3_VISUAL_GUIDE.html
 DEV3_MASTER_PRD.md
 DEV3_BOOKING_CLEANUP_EXPLANATION.md
 DEV3_IMPLEMENTATION_PLAN.md
+
+.rtk/
+.env.test
+
