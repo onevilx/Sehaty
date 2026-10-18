@@ -11,9 +11,19 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { BookingModule } from './booking/booking.module';
 
+import { ResourcesModule } from './resources/resources.module';
+import { SlotsModule } from './slots/slots.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { SchedulesModule } from './schedules/schedules.module';
+import { SlotGenerationModule } from './slot-generation/slot-generation.module';
+
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '../.env',
+    }),
+    ScheduleModule.forRoot(),
     EventEmitterModule.forRoot(),
     PrismaModule,
     GatewayModule,
@@ -22,6 +32,10 @@ import { BookingModule } from './booking/booking.module';
     AuthModule,
     UsersModule,
     BookingModule,
+    ResourcesModule,
+    SlotsModule,
+    SchedulesModule,
+    SlotGenerationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,0 +1,63 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ResourcesService } from './resources.service';
+import { CreateResourceDto } from './dto/create-resource.dto';
+import { UpdateResourceDto } from './dto/update-resource.dto';
+import { GetResourceSlotsQueryDto } from './dto/get-resource-slots-query.dto';
+import { FindResourcesQueryDto } from './dto/find-resources-query.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+
+@Controller('resources')
+export class ResourcesController {
+  constructor(private readonly resourcesService: ResourcesService) {}
+
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  create(@Body() createResourceDto: CreateResourceDto) {
+    return this.resourcesService.create(createResourceDto);
+  }
+
+  @Get()
+  findAll(@Query() query: FindResourcesQueryDto) {
+    return this.resourcesService.findAll(query);
+  }
+
+  @Get(':id/slots')
+  getSlots(@Param('id') id: string, @Query() query: GetResourceSlotsQueryDto) {
+    return this.resourcesService.getSlots(id, query.date);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.resourcesService.findOne(id);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  update(
+    @Param('id') id: string,
+    @Body() updateResourceDto: UpdateResourceDto,
+  ) {
+    return this.resourcesService.update(id, updateResourceDto);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  remove(@Param('id') id: string) {
+    return this.resourcesService.remove(id);
+  }
+}
