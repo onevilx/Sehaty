@@ -6,6 +6,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
+import { QueueService } from './queue.service';
+
+const queueServiceMock = {
+  getQueueSnapshot: jest.fn(),
+};
 
 describe('ChatGateway', () => {
   let gateway: ChatGateway;
@@ -30,6 +35,10 @@ describe('ChatGateway', () => {
         {
           provide: JwtService,
           useValue: jwtServiceMock,
+        },
+        {
+          provide: QueueService,
+          useValue: queueServiceMock,
         },
       ],
     }).compile();

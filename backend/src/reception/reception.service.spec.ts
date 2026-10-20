@@ -1,165 +1,150 @@
-import {
-  ConflictException,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { BookingFsmService } from './booking-fsm.service';
-import { QueueService } from './queue.service';
+import { ReceptionService } from './reception.service';
 
-describe('QueueService', () => {
-  let service: QueueService;
-
-  const transactionMock = {
-    booking: {
-      update: jest.fn(),
-    },
-    queueEntry: {
-      count: jest.fn(),
-      create: jest.fn(),
-    },
-  };
+describe('ReceptionService', () => {
+  let service: ReceptionService;
 
   const prismaMock = {
     booking: {
-      findUnique: jest.fn(),
-    },
-    resource: {
-      findUnique: jest.fn(),
-    },
-    queueEntry: {
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
     },
-    $transaction: jest.fn(),
-  };
-
-  const approvedBooking = {
-    id: 'booking-1',
-    status: 'APPROVED',
-    patientId: 'patient-1',
-    resourceId: 'resource-1',
-  };
-
-  const onlineResource = {
-    id: 'resource-1',
-    status: 'ONLINE',
-    avgServiceMin: 15,
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
 
-    service = new QueueService(
+    service = new ReceptionService(
       prismaMock as never,
       new BookingFsmService(),
     );
-
-    prismaMock.$transaction.mockImplementation(
-      async (callback: (tx: typeof transactionMock) => unknown) =>
-        callback(transactionMock),
-    );
   });
 
-  it('enqueues an approved booking at position one', async () => {
-    const queueEntry = {
-      id: 'queue-entry-1',
-      bookingId: 'booking-1',
+  it('returns the oldest booking waiting for review', async () => {
+    const booking = {
+      id: 'booking-1',
+      patientId: 'patient-1',
       resourceId: 'resource-1',
-      position: 1,
-      status: 'WAITING',
-      enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
+      status: 'IN_REVIEW',
+      createdAt: new Date('2026-10-01T09:00:00.000Z'),
     };
 
-    prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
-    prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
-    transactionMock.queueEntry.count.mockResolvedValue(0);
-    transactionMock.queueEntry.create.mockResolvedValue(queueEntry);
+    prismaMock.booking.findFirst.mockResolvedValue(booking);
 
-    await expect(service.enqueueBooking('booking-1')).resolves.toEqual({
-      queueEntry,
-      estimatedMinutes: 0,
+    await expect(service.getNextBookingForReview()).resolves.toEqual(booking);
+
+    expect(prismaMock.booking.findFirst).toHaveBeenCalledWith({
+      where: { status: 'IN_REVIEW' },
+      orderBy: { createdAt: 'asc' },
+    });
+  });
+
+  it('returns null when no booking is waiting for review', async () => {
+    prismaMock.booking.findFirst.mockResolvedValue(null);
+
+    await expect(service.getNextBookingForReview()).resolves.toBeNull();
+  });
+
+  it('approves a booking in review', async () => {
+    const booking = {
+      id: 'booking-1',
+      patientId: 'patient-1',
+      resourceId: 'resource-1',
+      status: 'IN_REVIEW',
+      createdAt: new Date('2026-10-01T09:00:00.000Z'),
+    };
+
+    const updatedBooking = {
+      ...booking,
+      status: 'APPROVED',
+    };
+
+    prismaMock.booking.findUnique.mockResolvedValue(booking);
+    prismaMock.booking.update.mockResolvedValue(updatedBooking);
+
+    await expect(
+      service.reviewAction('booking-1', { action: 'approve' }),
+    ).resolves.toEqual({
+      booking: updatedBooking,
+      action: 'approve',
+      reason: null,
     });
 
-    expect(transactionMock.booking.update).toHaveBeenCalledWith({
+    expect(prismaMock.booking.update).toHaveBeenCalledWith({
       where: { id: 'booking-1' },
-      data: { status: 'IN_QUEUE' },
-    });
-
-    expect(transactionMock.queueEntry.create).toHaveBeenCalledWith({
-      data: {
-        bookingId: 'booking-1',
-        resourceId: 'resource-1',
-        position: 1,
-        status: 'WAITING',
-      },
+      data: { status: 'APPROVED' },
       select: {
         id: true,
-        bookingId: true,
-        resourceId: true,
-        position: true,
         status: true,
-        enqueuedAt: true,
+        patientId: true,
+        resourceId: true,
+        createdAt: true,
       },
     });
   });
 
-  it('returns the existing queue entry for an already queued booking', async () => {
-    const existingQueueEntry = {
-      id: 'queue-entry-1',
-      bookingId: 'booking-1',
-      resourceId: 'resource-1',
-      position: 3,
-      status: 'WAITING',
-      enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
-    };
-
+  it('rejects an invalid booking transition', async () => {
     prismaMock.booking.findUnique.mockResolvedValue({
-      ...approvedBooking,
-      status: 'IN_QUEUE',
-    });
-    prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
-    prismaMock.queueEntry.findFirst.mockResolvedValue(existingQueueEntry);
-
-    await expect(service.enqueueBooking('booking-1')).resolves.toEqual({
-      queueEntry: existingQueueEntry,
-      estimatedMinutes: 30,
+      id: 'booking-1',
+      patientId: 'patient-1',
+      resourceId: 'resource-1',
+      status: 'APPROVED',
+      createdAt: new Date(),
     });
 
-    expect(prismaMock.$transaction).not.toHaveBeenCalled();
-    expect(transactionMock.queueEntry.create).not.toHaveBeenCalled();
+    await expect(
+      service.reviewAction('booking-1', { action: 'approve' }),
+    ).rejects.toThrow(ConflictException);
+
+    expect(prismaMock.booking.update).not.toHaveBeenCalled();
   });
 
-  it('throws when the booking does not exist', async () => {
+  it('rejects an action for an unknown booking', async () => {
     prismaMock.booking.findUnique.mockResolvedValue(null);
 
-    await expect(service.enqueueBooking('missing-booking')).rejects.toThrow(
-      NotFoundException,
-    );
-  });
+    await expect(
+      service.reviewAction('missing-booking', { action: 'approve' }),
+    ).rejects.toThrow(NotFoundException);
 
-  it('throws when the booking is not approved', async () => {
-    prismaMock.booking.findUnique.mockResolvedValue({
-      ...approvedBooking,
+    expect(prismaMock.booking.update).not.toHaveBeenCalled();
+  });
+  it('starts a review for a submitted booking', async () => {
+    const booking = {
+      id: 'booking-1',
+      patientId: 'patient-1',
+      resourceId: 'resource-1',
       status: 'SUBMITTED',
+      createdAt: new Date('2026-10-01T09:00:00.000Z'),
+    };
+
+    const updatedBooking = {
+      ...booking,
+      status: 'IN_REVIEW',
+    };
+
+    prismaMock.booking.findUnique.mockResolvedValue(booking);
+    prismaMock.booking.update.mockResolvedValue(updatedBooking);
+
+    await expect(
+      service.reviewAction('booking-1', { action: 'start_review' }),
+    ).resolves.toEqual({
+      booking: updatedBooking,
+      action: 'start_review',
+      reason: null,
     });
-    prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
 
-    await expect(service.enqueueBooking('booking-1')).rejects.toThrow(
-      ConflictException,
-    );
-
-    expect(prismaMock.$transaction).not.toHaveBeenCalled();
-  });
-
-  it('throws when the resource is offline', async () => {
-    prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
-    prismaMock.resource.findUnique.mockResolvedValue({
-      ...onlineResource,
-      status: 'OFFLINE',
+    expect(prismaMock.booking.update).toHaveBeenCalledWith({
+      where: { id: 'booking-1' },
+      data: { status: 'IN_REVIEW' },
+      select: {
+        id: true,
+        status: true,
+        patientId: true,
+        resourceId: true,
+        createdAt: true,
+      },
     });
-
-    await expect(service.enqueueBooking('booking-1')).rejects.toThrow(
-      ConflictException,
-    );
-
-    expect(prismaMock.$transaction).not.toHaveBeenCalled();
   });
 });

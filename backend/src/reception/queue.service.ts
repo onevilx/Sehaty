@@ -6,13 +6,14 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { BookingFsmService } from './booking-fsm.service';
 import { BookingStatus } from './booking-fsm.service';
-import { ROLES_KEY } from 'src/auth/decorators/roles.decorator';
+import { AppGateway } from '../gateway/app.gateway';
 
 @Injectable()
 export class QueueService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly bookingFsm: BookingFsmService,
+    private readonly appGateway: AppGateway,
   ) {}
 
   async enqueueBooking(bookingId: string) {
@@ -126,10 +127,67 @@ export class QueueService {
         },
       });
     });
+    const snapshot = await this.getQueueSnapshot(resource.id);
+    this.appGateway.emitToRoom(
+      `resource:${resource.id}`,
+      `queue-updated`,
+      snapshot,
+    );
 
     return {
       queueEntry,
       estimatedMinutes: (queueEntry.position - 1) * resource.avgServiceMin,
+    };
+  }
+
+  async getQueueSnapshot(resourceId: string) {
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: resourceId },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        avgServiceMin: true,
+      },
+    });
+    if (!resource) {
+      throw new NotFoundException(`Resource with id ${resourceId} not found`);
+    }
+
+    const queueEntries = await this.prisma.queueEntry.findMany({
+      where: {
+        resourceId,
+        status: {
+          in: ['WAITING', 'CALLED', 'IN_PROGRESS'],
+        },
+      },
+      orderBy: {
+        position: 'asc',
+      },
+      select: {
+        id: true,
+        bookingId: true,
+        resourceId: true,
+        position: true,
+        status: true,
+        enqueuedAt: true,
+      },
+    });
+    return {
+      resource: {
+        id: resource.id,
+        name: resource.name,
+        status: resource.status,
+        avgServiceMin: resource.avgServiceMin,
+      },
+      entries: queueEntries.map((entry) => ({
+        id: entry.id,
+        bookingId: entry.bookingId,
+        position: entry.position,
+        status: entry.status,
+        enqueuedAt: entry.enqueuedAt,
+        estimatedMinutes: (entry.position - 1) * resource.avgServiceMin,
+      })),
     };
   }
 }
