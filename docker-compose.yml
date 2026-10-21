@@ -24,7 +24,8 @@ services:
 
   # ---- File Storage (for Dev 3 document uploads) ----
   minio:
-    image: minio/minio:latest
+    build:
+      context: ./minio
     restart: unless-stopped
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -36,7 +37,7 @@ services:
     volumes:
       - miniodata:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/ready"]
       interval: 10s
       timeout: 5s
       retries: 5
