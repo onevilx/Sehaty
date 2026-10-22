@@ -20,7 +20,8 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "set -a && . ./.env.test && set +a && jest --config ./test/jest-e2e.json",
     "seed:rbac": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-rbac.ts",
-    "seed:dev-users": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-dev-users.ts"
+    "seed:dev-users": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-dev-users.ts",
+    "test:documents": "jest --runInBand --runTestsByPath src/documents/documents.service.spec.ts src/documents/requirements.service.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -38,7 +39,9 @@
     "argon2": "^0.45.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "file-type": "^20.5.0",
     "luxon": "^3.7.2",
+    "minio": "^8.0.7",
     "multer": "^2.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
