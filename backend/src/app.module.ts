@@ -10,13 +10,14 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { BookingModule } from './booking/booking.module';
+import { DocumentsModule } from './documents/documents.module';
 
 import { ResourcesModule } from './resources/resources.module';
 import { SlotsModule } from './slots/slots.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulesModule } from './schedules/schedules.module';
 import { SlotGenerationModule } from './slot-generation/slot-generation.module';
-
+// q
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -31,6 +32,8 @@ import { SlotGenerationModule } from './slot-generation/slot-generation.module';
     AnalyticsModule,
     AuthModule,
     UsersModule,
+    // Register /booking/requirements before BookingController's /booking/:id.
+    DocumentsModule,
     BookingModule,
     ResourcesModule,
     SlotsModule,
