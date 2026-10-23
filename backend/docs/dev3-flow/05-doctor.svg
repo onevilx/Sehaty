@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="882" height="785" viewBox="0 0 882 785" role="img" aria-labelledby="title description">
+<title id="title">5. Functions you provide to Dev5: doctor</title>
+<desc id="description">DEV5 DOCTOR WORKSPACE [build]
+        |
+        +-- View queue --&gt; [USE D4] queue reads / position / ETA [build]
+        |
+        +-- Open visit --&gt; [YOU D3] bookingService.getForStaff(bookingId) [build]
+        |                  [YOU D3] documentsService.getDocumentPreview(bookingId, docId) [build]
+        |
+        +-- Call patient -&gt; [USE D4] call-patient operation [build]
+        |                    -&gt; Dev4 changes queue state
+        |                    [EVENT] patient.called after commit
+        |
+        +-- Start visit --&gt; Dev4 queue operation [build]
+        |                    -&gt; [YOU D3] transitionInTransaction(
+        |                         tx, bookingId, &#x27;start_consultation&#x27;) [build]
+        |                    -&gt; Booking IN_QUEUE -&gt; IN_PROGRESS
+        |                    -&gt; Dev4 updates QueueEntry in SAME tx
+        |
+        +-- Complete -----&gt; Dev5 saves consultation notes [build]
+                             -&gt; Dev4 coordinates completion [build]
+                             -&gt; [YOU D3] transitionInTransaction(
+                                  tx, bookingId, &#x27;complete&#x27;) [build]
+                             -&gt; Booking IN_PROGRESS -&gt; DONE
+                             -&gt; Dev4 finishes QueueEntry in SAME tx
+
+Dev3 writes Booking. Dev4 writes QueueEntry. Dev5 writes doctor notes.
+Dev5 calls your shared services; it does not update your tables directly.
+
+[YOU D3] Visit reads/transitions: backend/src/booking/booking.service.ts [add]
+[YOU D3] File previews: backend/src/booking/documents.service.ts [new proposal]
+[USE D4] Queue operations: backend/src/reception/queue.service.ts
+Dev5 doctor handlers call these services; doctor handler paths are not defined.</desc>
+<rect x="1" y="1" width="880" height="783" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<style>text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:14px;font-variant-ligatures:none}</style>
+<text x="24" y="29" font-weight="700"><tspan fill="#075985">USE: others</tspan><tspan fill="#166534">   YOU: Dev3 provides</tspan><tspan fill="#7e22ce">   EVENT</tspan><tspan fill="#9a3412">   BUILD: pending</tspan></text>
+<text x="24" y="61" xml:space="preserve"><tspan fill="#9a3412">DEV5 DOCTOR WORKSPACE </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#9a3412"></tspan></text>
+<text x="24" y="84" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="107" xml:space="preserve"><tspan fill="#075985">        +-- View queue --&gt; [USE D4] queue reads / position / ETA </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#075985"></tspan></text>
+<text x="24" y="130" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="153" xml:space="preserve"><tspan fill="#166534">        +-- Open visit --&gt; [YOU D3] bookingService.getForStaff(bookingId) </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="176" xml:space="preserve"><tspan fill="#166534">        |                  [YOU D3] documentsService.getDocumentPreview(bookingId, docId) </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="199" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="222" xml:space="preserve"><tspan fill="#075985">        +-- Call patient -&gt; [USE D4] call-patient operation </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#075985"></tspan></text>
+<text x="24" y="245" xml:space="preserve"><tspan fill="#263445">        |                    -&gt; Dev4 changes queue state</tspan></text>
+<text x="24" y="268" xml:space="preserve"><tspan fill="#7e22ce">        |                    </tspan><tspan fill="#7e22ce">[EVENT] patient.called after commit</tspan><tspan fill="#7e22ce"></tspan></text>
+<text x="24" y="291" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="314" xml:space="preserve"><tspan fill="#9a3412">        +-- Start visit --&gt; Dev4 queue operation </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#9a3412"></tspan></text>
+<text x="24" y="337" xml:space="preserve"><tspan fill="#166534">        |                    -&gt; [YOU D3] transitionInTransaction(</tspan></text>
+<text x="24" y="360" xml:space="preserve"><tspan fill="#9a3412">        |                         tx, bookingId, &#x27;start_consultation&#x27;) </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#9a3412"></tspan></text>
+<text x="24" y="383" xml:space="preserve"><tspan fill="#263445">        |                    -&gt; Booking IN_QUEUE -&gt; IN_PROGRESS</tspan></text>
+<text x="24" y="406" xml:space="preserve"><tspan fill="#263445">        |                    -&gt; Dev4 updates QueueEntry in SAME tx</tspan></text>
+<text x="24" y="429" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="452" xml:space="preserve"><tspan fill="#9a3412">        +-- Complete -----&gt; Dev5 saves consultation notes </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#9a3412"></tspan></text>
+<text x="24" y="475" xml:space="preserve"><tspan fill="#9a3412">                             -&gt; Dev4 coordinates completion </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#9a3412"></tspan></text>
+<text x="24" y="498" xml:space="preserve"><tspan fill="#166534">                             -&gt; [YOU D3] transitionInTransaction(</tspan></text>
+<text x="24" y="521" xml:space="preserve"><tspan fill="#9a3412">                                  tx, bookingId, &#x27;complete&#x27;) </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#9a3412"></tspan></text>
+<text x="24" y="544" xml:space="preserve"><tspan fill="#263445">                             -&gt; Booking IN_PROGRESS -&gt; DONE</tspan></text>
+<text x="24" y="567" xml:space="preserve"><tspan fill="#263445">                             -&gt; Dev4 finishes QueueEntry in SAME tx</tspan></text>
+<text x="24" y="590" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="613" xml:space="preserve"><tspan fill="#263445">Dev3 writes Booking. Dev4 writes QueueEntry. Dev5 writes doctor notes.</tspan></text>
+<text x="24" y="636" xml:space="preserve"><tspan fill="#263445">Dev5 calls your shared services; it does not update your tables directly.</tspan></text>
+<text x="24" y="659" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="682" xml:space="preserve"><tspan fill="#166534">[YOU D3] Visit reads/transitions: backend/src/booking/booking.service.ts </tspan><tspan fill="#9a3412">[add]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="705" xml:space="preserve"><tspan fill="#166534">[YOU D3] File previews: backend/src/booking/documents.service.ts </tspan><tspan fill="#9a3412">[new proposal]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="728" xml:space="preserve"><tspan fill="#075985">[USE D4] Queue operations: backend/src/reception/queue.service.ts</tspan></text>
+<text x="24" y="751" xml:space="preserve"><tspan fill="#263445">Dev5 doctor handlers call these services; doctor handler paths are not defined.</tspan></text>
+</svg>

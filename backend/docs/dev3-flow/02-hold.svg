@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="808" viewBox="0 0 840 808" role="img" aria-labelledby="title description">
+<title id="title">2. Hold: when the five minutes run</title>
+<desc id="description">DOCUMENTS READY + SLOT SELECTED
+        |
+        v
+[USE D2] SlotsService.hold(slotId, patientId)
+Browser: POST /slots/:id/hold (no body)
+        |
+        +-- 409 -&gt; refresh Slots; choose again
+        |
+        +-- Success: { id, holdToken, holdExpiresAt }
+                     AVAILABLE -&gt; HELD
+                     TIMER STARTS at server claim time
+                                  |
+             +--------------------+---------------------+
+             |                    |                     |
+       Submit before expiry   Change / leave       Reaches expiry
+             |                    |                     |
+       See diagram 3       [USE D2] SlotsService.release(         Cannot confirm
+                             slotId, patientId,     with expired hold
+                             holdToken)                  |
+                           POST /slots/:id/release  [USE D2]
+                           { holdToken }           recoverExpiredHolds()
+                                 |                 runs every minute
+                                 +----------+-----------+
+                                            v
+                                         AVAILABLE
+
+Hold 14:00 -&gt; expires 14:05. Valid Submit at 14:03 -&gt; BOOKED; timer ends.
+Expired? Keep draft/files, reload Slots, obtain a new hold.
+
+[USE D2] hold/release: backend/src/slots/slots.service.ts
+[USE D2] cleanup: backend/src/slots/slots-cleanup.service.ts
+HTTP handlers: backend/src/slots/slots.controller.ts</desc>
+<rect x="1" y="1" width="838" height="806" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<style>text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:14px;font-variant-ligatures:none}</style>
+<text x="24" y="29" font-weight="700"><tspan fill="#075985">USE: others</tspan><tspan fill="#166534">   YOU: Dev3 provides</tspan><tspan fill="#7e22ce">   EVENT</tspan><tspan fill="#9a3412">   BUILD: pending</tspan></text>
+<text x="24" y="61" xml:space="preserve"><tspan fill="#263445">DOCUMENTS READY + SLOT SELECTED</tspan></text>
+<text x="24" y="84" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="107" xml:space="preserve"><tspan fill="#263445">        v</tspan></text>
+<text x="24" y="130" xml:space="preserve"><tspan fill="#075985">[USE D2] SlotsService.hold(slotId, patientId)</tspan></text>
+<text x="24" y="153" xml:space="preserve"><tspan fill="#263445">Browser: POST /slots/:id/hold (no body)</tspan></text>
+<text x="24" y="176" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="199" xml:space="preserve"><tspan fill="#263445">        +-- 409 -&gt; refresh Slots; choose again</tspan></text>
+<text x="24" y="222" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="245" xml:space="preserve"><tspan fill="#263445">        +-- Success: { id, holdToken, holdExpiresAt }</tspan></text>
+<text x="24" y="268" xml:space="preserve"><tspan fill="#263445">                     AVAILABLE -&gt; HELD</tspan></text>
+<text x="24" y="291" xml:space="preserve"><tspan fill="#263445">                     TIMER STARTS at server claim time</tspan></text>
+<text x="24" y="314" xml:space="preserve"><tspan fill="#263445">                                  |</tspan></text>
+<text x="24" y="337" xml:space="preserve"><tspan fill="#263445">             +--------------------+---------------------+</tspan></text>
+<text x="24" y="360" xml:space="preserve"><tspan fill="#263445">             |                    |                     |</tspan></text>
+<text x="24" y="383" xml:space="preserve"><tspan fill="#263445">       Submit before expiry   Change / leave       Reaches expiry</tspan></text>
+<text x="24" y="406" xml:space="preserve"><tspan fill="#263445">             |                    |                     |</tspan></text>
+<text x="24" y="429" xml:space="preserve"><tspan fill="#075985">       See diagram 3       [USE D2] SlotsService.release(         Cannot confirm</tspan></text>
+<text x="24" y="452" xml:space="preserve"><tspan fill="#263445">                             slotId, patientId,     with expired hold</tspan></text>
+<text x="24" y="475" xml:space="preserve"><tspan fill="#263445">                             holdToken)                  |</tspan></text>
+<text x="24" y="498" xml:space="preserve"><tspan fill="#075985">                           POST /slots/:id/release  [USE D2]</tspan></text>
+<text x="24" y="521" xml:space="preserve"><tspan fill="#263445">                           { holdToken }           recoverExpiredHolds()</tspan></text>
+<text x="24" y="544" xml:space="preserve"><tspan fill="#263445">                                 |                 runs every minute</tspan></text>
+<text x="24" y="567" xml:space="preserve"><tspan fill="#263445">                                 +----------+-----------+</tspan></text>
+<text x="24" y="590" xml:space="preserve"><tspan fill="#263445">                                            v</tspan></text>
+<text x="24" y="613" xml:space="preserve"><tspan fill="#263445">                                         AVAILABLE</tspan></text>
+<text x="24" y="636" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="659" xml:space="preserve"><tspan fill="#263445">Hold 14:00 -&gt; expires 14:05. Valid Submit at 14:03 -&gt; BOOKED; timer ends.</tspan></text>
+<text x="24" y="682" xml:space="preserve"><tspan fill="#263445">Expired? Keep draft/files, reload Slots, obtain a new hold.</tspan></text>
+<text x="24" y="705" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="728" xml:space="preserve"><tspan fill="#075985">[USE D2] hold/release: backend/src/slots/slots.service.ts</tspan></text>
+<text x="24" y="751" xml:space="preserve"><tspan fill="#075985">[USE D2] cleanup: backend/src/slots/slots-cleanup.service.ts</tspan></text>
+<text x="24" y="774" xml:space="preserve"><tspan fill="#263445">HTTP handlers: backend/src/slots/slots.controller.ts</tspan></text>
+</svg>

@@ -16,6 +16,8 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingService } from './booking.service';
 
+
+// Intersection Types between in Request (req of express) & user => Request properties + required user: JwtPayload
 type AuthenticatedRequest = Request & {
   user: JwtPayload;
 };

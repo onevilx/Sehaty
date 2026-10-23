@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="900" viewBox="0 0 840 900" role="img" aria-labelledby="title description">
+<title id="title">3. Your Submit calls Dev2 inside one transaction</title>
+<desc id="description">Browser: POST /booking/:id/submit { slotId, holdToken }
+        |
+        v
+[YOU D3] BookingService.submit(...) [build]
+        |
++--------------------- SAME DATABASE TRANSACTION: tx ----------------------+
+| Load Booking. Same patient + same Slot already submitted? Return it.     |
+| Otherwise: require DRAFT; validate required documents.                   |
+|                                                                         |
+| [USE D2] await this.slotsService.confirmForBooking(                                 |
+|   tx, slotId, booking.resourceId, patientId, holdToken                    |
+| )                                                                       |
+|   -&gt; calls book(..., tx, resourceId) internally                          |
+|   -&gt; checks HELD, patient/token, expiry, future start, ONLINE Resource   |
+|   -&gt; Slot HELD -&gt; BOOKED; clear hold fields                              |
+|                                                                         |
+| [YOU D3] tx.booking.updateMany(...)                                      |
+|   -&gt; require current DRAFT; set status SUBMITTED and slotId              |
+|   -&gt; require exactly one changed Booking; otherwise throw               |
++----------------------------------+--------------------------------------+
+                                   |
+                     +-------------+---------------+
+                     |                             |
+                COMMIT BOTH                   FAIL: ROLLBACK BOTH
+                     |                        Draft/files remain
+                     v
+[EVENT] emit booking.submitted ONLY for a newly committed submission
+        -&gt; Dev5 notification listener -&gt; see diagram 6
+
+Import SlotsModule into BookingModule; inject SlotsService.
+Use this helper, not a separate POST /slots/:id/book request.
+
+[USE D2] Helper: backend/src/slots/slots.service.ts
+         Export: backend/src/slots/slots.module.ts (already exported)
+[YOU D3] Submit: backend/src/booking/booking.service.ts [add method]
+         Wiring: backend/src/booking/booking.module.ts [add SlotsModule import]</desc>
+<rect x="1" y="1" width="838" height="898" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<style>text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:14px;font-variant-ligatures:none}</style>
+<text x="24" y="29" font-weight="700"><tspan fill="#075985">USE: others</tspan><tspan fill="#166534">   YOU: Dev3 provides</tspan><tspan fill="#7e22ce">   EVENT</tspan><tspan fill="#9a3412">   BUILD: pending</tspan></text>
+<text x="24" y="61" xml:space="preserve"><tspan fill="#263445">Browser: POST /booking/:id/submit { slotId, holdToken }</tspan></text>
+<text x="24" y="84" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="107" xml:space="preserve"><tspan fill="#263445">        v</tspan></text>
+<text x="24" y="130" xml:space="preserve"><tspan fill="#166534">[YOU D3] BookingService.submit(...) </tspan><tspan fill="#9a3412">[build]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="153" xml:space="preserve"><tspan fill="#263445">        |</tspan></text>
+<text x="24" y="176" xml:space="preserve"><tspan fill="#263445">+--------------------- SAME DATABASE TRANSACTION: tx ----------------------+</tspan></text>
+<text x="24" y="199" xml:space="preserve"><tspan fill="#263445">| Load Booking. Same patient + same Slot already submitted? Return it.     |</tspan></text>
+<text x="24" y="222" xml:space="preserve"><tspan fill="#263445">| Otherwise: require DRAFT; validate required documents.                   |</tspan></text>
+<text x="24" y="245" xml:space="preserve"><tspan fill="#263445">|                                                                         |</tspan></text>
+<text x="24" y="268" xml:space="preserve"><tspan fill="#075985">| [USE D2] await this.slotsService.confirmForBooking(                                 |</tspan></text>
+<text x="24" y="291" xml:space="preserve"><tspan fill="#263445">|   tx, slotId, booking.resourceId, patientId, holdToken                    |</tspan></text>
+<text x="24" y="314" xml:space="preserve"><tspan fill="#263445">| )                                                                       |</tspan></text>
+<text x="24" y="337" xml:space="preserve"><tspan fill="#263445">|   -&gt; calls book(..., tx, resourceId) internally                          |</tspan></text>
+<text x="24" y="360" xml:space="preserve"><tspan fill="#263445">|   -&gt; checks HELD, patient/token, expiry, future start, ONLINE Resource   |</tspan></text>
+<text x="24" y="383" xml:space="preserve"><tspan fill="#263445">|   -&gt; Slot HELD -&gt; BOOKED; clear hold fields                              |</tspan></text>
+<text x="24" y="406" xml:space="preserve"><tspan fill="#263445">|                                                                         |</tspan></text>
+<text x="24" y="429" xml:space="preserve"><tspan fill="#166534">| [YOU D3] tx.booking.updateMany(...)                                      |</tspan></text>
+<text x="24" y="452" xml:space="preserve"><tspan fill="#263445">|   -&gt; require current DRAFT; set status SUBMITTED and slotId              |</tspan></text>
+<text x="24" y="475" xml:space="preserve"><tspan fill="#263445">|   -&gt; require exactly one changed Booking; otherwise throw               |</tspan></text>
+<text x="24" y="498" xml:space="preserve"><tspan fill="#263445">+----------------------------------+--------------------------------------+</tspan></text>
+<text x="24" y="521" xml:space="preserve"><tspan fill="#263445">                                   |</tspan></text>
+<text x="24" y="544" xml:space="preserve"><tspan fill="#263445">                     +-------------+---------------+</tspan></text>
+<text x="24" y="567" xml:space="preserve"><tspan fill="#263445">                     |                             |</tspan></text>
+<text x="24" y="590" xml:space="preserve"><tspan fill="#263445">                COMMIT BOTH                   FAIL: ROLLBACK BOTH</tspan></text>
+<text x="24" y="613" xml:space="preserve"><tspan fill="#263445">                     |                        Draft/files remain</tspan></text>
+<text x="24" y="636" xml:space="preserve"><tspan fill="#263445">                     v</tspan></text>
+<text x="24" y="659" xml:space="preserve"><tspan fill="#7e22ce"></tspan><tspan fill="#7e22ce">[EVENT] emit booking.submitted ONLY for a newly committed submission</tspan><tspan fill="#7e22ce"></tspan></text>
+<text x="24" y="682" xml:space="preserve"><tspan fill="#263445">        -&gt; Dev5 notification listener -&gt; see diagram 6</tspan></text>
+<text x="24" y="705" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="728" xml:space="preserve"><tspan fill="#263445">Import SlotsModule into BookingModule; inject SlotsService.</tspan></text>
+<text x="24" y="751" xml:space="preserve"><tspan fill="#263445">Use this helper, not a separate POST /slots/:id/book request.</tspan></text>
+<text x="24" y="774" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="797" xml:space="preserve"><tspan fill="#075985">[USE D2] Helper: backend/src/slots/slots.service.ts</tspan></text>
+<text x="24" y="820" xml:space="preserve"><tspan fill="#263445">         Export: backend/src/slots/slots.module.ts (already exported)</tspan></text>
+<text x="24" y="843" xml:space="preserve"><tspan fill="#166534">[YOU D3] Submit: backend/src/booking/booking.service.ts </tspan><tspan fill="#9a3412">[add method]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="866" xml:space="preserve"><tspan fill="#9a3412">         Wiring: backend/src/booking/booking.module.ts </tspan><tspan fill="#9a3412">[add SlotsModule import]</tspan><tspan fill="#9a3412"></tspan></text>
+</svg>

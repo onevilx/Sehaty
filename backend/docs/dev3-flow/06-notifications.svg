@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="854" viewBox="0 0 840 854" role="img" aria-labelledby="title description">
+<title id="title">6. Events: how Dev5 sends notifications</title>
+<desc id="description">AFTER DATABASE COMMIT, ONE PRODUCER EMITS EACH EVENT
+
+[YOU D3] New Submit    -&gt; [EVENT] booking.submitted
+Review completion     -&gt; [EVENT] booking.approved / booking.rejected
+[USE D4] Queue change -&gt; [EVENT] queue.moved
+[USE D4] Call patient -&gt; [EVENT] patient.called
+                                  |
+                                  v
+Producer calls:
+  eventEmitter.emit(&#x27;booking.submitted&#x27;, {
+    user_id: booking.patientId,
+    booking_id: booking.id
+  })
+  queue.moved also includes: position
+                                  |
+                                  v
+[USE D5] NotificationsService listeners (already exist)
+  onBookingSubmitted / onBookingApproved / onBookingRejected
+  onQueueMoved / onPatientCalled
+                                  |
+                                  v
+[USE D5] NotificationsService.create(userId, eventType, payload)
+  -&gt; save Notification
+  -&gt; AppGateway.emitToUser(userId, &#x27;notification&#x27;, notification)
+  -&gt; patient receives live notification
+
+[BUILD] Connect event producers; choose one emitter for each review action.
+A retry returning an existing submission emits nothing again.
+Notification failure does not undo the committed Booking.
+
+[YOU D3] Emit after Submit: backend/src/booking/booking.service.ts [add]
+[USE D5] Listeners: backend/src/notifications/notifications.service.ts
+[USE D5] Live push: backend/src/gateway/app.gateway.ts
+Dev3 emits the event; Dev5 listener calls create() and the gateway.</desc>
+<rect x="1" y="1" width="838" height="852" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<style>text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:14px;font-variant-ligatures:none}</style>
+<text x="24" y="29" font-weight="700"><tspan fill="#075985">USE: others</tspan><tspan fill="#166534">   YOU: Dev3 provides</tspan><tspan fill="#7e22ce">   EVENT</tspan><tspan fill="#9a3412">   BUILD: pending</tspan></text>
+<text x="24" y="61" xml:space="preserve"><tspan fill="#263445">AFTER DATABASE COMMIT, ONE PRODUCER EMITS EACH EVENT</tspan></text>
+<text x="24" y="84" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="107" xml:space="preserve"><tspan fill="#166534">[YOU D3] New Submit    -&gt; </tspan><tspan fill="#7e22ce">[EVENT] booking.submitted</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="130" xml:space="preserve"><tspan fill="#7e22ce">Review completion     -&gt; </tspan><tspan fill="#7e22ce">[EVENT] booking.approved / booking.rejected</tspan><tspan fill="#7e22ce"></tspan></text>
+<text x="24" y="153" xml:space="preserve"><tspan fill="#075985">[USE D4] Queue change -&gt; </tspan><tspan fill="#7e22ce">[EVENT] queue.moved</tspan><tspan fill="#075985"></tspan></text>
+<text x="24" y="176" xml:space="preserve"><tspan fill="#075985">[USE D4] Call patient -&gt; </tspan><tspan fill="#7e22ce">[EVENT] patient.called</tspan><tspan fill="#075985"></tspan></text>
+<text x="24" y="199" xml:space="preserve"><tspan fill="#263445">                                  |</tspan></text>
+<text x="24" y="222" xml:space="preserve"><tspan fill="#263445">                                  v</tspan></text>
+<text x="24" y="245" xml:space="preserve"><tspan fill="#263445">Producer calls:</tspan></text>
+<text x="24" y="268" xml:space="preserve"><tspan fill="#263445">  eventEmitter.emit(&#x27;booking.submitted&#x27;, {</tspan></text>
+<text x="24" y="291" xml:space="preserve"><tspan fill="#263445">    user_id: booking.patientId,</tspan></text>
+<text x="24" y="314" xml:space="preserve"><tspan fill="#263445">    booking_id: booking.id</tspan></text>
+<text x="24" y="337" xml:space="preserve"><tspan fill="#263445">  })</tspan></text>
+<text x="24" y="360" xml:space="preserve"><tspan fill="#263445">  queue.moved also includes: position</tspan></text>
+<text x="24" y="383" xml:space="preserve"><tspan fill="#263445">                                  |</tspan></text>
+<text x="24" y="406" xml:space="preserve"><tspan fill="#263445">                                  v</tspan></text>
+<text x="24" y="429" xml:space="preserve"><tspan fill="#075985">[USE D5] NotificationsService listeners (already exist)</tspan></text>
+<text x="24" y="452" xml:space="preserve"><tspan fill="#263445">  onBookingSubmitted / onBookingApproved / onBookingRejected</tspan></text>
+<text x="24" y="475" xml:space="preserve"><tspan fill="#263445">  onQueueMoved / onPatientCalled</tspan></text>
+<text x="24" y="498" xml:space="preserve"><tspan fill="#263445">                                  |</tspan></text>
+<text x="24" y="521" xml:space="preserve"><tspan fill="#263445">                                  v</tspan></text>
+<text x="24" y="544" xml:space="preserve"><tspan fill="#075985">[USE D5] NotificationsService.create(userId, eventType, payload)</tspan></text>
+<text x="24" y="567" xml:space="preserve"><tspan fill="#263445">  -&gt; save Notification</tspan></text>
+<text x="24" y="590" xml:space="preserve"><tspan fill="#263445">  -&gt; AppGateway.emitToUser(userId, &#x27;notification&#x27;, notification)</tspan></text>
+<text x="24" y="613" xml:space="preserve"><tspan fill="#263445">  -&gt; patient receives live notification</tspan></text>
+<text x="24" y="636" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="659" xml:space="preserve"><tspan fill="#9a3412"></tspan><tspan fill="#9a3412">[BUILD]</tspan><tspan fill="#9a3412"> Connect event producers; choose one emitter for each review action.</tspan></text>
+<text x="24" y="682" xml:space="preserve"><tspan fill="#263445">A retry returning an existing submission emits nothing again.</tspan></text>
+<text x="24" y="705" xml:space="preserve"><tspan fill="#263445">Notification failure does not undo the committed Booking.</tspan></text>
+<text x="24" y="728" xml:space="preserve"><tspan fill="#263445"></tspan></text>
+<text x="24" y="751" xml:space="preserve"><tspan fill="#166534">[YOU D3] Emit after Submit: backend/src/booking/booking.service.ts </tspan><tspan fill="#9a3412">[add]</tspan><tspan fill="#166534"></tspan></text>
+<text x="24" y="774" xml:space="preserve"><tspan fill="#075985">[USE D5] Listeners: backend/src/notifications/notifications.service.ts</tspan></text>
+<text x="24" y="797" xml:space="preserve"><tspan fill="#075985">[USE D5] Live push: backend/src/gateway/app.gateway.ts</tspan></text>
+<text x="24" y="820" xml:space="preserve"><tspan fill="#263445">Dev3 emits the event; Dev5 listener calls create() and the gateway.</tspan></text>
+</svg>

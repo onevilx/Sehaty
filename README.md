@@ -2,6 +2,8 @@
 
 A unified monolithic web application for clinic appointment booking, queue management, real-time chat, and analytics.
 
+> **Booking integration:** [Current Dev 2–Dev 3 workflow](backend/docs/DEV2_DEV3_BOOKING_WORKFLOW.md) — Search → resource → availability → select time → five-minute hold → information/documents → atomic submit → reception. See its confirmed requirements, open decisions and implementation checklist before building the next milestone.
+
 > Built with **NestJS** (Backend) + **React / Vite** (Frontend) + **PostgreSQL** + **Docker Compose**
 
 ---
