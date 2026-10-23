@@ -1,5 +1,7 @@
 # Dev 3 — Booking & Documents — Full Build Guide
 
+> **Current booking agreement — 22 October 2026:** [Hold-before-information/documents workflow](../backend/docs/DEV2_DEV3_BOOKING_WORKFLOW.md), [API contract](../backend/docs/DEV2_DEV3_BOOKING_API_CONTRACT.md), and [sequence diagrams](../backend/docs/DEV2_DEV3_BOOKING_SEQUENCES.md). The patient holds a selected time for five minutes before completing information and uploads. Exact empty-DRAFT creation, token binding, slot changes, countdown recovery and retry policies remain unconfirmed. Original build-week labels below are development planning, not the patient runtime order.
+
 > **Your mission:** let a patient build a booking step by step, upload the required documents, and submit it for review.
 > **You own:** the booking wizard, the dynamic document-requirements rules, secure file upload/management, and the patient dashboard.
 > **Points you earn for the team:** File upload & management (Minor, 1). You also produce the `bookings` data that makes the real-time, chat, and notification majors real.
@@ -109,7 +111,7 @@ Use NestJS's built-in `EventEmitter`. Dev 5 turns these into notifications — y
 
 | Page | Route | Who sees it | What's on it | Calls |
 |---|---|---|---|---|
-| Booking wizard | `/book` | Patient | Step 1 doctor or machine → Step 2 pick resource → Step 3 slot or period → Step 4 upload docs → Submit | Dev 2's picker + `GET /booking/requirements` + `POST /booking` + `/documents` + `/submit` |
+| Booking wizard | `/book` | Patient | Search/resource details → availability → select exact date/time → five-minute hold → information/docs → atomic submit | Dev 2's picker + `GET /booking/requirements` + `POST /booking` + `/documents` + `/submit` |
 | Booking detail | `/booking/[id]` | Patient | status timeline, uploaded docs, and the live ETA panel (Dev 4 fills the ETA) | `GET /booking/:id` |
 | Patient dashboard | `/dashboard` | Patient | list of my bookings + statuses + "Book" button | `GET /booking/mine` |
 
@@ -117,15 +119,15 @@ Use NestJS's built-in `EventEmitter`. Dev 5 turns these into notifications — y
 
 ## 5. API — endpoint by endpoint
 
-**`GET /booking/requirements?type=machine&resource=X-Ray`** — the dynamic checklist. Returns which documents are required:
+**Current `GET /booking/requirements?type=machine`** returns `{type, required}`. It currently accepts only `type`; a resource-specific query contract is not implemented. Original scope ideas below must be distinguished from the two current type-based rules:
 | Booking type | Required docs |
 |---|---|
 | Doctor consultation | ID |
 | Machine test | ID + referral/prescription |
-| Insured visit | + insurance card |
-| Follow-up | + previous summary |
+| Insured visit (not implemented; confirm conditions) | Proposed insurance card |
+| Follow-up (not implemented; confirm conditions) | Proposed previous summary |
 
-**`POST /booking`** → creates a `DRAFT`, generates a `qr_token`. Holds the chosen slot via Dev 2's `/slots/:id/hold`.
+**Current `POST /booking`** creates a DRAFT from `{resourceId, type}` with `slotId: null`; it does not acquire/check a hold or generate a QR token. The new patient flow acquires the Dev 2 hold before information/docs. The exact point of empty-draft creation and secure hold association must be agreed before changing this endpoint. QR timing is outside this workflow agreement.
 
 **`POST /booking/:id/documents`** → the **file upload module**. On the server you must:
 - Accept **PDF / DOCX / images** only.
@@ -134,7 +136,7 @@ Use NestJS's built-in `EventEmitter`. Dev 5 turns these into notifications — y
 - Store the file in **MinIO** (private); keep only the file key + metadata in `documents`.
 - Return a signed URL for preview.
 
-**`POST /booking/:id/submit`** → checks all required docs are present, flips `DRAFT → SUBMITTED`, emits `booking.submitted`. This is the hand-off to Dev 4.
+**Planned `POST /booking/:id/submit`** must validate owned draft information, persisted required documents and the associated unexpired hold, then atomically confirm Slot HELD → BOOKED and Booking DRAFT → SUBMITTED with the same Prisma transaction. It is not implemented yet. Post-commit event/reception delivery and duplicate-submit responses need the agreed contract. If the hold expires without success, keep saved draft information and documents and require a new hold before retrying.
 
 ---
 
