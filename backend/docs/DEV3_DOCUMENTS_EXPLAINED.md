@@ -1,5 +1,7 @@
 # Dev 3: Documents — Code, Fixes, and Testing
 
+> **Workflow update — 22 October 2026:** In the [new confirmed journey](DEV2_DEV3_BOOKING_WORKFLOW.md), acquire a five-minute slot hold before completing information and documents. Expiry preserves saved draft information and completed uploads. This document module currently checks DRAFT ownership, not an active hold; draft timing, token binding, edits/in-flight uploads on expiry and submission coordination are unresolved. See the [contract](DEV2_DEV3_BOOKING_API_CONTRACT.md) and [diagrams](DEV2_DEV3_BOOKING_SEQUENCES.md). The manual document tests below are isolated module tests, not proof that the new journey is enforced.
+
 Reviewed on 22 October 2026. This explains the current document backend, including the changes made during its review. It does not describe a finished booking submission or staff-review milestone.
 
 ## 1. What this part does

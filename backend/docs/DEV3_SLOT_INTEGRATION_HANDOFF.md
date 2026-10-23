@@ -1,5 +1,7 @@
 # Dev2 slots checkpoint for Dev3
 
+> **Workflow update — 22 October 2026:** [The new agreement](DEV2_DEV3_BOOKING_WORKFLOW.md) supersedes Documents Before Hold. Read the [API contract](DEV2_DEV3_BOOKING_API_CONTRACT.md) and [sequence diagrams](DEV2_DEV3_BOOKING_SEQUENCES.md). The capability/test/branch notes below remain historical evidence; they do not prove the new integration is delivered. Exact draft creation and hold binding remain undecided.
+
 Updated: 17 October 2026. Source branch: `dev2-HMSTRX`.
 
 This is a working integration checkpoint, not completion of all B4 work. The same NestJS application and database host both domains. Dev2 owns resource/schedule/slot rules; Dev3 owns Booking and Document rules.
@@ -8,7 +10,7 @@ This is a working integration checkpoint, not completion of all B4 work. The sam
 
 This checkpoint activates the existing admin generation endpoint, synchronizes one resource's selected week, and preserves protected rows. Earlier commits on this branch contain the calculator, Clinic timezone migration, Schedule CRUD, resource APIs, and hold/release/book operations. Take the branch history and dependencies into account; the three changed generation files alone are not a standalone package.
 
-Remote Dev3 inspected after fetch: `origin/Dev3_(davidAeolus)` at `cd05116`. It contains `POST /booking`, `GET /booking/mine`, and owner-scoped `GET /booking/:id`. Draft creation sets `slotId: null`; this agrees with acquiring the temporary hold after documents are complete. No Submit implementation was found in that service.
+Remote Dev3 inspected after fetch: `origin/Dev3_(davidAeolus)` at `cd05116`. It contains `POST /booking`, `GET /booking/mine`, and owner-scoped `GET /booking/:id`. Draft creation sets `slotId: null`. The updated patient flow acquires a hold before information and document entry; exact draft creation timing and tentative slot association still need agreement. No Submit implementation was found in that service.
 
 Two merge concerns need coordination:
 
@@ -40,7 +42,7 @@ GET /resources/RESOURCE_ID
 GET /resources/RESOURCE_ID/slots?date=2026-10-19
 ```
 
-After the patient finishes documents and selects a future AVAILABLE interval:
+After selecting a future AVAILABLE interval, acquire this hold **before** the patient completes booking information and documents:
 
 ```http
 POST /slots/SLOT_ID/hold
@@ -90,7 +92,7 @@ Content-Type: application/json
 { "resourceId": "UUID_RESOURCE_ID", "type": "machine" }
 ```
 
-This draft route is on Dev3's branch, not implemented by the Dev2 checkpoint. Keep `slotId` null while drafting and uploading documents; the future atomic Submit action attaches the held slot.
+This draft route is on Dev3's branch, not implemented by the Dev2 checkpoint. Current code sets `slotId` null but does not associate or validate a hold. The new journey is hold → information/documents → submit. Whether tentative selection belongs in another field/record, and exactly when the empty draft is created, remain team decisions; do not attach a draft to Slot without considering Dev2's linked-booking hold restriction.
 
 Timestamps are UTC (`Z`). Display them using the clinic IANA timezone, never a fixed offset. The public listing's date filter now means the Clinic's local date. It selects starts at or after local midnight and before the next local midnight, with both boundaries converted to UTC. Resource and slot listing responses do not currently include clinic timezone metadata. A timezone metadata contract and boundary verification remain pending. Invalid Clinic timezone/date returns 400; missing Resource returns 404.
 
@@ -135,15 +137,16 @@ Current response fields:
 
 ## Final Submit is still a joint dependency
 
-Dev3 should continue drafts, documents, ownership checks, and reads. Do not use two frontend requests to perform final submission and slot confirmation.
+Dev3 should reuse drafts, private documents, ownership checks, and reads. Hold expiry preserves saved draft information and completed uploads; a failed expired submission needs a new hold. Do not use two frontend requests to perform final submission and slot confirmation. See the new decision register before implementing binding or reselection.
 
-The agreed target remains:
+The updated target order is confirmed; draft timing, binding, retry and deadline details remain unresolved:
 
 ```text
-Draft + documents complete
-  -> select fresh availability
+Search -> resource details -> fresh availability -> select time
   -> acquire five-minute hold
-  -> ONE Submit request to Dev3
+  -> complete/save booking information and upload required documents
+     (DRAFT must exist before upload; exact creation timing/binding TBD)
+  -> ONE Submit request to Dev3 before expiry
   -> ONE database transaction:
        validate draft, documents, patient, Slot/Resource match
        confirm held Slot using Dev2 rules and the same tx
