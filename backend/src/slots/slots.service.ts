@@ -218,6 +218,7 @@ export class SlotsService {
     }
     return { id, status: 'BOOKED' };
   }
+  // I need it => ( dev3)
   async confirmForBooking(
     tx: Prisma.TransactionClient,
     slotId: string,

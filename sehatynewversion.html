@@ -664,20 +664,20 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="scr-lb"><a class="scr-id" href="#ds11">ds11</a><span class="scr-nm">Wizard stepper</span></div>
 <div class="paper" style="padding:20px;display:grid;gap:16px">
 <div class="steps">
-<div class="step done"><span class="step-n"><i class="ph-duotone ph-check"></i></span>Reason</div><div class="step-l"></div>
 <div class="step done"><span class="step-n"><i class="ph-duotone ph-check"></i></span>Resource</div><div class="step-l"></div>
-<div class="step on"><span class="step-n">3</span>Time</div><div class="step-l"></div>
+<div class="step done"><span class="step-n"><i class="ph-duotone ph-check"></i></span>Time</div><div class="step-l"></div>
+<div class="step on"><span class="step-n">3</span>Information</div><div class="step-l"></div>
 <div class="step"><span class="step-n">4</span>Documents</div><div class="step-l"></div>
-<div class="step"><span class="step-n">5</span>Review</div>
+<div class="step"><span class="step-n">5</span>Submit</div>
 </div>
 <div style="display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--color-surface);border-radius:0">
 <i class="ph-duotone ph-timer" style="font-size:19px"></i>
-<div style="font-size:12.5px;flex:1"><b>09:20 with Dr Benomar is held for you.</b> <span class="mut">Releases automatically if you do not finish.</span></div>
+<div style="font-size:12.5px;flex:1"><b>09:20 with Dr Benomar is held for you.</b> <span class="mut">Submit before expiry. Saved draft information and completed uploads remain if time expires.</span></div>
 <div class="num" style="font-family:var(--font-heading);font-weight:600;font-size:19px">04:38</div>
 </div>
 <div style="display:flex;gap:8px"><button class="btn btn-secondary" type="button"><i class="ph-duotone ph-arrow-left"></i>Back</button><button class="btn btn-primary" type="button" style="margin-inline-start:auto">Continue<i class="ph-duotone ph-arrow-right"></i></button></div>
 </div>
-<p class="note">Steps are a real <code>ol</code>; completed steps are links, future steps are inert. Progress is saved as a <b>draft booking</b> on every step, so closing the tab loses nothing. The hold timer is the only countdown in the product; at 60s it turns magenta and announces once. Back/Continue icons are directional and flip in RTL.</p>
+<p class="note"><b>Updated workflow specimen:</b> Search/resource details and availability lead to selecting a time and acquiring a five-minute hold before information/documents. This static illustration is not a working wizard. Saved draft information and completed uploads survive expiry; unsaved text and incomplete uploads have no such guarantee. Exact draft creation, autosave, refresh recovery, warning thresholds and slot-change behavior require team confirmation. <a href="backend/docs/DEV2_DEV3_BOOKING_WORKFLOW.md">Workflow and decisions</a>. Back/Continue icons are directional and flip in RTL.</p>
 </div>
 
 <div class="scr" id="ds12" style="width:290px">
