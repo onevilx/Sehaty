@@ -1,167 +1,1590 @@
-# Dev 5 — Notifications, Analytics & Platform — Full Build Guide
+# Sehaty — Dev 5 Simple Working Map
 
-> **Your mission:** the backbone everyone stands on — the shared real-time gateway, the design system, translations, notifications, the analytics dashboard, and the Docker setup that runs the whole app with one command.
-> **You own:** notification system, analytics/insights dashboard, the shared WebSocket gateway, the custom design system, i18n + RTL, and the root docker-compose/build.
-> **Points you earn for the team:** Notifications (Minor, 1) · Custom design system (Minor, 1) · i18n (Minor, 1) · RTL (Minor, 1) · Analytics dashboard (Minor, 1) = **5 points** — plus you make the framework, real-time, and single-command-deploy requirements real for everyone.
-> **You are cross-cutting.** Everyone needs your Week‑0 skeletons early, and you need everyone's *events* late. Ship skeletons first, polish last.
+## Mission
+
+Dev 5 owns:
+
+```text
+Platform
+├─ Notifications
+├─ Analytics
+├─ Shared WebSocket
+├─ Design System
+├─ i18n + RTL
+└─ Docker / nginx / MinIO
+
+Doctor Workspace
+├─ Doctor Day Board
+├─ Consultation
+└─ My Patients
+```
+
+Keep this small. Do not rebuild work owned by other devs.
 
 ---
 
-## 0. Where you sit in the team (30-second map)
+# Ownership
 
-```
-   YOU (Dev 5)  →  give EVERYONE: the app shell, design-system components, i18n, and
-                    the shared WebSocket gateway + docker-compose (single-command run)
-                →  give Dev 3: MinIO file storage running in docker
-                →  give Dev 4: the real-time gateway they broadcast through
-
-   You need FROM everyone: EVENTS to notify on + DATA to analyze
-     - Dev 3: booking.created / booking.submitted
-     - Dev 4: booking.approved / queue.moved / patient.called
-     - Dev 2/3/4: table data for analytics (bookings, queue, resources)
-   You need FROM Dev 1: the user id (for per-user notification rooms)
+```text
+Dev 1 → Auth / User / Roles
+Dev 2 → Clinic / Resource / Schedule / Slot
+Dev 3 → Booking / Documents
+Dev 4 → Reception / Chat / Queue backend
+Dev 5 → Doctor UI + Platform
 ```
 
-**Golden rule:** you own `notifications` + `analytics_daily`. For analytics you **read** other modules' data through their APIs or an agreed read-model — you don't write their tables.
+Golden rule:
+
+```text
+Dev 5 does NOT directly write:
+User
+Resource
+Schedule
+Slot
+Booking
+Document
+QueueEntry
+```
+
+Dev 5 may read agreed data and call owner APIs.
 
 ---
 
-## 1. What you OWN
+# Part 1 — Notifications
 
-### Your database tables
-`notifications`, `analytics_daily`.
+## Keep
 
-### Your backend endpoints + infra
-```
-GET  /notifications              POST /notifications/:id/read
-WS   /stream                     (the shared gateway — notifications + everyone's rooms)
-GET  /analytics/summary          GET  /analytics/export
-```
-Plus: **docker-compose** (frontend, backend, PostgreSQL, MinIO, nginx/HTTPS), the **design-system component library**, and the **i18n + RTL** system.
-
-### Your frontend pages
-`/notifications` (notification center), `/admin` (the analytics/insights part), and the shared pieces everyone imports: the **component library** and the **language + LTR/RTL switcher**.
-
----
-
-## 2. What you NEED from other devs (your inputs)
-
-| From | What | While you wait, do this |
-|---|---|---|
-| **Dev 3** | events `booking.created`, `booking.submitted` | Agree the event payload shape in Week 0; test with a fake emitter. |
-| **Dev 4** | events `booking.approved`, `queue.moved`, `patient.called` | Same — one shared event-contract doc. |
-| **Dev 2/3/4** | data for charts (bookings/day, avg wait, doctor load) | Build the dashboard against **seeded fake data** first; wire real data last. |
-| **Dev 1** | the user id (for `user:<id>` notification rooms) | Mock a user id. |
-
-> Your dependencies arrive **late** (events exist once others build features). So spend early weeks on the **skeletons everyone needs**, and do notifications/analytics once the events exist.
-
----
-
-## 3. What you PROVIDE to other devs (your outputs — the contracts)
-
-### 3.1 The shared WebSocket gateway (Dev 4 is your #1 customer)
-One Socket.IO server, organized by **rooms**:
-- `resource:<id>` — a resource's live queue (Dev 4 broadcasts here)
-- `user:<id>` — one person's notifications + their chat (Dev 4 + you)
-
-Backend helper other devs call:
-```ts
-realtime.emitToRoom(`resource:${id}`, 'queue.update', payload);
-```
-Frontend hook everyone imports:
-```ts
-const socket = useSocket();
-socket.on('queue.update', handler);
+```text
+GET  /notifications
+POST /notifications/:id/read
+POST /notifications/read-all
 ```
 
-### 3.2 The notification pattern (everyone "fires and forgets")
-Other devs emit an internal event; **you** listen, save a `notification` row, and push it live:
-```json
-{ "type": "booking.approved", "user_id": "user-uuid", "booking_id": "bk-1", "data": {...} }
+Notification model:
+
+```text
+id
+userId
+type
+payload
+isRead
+createdAt
 ```
-You cover **create / update / delete** actions across the app — that's the whole notification module.
 
-### 3.3 The design system (everyone builds UI with this)
-A small reusable library — **at least 10 components** (Button, Input, Select, Card, Modal, Table, Badge, Tabs, Toast, Avatar…) with a defined color palette, typography, and icons. **Build every component RTL-aware from day one** (use CSS logical properties like `margin-inline-start`, not `margin-left`).
+Events:
 
-### 3.4 i18n + RTL (everyone wraps their text)
-- `react-i18next` set up with `en.json`, `fr.json`, `ar.json`.
-- A `useTranslation()` hook + a **language switcher** in the nav.
-- Switching to Arabic sets `dir="rtl"` on the document and **mirrors the whole layout**, not just text.
-- Contract for teammates: "wrap every visible string in `t('key')` and never hard-code left/right in CSS."
-
-### 3.5 docker-compose (the single-command run — a hard requirement)
-`docker compose up` must start **everything**: frontend, backend, PostgreSQL, MinIO, nginx (HTTPS). Provide `.env.example`. This is graded — a project that doesn't run with one command gets rejected.
-
----
-
-## 4. Pages — screen by screen
-
-| Page | Route | Who sees it | What's on it | Calls |
-|---|---|---|---|---|
-| Notification center | `/notifications` | Everyone | list of notifications, mark read, live new ones | `GET /notifications`, `POST /:id/read`, `WS /stream` |
-| Analytics dashboard | `/admin` (insights tab) | Admin | bookings/day, average wait, doctor load — a few charts | `GET /analytics/summary`, `/export` |
-| Language switcher | in the nav (everywhere) | Everyone | EN / FR / AR dropdown → flips text + direction | i18n |
-| Component library | imported everywhere | (devs) | the reusable UI kit | — |
-
----
-
-## 5. API — endpoint by endpoint
-
-**`WS /stream`** — the shared gateway. Clients join their `user:<id>` room on connect; Dev 4 joins queue rooms. Handle connect/disconnect/**reconnect**.
-
-**`GET /notifications`** → the user's notifications (newest first). **`POST /notifications/:id/read`** → mark read.
-
-**`GET /analytics/summary`** → aggregated counts, e.g.:
-```json
-{ "bookings_per_day": [{ "date": "2026-07-14", "count": 12 }],
-  "avg_wait_min": 18,
-  "doctor_load": [{ "resource_id": "res-1", "name": "Dr. A", "seen_today": 9 }] }
+```text
+booking.submitted → Reception/Admin
+booking.approved  → Patient
+booking.rejected  → Patient
+patient.called    → Patient
 ```
-Keep it **light** — a couple of charts satisfies the module. Don't build a heavy BI tool.
-**`GET /analytics/export`** → CSV/JSON download.
 
----
+Flow:
 
-## 6. Your database tables in detail
-
+```text
+Dev3 / Dev4 action
+        |
+        v
+internal event
+        |
+        v
+Dev5 Notifications
+        |
+        +--> save Notification
+        |
+        +--> WebSocket push
+                   |
+                   v
+              user:<id>
 ```
-notifications:   id, user_id (Dev 1 user), type, payload(json), is_read(bool), created_at
-analytics_daily: id, date, metric('bookings'|'avg_wait'|'doctor_load'), key, value
-                 (a small aggregate table you fill nightly or on the fly)
+
+Frontend:
+
+```text
+Bell
+Unread count
+/notifications
+Mark read
+Mark all read
+Live new notification
+```
+
+## Drop
+
+```text
+email
+SMS
+push service
+advanced pagination
+retry engine
+delivery receipts
+notification preferences
+notification delete/archive
 ```
 
 ---
 
-## 7. Your build order (personal checklist)
+# Part 2 — Analytics
 
-**Week 0 (you carry the most Week‑0 load — everyone waits on these):**
-- [ ] **Monorepo + docker-compose** running frontend + backend + PostgreSQL + MinIO + nginx.
-- [ ] **Design-system base** (colors, typography, 3–4 core components) — RTL-aware.
-- [ ] **i18n/RTL scaffold** + language switcher.
-- [ ] **Shared WebSocket gateway skeleton** + `useSocket()` hook.
-- [ ] Publish the **event-contract doc** everyone emits into.
+Admin only.
 
-**Weeks 1–2:** finish the core design-system components (get to 10+).
+One API:
 
-**Weeks 3–5:** the **notification system** — listen to Dev 3/Dev 4 events, save + push live.
+```text
+GET /analytics/summary
+```
 
-**Weeks 6–7:** the **analytics dashboard** (charts from real data).
+Return:
 
-**Weeks 8–9:** **full i18n + RTL mirroring** across every page (the whole team's strings), Privacy/ToS pages, responsive pass, clean console.
+```text
+bookingsToday
+averageWaitMin
+patientsSeenToday
+doctorLoad[]
+```
 
-**Week 10:** backups, single-command-deploy final check, defense prep.
+Dashboard:
+
+```text
++-------------------+
+| Bookings Today    |
+|        17         |
++-------------------+
+
++-------------------+
+| Average Wait      |
+|      14 min       |
++-------------------+
+
++-------------------+
+| Patients Seen     |
+|        13         |
++-------------------+
+
+Patients Seen per Doctor
+Dr Ahmed  ████████ 8
+Dr Sara   █████    5
+```
+
+Read only from:
+
+```text
+Booking      ← Dev 3
+QueueEntry   ← Dev 4
+Resource     ← Dev 2
+Clinic TZ    ← Dev 2
+```
+
+## Drop
+
+```text
+BI system
+complex filters
+forecasting
+clinic comparisons
+heavy AnalyticsDaily jobs
+cron aggregation
+advanced reports
+```
 
 ---
 
-## 8. Beginner tips & gotchas
+# Part 3 — Shared WebSocket
 
-- **Your Week‑0 skeletons unblock four people.** If docker-compose, the gateway, and the design system are late, the whole team is late. Prioritize skeletons over polish.
-- **Bake RTL in from the start.** Retrofitting right-to-left at the end is painful. Use logical CSS properties everywhere, and test Arabic weekly — don't wait for Week 9.
-- **One gateway, many rooms.** Don't let each dev spin up their own WebSocket server. You own the one gateway; they broadcast through it.
-- **Notifications = fire-and-forget for teammates.** They emit an event; you do the rest. Keep that boundary clean.
-- **Single-command deploy is graded and easy to fail.** Test `docker compose up` on a clean machine before eval. Provide `.env.example`; never commit real secrets (`.env` must be git-ignored).
-- **Keep analytics light.** The module only needs a small insights page — a few counts and charts. Don't gold-plate it.
+One gateway for the whole project.
 
-## 9. Definition of done (your part)
-`docker compose up` runs the whole app over HTTPS on one command; every dev builds UI from your component library and wraps text in i18n with working Arabic RTL; every create/update/delete fires a notification that shows up live; the admin sees a simple insights dashboard; and Dev 4's real-time features run through your shared gateway. When the other four can't build without your platform pieces and everything runs from one command, you're done.
+```text
+Frontend
+   |
+   v
+Socket.IO + JWT
+   |
+   v
+Shared Realtime Gateway
+   |
+   +--> user:<id>
+   |
+   +--> resource:<id>
+```
+
+Main events:
+
+```text
+notification.created
+queue.update
+chat.message
+chat.typing
+```
+
+Rules:
+
+```text
+JWT required
+user id comes from JWT
+user joins own room automatically
+resource room requires authorization
+no arbitrary join-room
+```
+
+REST stays source of truth.
+
+```text
+WebSocket disconnect
+      |
+      v
+Reconnect
+      |
+      +--> GET /notifications
+      |
+      +--> GET queue again
+```
+
+## Drop
+
+```text
+Redis adapter
+event replay
+delivery ack system
+multiple gateways
+multiple namespaces
+custom retry engine
+```
+
+---
+
+# Part 4 — Design System + i18n + RTL
+
+One shared UI system.
+
+Components:
+
+```text
+Button
+Input
+Select
+Card
+Modal
+Table
+Badge
+Toast
+Avatar
+Tabs
+```
+
+Languages:
+
+```text
+EN
+FR
+AR
+```
+
+Rule:
+
+```text
+visible text → t('key')
+```
+
+Arabic:
+
+```text
+lang = ar
+dir  = rtl
+```
+
+Use logical CSS:
+
+```text
+margin-inline-start
+padding-inline-end
+text-align: start
+```
+
+Do not build a second component library.
+
+## Drop
+
+```text
+Storybook
+dark mode
+huge component catalog
+component showcase
+complex theme engine
+```
+
+---
+
+# Part 5 — Doctor Day Board
+
+Route:
+
+```text
+/doctor
+```
+
+This replaces separate Queue + Availability pages.
+
+Doctor sees:
+
+```text
+Schedule
+Slots
+Booked patients
+Queue status
+Call / Start / Open Consultation
+```
+
+Example:
+
+```text
+Dr Ahmed — Today
+
+09:00 - 12:00
+--------------------------------
+09:00  Ahmed       DONE
+09:20  Sara        WAITING
+09:40  Youssef     CALLED
+10:00  ----------  AVAILABLE
+10:20  Lina        BOOKED
+
+14:00 - 17:00
+--------------------------------
+14:00  ----------  AVAILABLE
+14:20  Omar        BOOKED
+```
+
+Important:
+
+```text
+Slot       = appointment time
+QueueEntry = patient arrived / queue state
+```
+
+They are shown together in UI, but stay separate in backend.
+
+Click patient slot:
+
+```text
++--------------------------------+
+| Sara                           |
+| 09:20                          |
+| Status: WAITING                |
+|                                |
+| Reason: General consultation   |
+| Documents: 2                   |
+|                                |
+| [Call] [Start]                 |
+| [Open Consultation]            |
++--------------------------------+
+```
+
+Dev 5 calls Dev 4 APIs:
+
+```text
+GET  /queue/:resourceId
+POST /queue/:entryId/call
+POST /queue/:entryId/start
+POST /queue/:entryId/complete
+```
+
+Dev 5 reads Dev 2 schedule/slots.
+
+## Drop
+
+```text
+breaks
+priority reorder
+drag/drop
+no-show
+exam transfer
+queue editing
+doctor schedule editing
+time-off workflow
+```
+
+---
+
+# Part 6 — Consultation
+
+Route:
+
+```text
+/doctor/consultations/:bookingId
+```
+
+Layout:
+
+```text
++----------------------------------+
+| SEHATY CLINIC                    |
+| Doctor: Dr Ahmed                 |
+| Patient: Sara                    |
+| Date: 18/10/2026                 |
++----------------------------------+
+
+Reason
+------------------------------------
+General consultation
+
+Documents
+------------------------------------
+blood-test.pdf
+referral.pdf
+
+Consultation Note
+------------------------------------
+[                                  ]
+[                                  ]
+[                                  ]
+
+Instructions / Treatment
+------------------------------------
+[                                  ]
+[                                  ]
+
+[Save]        [Complete Consultation]
+```
+
+Dev 5 owns a small Consultation model:
+
+```text
+id
+bookingId
+doctorUserId
+note
+instructions
+createdAt
+updatedAt
+```
+
+One Consultation per Booking for MVP.
+
+Flow:
+
+```text
+Doctor opens consultation
+        |
+        +--> read Booking from Dev 3
+        |
+        +--> read Documents from Dev 3
+        |
+        +--> write Consultation
+        |
+        +--> Complete through Dev 4 Queue API
+```
+
+Patient can later see a digital visit summary.
+
+Do not call it a legal digital signature.
+
+## Drop
+
+```text
+prescription database
+drug interaction system
+vitals
+diagnosis engine
+sick notes
+note versions
+autosave engine
+exam routing
+full medical record
+```
+
+---
+
+# Part 7 — My Patients
+
+Route:
+
+```text
+/doctor/patients
+/doctor/patients/:patientId
+```
+
+List:
+
+```text
+My Patients
+
+[ Search ]
+
+Ahmed      Last visit: 12 Oct
+Sara       Last visit: 10 Oct
+Youssef    Last visit: 05 Oct
+```
+
+Detail:
+
+```text
+Ahmed
+
+Past Visits
+-----------
+12 Oct — General consultation
+02 Sep — Follow-up
+
+Documents
+---------
+blood-test.pdf
+
+My Consultation Notes
+---------------------
+12 Oct — ...
+```
+
+Doctor sees only:
+
+```text
+patients assigned to his Resource
+or
+patients previously seen by him
+```
+
+## Drop
+
+```text
+clinic-wide patient directory
+full EHR
+advanced filters
+cross-doctor private notes
+vitals timeline
+prescription history system
+```
+
+---
+
+# Part 8 — Docker / Platform
+
+Goal:
+
+```text
+docker compose up
+```
+
+starts:
+
+```text
+PostgreSQL
+Backend
+Frontend
+MinIO
+nginx
+```
+
+Need:
+
+```text
+.env.example
+Prisma migration/startup
+frontend env wiring
+backend startup path
+MinIO bucket setup if Dev3 uses it
+HTTPS proxy
+WebSocket proxy
+```
+
+## Drop
+
+```text
+Kubernetes
+advanced backup platform
+production certificate automation
+complex monitoring stack
+```
+
+---
+
+# Final Dev 5 Routes
+
+```text
+/notifications
+/admin/analytics
+
+/doctor
+/doctor/consultations/:bookingId
+/doctor/patients
+/doctor/patients/:patientId
+```
+
+No separate big availability page needed.
+
+---
+
+# Final Dev 5 Build Order
+
+```text
+1. Notifications
+2. Analytics
+3. Shared WebSocket
+4. Design System + i18n + RTL
+5. Doctor Day Board
+6. Consultation
+7. My Patients
+8. Docker final integration
+9. Manual tests
+```
+
+
+---
+
+# Sehaty — Dev 5 Doctor Workspace
+
+## Goal
+
+Doctor needs only three main flows:
+
+```text
+Doctor Day Board
+      |
+      v
+Consultation
+      |
+      v
+Patient History
+```
+
+---
+
+# 1. Doctor Day Board
+
+Route:
+
+```text
+/doctor
+```
+
+Data needed:
+
+```text
+Dev 1 → logged doctor user
+Dev 2 → linked Resource + Schedule + Slots
+Dev 4 → Queue state/actions
+Dev 3 → Booking patient/reason summary
+```
+
+Main flow:
+
+```text
+JWT doctor
+   |
+   v
+resolve my Resource
+   |
+   v
+load today's Schedule + Slots
+   |
+   v
+load Queue
+   |
+   v
+merge for UI only
+```
+
+Example:
+
+```text
+09:00  Ahmed       DONE
+09:20  Sara        WAITING
+09:40  Youssef     CALLED
+10:00  ----------  AVAILABLE
+10:20  Lina        BOOKED
+```
+
+State meaning:
+
+```text
+AVAILABLE   no booking
+BOOKED      booking exists, not checked in
+WAITING     checked in
+CALLED      doctor called patient
+IN_PROGRESS consultation started
+DONE        finished
+```
+
+Do not store a new combined model.
+
+```text
+UI combines:
+Slot + Booking + QueueEntry
+```
+
+Backend ownership stays separate.
+
+---
+
+# 2. Slot / Patient Panel
+
+Click a patient slot:
+
+```text
++------------------------------+
+| Sara                         |
+| 09:20                        |
+| WAITING                      |
+|                              |
+| Reason: Consultation         |
+| Documents: 2                 |
+|                              |
+| [Call]                       |
+| [Start]                      |
+| [Open Consultation]          |
++------------------------------+
+```
+
+Actions:
+
+```text
+WAITING
+  |
+  | Call
+  v
+CALLED
+  |
+  | Start
+  v
+IN_PROGRESS
+  |
+  | Open Consultation
+  v
+Consultation Page
+```
+
+Queue actions are Dev 4 APIs.
+
+Dev 5 never writes QueueEntry directly.
+
+---
+
+# 3. Consultation Page
+
+Route:
+
+```text
+/doctor/consultations/:bookingId
+```
+
+Page:
+
+```text
+SEHATY CLINIC
+Doctor
+Patient
+Date
+
+Reason
+Documents
+
+Consultation Note
+[...........................]
+
+Instructions / Treatment
+[...........................]
+
+[Save]
+[Complete Consultation]
+```
+
+Dev 5 owns:
+
+```text
+Consultation
+```
+
+Minimal fields:
+
+```text
+id
+bookingId
+doctorUserId
+note
+instructions
+createdAt
+updatedAt
+```
+
+One Booking → one Consultation.
+
+---
+
+# 4. Consultation Security
+
+Before read/write:
+
+```text
+JWT doctor
+   |
+   v
+resolve doctor Resource
+   |
+   v
+load Booking
+   |
+   v
+Booking.resourceId == doctor Resource?
+   |
+   +-- no --> 403
+   |
+   +-- yes --> allow
+```
+
+Frontend must never choose trusted:
+
+```text
+doctorUserId
+resourceId
+```
+
+Server resolves them.
+
+---
+
+# 5. Complete Consultation
+
+```text
+Save Consultation
+      |
+      v
+POST Dev4 complete queue action
+      |
+      v
+QueueEntry -> DONE
+      |
+      v
+return /doctor
+```
+
+Booking state effects stay with Dev 3 / Dev 4 contract.
+
+Dev 5 does not directly update Booking.
+
+---
+
+# 6. Patient Digital Summary
+
+After consultation, patient may see:
+
+```text
+SEHATY CLINIC
+
+Doctor: Dr Ahmed
+Date: ...
+
+Consultation Note
+-----------------
+...
+
+Instructions / Treatment
+------------------------
+...
+
+Doctor
+Sehaty Clinic
+```
+
+This is a visit summary.
+
+Do not claim:
+
+```text
+legal digital signature
+official e-prescription
+cryptographic doctor stamp
+```
+
+unless the team later implements them.
+
+---
+
+# 7. My Patients
+
+Route:
+
+```text
+/doctor/patients
+```
+
+Only doctor-scoped patients.
+
+```text
+doctor Resource
+      |
+      v
+Bookings for this Resource
+      |
+      v
+unique Patients
+```
+
+Search:
+
+```text
+name only
+```
+
+Patient detail:
+
+```text
+Past visits
+Allowed Documents
+My Consultation summaries
+```
+
+Do not make clinic-wide patient access.
+
+---
+
+# 8. Realtime
+
+Doctor Board listens to:
+
+```text
+queue.update
+```
+
+Flow:
+
+```text
+Reception checks patient in
+        |
+        v
+Dev4 Queue update
+        |
+        v
+resource:<id>
+        |
+        v
+Doctor Board refreshes
+```
+
+On reconnect:
+
+```text
+GET Schedule/Slots again
+GET Queue again
+```
+
+REST = source of truth.
+
+---
+
+# 9. Doctor Workspace — Keep / Drop
+
+## Keep
+
+```text
+Doctor Day Board
+Schedule + Slots
+Queue status
+Call
+Start
+Open Consultation
+Complete
+Simple note
+Instructions
+My Patients
+Past visits
+Live queue update
+```
+
+## Drop
+
+```text
+doctor schedule editing
+time off
+break system
+priority queue editing
+exam routing
+no-show workflow
+prescription database
+drug interaction engine
+vitals
+full EHR
+note version history
+advanced autosave
+```
+
+
+---
+
+# Sehaty — Dev 5 Integration Contracts
+
+## Ownership Map
+
+```text
+Dev 1
+Auth / JWT / Users / Roles
+
+Dev 2
+Clinic / ClinicMember
+Resource
+Doctor User <-> Resource
+Schedule
+Slot
+
+Dev 3
+Booking
+Documents
+
+Dev 4
+Reception
+Chat
+QueueEntry
+Queue actions
+
+Dev 5
+Notifications
+Analytics
+Realtime infrastructure
+Design system
+i18n / RTL
+Doctor UI
+Consultation
+Docker platform
+```
+
+---
+
+# From Dev 1
+
+Dev 5 needs:
+
+```text
+JWT verification
+req.user.id
+user role
+doctor role
+admin role
+frontend session/token
+```
+
+Do not create another auth system.
+
+---
+
+# From Dev 2
+
+Dev 5 needs:
+
+```text
+logged doctor -> linked Resource
+doctor Schedule read
+doctor Slots read
+Clinic timezone
+Resource name/type
+```
+
+Suggested read contract:
+
+```text
+GET /resources/me
+GET /resources/me/schedule
+GET /resources/:id/slots?date=YYYY-MM-DD
+```
+
+Dev 5 does not write:
+
+```text
+Resource
+Schedule
+Slot
+```
+
+---
+
+# From Dev 3
+
+Dev 5 needs doctor-safe reads:
+
+```text
+Booking details
+Patient display data
+Reason
+Documents
+Past visits
+```
+
+Suggested contracts:
+
+```text
+GET /doctor/bookings/:bookingId
+GET /doctor/patients?q=
+GET /doctor/patients/:patientId
+```
+
+Exact routes can change.
+
+Important:
+
+```text
+Dev 3 owns Booking/Documents writes.
+```
+
+Dev 5 does not update Booking directly.
+
+---
+
+# From Dev 4
+
+Dev 5 needs:
+
+```text
+GET  /queue/:resourceId
+POST /queue/:entryId/call
+POST /queue/:entryId/start
+POST /queue/:entryId/complete
+```
+
+Queue FSM:
+
+```text
+WAITING
+   |
+   | call
+   v
+CALLED
+   |
+   | start
+   v
+IN_PROGRESS
+   |
+   | complete
+   v
+DONE
+```
+
+Dev 4 emits:
+
+```text
+queue.update
+patient.called
+booking.approved
+booking.rejected
+```
+
+Dev 5 does not write QueueEntry directly.
+
+---
+
+# Notification Event Contract
+
+```text
+booking.submitted
+{
+  bookingId,
+  patientId
+}
+```
+
+Recipient:
+
+```text
+Reception/Admin
+```
+
+```text
+booking.approved
+{
+  bookingId,
+  patientId
+}
+```
+
+Recipient:
+
+```text
+Patient
+```
+
+```text
+booking.rejected
+{
+  bookingId,
+  patientId
+}
+```
+
+Recipient:
+
+```text
+Patient
+```
+
+```text
+patient.called
+{
+  bookingId,
+  patientId,
+  resourceId
+}
+```
+
+Recipient:
+
+```text
+Patient
+```
+
+Event rule:
+
+```text
+domain action COMMIT
+       |
+       v
+emit internal event
+       |
+       v
+Dev5 saves Notification
+```
+
+Do not emit before successful domain write.
+
+---
+
+# Realtime Contract
+
+One shared gateway.
+
+Rooms:
+
+```text
+user:<userId>
+resource:<resourceId>
+```
+
+Events:
+
+```text
+notification.created
+queue.update
+chat.message
+chat.typing
+```
+
+Authentication:
+
+```text
+Socket handshake
+      |
+      v
+JWT verify
+      |
+      v
+user room
+```
+
+No arbitrary:
+
+```text
+join user:<someone-else>
+```
+
+---
+
+# Analytics Read Contract
+
+Dev 5 reads:
+
+```text
+Booking
+QueueEntry
+Resource
+Clinic timezone
+```
+
+Metrics:
+
+```text
+Bookings Today
+Average Wait Today
+Patients Seen Today
+Patients Seen per Doctor
+```
+
+Preferred timestamps from Dev 4:
+
+```text
+enqueuedAt
+calledAt
+completedAt
+```
+
+Average wait:
+
+```text
+calledAt - enqueuedAt
+```
+
+Doctor load:
+
+```text
+DONE today
+group by doctor Resource
+```
+
+---
+
+# Consultation Contract
+
+Dev 5 owns:
+
+```text
+Consultation
+```
+
+Minimal model:
+
+```text
+id
+bookingId
+doctorUserId
+note
+instructions
+createdAt
+updatedAt
+```
+
+Security:
+
+```text
+doctor Resource
+      |
+      v
+Booking.resourceId
+      |
+      v
+must match
+```
+
+Documents remain Dev 3 owned.
+
+Queue complete remains Dev 4 owned.
+
+---
+
+# Never Do This
+
+```text
+Dev5 prisma.booking.update(...)
+Dev5 prisma.queueEntry.update(...)
+Dev5 prisma.resource.update(...)
+Dev5 prisma.schedule.update(...)
+Dev5 prisma.slot.update(...)
+Dev5 prisma.document.update(...)
+```
+
+Use owner APIs/services instead.
+
+
+---
+
+# Sehaty — Dev 5 Final Checklist
+
+## Platform
+
+### Notifications
+
+```text
+[ ] Notification model
+[ ] GET /notifications
+[ ] mark one read
+[ ] mark all read
+[ ] JWT identity
+[ ] ownership check
+[ ] 4 internal events
+[ ] live notification.created
+[ ] frontend bell
+[ ] unread count
+[ ] /notifications page
+```
+
+### Analytics
+
+```text
+[ ] GET /analytics/summary
+[ ] Admin only
+[ ] Bookings Today
+[ ] Average Wait Today
+[ ] Patients Seen Today
+[ ] Doctor Load
+[ ] /admin/analytics
+[ ] 3 KPI cards
+[ ] 1 simple chart
+```
+
+### Realtime
+
+```text
+[ ] One gateway
+[ ] JWT handshake
+[ ] user:<id>
+[ ] resource:<id>
+[ ] notification.created
+[ ] queue.update
+[ ] chat can reuse gateway
+[ ] frontend shared socket hook
+[ ] reconnect -> REST reload
+```
+
+### Design / i18n / RTL
+
+```text
+[ ] One component library
+[ ] 10 reusable components
+[ ] EN
+[ ] FR
+[ ] AR
+[ ] language switcher
+[ ] Arabic -> RTL
+[ ] core strings use t()
+[ ] backend status mapping
+```
+
+---
+
+# Doctor Workspace
+
+### Doctor Day Board
+
+```text
+[ ] /doctor
+[ ] resolve logged doctor Resource
+[ ] load Schedule
+[ ] load Slots
+[ ] load Queue
+[ ] show merged day board
+[ ] click patient slot
+[ ] Call
+[ ] Start
+[ ] Open Consultation
+[ ] live queue.update
+```
+
+### Consultation
+
+```text
+[ ] /doctor/consultations/:bookingId
+[ ] doctor authorization
+[ ] patient info
+[ ] reason
+[ ] documents read only
+[ ] Consultation model
+[ ] note
+[ ] instructions
+[ ] save
+[ ] complete through Dev4
+[ ] return to Doctor Board
+```
+
+### My Patients
+
+```text
+[ ] /doctor/patients
+[ ] search by name
+[ ] only scoped patients
+[ ] patient detail
+[ ] past visits
+[ ] allowed documents
+[ ] own consultation summaries
+```
+
+---
+
+# Docker
+
+```text
+[ ] docker compose up
+[ ] PostgreSQL
+[ ] Backend
+[ ] Frontend
+[ ] MinIO
+[ ] nginx
+[ ] .env.example
+[ ] Prisma migrations/startup
+[ ] frontend env wiring
+[ ] WebSocket proxy
+[ ] HTTPS proxy
+[ ] MinIO bucket setup if needed
+```
+
+---
+
+# Manual Flow Test
+
+```text
+Doctor login
+   |
+   v
+Doctor Day Board
+   |
+   v
+Patient WAITING
+   |
+   v
+Call
+   |
+   v
+CALLED
+   |
+   v
+Start
+   |
+   v
+IN_PROGRESS
+   |
+   v
+Open Consultation
+   |
+   v
+Save Note + Instructions
+   |
+   v
+Complete
+   |
+   v
+DONE
+   |
+   v
+Back to Doctor Day Board
+```
+
+Notification test:
+
+```text
+Reception approves Booking
+       |
+       v
+booking.approved
+       |
+       v
+Notification saved
+       |
+       v
+Patient receives live notification
+```
+
+---
+
+# Stop Scope
+
+Do not add before MVP is finished:
+
+```text
+breaks
+no-show
+exam routing
+doctor schedule editing
+time off
+prescription database
+drug interactions
+vitals
+full EHR
+advanced analytics
+Redis realtime
+notification retries
+Storybook
+dark mode
+```
+
+Finish core first.
