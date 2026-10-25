@@ -59,7 +59,11 @@ export class SlotsService {
                 status: 'ONLINE',
               },
               bookings: {
-                none: {},
+                none: {
+                  status: {
+                    notIn: ['REJECTED', 'CANCELLED'],
+                  },
+                },
               },
             },
             data: {
@@ -233,5 +237,55 @@ export class SlotsService {
     }
 
     return this.book(slotId, userId, holdToken, tx, resourceId);
+  }
+
+  async restoreForBooking(tx: Prisma.TransactionClient, bookingId: string) {
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      select: {
+        slotId: true,
+        resourceId: true,
+        status: true,
+      },
+    });
+
+    if (!booking) {
+      throw new ConflictException('Booking not found');
+    }
+    if (!['REJECTED', 'CANCELLED'].includes(booking.status)) {
+      throw new ConflictException(
+        'Booking must be rejected or cancelled before restoring its slot',
+      );
+    }
+    if (!booking.slotId) {
+      return { slotId: null, restored: false };
+    }
+
+    const result = await tx.slot.updateMany({
+      where: {
+        id: booking.slotId,
+        resourceId: booking.resourceId,
+        status: 'BOOKED',
+        startAt: { gt: new Date() },
+        bookings: {
+          none: {
+            status: {
+              notIn: ['REJECTED', 'CANCELLED'],
+            },
+          },
+        },
+      },
+      data: {
+        status: 'AVAILABLE',
+        heldByUserId: null,
+        holdToken: null,
+        holdExpiresAt: null,
+      },
+    });
+
+    return {
+      slotId: booking.slotId,
+      restored: result.count === 1,
+    };
   }
 }
