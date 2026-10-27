@@ -12,6 +12,8 @@ seqDiag/
 DocsDev3/
 
 # Local dev guides (not for the shared repo)
+/Dev3_Milestones/
+/dev2_docs/
 /backend/docs/
 # DEV2_DEV3_VISUAL_GUIDE.html
 # DEV3_MASTER_PRD.md
@@ -21,3 +23,7 @@ DocsDev3/
 .rtk/
 .env.test
 Draft/
+
+# Keep Markdown guides local; README.md files remain eligible for tracking.
+*.md
+!README.md
