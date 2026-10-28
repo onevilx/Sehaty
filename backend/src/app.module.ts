@@ -8,12 +8,23 @@ import { GatewayModule } from './gateway/gateway.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './users/users.module'
+import { UsersModule } from './users/users.module';
 import { ReceptionModule } from './reception/reception.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ClinicsModule } from './clinics/clinics.module';
+import { ResourcesModule } from './resources/resources.module';
+import { SchedulesModule } from './schedules/schedules.module';
+import { SlotsModule } from './slots/slots.module';
+import { SlotGenerationModule } from './slot-generation/slot-generation.module';
+
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '../.env'],
+    }),
     EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
     PrismaModule,
     GatewayModule,
     NotificationsModule,
@@ -21,6 +32,11 @@ import { ReceptionModule } from './reception/reception.module';
     AuthModule,
     UsersModule,
     ReceptionModule,
+    ClinicsModule,
+    ResourcesModule,
+    SchedulesModule,
+    SlotsModule,
+    SlotGenerationModule,
   ],
   controllers: [AppController],
   providers: [AppService],
