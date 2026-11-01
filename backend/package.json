@@ -21,7 +21,8 @@
     "test:e2e": "set -a && . ./.env.test && set +a && jest --config ./test/jest-e2e.json",
     "seed:rbac": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-rbac.ts",
     "seed:dev-users": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-dev-users.ts",
-    "test:documents": "jest --runInBand --runTestsByPath src/documents/documents.service.spec.ts src/documents/requirements.service.spec.ts"
+    "test:documents": "jest --runInBand --runTestsByPath src/documents/documents.service.spec.ts src/documents/requirements.service.spec.ts",
+    "test:booking-holds": "node test/run-booking-holds.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
