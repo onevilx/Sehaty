@@ -35,8 +35,10 @@ export class ReceptionController {
     return this.receptionService.getNextBookingForReview();
   }
 
+
   @Get(':id')
-  getBookingById(@Param('id') bookingId: string) {
+  @Roles('receptionist', 'admin')
+  getBookingById(@Param('id') bookingId: string){
     return this.receptionService.getBookingById(bookingId);
   }
 

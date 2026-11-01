@@ -22,12 +22,12 @@ describe('ReceptionService', () => {
     );
   });
 
-  it('returns the oldest booking waiting for review', async () => {
+  it('returns the oldest submitted or in-review booking', async () => {
     const booking = {
       id: 'booking-1',
       patientId: 'patient-1',
       resourceId: 'resource-1',
-      status: 'IN_REVIEW',
+      status: 'SUBMITTED',
       createdAt: new Date('2026-10-01T09:00:00.000Z'),
     };
 
@@ -36,9 +36,48 @@ describe('ReceptionService', () => {
     await expect(service.getNextBookingForReview()).resolves.toEqual(booking);
 
     expect(prismaMock.booking.findFirst).toHaveBeenCalledWith({
-      where: { status: 'IN_REVIEW' },
-      orderBy: { createdAt: 'asc' },
+      where: {
+        status: {
+          in: ['SUBMITTED', 'IN_REVIEW'],
+        },
+      },
+      orderBy: {
+        createdAt: 'asc',
+      },
     });
+  });
+
+  it('returns a booking by its id', async () => {
+    const booking = {
+      id: 'booking-1',
+      status: 'IN_REVIEW',
+      patientId: 'patient-1',
+      resourceId: 'resource-1',
+      createdAt: new Date('2026-10-01T09:00:00.000Z'),
+    };
+
+    prismaMock.booking.findUnique.mockResolvedValue(booking);
+
+    await expect(service.getBookingById('booking-1')).resolves.toEqual(booking);
+
+    expect(prismaMock.booking.findUnique).toHaveBeenCalledWith({
+      where: { id: 'booking-1' },
+      select: {
+        id: true,
+        status: true,
+        patientId: true,
+        resourceId: true,
+        createdAt: true,
+      },
+    });
+  });
+
+  it('throws when the requested review booking does not exist', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue(null);
+
+    await expect(service.getBookingById('missing-booking')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('returns null when no booking is waiting for review', async () => {
