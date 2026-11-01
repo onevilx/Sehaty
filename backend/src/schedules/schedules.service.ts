@@ -143,7 +143,9 @@ export class SchedulesService {
   }
 
   async update(id: string, updateScheduleDto: UpdateScheduleDto) {
-    if (Object.keys(updateScheduleDto).length === 0) {
+    if (
+      !Object.values(updateScheduleDto).some((value) => value !== undefined)
+    ) {
       throw new BadRequestException('At least one field must be provided');
     }
 
