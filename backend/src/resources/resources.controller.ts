@@ -8,6 +8,7 @@ import {
   Delete,
   Query,
   UseGuards,
+  Req,
 } from '@nestjs/common';
 import { ResourcesService } from './resources.service';
 import { CreateResourceDto } from './dto/create-resource.dto';
@@ -17,6 +18,8 @@ import { FindResourcesQueryDto } from './dto/find-resources-query.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import type { Request } from 'express';
 
 @Controller('resources')
 export class ResourcesController {
@@ -39,6 +42,19 @@ export class ResourcesController {
     return this.resourcesService.getSlots(id, query.date);
   }
 
+  @Get('me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('doctor')
+  findMyResource(@Req() req: Request & { user: JwtPayload }) {
+    return this.resourcesService.findDoctorResourceByUserId(req.user.sub);
+  }
+
+  @Get('me/schedule')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('doctor')
+  findMySchedule(@Req() req: Request & { user: JwtPayload }) {
+    return this.resourcesService.findMySchedule(req.user.sub);
+  }
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.resourcesService.findOne(id);
