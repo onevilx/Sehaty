@@ -15,7 +15,8 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingService } from './booking.service';
-
+import { BookingHoldsService } from './booking-holds.service';
+import { AttachBookingHoldDto } from './dto/attach-booking-hold.dto';
 
 // Intersection Types between in Request (req of express) & user => Request properties + required user: JwtPayload
 type AuthenticatedRequest = Request & {
@@ -26,13 +27,38 @@ type AuthenticatedRequest = Request & {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('patient')
 export class BookingController {
-  constructor(private readonly bookingService: BookingService) {}
+  constructor(
+    private readonly bookingService: BookingService,
+    private readonly bookingHoldsService: BookingHoldsService,
+  ) {}
+
+  @Post('from-hold')
+  createFromHold(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: AttachBookingHoldDto,
+  ) {
+    return this.bookingHoldsService.attach(req.user.sub, dto);
+  }
+
+  @Post(':id/hold')
+  attachHold(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: AttachBookingHoldDto,
+  ) {
+    return this.bookingHoldsService.attach(req.user.sub, dto, id);
+  }
+
+  @Get(':id/hold')
+  getHold(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.bookingHoldsService.getForPatient(id, req.user.sub);
+  }
 
   @Post()
-  create(
-    @Req() req: AuthenticatedRequest,
-    @Body() dto: CreateBookingDto,
-  ) {
+  create(@Req() req: AuthenticatedRequest, @Body() dto: CreateBookingDto) {
     return this.bookingService.create(req.user.sub, dto);
   }
 

@@ -212,6 +212,7 @@ model Slot {
   resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
 
   bookings Booking[]
+  draftHold BookingHold?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -238,10 +239,24 @@ model Booking {
 
   slot         Slot?         @relation(fields: [slotId], references: [id])
   documents    Document[]
+  hold         BookingHold?
   chatSessions ChatSession[]
   queueEntries QueueEntry[]
 
   @@map("bookings")
+}
+
+// Tentative reservation; Booking.slotId is assigned only at final submission.
+model BookingHold {
+  bookingId String   @id @map("booking_id")
+  slotId    String   @unique @map("slot_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  slot    Slot    @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@map("booking_holds")
 }
 
 model Document {
