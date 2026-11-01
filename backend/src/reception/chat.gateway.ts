@@ -108,7 +108,7 @@ export class ChatGateway implements OnGatewayConnection {
   }
 
   @SubscribeMessage('join-queue')
-  async handlejoinQueue(
+  async handleJoinQueue(
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: JoinQueuePayload,
   ) {
@@ -125,9 +125,13 @@ export class ChatGateway implements OnGatewayConnection {
       if (!canViewQueue) {
         throw new ForbiddenException('you cannot view this queue');
       }
-      const snapshot = this.queueService.getQueueSnapshot(payload.resourceId);
+      const snapshot = await this.queueService.getQueueSnapshot(
+        payload.resourceId,
+      );
+
       await client.join(`resource:${payload.resourceId}`);
-      client.emit('queue snapshot', snapshot);
+
+      client.emit('queue-snapshot', snapshot);
     } catch (error) {
       console.log('join-queue: ', error);
       this.throwSocketError(error);

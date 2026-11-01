@@ -4,6 +4,7 @@ jest.mock('@nestjs/jwt', () => ({
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
+import { WsException } from '@nestjs/websockets';
 import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
 import { QueueService } from './queue.service';
@@ -18,6 +19,7 @@ describe('ChatGateway', () => {
   const chatServiceMock = {
     getHistory: jest.fn(),
     sendMessage: jest.fn(),
+    assertCanAccessBooking: jest.fn(),
   };
 
   const jwtServiceMock = {
@@ -25,6 +27,8 @@ describe('ChatGateway', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ChatGateway,
@@ -48,5 +52,128 @@ describe('ChatGateway', () => {
 
   it('should be defined', () => {
     expect(gateway).toBeDefined();
+  });
+
+  it('allows an authorized doctor to join a resource queue room', async () => {
+    const snapshot = {
+      resource: {
+        id: 'resource-1',
+        name: 'Test Doctor',
+        status: 'ONLINE',
+        avgServiceMin: 15,
+      },
+      entries: [],
+    };
+
+    const client = {
+      data: {
+        user: {
+          sub: 'doctor-1',
+          email: 'doctor@sehaty.test',
+          roles: ['doctor'],
+        },
+      },
+      join: jest.fn().mockResolvedValue(undefined),
+      emit: jest.fn(),
+      disconnect: jest.fn(),
+    };
+
+    queueServiceMock.getQueueSnapshot.mockResolvedValue(snapshot);
+
+    await gateway.handleJoinQueue(client as never, {
+      resourceId: 'resource-1',
+    });
+
+    expect(queueServiceMock.getQueueSnapshot).toHaveBeenCalledWith(
+      'resource-1',
+    );
+
+    expect(client.join).toHaveBeenCalledWith('resource:resource-1');
+
+    expect(client.emit).toHaveBeenCalledWith('queue-snapshot', snapshot);
+
+    expect(client.disconnect).not.toHaveBeenCalled();
+  });
+
+  it('allows an authorized receptionist to join a resource queue room', async () => {
+    const snapshot = {
+      resource: {
+        id: 'resource-1',
+        name: 'Test Doctor',
+        status: 'ONLINE',
+        avgServiceMin: 15,
+      },
+      entries: [],
+    };
+
+    const client = {
+      data: {
+        user: {
+          sub: 'receptionist-1',
+          email: 'receptionist@sehaty.test',
+          roles: ['receptionist'],
+        },
+      },
+      join: jest.fn().mockResolvedValue(undefined),
+      emit: jest.fn(),
+      disconnect: jest.fn(),
+    };
+
+    queueServiceMock.getQueueSnapshot.mockResolvedValue(snapshot);
+
+    await gateway.handleJoinQueue(client as never, {
+      resourceId: 'resource-1',
+    });
+
+    expect(queueServiceMock.getQueueSnapshot).toHaveBeenCalledWith(
+      'resource-1',
+    );
+
+    expect(client.join).toHaveBeenCalledWith('resource:resource-1');
+
+    expect(client.emit).toHaveBeenCalledWith('queue-snapshot', snapshot);
+  });
+
+  it('rejects a patient trying to join a resource queue room', async () => {
+    const client = {
+      data: {
+        user: {
+          sub: 'patient-1',
+          email: 'patient@sehaty.test',
+          roles: ['patient'],
+        },
+      },
+      join: jest.fn().mockResolvedValue(undefined),
+      emit: jest.fn(),
+      disconnect: jest.fn(),
+    };
+
+    await expect(
+      gateway.handleJoinQueue(client as never, {
+        resourceId: 'resource-1',
+      }),
+    ).rejects.toThrow(WsException);
+
+    expect(queueServiceMock.getQueueSnapshot).not.toHaveBeenCalled();
+    expect(client.join).not.toHaveBeenCalled();
+    expect(client.emit).not.toHaveBeenCalled();
+  });
+
+  it('disconnects an unauthenticated socket before joining a queue', async () => {
+    const client = {
+      data: {},
+      join: jest.fn().mockResolvedValue(undefined),
+      emit: jest.fn(),
+      disconnect: jest.fn(),
+    };
+
+    await gateway.handleJoinQueue(client as never, {
+      resourceId: 'resource-1',
+    });
+
+    expect(client.disconnect).toHaveBeenCalled();
+    expect(queueServiceMock.getQueueSnapshot).not.toHaveBeenCalled();
+    expect(client.join).not.toHaveBeenCalled();
+    expect(client.emit).not.toHaveBeenCalled();
   });
 });
