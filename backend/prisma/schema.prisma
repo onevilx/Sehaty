@@ -16,20 +16,21 @@ datasource db {
 // DEV 1 — Identity & Access
 // ============================================================
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String?  @map("password_hash")
-  fullName     String   @map("full_name")
-  avatarUrl    String?  @map("avatar_url")
-  locale       String   @default("en")
-  twofaEnabled Boolean  @default(false) @map("twofa_enabled")
-  twofaSecret  String?  @map("twofa_secret")
-  createdAt    DateTime @default(now()) @map("created_at")
+  id             String    @id @default(uuid())
+  email          String    @unique
+  passwordHash   String?   @map("password_hash")
+  fullName       String    @map("full_name")
+  avatarUrl      String?   @map("avatar_url")
+  locale         String    @default("en")
+  twofaEnabled   Boolean   @default(false) @map("twofa_enabled")
+  twofaSecret    String?   @map("twofa_secret")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  doctorResource Resource?
 
-  accounts      Account[]
-  userRoles     UserRole[]
-  notifications Notification[]
-  chatMessages  ChatMessage[]
+  accounts          Account[]
+  userRoles         UserRole[]
+  notifications     Notification[]
+  chatMessages      ChatMessage[]
   clinicMemberships ClinicMember[]
 
   @@map("users")
@@ -161,6 +162,10 @@ model Resource {
   name          String
   status        ResourceStatus @default(ONLINE)
   avgServiceMin Int            @map("avg_service_min")
+
+  userId String? @unique @map("user_id")
+
+  doctorUser User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   clinic       Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   schedules    Schedule[]
