@@ -16,20 +16,22 @@ datasource db {
 // DEV 1 — Identity & Access
 // ============================================================
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String?  @map("password_hash")
-  fullName     String   @map("full_name")
-  avatarUrl    String?  @map("avatar_url")
-  locale       String   @default("en")
-  twofaEnabled Boolean  @default(false) @map("twofa_enabled")
-  twofaSecret  String?  @map("twofa_secret")
-  createdAt    DateTime @default(now()) @map("created_at")
+  id             String    @id @default(uuid())
+  email          String    @unique
+  passwordHash   String?   @map("password_hash")
+  fullName       String    @map("full_name")
+  avatarUrl      String?   @map("avatar_url")
+  locale         String    @default("en")
+  twofaEnabled   Boolean   @default(false) @map("twofa_enabled")
+  twofaSecret    String?   @map("twofa_secret")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  doctorResource Resource?
 
-  accounts      Account[]
-  userRoles     UserRole[]
-  notifications Notification[]
-  chatMessages  ChatMessage[]
+  accounts          Account[]
+  userRoles         UserRole[]
+  notifications     Notification[]
+  chatMessages      ChatMessage[]
+  clinicMemberships ClinicMember[]
 
   @@map("users")
 }
@@ -92,52 +94,134 @@ model RolePermission {
 // ============================================================
 // DEV 2 — Clinic, Resources & Search
 // ============================================================
+enum ResourceType {
+  DOCTOR
+  MACHINE
+}
+
+enum ResourceStatus {
+  ONLINE
+  OFFLINE
+  PAUSED
+  BROKEN
+  MAINTENANCE
+  RETIRED
+}
+
+enum SlotStatus {
+  AVAILABLE
+  HELD
+  BOOKED
+  BLOCKED
+}
+
+enum StaffRole {
+  DOCTOR
+  RECEPTIONIST
+  ADMIN
+}
+
 model Clinic {
-  id   String @id @default(uuid())
-  name String
+  id              String  @id @default(uuid())
+  name            String
+  address         String?
+  contactEmail    String? @map("contact_email")
+  phone           String?
+  defaultLanguage String  @default("en") @map("default_language")
+  timezone        String  @default("Africa/Casablanca")
 
   members   ClinicMember[]
   resources Resource[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("clinics")
 }
 
 model ClinicMember {
-  id        String @id @default(uuid())
-  clinicId  String @map("clinic_id")
-  userId    String @map("user_id")
-  staffRole String @map("staff_role") // 'doctor' | 'receptionist' | 'admin'
+  id        String    @id @default(uuid())
+  clinicId  String    @map("clinic_id")
+  userId    String    @map("user_id")
+  staffRole StaffRole @map("staff_role")
 
   clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, userId])
+  @@index([clinicId])
+  @@index([userId])
   @@map("clinic_members")
 }
 
 model Resource {
-  id            String @id @default(uuid())
-  clinicId      String @map("clinic_id")
-  type          String // 'doctor' | 'machine'
+  id            String         @id @default(uuid())
+  clinicId      String         @map("clinic_id")
+  type          ResourceType
   name          String
-  status        String @default("ONLINE") // ONLINE | OFFLINE | PAUSED | BROKEN | MAINTENANCE
-  avgServiceMin Int    @map("avg_service_min")
+  status        ResourceStatus @default(ONLINE)
+  avgServiceMin Int            @map("avg_service_min")
+
+  userId String? @unique @map("user_id")
+
+  doctorUser User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   clinic       Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  schedules    Schedule[]
   slots        Slot[]
   queueEntries QueueEntry[]
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([clinicId])
+  @@index([clinicId, type, status])
+  @@index([name])
   @@map("resources")
 }
 
-model Slot {
-  id         String   @id @default(uuid())
-  resourceId String   @map("resource_id")
-  startAt    DateTime @map("start_at")
-  endAt      DateTime @map("end_at")
-  status     String   @default("AVAILABLE") // AVAILABLE | HELD | BOOKED | BLOCKED
+model Schedule {
+  id         String @id @default(uuid())
+  resourceId String @map("resource_id")
 
-  resource Resource  @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  dayOfWeek Int @map("day_of_week")
+
+  startTime String @map("start_time")
+  endTime   String @map("end_time")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([resourceId, dayOfWeek])
+  @@map("schedules")
+}
+
+model Slot {
+  id         String @id @default(uuid())
+  resourceId String @map("resource_id")
+
+  startAt DateTime @map("start_at")
+  endAt   DateTime @map("end_at")
+
+  status SlotStatus @default(AVAILABLE)
+
+  heldByUserId  String?   @map("held_by_user_id")
+  holdToken     String?   @unique @map("hold_token")
+  holdExpiresAt DateTime? @map("hold_expires_at")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
   bookings Booking[]
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([resourceId, startAt, endAt])
+  @@index([resourceId, startAt])
+  @@index([resourceId, status, startAt])
   @@map("slots")
 }
 
