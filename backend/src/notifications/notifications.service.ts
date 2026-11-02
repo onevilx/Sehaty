@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppGateway } from '../gateway/app.gateway';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class NotificationsService {
@@ -20,13 +21,23 @@ export class NotificationsService {
   }
 
   /** Mark a notification as read */
-  async markAsRead(id: string) {
-    return this.prisma.notification.update({
-      where: { id },
-      data: { isRead: true },
-    });
-  }
+  async markAsRead(id: string, userId: string) {
+    try {
+      return await this.prisma.notification.update({
+        where: { id, userId },
+        data: { isRead: true },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Notification not found');
+      }
 
+      throw error;
+    }
+  }
   /** Mark all notifications for a user as read */
   async markAllAsRead(userId: string) {
     return this.prisma.notification.updateMany({
@@ -36,7 +47,11 @@ export class NotificationsService {
   }
 
   /** Create a notification and push it live via WebSocket */
-  async create(userId: string, type: string, payload: Record<string, unknown> = {}) {
+  async create(
+    userId: string,
+    type: string,
+    payload: Record<string, unknown> = {},
+  ) {
     const notification = await this.prisma.notification.create({
       data: { userId, type, payload: payload as any },
     });
@@ -76,7 +91,11 @@ export class NotificationsService {
   }
 
   @OnEvent('queue.moved')
-  async onQueueMoved(data: { user_id: string; booking_id: string; position: number }) {
+  async onQueueMoved(data: {
+    user_id: string;
+    booking_id: string;
+    position: number;
+  }) {
     await this.create(data.user_id, 'queue.moved', {
       bookingId: data.booking_id,
       position: data.position,
@@ -88,7 +107,7 @@ export class NotificationsService {
   async onPatientCalled(data: { user_id: string; booking_id: string }) {
     await this.create(data.user_id, 'patient.called', {
       bookingId: data.booking_id,
-      message: 'It\'s your turn! Please proceed to the consultation room.',
+      message: "It's your turn! Please proceed to the consultation room.",
     });
   }
 }

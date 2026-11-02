@@ -54,7 +54,11 @@ cp .env.example .env
 docker compose up --build
 ```
 
-That's it! Wait for the build to finish (~2-3 minutes first time), then open:
+MinIO is built locally from the pinned official source release in `minio/Dockerfile`. The first build downloads Go dependencies and can take several minutes; subsequent builds use the Docker cache. No local Go installation is needed.
+
+The backend uses `http://minio:9000` inside Docker. Set `MINIO_PUBLIC_URL` to the browser-reachable MinIO origin for signed document links (`http://localhost:9000` for local use); both endpoints must refer to the same storage service.
+
+Once the build finishes, open:
 
 | Service | URL |
 |---------|-----|

@@ -61,7 +61,7 @@ async function main() {
       create: {
         id: `doc-${doc.name.toLowerCase().replace(/\s+/g, "-")}`,
         clinicId: clinic.id,
-        type: "doctor",
+        type: "DOCTOR",
         name: doc.name,
         avgServiceMin: doc.avg,
       },
@@ -82,7 +82,7 @@ async function main() {
       create: {
         id: `machine-${m.name.toLowerCase()}`,
         clinicId: clinic.id,
-        type: "machine",
+        type: "MACHINE",
         name: m.name,
         avgServiceMin: m.avg,
       },
