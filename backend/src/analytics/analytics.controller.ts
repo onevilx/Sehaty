@@ -17,7 +17,7 @@ export class AnalyticsController {
   async getExport(@Res() res: Response) {
     const data = await this.service.getExport();
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', 'attachment; filename="sihaty-analytics.json"');
+    res.setHeader('Content-Disposition', 'attachment; filename="Sehaty-analytics.json"');
     res.json(data);
   }
 }
