@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import {
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ChatService } from './chat.service';
-import { PrismaService } from '../prisma/prisma.service';
-
-
 
 describe('ChatService', () => {
   let service: ChatService;
@@ -11,33 +11,73 @@ describe('ChatService', () => {
     booking: {
       findUnique: jest.fn(),
     },
-    chatSession: {
-      findFirst: jest.fn(),
-      create: jest.fn(),
-    },
-    chatMessage: {
-      findUnique: jest.fn(),
-      findMany: jest.fn(),
-      create: jest.fn(),
-    },
-    $transaction: jest.fn(),
   };
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        ChatService,
-        {
-          provide: PrismaService,
-          useValue: prismaMock,
-        },
-        ],
-    }).compile();
+  beforeEach(() => {
+    jest.clearAllMocks();
 
-    service = module.get<ChatService>(ChatService);
+    service = new ChatService(prismaMock as never);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('allows a patient to access their own booking', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      patientId: 'patient-1',
+    });
+
+    await expect(
+      service.assertCanAccessBooking(
+        { userId: 'patient-1', roles: ['patient'] },
+        'booking-1',
+      ),
+    ).resolves.toEqual({
+      id: 'booking-1',
+      patientId: 'patient-1',
+    });
+  });
+
+  it('denies a patient access to another patient booking', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      patientId: 'patient-1',
+    });
+
+    await expect(
+      service.assertCanAccessBooking(
+        { userId: 'patient-2', roles: ['patient'] },
+        'booking-1',
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it.each(['receptionist', 'admin'])(
+    'allows a %s to access a booking chat',
+    async (role) => {
+      prismaMock.booking.findUnique.mockResolvedValue({
+        id: 'booking-1',
+        patientId: 'patient-1',
+      });
+
+      await expect(
+        service.assertCanAccessBooking(
+          { userId: 'staff-1', roles: [role] },
+          'booking-1',
+        ),
+      ).resolves.toEqual({
+        id: 'booking-1',
+        patientId: 'patient-1',
+      });
+    },
+  );
+
+  it('rejects access when the booking does not exist', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue(null);
+
+    await expect(
+      service.assertCanAccessBooking(
+        { userId: 'patient-1', roles: ['patient'] },
+        'missing-booking',
+      ),
+    ).rejects.toThrow(NotFoundException);
   });
 });

@@ -5,17 +5,20 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsException,
 } from '@nestjs/websockets';
 import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
+import { HttpException, ForbiddenException } from '@nestjs/common';
+import { QueueService } from './queue.service';
 
-type AuthenticatedSocket = Socket & { 
+type AuthenticatedSocket = Socket & {
   data: {
-    user: JwtPayload; 
-  }; 
+    user?: JwtPayload;
+  };
 };
 
 interface JoinChatPayload {
@@ -23,8 +26,11 @@ interface JoinChatPayload {
   lastSeenMessageId?: string;
 }
 
-type  SendChatPayload =  SendChatMessageDto;
+interface JoinQueuePayload {
+  resourceId: string;
+}
 
+type SendChatPayload = SendChatMessageDto;
 
 @WebSocketGateway({
   cors: { origin: '*', credentials: true },
@@ -35,83 +41,138 @@ export class ChatGateway implements OnGatewayConnection {
   server!: Server;
 
   constructor(
-  private readonly chatService: ChatService,
-  private readonly jwtService: JwtService,
-) {}
+    private readonly chatService: ChatService,
+    private readonly jwtService: JwtService,
+    private readonly queueService: QueueService,
+  ) {}
 
-  async handleConnection(client: AuthenticatedSocket) {
-  const token = client.handshake.auth?.token;
+  private throwSocketError(error: unknown): never {
+    if (error instanceof HttpException) {
+      throw new WsException(error.message);
+    }
 
-  if (!token || typeof token !== 'string') {
-    client.disconnect();
-    return;
+    throw error;
   }
+  async handleConnection(client: AuthenticatedSocket) {
+    const token = client.handshake.auth?.token;
 
-  try {
-    const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-
-    if (!payload.sub || !payload.email || !Array.isArray(payload.roles)) {
+    if (!token || typeof token !== 'string') {
       client.disconnect();
       return;
     }
 
-    client.data.user = payload;
-    client.join(`user:${payload.sub}`);
-  } catch {
-    client.disconnect();
+    try {
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+
+      if (!payload.sub || !payload.email || !Array.isArray(payload.roles)) {
+        client.disconnect();
+        return;
+      }
+
+      client.data.user = payload;
+      client.join(`user:${payload.sub}`);
+    } catch {
+      client.disconnect();
+    }
   }
-}
 
   @SubscribeMessage('join-chat')
   async handleJoinChat(
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: JoinChatPayload,
   ) {
-    const room = `booking:${payload.bookingId}`;
-    await client.join(room);
+    try {
+      const user = client.data.user;
 
-    const messages = await this.chatService.getHistory(
-      payload.bookingId,
-      payload.lastSeenMessageId,
-    );
+      if (!user) {
+        client.disconnect();
+        return;
+      }
 
-    client.emit('chat-history', {
-      bookingId: payload.bookingId,
-      messages,
-    });
+      const messages = await this.chatService.getHistory(
+        { userId: user.sub, roles: user.roles },
+        payload.bookingId,
+        payload.lastSeenMessageId,
+      );
+
+      await client.join(`booking:${payload.bookingId}`);
+
+      client.emit('chat-history', {
+        bookingId: payload.bookingId,
+        messages,
+      });
+    } catch (error) {
+      console.error('join-chat:', error);
+      this.throwSocketError(error);
+    }
+  }
+
+  @SubscribeMessage('join-queue')
+  async handleJoinQueue(
+    @ConnectedSocket() client: AuthenticatedSocket,
+    @MessageBody() payload: JoinQueuePayload,
+  ) {
+    try {
+      const user = client.data.user;
+      if (!user) {
+        client.disconnect();
+        return;
+      }
+      const canViewQueue = user.roles.some((role: string) =>
+        ['admin', 'receptionist', 'doctor'].includes(role),
+      );
+
+      if (!canViewQueue) {
+        throw new ForbiddenException('you cannot view this queue');
+      }
+      const snapshot = await this.queueService.getQueueSnapshot(
+        payload.resourceId,
+      );
+
+      await client.join(`resource:${payload.resourceId}`);
+
+      client.emit('queue-snapshot', snapshot);
+    } catch (error) {
+      console.log('join-queue: ', error);
+      this.throwSocketError(error);
+    }
   }
 
   @SubscribeMessage('send-chat-message')
   async handleSendChatMessage(
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: SendChatPayload,
-    
   ) {
     if (!client.data.user) {
-    client.disconnect();
-    return;
-  }
+      client.disconnect();
+      return;
+    }
     try {
-    const message = await this.chatService.sendMessage(
-      { userId: client.data.user.sub },
-      {
-        bookingId: payload.bookingId,
-        text: payload.text,
-        kind: payload.kind,
-      },
-    );
+      const message = await this.chatService.sendMessage(
+        {
+          userId: client.data.user.sub,
+          roles: client.data.user.roles,
+        },
+        {
+          bookingId: payload.bookingId,
+          text: payload.text,
+          kind: payload.kind,
+        },
+      );
 
-    this.server.to(`booking:${message.bookingId}`).emit('chat-message', message);
+      this.server
+        .to(`booking:${message.bookingId}`)
+        .emit('chat-message', message);
 
-    return message;
-  } catch (error) {
-    console.error('send-chat-message:', error);
-    throw error;
+      return message;
+    } catch (error) {
+      console.error('send-chat-message:', error);
+      this.throwSocketError(error);
+    }
   }
-}
 
   @SubscribeMessage('typing')
-  handleTyping(
+  async handleTyping(
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody()
     payload: {
@@ -119,10 +180,29 @@ export class ChatGateway implements OnGatewayConnection {
       isTyping: boolean;
     },
   ) {
-  client.to(`booking:${payload.bookingId}`).emit('chat-typing', {
-      bookingId: payload.bookingId,
-      userId: client.data.user.sub,
-      isTyping: payload.isTyping,
-});
+    const user = client.data.user;
+
+    if (!user) {
+      client.disconnect();
+      return;
+    }
+
+    try {
+      await this.chatService.assertCanAccessBooking(
+        {
+          userId: user.sub,
+          roles: user.roles,
+        },
+        payload.bookingId,
+      );
+
+      client.to(`booking:${payload.bookingId}`).emit('chat-typing', {
+        bookingId: payload.bookingId,
+        userId: user.sub,
+        isTyping: payload.isTyping,
+      });
+    } catch (error) {
+      this.throwSocketError(error);
+    }
   }
 }
