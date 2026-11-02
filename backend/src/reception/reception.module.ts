@@ -8,11 +8,17 @@ import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
 import { QueueService } from './queue.service';
 import { QueueController } from './queue.controller';
-
+import { ResourcesModule } from '../resources/resources.module';
 
 @Module({
-  imports: [AuthModule, PrismaModule],
-  providers: [ReceptionService, BookingFsmService, ChatGateway, ChatService, QueueService],
+  imports: [AuthModule, PrismaModule, ResourcesModule],
+  providers: [
+    ReceptionService,
+    BookingFsmService,
+    ChatGateway,
+    ChatService,
+    QueueService,
+  ],
   controllers: [ReceptionController, QueueController],
 })
 export class ReceptionModule {}
