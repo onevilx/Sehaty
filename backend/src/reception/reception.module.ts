@@ -6,11 +6,13 @@ import { ReceptionController } from './reception.controller';
 import { BookingFsmService } from './booking-fsm.service';
 import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
+import { QueueService } from './queue.service';
+import { QueueController } from './queue.controller';
 
 
 @Module({
   imports: [AuthModule, PrismaModule],
-  providers: [ReceptionService, BookingFsmService, ChatGateway, ChatService],
-  controllers: [ReceptionController],
+  providers: [ReceptionService, BookingFsmService, ChatGateway, ChatService, QueueService],
+  controllers: [ReceptionController, QueueController],
 })
 export class ReceptionModule {}

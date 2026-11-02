@@ -1,22 +1,49 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
 
-export interface ChatSender {
+export interface ChatActor {
   userId: string;
+  roles: string[];
 }
 
 @Injectable()
 export class ChatService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async sendMessage(sender: ChatSender, dto: SendChatMessageDto) {
+  async assertCanAccessBooking(actor: ChatActor, bookingId: string) {
     const booking = await this.prisma.booking.findUnique({
-      where: { id: dto.bookingId },
+      where: { id: bookingId },
       select: {
         id: true,
+        patientId: true,
       },
     });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    const isReceptionStaff = actor.roles.some(
+      (role) => role === 'receptionist' || role === 'admin',
+    );
+
+    const isBookingPatient =
+      actor.roles.includes('patient') && booking.patientId === actor.userId;
+
+    if (!isReceptionStaff && !isBookingPatient) {
+      throw new ForbiddenException('You cannot access this booking chat');
+    }
+
+    return booking;
+  }
+
+  async sendMessage(actor: ChatActor, dto: SendChatMessageDto) {
+    const booking = await this.assertCanAccessBooking(actor, dto.bookingId);
 
     if (!booking) {
       throw new NotFoundException('Booking not found');
@@ -45,7 +72,7 @@ export class ChatService {
       return tx.chatMessage.create({
         data: {
           sessionId: session.id,
-          senderId: sender.userId,
+          senderId: actor.userId,
           text: dto.text,
           kind: dto.kind ?? 'text',
         },
@@ -76,10 +103,16 @@ export class ChatService {
     };
   }
 
-  async getHistory(bookingId: string, lastSeenMessageId?: string) {
-    const session = await this.prisma.chatSession.findFirst({
+  async getHistory(
+    actor: ChatActor,
+    bookingId: string,
+    lastSeenMessageId?: string,
+  ) {
+    const booking = await this.assertCanAccessBooking(actor, bookingId);
+
+    const chatSession = await this.prisma.chatSession.findFirst({
       where: {
-        bookingId,
+        bookingId: booking.id,
         status: 'OPEN',
       },
       select: {
@@ -87,20 +120,25 @@ export class ChatService {
       },
     });
 
-    if (!session) {
+    if (!chatSession) {
       return [];
     }
 
     const lastSeenMessage = lastSeenMessageId
-      ? await this.prisma.chatMessage.findUnique({
-          where: { id: lastSeenMessageId },
-          select: { sentAt: true },
+      ? await this.prisma.chatMessage.findFirst({
+          where: {
+            id: lastSeenMessageId,
+            sessionId: chatSession.id,
+          },
+          select: {
+            sentAt: true,
+          },
         })
       : null;
 
     const messages = await this.prisma.chatMessage.findMany({
       where: {
-        sessionId: session.id,
+        sessionId: chatSession.id,
         ...(lastSeenMessage
           ? {
               sentAt: {
