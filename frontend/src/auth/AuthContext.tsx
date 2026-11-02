@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 
@@ -21,6 +22,9 @@ import {
   getPermissions,
   login as loginRequest,
   register as registerRequest,
+  requestAccessTokenRefresh,
+  ApiError,
+  logout as logoutRequest,
 } from "./auth-api";
 
 const ACCESS_TOKEN_KEY = "sehaty.access_token";
@@ -72,8 +76,9 @@ interface AuthContextValue {
 
   login: (input: LoginInput) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
-  logout: () => void;
+  logout: () => Promise<void>;
 
+  refreshAccessToken: () => Promise<string>;
   refreshUser: () => Promise<void>;
 
   hasRole: (...requiredRoles: AppRole[]) => boolean;
@@ -107,6 +112,9 @@ export function AuthProvider({
   const [loading, setLoading] =
     useState(true);
 
+  const refreshPromiseRef =
+    useRef<Promise<string> | null>(null);
+
   const clearSession = useCallback(() => {
     removeAccessToken();
     setAccessToken(null);
@@ -114,42 +122,111 @@ export function AuthProvider({
     setPermissions([]);
   }, []);
 
+  const refreshAccessToken = useCallback(
+    (): Promise<string> => {
+      if (refreshPromiseRef.current) {
+        return refreshPromiseRef.current;
+      }
+
+      const refreshRequest =
+        requestAccessTokenRefresh()
+          .then((response) => {
+            saveAccessToken(response.access_token);
+            setAccessToken(response.access_token);
+
+            return response.access_token;
+          })
+          .catch((error: unknown) => {
+            clearSession();
+            throw error;
+          });
+
+      const sharedRefresh =
+        refreshRequest.finally(() => {
+          if (
+            refreshPromiseRef.current ===
+            sharedRefresh
+          ) {
+            refreshPromiseRef.current = null;
+          }
+        });
+
+      refreshPromiseRef.current =
+        sharedRefresh;
+
+      return sharedRefresh;
+    },
+    [clearSession],
+  );
+
   useEffect(() => {
     let active = true;
-    const storedToken = readAccessToken();
 
-    if (!storedToken) {
-      setLoading(false);
-      return;
-    }
+    async function restoreSession(): Promise<void> {
+      const storedToken = readAccessToken();
 
-    fetchSession(storedToken)
-      .then((session) => {
+      try {
+        let sessionToken: string;
+        let session: Awaited<
+          ReturnType<typeof fetchSession>
+        >;
+
+        if (storedToken) {
+          try {
+            session =
+              await fetchSession(storedToken);
+
+            sessionToken = storedToken;
+          } catch (error) {
+            const accessTokenExpired =
+              error instanceof ApiError &&
+              error.status === 401;
+
+            if (!accessTokenExpired) {
+              throw error;
+            }
+
+            sessionToken =
+              await refreshAccessToken();
+
+            session =
+              await fetchSession(sessionToken);
+          }
+        } else {
+          sessionToken =
+            await refreshAccessToken();
+
+          session =
+            await fetchSession(sessionToken);
+        }
+
         if (!active) {
           return;
         }
 
-        setAccessToken(storedToken);
+        setAccessToken(sessionToken);
         setUser(session.user);
         setPermissions(session.permissions);
-      })
-      .catch(() => {
-        if (!active) {
-          return;
+      } catch {
+        if (active) {
+          clearSession();
         }
-
-        clearSession();
-      })
-      .finally(() => {
+      } finally {
         if (active) {
           setLoading(false);
         }
-      });
+      }
+    }
+
+    void restoreSession();
 
     return () => {
       active = false;
     };
-  }, [clearSession]);
+  }, [
+    clearSession,
+    refreshAccessToken,
+  ]);
 
   const establishSession = useCallback(
     async (
@@ -191,9 +268,25 @@ export function AuthProvider({
     return establishSession(response);
   }
 
-  function logout(): void {
-    clearSession();
-  }
+  const logout = useCallback(
+    async (): Promise<void> => {
+      try {
+        const activeRefresh =
+          refreshPromiseRef.current;
+
+        if (activeRefresh) {
+          await activeRefresh.catch(
+            () => undefined,
+          );
+        }
+
+        await logoutRequest();
+      } finally {
+        clearSession();
+      }
+    },
+    [clearSession],
+  );
 
   async function refreshUser(): Promise<void> {
     if (!accessToken) {
@@ -245,6 +338,7 @@ export function AuthProvider({
     login,
     register,
     logout,
+    refreshAccessToken,
     refreshUser,
     hasRole,
     hasPermission,
