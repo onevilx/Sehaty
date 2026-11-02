@@ -6,6 +6,7 @@ import type {
   LoginInput,
   PermissionsResponse,
   RegisterInput,
+  RefreshResponse,
 } from "./types";
 
 export { ApiError } from "../api/api-client";
@@ -30,6 +31,25 @@ export function register(
     {
       method: "POST",
       body: JSON.stringify(input),
+    },
+  );
+}
+
+export function logout(): Promise<void> {
+  return apiRequest<void>(
+    "/auth/logout",
+    {
+      method: "POST",
+    },
+  );
+}
+
+export function requestAccessTokenRefresh():
+  Promise<RefreshResponse> {
+  return apiRequest<RefreshResponse>(
+    "/auth/refresh",
+    {
+      method: "POST",
     },
   );
 }
