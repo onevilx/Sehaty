@@ -5,8 +5,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
-
-type JwtDuration = `${number}${'s' | 'm' | 'h' | 'd'}`;
+import type { JwtDuration } from './types/jwt-duration.type';
 
 @Module({
   imports: [

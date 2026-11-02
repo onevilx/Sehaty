@@ -15,7 +15,7 @@ export function useAuthenticatedRequest():
   AuthenticatedRequest {
   const {
     accessToken,
-    logout,
+    refreshAccessToken,
   } = useAuth();
 
   return useCallback<AuthenticatedRequest>(
@@ -34,16 +34,27 @@ export function useAuthenticatedRequest():
           accessToken,
         );
       } catch (error) {
-        if (
+        const accessTokenExpired =
           error instanceof ApiError &&
-          error.status === 401
-        ) {
-          logout();
+          error.status === 401;
+
+        if (!accessTokenExpired) {
+          throw error;
         }
 
-        throw error;
+        const newAccessToken =
+          await refreshAccessToken();
+
+        return apiRequest(
+          path,
+          options,
+          newAccessToken,
+        );
       }
     },
-    [accessToken, logout],
+    [
+      accessToken,
+      refreshAccessToken,
+    ],
   );
 }

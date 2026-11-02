@@ -27,6 +27,7 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
 
   accounts      Account[]
+  refreshSessions RefreshSession[]
   userRoles     UserRole[]
   notifications Notification[]
   chatMessages  ChatMessage[]
@@ -44,6 +45,20 @@ model Account {
 
   @@unique([provider, providerAccountId])
   @@map("accounts")
+}
+
+model RefreshSession {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tokenHash String   @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_sessions")
 }
 
 model Role {
