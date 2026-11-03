@@ -14,6 +14,7 @@ describe('RequirementsService', () => {
   });
   it('rejects unknown types instead of falling back to a weaker checklist', () => {
     expect(() => service.getRequired('unknown')).toThrow(BadRequestException);
+    expect(() => service.getRequired('constructor')).toThrow(BadRequestException);
   });
   it('does not allow a caller to mutate the shared checklist', () => {
     service.getRequired('consultation').push('REFERRAL');

@@ -14,7 +14,9 @@ export class RequirementsService {
    * Unknown types are rejected rather than silently weakening the checklist.
    */
   getRequired(bookingType: string): DocType[] {
-    const required = REQUIREMENTS[bookingType];
+    const required = Object.hasOwn(REQUIREMENTS, bookingType)
+      ? REQUIREMENTS[bookingType]
+      : undefined;
     if (!required) throw new BadRequestException('Unsupported booking type');
     return [...required];
   }

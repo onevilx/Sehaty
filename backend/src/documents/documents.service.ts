@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
   PayloadTooLargeException,
+  ConflictException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -16,6 +17,8 @@ import {
 import { detectDocumentType } from './file-validation';
 import type { StorageAdapter } from './storage/storage.adapter';
 import { UploadDocumentDto } from './dto/upload-document.dto';
+import { Prisma } from '@prisma/client';
+import { lockPatientBooking } from '../booking/booking-lock';
 
 @Injectable()
 export class DocumentsService {
@@ -24,10 +27,14 @@ export class DocumentsService {
     @Inject(STORAGE_ADAPTER) private readonly storage: StorageAdapter,
   ) {}
 
-  // ─── helpers ─────────────────────────────────────────────────────────────
+  // helpers
 
-  private async assertBookingEditable(bookingId: string, patientId: string) {
-    const booking = await this.prisma.booking.findFirst({
+  private async assertBookingEditable(
+    bookingId: string,
+    patientId: string,
+    database: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
+    const booking = await database.booking.findFirst({
       where: { id: bookingId, patientId },
     });
     if (!booking) throw new NotFoundException('Booking not found');
@@ -47,7 +54,7 @@ export class DocumentsService {
     return doc;
   }
 
-  // ─── upload ───────────────────────────────────────────────────────────────
+  //  upload
 
   async upload(
     bookingId: string,
@@ -71,15 +78,19 @@ export class DocumentsService {
 
     try {
       const url = await this.storage.getSignedUrl(key, DOCUMENT_URL_TTL);
-      const document = await this.prisma.document.create({
-        data: {
-          bookingId,
-          docType: dto.docType,
-          fileUrl: key, // stores the object KEY, not a public URL
-          fileName: file.originalname,
-          mimeType: detected.mime,
-          status: 'UPLOADED',
-        },
+      const document = await this.prisma.$transaction(async (tx) => {
+        await lockPatientBooking(tx, bookingId, patientId);
+        await this.assertBookingEditable(bookingId, patientId, tx);
+        return tx.document.create({
+          data: {
+            bookingId,
+            docType: dto.docType,
+            fileUrl: key, // stores the object KEY, not a public URL
+            fileName: file.originalname,
+            mimeType: detected.mime,
+            status: 'UPLOADED',
+          },
+        });
       });
       return { ...document, url, expiresInSeconds: DOCUMENT_URL_TTL };
     } catch (dbError) {
@@ -94,7 +105,7 @@ export class DocumentsService {
     }
   }
 
-  // ─── list ─────────────────────────────────────────────────────────────────
+  // list
 
   async listForBooking(bookingId: string, patientId: string) {
     const booking = await this.prisma.booking.findFirst({
@@ -108,8 +119,7 @@ export class DocumentsService {
     });
   }
 
-  // ─── signed URL ───────────────────────────────────────────────────────────
-
+  // signed URL
   async getSignedUrl(bookingId: string, patientId: string, docId: string) {
     const booking = await this.prisma.booking.findFirst({
       where: { id: bookingId, patientId },
@@ -117,18 +127,41 @@ export class DocumentsService {
     if (!booking) throw new NotFoundException('Booking not found');
 
     const doc = await this.assertDocumentOwner(docId, bookingId);
+    if (doc.deleting)
+      throw new ConflictException('Document deletion is in progress');
     const url = await this.storage.getSignedUrl(doc.fileUrl, DOCUMENT_URL_TTL);
     return { url, expiresInSeconds: DOCUMENT_URL_TTL };
   }
 
-  // ─── delete ───────────────────────────────────────────────────────────────
+  // delete
 
   async delete(bookingId: string, patientId: string, docId: string) {
-    await this.assertBookingEditable(bookingId, patientId);
-    const doc = await this.assertDocumentOwner(docId, bookingId);
-
-    // Keep metadata if storage removal fails, so the patient can retry.
+    // Reserve deletion under the same row lock as Submit. Network work is outside SQL.
+    const doc = await this.prisma.$transaction(async (tx) => {
+      await lockPatientBooking(tx, bookingId, patientId);
+      const owned = await tx.document.findFirst({
+        where: { id: docId, bookingId },
+      });
+      if (!owned) throw new NotFoundException('Document not found');
+      // A pending operation may be resumed even if Submit subsequently succeeded
+      // using other documents. Starting a NEW deletion still requires DRAFT.
+      if (!owned.deleting)
+        await this.assertBookingEditable(bookingId, patientId, tx);
+      await tx.document.update({
+        where: { id: docId },
+        data: { deleting: true },
+      });
+      return owned;
+    });
+    // On error keep the pending marker: a network timeout can occur AFTER bytes
+    // were deleted. It must not become eligible for Submit again. Retrying is
+    // safe because MinIO object removal and final metadata removal are idempotent.
     await this.storage.delete(doc.fileUrl);
-    await this.prisma.document.delete({ where: { id: docId } });
+    await this.prisma.$transaction(async (tx) => {
+      await lockPatientBooking(tx, bookingId, patientId);
+      await tx.document.deleteMany({
+        where: { id: docId, bookingId, deleting: true },
+      });
+    });
   }
 }
