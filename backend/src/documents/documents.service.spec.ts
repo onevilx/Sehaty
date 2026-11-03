@@ -14,12 +14,17 @@ import { detectDocumentType } from './file-validation';
 
 describe('DocumentsService', () => {
   const prisma = {
+    $queryRaw: jest.fn(),
+    $transaction: jest.fn(),
     booking: { findFirst: jest.fn() },
     document: {
       create: jest.fn(),
       findFirst: jest.fn(),
       findMany: jest.fn(),
       delete: jest.fn(),
+      deleteMany: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
     },
   };
   const storage = {
@@ -46,6 +51,10 @@ describe('DocumentsService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    prisma.$queryRaw.mockResolvedValue([{ id: 'booking-a' }]);
+    prisma.$transaction.mockImplementation(
+      (callback: (tx: typeof prisma) => unknown) => callback(prisma),
+    );
     prisma.booking.findFirst.mockResolvedValue({
       id: 'booking-a',
       patientId: 'patient-a',
@@ -196,17 +205,21 @@ describe('DocumentsService', () => {
     await expect(
       service.delete('booking-a', 'patient-a', 'document-a'),
     ).rejects.toThrow('Storage unavailable');
-    expect(prisma.document.delete).not.toHaveBeenCalled();
+    expect(prisma.document.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.document.update).toHaveBeenCalledWith({
+      where: { id: 'document-a' },
+      data: { deleting: true },
+    });
   });
 
   it('deletes storage before removing metadata', async () => {
     await service.delete('booking-a', 'patient-a', 'document-a');
     expect(storage.delete).toHaveBeenCalledWith(document.fileUrl);
-    expect(prisma.document.delete).toHaveBeenCalledWith({
-      where: { id: 'document-a' },
+    expect(prisma.document.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'document-a', bookingId: 'booking-a', deleting: true },
     });
     expect(storage.delete.mock.invocationCallOrder[0]).toBeLessThan(
-      prisma.document.delete.mock.invocationCallOrder[0],
+      prisma.document.deleteMany.mock.invocationCallOrder[0],
     );
   });
 });

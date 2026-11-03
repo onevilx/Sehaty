@@ -267,6 +267,7 @@ model Document {
   fileName  String   @map("file_name")
   mimeType  String   @map("mime_type")
   status    String   @default("UPLOADED") // UPLOADED | APPROVED | REJECTED
+  deleting  Boolean  @default(false)
   createdAt DateTime @default(now()) @map("created_at")
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
