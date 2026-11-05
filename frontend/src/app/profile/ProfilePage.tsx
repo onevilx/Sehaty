@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
+import ProfileAvatarSection from "./ProfileAvatarSection";
 
 import type {
   AppLocale,
@@ -128,6 +129,7 @@ export default function ProfilePage() {
   return (
     <main>
       <h1>Profile</h1>
+      <ProfileAvatarSection />
 
       <form
         onSubmit={handleSubmit}
