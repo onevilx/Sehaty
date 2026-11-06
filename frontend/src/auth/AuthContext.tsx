@@ -80,6 +80,7 @@ interface AuthContextValue {
 
   refreshAccessToken: () => Promise<string>;
   refreshUser: () => Promise<void>;
+  replaceUser: (user: AuthUser) => void;
 
   hasRole: (...requiredRoles: AppRole[]) => boolean;
 
@@ -121,6 +122,13 @@ export function AuthProvider({
     setUser(null);
     setPermissions([]);
   }, []);
+
+  const replaceUser = useCallback(
+    (updatedUser: AuthUser): void => {
+      setUser(updatedUser);
+    },
+    [],
+  );
 
   const refreshAccessToken = useCallback(
     (): Promise<string> => {
@@ -340,6 +348,7 @@ export function AuthProvider({
     logout,
     refreshAccessToken,
     refreshUser,
+    replaceUser,
     hasRole,
     hasPermission,
   };
