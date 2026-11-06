@@ -4,12 +4,14 @@ export type AppRole =
   | "doctor"
   | "admin";
 
+export type AppLocale = "ar" | "fr" | "en";
+
 export interface AuthUser {
   id: string;
   email: string;
   full_name: string;
   avatar_url: string | null;
-  locale: string;
+  locale: AppLocale;
   twofa_enabled: boolean;
   roles: AppRole[];
   created_at: string;
@@ -43,4 +45,9 @@ export interface Permission {
 export interface PermissionsResponse {
   roles: AppRole[];
   permissions: Permission[];
+}
+
+export interface UpdateProfileInput {
+  full_name?: string;
+  locale?: AppLocale;
 }

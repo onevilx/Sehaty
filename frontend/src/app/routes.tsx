@@ -9,6 +9,8 @@ import {
   RequireRole,
 } from "../auth/AuthGuards";
 
+import ProfilePage from "./profile/ProfilePage";
+
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
@@ -125,10 +127,7 @@ export const router = createBrowserRouter([
       // Dev 1 — Profile & Settings
       {
         path: "/profile",
-        element: (
-          <DevStub dev={1} page="Profile & Family Circle" specId="pt11"
-            description="Patient profile, avatar, contact info, and family circle to manage dependents." />
-        ),
+        Component: ProfilePage,
       },
       {
         path: "/settings",
