@@ -13,7 +13,9 @@ describe('QueueService', () => {
     queueEntry: {
       aggregate: jest.fn(),
       create: jest.fn(),
-      update: jest.fn(),
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      updateMany: jest.fn(),
     },
   };
 
@@ -25,16 +27,18 @@ describe('QueueService', () => {
       findUnique: jest.fn(),
     },
     queueEntry: {
+      count: jest.fn(),
       findUnique: jest.fn(),
       findFirst: jest.fn(),
       findMany: jest.fn(),
-      update: jest.fn(),
+      updateMany: jest.fn(),
     },
     $transaction: jest.fn(),
   };
 
   const appGatewayMock = {
     emitToRoom: jest.fn(),
+    emitToUser: jest.fn(),
   };
 
   const approvedBooking = {
@@ -94,6 +98,7 @@ describe('QueueService', () => {
 
     prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
+    transactionMock.booking.findUnique.mockResolvedValue(approvedBooking);
     transactionMock.queueEntry.aggregate.mockResolvedValue({
       _max: {
         position: null,
@@ -101,6 +106,13 @@ describe('QueueService', () => {
     });
     transactionMock.queueEntry.create.mockResolvedValue(queueEntry);
     prismaMock.queueEntry.findMany.mockResolvedValue([queueEntry]);
+    prismaMock.queueEntry.findUnique.mockResolvedValue({
+      ...queueEntry,
+      resource: {
+        avgServiceMin: onlineResource.avgServiceMin,
+      },
+    });
+    prismaMock.queueEntry.count.mockResolvedValue(0);
 
     await expect(service.enqueueBooking('booking-1')).resolves.toEqual({
       queueEntry,
@@ -137,6 +149,17 @@ describe('QueueService', () => {
       'queue-updated',
       snapshot,
     );
+    expect(appGatewayMock.emitToUser).toHaveBeenCalledWith(
+      'patient-1',
+      'queue-status-updated',
+      {
+        bookingId: 'booking-1',
+        status: 'WAITING',
+        currentRank: 1,
+        peopleAhead: 0,
+        estimatedMinutes: 0,
+      },
+    );
   });
 
   it('assigns the next position after the highest stored position', async () => {
@@ -151,6 +174,7 @@ describe('QueueService', () => {
 
     prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
+    transactionMock.booking.findUnique.mockResolvedValue(approvedBooking);
 
     transactionMock.queueEntry.aggregate.mockResolvedValue({
       _max: {
@@ -203,6 +227,7 @@ describe('QueueService', () => {
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
     expect(transactionMock.queueEntry.create).not.toHaveBeenCalled();
     expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
+    expect(appGatewayMock.emitToUser).not.toHaveBeenCalled();
   });
 
   it('throws when the booking does not exist', async () => {
@@ -348,8 +373,9 @@ describe('QueueService', () => {
       ],
     };
 
-    prismaMock.queueEntry.findUnique.mockResolvedValue(waitingQueueEntry);
-    prismaMock.queueEntry.update.mockResolvedValue(calledQueueEntry);
+    prismaMock.queueEntry.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.queueEntry.findUnique.mockResolvedValue(calledQueueEntry);
+    prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
     prismaMock.queueEntry.findMany.mockResolvedValue([calledQueueEntry]);
 
@@ -357,17 +383,12 @@ describe('QueueService', () => {
       calledQueueEntry,
     );
 
-    expect(prismaMock.queueEntry.update).toHaveBeenCalledWith({
-      where: { id: 'queue-entry-1' },
-      data: { status: 'CALLED' },
-      select: {
-        id: true,
-        bookingId: true,
-        resourceId: true,
-        position: true,
-        status: true,
-        enqueuedAt: true,
+    expect(prismaMock.queueEntry.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'queue-entry-1',
+        status: 'WAITING',
       },
+      data: { status: 'CALLED' },
     });
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
@@ -375,19 +396,32 @@ describe('QueueService', () => {
       'queue-updated',
       snapshot,
     );
+    expect(appGatewayMock.emitToUser).toHaveBeenCalledWith(
+      'patient-1',
+      'queue-status-updated',
+      {
+        bookingId: 'booking-1',
+        status: 'CALLED',
+        currentRank: null,
+        peopleAhead: 0,
+        estimatedMinutes: 0,
+      },
+    );
   });
 
   it('throws when the queue entry does not exist', async () => {
+    prismaMock.queueEntry.updateMany.mockResolvedValue({ count: 0 });
     prismaMock.queueEntry.findUnique.mockResolvedValue(null);
 
     await expect(service.callQueueEntry('missing-entry')).rejects.toThrow(
       NotFoundException,
     );
 
-    expect(prismaMock.queueEntry.update).not.toHaveBeenCalled();
+    expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
   });
 
   it('throws when the queue entry is not waiting', async () => {
+    prismaMock.queueEntry.updateMany.mockResolvedValue({ count: 0 });
     prismaMock.queueEntry.findUnique.mockResolvedValue({
       id: 'queue-entry-1',
       bookingId: 'booking-1',
@@ -401,7 +435,7 @@ describe('QueueService', () => {
       ConflictException,
     );
 
-    expect(prismaMock.queueEntry.update).not.toHaveBeenCalled();
+    expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
   });
   it('starts a called queue entry and updates its booking transactionally', async () => {
     const calledQueueEntry = {
@@ -434,7 +468,10 @@ describe('QueueService', () => {
       ],
     };
 
-    prismaMock.queueEntry.findUnique.mockResolvedValue(calledQueueEntry);
+    prismaMock.queueEntry.findUnique
+      .mockResolvedValueOnce(calledQueueEntry)
+      .mockResolvedValue(inProgressQueueEntry);
+    prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
 
     transactionMock.booking.findUnique.mockResolvedValue({
       id: 'booking-1',
@@ -446,7 +483,10 @@ describe('QueueService', () => {
       status: 'IN_PROGRESS',
     });
 
-    transactionMock.queueEntry.update.mockResolvedValue(inProgressQueueEntry);
+    transactionMock.queueEntry.updateMany.mockResolvedValue({ count: 1 });
+    transactionMock.queueEntry.findUnique.mockResolvedValue(
+      inProgressQueueEntry,
+    );
 
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
     prismaMock.queueEntry.findMany.mockResolvedValue([inProgressQueueEntry]);
@@ -460,17 +500,12 @@ describe('QueueService', () => {
       data: { status: 'IN_PROGRESS' },
     });
 
-    expect(transactionMock.queueEntry.update).toHaveBeenCalledWith({
-      where: { id: 'queue-entry-1' },
-      data: { status: 'IN_PROGRESS' },
-      select: {
-        id: true,
-        bookingId: true,
-        resourceId: true,
-        position: true,
-        status: true,
-        enqueuedAt: true,
+    expect(transactionMock.queueEntry.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'queue-entry-1',
+        status: 'CALLED',
       },
+      data: { status: 'IN_PROGRESS' },
     });
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
@@ -478,7 +513,42 @@ describe('QueueService', () => {
       'queue-updated',
       snapshot,
     );
+    expect(appGatewayMock.emitToUser).toHaveBeenCalledWith(
+      'patient-1',
+      'queue-status-updated',
+      {
+        bookingId: 'booking-1',
+        status: 'IN_PROGRESS',
+        currentRank: null,
+        peopleAhead: 0,
+        estimatedMinutes: 0,
+      },
+    );
   });
+
+  it('rejects a concurrent start after another request claimed the entry', async () => {
+    prismaMock.queueEntry.findUnique.mockResolvedValue({
+      id: 'queue-entry-1',
+      bookingId: 'booking-1',
+      resourceId: 'resource-1',
+      position: 1,
+      status: 'CALLED',
+      enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
+    });
+    transactionMock.queueEntry.updateMany.mockResolvedValue({ count: 0 });
+    transactionMock.queueEntry.findUnique.mockResolvedValue({
+      id: 'queue-entry-1',
+      status: 'IN_PROGRESS',
+    });
+
+    await expect(service.startQueueEntry('queue-entry-1')).rejects.toThrow(
+      ConflictException,
+    );
+
+    expect(transactionMock.booking.findUnique).not.toHaveBeenCalled();
+    expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
+  });
+
   it('completes an in-progress queue entry and its booking transactionally', async () => {
     const inProgressQueueEntry = {
       id: 'queue-entry-1',
@@ -494,12 +564,56 @@ describe('QueueService', () => {
       status: 'DONE',
     };
 
-    const snapshot = {
-      resource: onlineResource,
-      entries: [],
+    const remainingQueueEntry = {
+      id: 'queue-entry-2',
+      bookingId: 'booking-2',
+      resourceId: 'resource-1',
+      position: 2,
+      status: 'WAITING',
+      enqueuedAt: new Date('2026-10-16T09:05:00.000Z'),
+      resource: {
+        avgServiceMin: onlineResource.avgServiceMin,
+      },
     };
 
-    prismaMock.queueEntry.findUnique.mockResolvedValue(inProgressQueueEntry);
+    const snapshot = {
+      resource: onlineResource,
+      entries: [
+        {
+          id: 'queue-entry-2',
+          bookingId: 'booking-2',
+          position: 2,
+          currentRank: 1,
+          peopleAhead: 0,
+          status: 'WAITING',
+          enqueuedAt: remainingQueueEntry.enqueuedAt,
+          estimatedMinutes: 0,
+        },
+      ],
+    };
+
+    prismaMock.queueEntry.findUnique
+      .mockResolvedValueOnce(inProgressQueueEntry)
+      .mockResolvedValueOnce(completedQueueEntry)
+      .mockResolvedValueOnce(remainingQueueEntry);
+
+    prismaMock.booking.findUnique
+      .mockResolvedValueOnce({
+        id: 'booking-1',
+        patientId: 'patient-1',
+      })
+      .mockResolvedValueOnce({
+        id: 'booking-1',
+        patientId: 'patient-1',
+      })
+      .mockResolvedValueOnce({
+        id: 'booking-2',
+        patientId: 'patient-2',
+      })
+      .mockResolvedValueOnce({
+        id: 'booking-2',
+        patientId: 'patient-2',
+      });
 
     transactionMock.booking.findUnique.mockResolvedValue({
       id: 'booking-1',
@@ -511,10 +625,16 @@ describe('QueueService', () => {
       status: 'DONE',
     });
 
-    transactionMock.queueEntry.update.mockResolvedValue(completedQueueEntry);
+    transactionMock.queueEntry.updateMany.mockResolvedValue({ count: 1 });
+    transactionMock.queueEntry.findUnique.mockResolvedValue(
+      completedQueueEntry,
+    );
 
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
-    prismaMock.queueEntry.findMany.mockResolvedValue([]);
+    prismaMock.queueEntry.findMany
+      .mockResolvedValueOnce([remainingQueueEntry])
+      .mockResolvedValueOnce([{ bookingId: 'booking-2' }]);
+    prismaMock.queueEntry.count.mockResolvedValue(0);
 
     await expect(service.completeQueueEntry('queue-entry-1')).resolves.toEqual(
       completedQueueEntry,
@@ -525,17 +645,12 @@ describe('QueueService', () => {
       data: { status: 'DONE' },
     });
 
-    expect(transactionMock.queueEntry.update).toHaveBeenCalledWith({
-      where: { id: 'queue-entry-1' },
-      data: { status: 'DONE' },
-      select: {
-        id: true,
-        bookingId: true,
-        resourceId: true,
-        position: true,
-        status: true,
-        enqueuedAt: true,
+    expect(transactionMock.queueEntry.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'queue-entry-1',
+        status: 'IN_PROGRESS',
       },
+      data: { status: 'DONE' },
     });
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
@@ -543,6 +658,53 @@ describe('QueueService', () => {
       'queue-updated',
       snapshot,
     );
+    expect(appGatewayMock.emitToUser).toHaveBeenNthCalledWith(
+      1,
+      'patient-1',
+      'queue-status-updated',
+      {
+        bookingId: 'booking-1',
+        status: 'DONE',
+        currentRank: null,
+        peopleAhead: 0,
+        estimatedMinutes: 0,
+      },
+    );
+    expect(appGatewayMock.emitToUser).toHaveBeenNthCalledWith(
+      2,
+      'patient-2',
+      'queue-status-updated',
+      {
+        bookingId: 'booking-2',
+        status: 'WAITING',
+        currentRank: 1,
+        peopleAhead: 0,
+        estimatedMinutes: 0,
+      },
+    );
+  });
+
+  it('rejects a concurrent completion after another request claimed the entry', async () => {
+    prismaMock.queueEntry.findUnique.mockResolvedValue({
+      id: 'queue-entry-1',
+      bookingId: 'booking-1',
+      resourceId: 'resource-1',
+      position: 1,
+      status: 'IN_PROGRESS',
+      enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
+    });
+    transactionMock.queueEntry.updateMany.mockResolvedValue({ count: 0 });
+    transactionMock.queueEntry.findUnique.mockResolvedValue({
+      id: 'queue-entry-1',
+      status: 'DONE',
+    });
+
+    await expect(service.completeQueueEntry('queue-entry-1')).rejects.toThrow(
+      ConflictException,
+    );
+
+    expect(transactionMock.booking.findUnique).not.toHaveBeenCalled();
+    expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
   });
 
   it('throws when the queue entry to complete does not exist', async () => {
@@ -588,13 +750,123 @@ describe('QueueService', () => {
       id: 'booking-1',
       status: 'IN_QUEUE',
     });
+    transactionMock.queueEntry.updateMany.mockResolvedValue({ count: 1 });
 
     await expect(service.completeQueueEntry('queue-entry-1')).rejects.toThrow(
       ConflictException,
     );
 
     expect(transactionMock.booking.update).not.toHaveBeenCalled();
-    expect(transactionMock.queueEntry.update).not.toHaveBeenCalled();
     expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
+  });
+
+  it('returns NOT_CHECKED_IN when the patient owns the booking but has no queue entry', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      patientId: 'patient-1',
+    });
+    prismaMock.queueEntry.findUnique.mockResolvedValue(null);
+
+    await expect(
+      service.getPatientQueueStatus('patient-1', 'booking-1'),
+    ).resolves.toEqual({
+      bookingId: 'booking-1',
+      status: 'NOT_CHECKED_IN',
+      currentRank: null,
+      peopleAhead: null,
+      estimatedMinutes: null,
+    });
+  });
+
+  it('returns the current rank and estimated wait for a waiting patient', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      patientId: 'patient-1',
+    });
+    prismaMock.queueEntry.findUnique.mockResolvedValue({
+      id: 'queue-entry-1',
+      bookingId: 'booking-1',
+      resourceId: 'resource-1',
+      position: 7,
+      status: 'WAITING',
+      resource: {
+        avgServiceMin: 12,
+      },
+    });
+    prismaMock.queueEntry.count.mockResolvedValue(2);
+
+    await expect(
+      service.getPatientQueueStatus('patient-1', 'booking-1'),
+    ).resolves.toEqual({
+      bookingId: 'booking-1',
+      status: 'WAITING',
+      currentRank: 3,
+      peopleAhead: 2,
+      estimatedMinutes: 24,
+    });
+
+    expect(prismaMock.queueEntry.count).toHaveBeenCalledWith({
+      where: {
+        resourceId: 'resource-1',
+        position: {
+          lt: 7,
+        },
+        status: {
+          in: ['WAITING', 'CALLED', 'IN_PROGRESS'],
+        },
+      },
+    });
+  });
+
+  it('returns no waiting rank after the patient has been called', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      patientId: 'patient-1',
+    });
+    prismaMock.queueEntry.findUnique.mockResolvedValue({
+      id: 'queue-entry-1',
+      bookingId: 'booking-1',
+      resourceId: 'resource-1',
+      position: 7,
+      status: 'CALLED',
+      resource: {
+        avgServiceMin: 12,
+      },
+    });
+
+    await expect(
+      service.getPatientQueueStatus('patient-1', 'booking-1'),
+    ).resolves.toEqual({
+      bookingId: 'booking-1',
+      status: 'CALLED',
+      currentRank: null,
+      peopleAhead: 0,
+      estimatedMinutes: 0,
+    });
+
+    expect(prismaMock.queueEntry.count).not.toHaveBeenCalled();
+  });
+
+  it('does not return queue status when the booking does not exist', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue(null);
+
+    await expect(
+      service.getPatientQueueStatus('patient-1', 'missing-booking'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(prismaMock.queueEntry.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('does not reveal queue status for another patient booking', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      patientId: 'another-patient',
+    });
+
+    await expect(
+      service.getPatientQueueStatus('patient-1', 'booking-1'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(prismaMock.queueEntry.findUnique).not.toHaveBeenCalled();
   });
 });
