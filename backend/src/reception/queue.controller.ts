@@ -6,41 +6,73 @@ import {
   Get,
   HttpStatus,
   HttpCode,
+  Req,
 } from '@nestjs/common';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-import { QueueService } from './queue.service';
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { QueueActor, QueueService } from './queue.service';
+
+type AuthenticatedRequest = Request & {
+  user: JwtPayload;
+};
 
 @Controller('queue')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class QueueController {
   constructor(private readonly queueService: QueueService) {}
 
+  private getActor(request: AuthenticatedRequest): QueueActor {
+    return {
+      userId: request.user.sub,
+      roles: request.user.roles,
+    };
+  }
+
   @Get(':resourceId')
   @Roles('admin', 'receptionist', 'doctor')
-  getQueueSnapshot(@Param('resourceId') resourceId: string) {
-    return this.queueService.getQueueSnapshot(resourceId);
+  getQueueSnapshot(
+    @Req() request: AuthenticatedRequest,
+    @Param('resourceId') resourceId: string,
+  ) {
+    return this.queueService.getQueueSnapshot(
+      this.getActor(request),
+      resourceId,
+    );
   }
 
   @HttpCode(HttpStatus.OK)
   @Post(':entryId/call')
   @Roles('doctor', 'admin')
-  callQueueEntry(@Param('entryId') entryId: string) {
-    return this.queueService.callQueueEntry(entryId);
+  callQueueEntry(
+    @Req() request: AuthenticatedRequest,
+    @Param('entryId') entryId: string,
+  ) {
+    return this.queueService.callQueueEntry(this.getActor(request), entryId);
   }
 
   @HttpCode(HttpStatus.OK)
   @Post(':entryId/start')
   @Roles('doctor', 'admin')
-  startQueueEntry(@Param('entryId') entryId: string) {
-    return this.queueService.startQueueEntry(entryId);
+  startQueueEntry(
+    @Req() request: AuthenticatedRequest,
+    @Param('entryId') entryId: string,
+  ) {
+    return this.queueService.startQueueEntry(this.getActor(request), entryId);
   }
 
   @HttpCode(HttpStatus.OK)
   @Post(':entryId/complete')
   @Roles('doctor', 'admin')
-  completeQueueEntry(@Param('entryId') entryId: string) {
-    return this.queueService.completeQueueEntry(entryId);
+  completeQueueEntry(
+    @Req() request: AuthenticatedRequest,
+    @Param('entryId') entryId: string,
+  ) {
+    return this.queueService.completeQueueEntry(
+      this.getActor(request),
+      entryId,
+    );
   }
 }

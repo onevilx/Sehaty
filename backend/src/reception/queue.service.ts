@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -10,6 +11,11 @@ import { BookingStatus } from './booking-fsm.service';
 import { AppGateway } from '../gateway/app.gateway';
 import { Prisma } from '@prisma/client';
 
+export interface QueueActor {
+  userId: string;
+  roles: string[];
+}
+
 @Injectable()
 export class QueueService {
   constructor(
@@ -17,6 +23,44 @@ export class QueueService {
     private readonly bookingFsm: BookingFsmService,
     private readonly appGateway: AppGateway,
   ) {}
+
+  private async assertResourceAccess(
+    actor: QueueActor,
+    resourceId: string,
+    allowReceptionist: boolean,
+  ) {
+    if (actor.roles.includes('admin')) {
+      return;
+    }
+
+    if (allowReceptionist && actor.roles.includes('receptionist')) {
+      return;
+    }
+
+    if (!actor.roles.includes('doctor')) {
+      throw new ForbiddenException(
+        'You do not have permission to access this queue',
+      );
+    }
+
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: resourceId },
+      select: {
+        id: true,
+        userId: true,
+      },
+    });
+
+    if (!resource) {
+      throw new NotFoundException(`Resource with id ${resourceId} not found`);
+    }
+
+    if (resource.userId !== actor.userId) {
+      throw new ForbiddenException(
+        'You are not assigned to this resource queue',
+      );
+    }
+  }
 
   private async runSerializableTransaction<T>(
     operation: () => Promise<T>,
@@ -154,7 +198,7 @@ export class QueueService {
         );
       }
 
-      const snapshot = await this.getQueueSnapshot(resource.id);
+      const snapshot = await this.buildQueueSnapshot(resource.id);
 
       const queueStatus = snapshot.entries.find(
         (entry) => entry.id === existingQueueEntry.id,
@@ -298,7 +342,7 @@ export class QueueService {
     );
 
     const { queueEntry, created } = transactionResult;
-    const snapshot = await this.getQueueSnapshot(resource.id);
+    const snapshot = await this.buildQueueSnapshot(resource.id);
 
     const queueStatus = snapshot.entries.find(
       (entry) => entry.id === queueEntry.id,
@@ -326,7 +370,12 @@ export class QueueService {
     };
   }
 
-  async getQueueSnapshot(resourceId: string) {
+  async getQueueSnapshot(actor: QueueActor, resourceId: string) {
+    await this.assertResourceAccess(actor, resourceId, true);
+    return this.buildQueueSnapshot(resourceId);
+  }
+
+  private async buildQueueSnapshot(resourceId: string) {
     const resource = await this.prisma.resource.findUnique({
       where: { id: resourceId },
       select: {
@@ -379,7 +428,28 @@ export class QueueService {
     };
   }
 
-  async callQueueEntry(entryId: string) {
+  async callQueueEntry(actor: QueueActor, entryId: string) {
+    const queueEntry = await this.prisma.queueEntry.findUnique({
+      where: { id: entryId },
+      select: {
+        id: true,
+        resourceId: true,
+        status: true,
+      },
+    });
+
+    if (!queueEntry) {
+      throw new NotFoundException(`Queue entry ${entryId} not found`);
+    }
+
+    await this.assertResourceAccess(actor, queueEntry.resourceId, false);
+
+    if (queueEntry.status !== 'WAITING') {
+      throw new ConflictException(
+        `Queue entry ${entryId} is not waiting and cannot be called`,
+      );
+    }
+
     const updateResult = await this.prisma.queueEntry.updateMany({
       where: {
         id: entryId,
@@ -430,7 +500,9 @@ export class QueueService {
       );
     }
 
-    const snapshot = await this.getQueueSnapshot(updatedQueueEntry.resourceId);
+    const snapshot = await this.buildQueueSnapshot(
+      updatedQueueEntry.resourceId,
+    );
 
     this.appGateway.emitToRoom(
       `resource:${updatedQueueEntry.resourceId}`,
@@ -441,7 +513,7 @@ export class QueueService {
 
     return updatedQueueEntry;
   }
-  async startQueueEntry(entryId: string) {
+  async startQueueEntry(actor: QueueActor, entryId: string) {
     const queueEntry = await this.prisma.queueEntry.findUnique({
       where: { id: entryId },
       select: {
@@ -457,6 +529,8 @@ export class QueueService {
     if (!queueEntry) {
       throw new NotFoundException(`Queue entry ${entryId} not found`);
     }
+
+    await this.assertResourceAccess(actor, queueEntry.resourceId, false);
 
     if (queueEntry.status !== 'CALLED') {
       throw new ConflictException(
@@ -553,7 +627,9 @@ export class QueueService {
       return currentQueueEntry;
     });
 
-    const snapshot = await this.getQueueSnapshot(updatedQueueEntry.resourceId);
+    const snapshot = await this.buildQueueSnapshot(
+      updatedQueueEntry.resourceId,
+    );
 
     this.appGateway.emitToRoom(
       `resource:${updatedQueueEntry.resourceId}`,
@@ -565,7 +641,7 @@ export class QueueService {
     return updatedQueueEntry;
   }
 
-  async completeQueueEntry(entryId: string) {
+  async completeQueueEntry(actor: QueueActor, entryId: string) {
     const queueEntry = await this.prisma.queueEntry.findUnique({
       where: { id: entryId },
       select: {
@@ -581,6 +657,8 @@ export class QueueService {
     if (!queueEntry) {
       throw new NotFoundException(`Queue entry ${entryId} not found`);
     }
+
+    await this.assertResourceAccess(actor, queueEntry.resourceId, false);
 
     if (queueEntry.status !== 'IN_PROGRESS') {
       throw new ConflictException(
@@ -676,7 +754,9 @@ export class QueueService {
       return currentQueueEntry;
     });
 
-    const snapshot = await this.getQueueSnapshot(updatedQueueEntry.resourceId);
+    const snapshot = await this.buildQueueSnapshot(
+      updatedQueueEntry.resourceId,
+    );
 
     this.appGateway.emitToRoom(
       `resource:${updatedQueueEntry.resourceId}`,
