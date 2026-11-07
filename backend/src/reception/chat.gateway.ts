@@ -126,6 +126,10 @@ export class ChatGateway implements OnGatewayConnection {
         throw new ForbiddenException('you cannot view this queue');
       }
       const snapshot = await this.queueService.getQueueSnapshot(
+        {
+          userId: user.sub,
+          roles: user.roles,
+        },
         payload.resourceId,
       );
 
