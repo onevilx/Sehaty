@@ -40,8 +40,7 @@ export class QueueController {
   @HttpCode(HttpStatus.OK)
   @Post(':entryId/complete')
   @Roles('doctor', 'admin')
-  completeQueueEntry(@Param('entryId') entryId:string){
+  completeQueueEntry(@Param('entryId') entryId: string) {
     return this.queueService.completeQueueEntry(entryId);
   }
-
 }

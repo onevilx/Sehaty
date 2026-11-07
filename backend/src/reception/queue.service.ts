@@ -42,6 +42,64 @@ export class QueueService {
     );
   }
 
+  private async emitActivePatientQueueStatuses(resourceId: string) {
+    try {
+      const activeEntries = await this.prisma.queueEntry.findMany({
+        where: {
+          resourceId,
+          status: {
+            in: ['WAITING', 'CALLED', 'IN_PROGRESS'],
+          },
+        },
+        select: {
+          bookingId: true,
+        },
+      });
+
+      await Promise.all(
+        activeEntries.map((entry) =>
+          this.emitPatientQueueStatus(entry.bookingId),
+        ),
+      );
+    } catch (error) {
+      console.error(
+        `Failed to emit active patient queue statuses for resource ${resourceId}:`,
+        error,
+      );
+    }
+  }
+  private async emitPatientQueueStatus(bookingId: string) {
+    try {
+      const booking = await this.prisma.booking.findUnique({
+        where: { id: bookingId },
+        select: {
+          id: true,
+          patientId: true,
+        },
+      });
+
+      if (!booking) {
+        return;
+      }
+
+      const queueStatus = await this.getPatientQueueStatus(
+        booking.patientId,
+        booking.id,
+      );
+
+      this.appGateway.emitToUser(
+        booking.patientId,
+        'queue-status-updated',
+        queueStatus,
+      );
+    } catch (error) {
+      console.error(
+        `Failed to emit queue status for booking ${bookingId}:`,
+        error,
+      );
+    }
+  }
+
   async enqueueBooking(bookingId: string) {
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
@@ -251,12 +309,14 @@ export class QueueService {
         'Created queue entry was not found in the active queue',
       );
     }
-    if(created){
-    this.appGateway.emitToRoom(
-      `resource:${resource.id}`,
-      'queue-updated',
-      snapshot,
-    );
+    if (created) {
+      this.appGateway.emitToRoom(
+        `resource:${resource.id}`,
+        'queue-updated',
+        snapshot,
+      );
+      await this.emitPatientQueueStatus(queueEntry.bookingId);
+    }
 
     return {
       queueEntry,
@@ -320,29 +380,39 @@ export class QueueService {
   }
 
   async callQueueEntry(entryId: string) {
-    const queueEntry = await this.prisma.queueEntry.findUnique({
-      where: { id: entryId },
-      select: {
-        id: true,
-        bookingId: true,
-        resourceId: true,
-        position: true,
-        status: true,
-        enqueuedAt: true,
+    const updateResult = await this.prisma.queueEntry.updateMany({
+      where: {
+        id: entryId,
+        status: 'WAITING',
+      },
+      data: {
+        status: 'CALLED',
       },
     });
-    if (!queueEntry) {
-      throw new NotFoundException(`Queue entry ${entryId} not found`);
-    }
-    if (queueEntry.status !== 'WAITING') {
+
+    if (updateResult.count === 0) {
+      const existingQueueEntry = await this.prisma.queueEntry.findUnique({
+        where: {
+          id: entryId,
+        },
+        select: {
+          id: true,
+          status: true,
+        },
+      });
+
+      if (!existingQueueEntry) {
+        throw new NotFoundException(`Queue entry ${entryId} not found`);
+      }
+
       throw new ConflictException(
         `Queue entry ${entryId} is not waiting and cannot be called`,
       );
     }
-    const updatedQueueEntry = await this.prisma.queueEntry.update({
-      where: { id: queueEntry.id },
-      data: {
-        status: 'CALLED',
+
+    const updatedQueueEntry = await this.prisma.queueEntry.findUnique({
+      where: {
+        id: entryId,
       },
       select: {
         id: true,
@@ -353,6 +423,13 @@ export class QueueService {
         enqueuedAt: true,
       },
     });
+
+    if (!updatedQueueEntry) {
+      throw new InternalServerErrorException(
+        'Called queue entry could not be loaded',
+      );
+    }
+
     const snapshot = await this.getQueueSnapshot(updatedQueueEntry.resourceId);
 
     this.appGateway.emitToRoom(
@@ -360,6 +437,7 @@ export class QueueService {
       'queue-updated',
       snapshot,
     );
+    await this.emitPatientQueueStatus(updatedQueueEntry.bookingId);
 
     return updatedQueueEntry;
   }
@@ -387,6 +465,36 @@ export class QueueService {
     }
 
     const updatedQueueEntry = await this.prisma.$transaction(async (tx) => {
+      const claimResult = await tx.queueEntry.updateMany({
+        where: {
+          id: queueEntry.id,
+          status: 'CALLED',
+        },
+        data: {
+          status: 'IN_PROGRESS',
+        },
+      });
+
+      if (claimResult.count === 0) {
+        const currentQueueEntry = await tx.queueEntry.findUnique({
+          where: {
+            id: queueEntry.id,
+          },
+          select: {
+            id: true,
+            status: true,
+          },
+        });
+
+        if (!currentQueueEntry) {
+          throw new NotFoundException(`Queue entry ${entryId} not found`);
+        }
+
+        throw new ConflictException(
+          `Queue entry ${entryId} must be CALLED before starting`,
+        );
+      }
+
       const booking = await tx.booking.findUnique({
         where: { id: queueEntry.bookingId },
         select: {
@@ -422,10 +530,9 @@ export class QueueService {
         },
       });
 
-      return tx.queueEntry.update({
-        where: { id: queueEntry.id },
-        data: {
-          status: 'IN_PROGRESS',
+      const currentQueueEntry = await tx.queueEntry.findUnique({
+        where: {
+          id: queueEntry.id,
         },
         select: {
           id: true,
@@ -436,6 +543,14 @@ export class QueueService {
           enqueuedAt: true,
         },
       });
+
+      if (!currentQueueEntry) {
+        throw new InternalServerErrorException(
+          'Started queue entry could not be loaded',
+        );
+      }
+
+      return currentQueueEntry;
     });
 
     const snapshot = await this.getQueueSnapshot(updatedQueueEntry.resourceId);
@@ -446,6 +561,7 @@ export class QueueService {
       snapshot,
     );
 
+    await this.emitPatientQueueStatus(updatedQueueEntry.bookingId);
     return updatedQueueEntry;
   }
 
@@ -473,6 +589,36 @@ export class QueueService {
     }
 
     const updatedQueueEntry = await this.prisma.$transaction(async (tx) => {
+      const claimResult = await tx.queueEntry.updateMany({
+        where: {
+          id: queueEntry.id,
+          status: 'IN_PROGRESS',
+        },
+        data: {
+          status: 'DONE',
+        },
+      });
+
+      if (claimResult.count === 0) {
+        const currentQueueEntry = await tx.queueEntry.findUnique({
+          where: {
+            id: queueEntry.id,
+          },
+          select: {
+            id: true,
+            status: true,
+          },
+        });
+
+        if (!currentQueueEntry) {
+          throw new NotFoundException(`Queue entry ${entryId} not found`);
+        }
+
+        throw new ConflictException(
+          `Queue entry ${entryId} must be IN_PROGRESS before completion`,
+        );
+      }
+
       const booking = await tx.booking.findUnique({
         where: {
           id: queueEntry.bookingId,
@@ -506,10 +652,10 @@ export class QueueService {
         where: { id: booking.id },
         data: { status: nextState.status },
       });
-      return tx.queueEntry.update({
-        where: { id: queueEntry.id },
-        data: {
-          status: 'DONE',
+
+      const currentQueueEntry = await tx.queueEntry.findUnique({
+        where: {
+          id: queueEntry.id,
         },
         select: {
           id: true,
@@ -520,6 +666,14 @@ export class QueueService {
           enqueuedAt: true,
         },
       });
+
+      if (!currentQueueEntry) {
+        throw new InternalServerErrorException(
+          'Completed queue entry could not be loaded',
+        );
+      }
+
+      return currentQueueEntry;
     });
 
     const snapshot = await this.getQueueSnapshot(updatedQueueEntry.resourceId);
@@ -530,6 +684,85 @@ export class QueueService {
       snapshot,
     );
 
+    await this.emitPatientQueueStatus(updatedQueueEntry.bookingId);
+
+    await this.emitActivePatientQueueStatuses(updatedQueueEntry.resourceId);
+
     return updatedQueueEntry;
+  }
+
+  async getPatientQueueStatus(patientId: string, bookingId: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      select: {
+        id: true,
+        patientId: true,
+      },
+    });
+
+    // Use the same response for missing and unauthorized bookings.
+    // This avoids revealing that another patient's booking exists.
+    if (!booking || booking.patientId !== patientId) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    const queueEntry = await this.prisma.queueEntry.findUnique({
+      where: {
+        bookingId: booking.id,
+      },
+      select: {
+        id: true,
+        bookingId: true,
+        resourceId: true,
+        position: true,
+        status: true,
+        resource: {
+          select: {
+            avgServiceMin: true,
+          },
+        },
+      },
+    });
+
+    // Not checked in is a valid state, not an error.
+    if (!queueEntry) {
+      return {
+        bookingId: booking.id,
+        status: 'NOT_CHECKED_IN',
+        currentRank: null,
+        peopleAhead: null,
+        estimatedMinutes: null,
+      };
+    }
+
+    if (queueEntry.status !== 'WAITING') {
+      return {
+        bookingId: booking.id,
+        status: queueEntry.status,
+        currentRank: null,
+        peopleAhead: 0,
+        estimatedMinutes: 0,
+      };
+    }
+
+    const peopleAhead = await this.prisma.queueEntry.count({
+      where: {
+        resourceId: queueEntry.resourceId,
+        position: {
+          lt: queueEntry.position,
+        },
+        status: {
+          in: ['WAITING', 'CALLED', 'IN_PROGRESS'],
+        },
+      },
+    });
+
+    return {
+      bookingId: booking.id,
+      status: queueEntry.status,
+      currentRank: peopleAhead + 1,
+      peopleAhead,
+      estimatedMinutes: peopleAhead * queueEntry.resource.avgServiceMin,
+    };
   }
 }
