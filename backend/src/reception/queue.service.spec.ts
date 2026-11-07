@@ -11,7 +11,7 @@ describe('QueueService', () => {
       update: jest.fn(),
     },
     queueEntry: {
-      count: jest.fn(),
+      aggregate: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
     },
@@ -52,7 +52,7 @@ describe('QueueService', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
 
     service = new QueueService(
       prismaMock as never,
@@ -83,6 +83,8 @@ describe('QueueService', () => {
           id: 'queue-entry-1',
           bookingId: 'booking-1',
           position: 1,
+          currentRank: 1,
+          peopleAhead: 0,
           status: 'WAITING',
           enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
           estimatedMinutes: 0,
@@ -92,13 +94,37 @@ describe('QueueService', () => {
 
     prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
-    transactionMock.queueEntry.count.mockResolvedValue(0);
+    transactionMock.queueEntry.aggregate.mockResolvedValue({
+      _max: {
+        position: null,
+      },
+    });
     transactionMock.queueEntry.create.mockResolvedValue(queueEntry);
     prismaMock.queueEntry.findMany.mockResolvedValue([queueEntry]);
 
     await expect(service.enqueueBooking('booking-1')).resolves.toEqual({
       queueEntry,
+      currentRank: 1,
+      peopleAhead: 0,
       estimatedMinutes: 0,
+    });
+    expect(transactionMock.queueEntry.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          bookingId: 'booking-1',
+          resourceId: 'resource-1',
+          position: 1,
+          status: 'WAITING',
+        },
+      }),
+    );
+    expect(transactionMock.queueEntry.aggregate).toHaveBeenCalledWith({
+      where: {
+        resourceId: 'resource-1',
+      },
+      _max: {
+        position: true,
+      },
     });
 
     expect(transactionMock.booking.update).toHaveBeenCalledWith({
@@ -110,6 +136,42 @@ describe('QueueService', () => {
       'resource:resource-1',
       'queue-updated',
       snapshot,
+    );
+  });
+
+  it('assigns the next position after the highest stored position', async () => {
+    const queueEntry = {
+      id: 'queue-entry-8',
+      bookingId: 'booking-1',
+      resourceId: 'resource-1',
+      position: 8,
+      status: 'WAITING',
+      enqueuedAt: new Date(),
+    };
+
+    prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
+    prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
+
+    transactionMock.queueEntry.aggregate.mockResolvedValue({
+      _max: {
+        position: 7,
+      },
+    });
+
+    transactionMock.queueEntry.create.mockResolvedValue(queueEntry);
+    prismaMock.queueEntry.findMany.mockResolvedValue([queueEntry]);
+
+    await service.enqueueBooking('booking-1');
+
+    expect(transactionMock.queueEntry.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          bookingId: 'booking-1',
+          resourceId: 'resource-1',
+          position: 8,
+          status: 'WAITING',
+        },
+      }),
     );
   });
 
@@ -129,10 +191,13 @@ describe('QueueService', () => {
     });
     prismaMock.resource.findUnique.mockResolvedValue(onlineResource);
     prismaMock.queueEntry.findFirst.mockResolvedValue(existingQueueEntry);
+    prismaMock.queueEntry.findMany.mockResolvedValue([existingQueueEntry]);
 
     await expect(service.enqueueBooking('booking-1')).resolves.toEqual({
       queueEntry: existingQueueEntry,
-      estimatedMinutes: 30,
+      currentRank: 1,
+      peopleAhead: 0,
+      estimatedMinutes: 0,
     });
 
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
@@ -184,7 +249,7 @@ describe('QueueService', () => {
         id: 'queue-entry-1',
         bookingId: 'booking-1',
         resourceId: 'resource-1',
-        position: 1,
+        position: 8,
         status: 'WAITING',
         enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
       },
@@ -192,7 +257,7 @@ describe('QueueService', () => {
         id: 'queue-entry-2',
         bookingId: 'booking-2',
         resourceId: 'resource-1',
-        position: 2,
+        position: 11,
         status: 'WAITING',
         enqueuedAt: new Date('2026-10-16T09:05:00.000Z'),
       },
@@ -200,7 +265,7 @@ describe('QueueService', () => {
         id: 'queue-entry-3',
         bookingId: 'booking-3',
         resourceId: 'resource-1',
-        position: 3,
+        position: 15,
         status: 'CALLED',
         enqueuedAt: new Date('2026-10-16T09:10:00.000Z'),
       },
@@ -212,7 +277,9 @@ describe('QueueService', () => {
         {
           id: 'queue-entry-1',
           bookingId: 'booking-1',
-          position: 1,
+          position: 8,
+          currentRank: 1,
+          peopleAhead: 0,
           status: 'WAITING',
           enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
           estimatedMinutes: 0,
@@ -220,7 +287,9 @@ describe('QueueService', () => {
         {
           id: 'queue-entry-2',
           bookingId: 'booking-2',
-          position: 2,
+          position: 11,
+          currentRank: 2,
+          peopleAhead: 1,
           status: 'WAITING',
           enqueuedAt: new Date('2026-10-16T09:05:00.000Z'),
           estimatedMinutes: 15,
@@ -228,7 +297,9 @@ describe('QueueService', () => {
         {
           id: 'queue-entry-3',
           bookingId: 'booking-3',
-          position: 3,
+          position: 15,
+          currentRank: 3,
+          peopleAhead: 2,
           status: 'CALLED',
           enqueuedAt: new Date('2026-10-16T09:10:00.000Z'),
           estimatedMinutes: 30,
@@ -268,6 +339,8 @@ describe('QueueService', () => {
           id: 'queue-entry-1',
           bookingId: 'booking-1',
           position: 1,
+          currentRank: 1,
+          peopleAhead: 0,
           status: 'CALLED',
           enqueuedAt: new Date('2026-10-16T09:00:00.000Z'),
           estimatedMinutes: 0,
@@ -352,6 +425,8 @@ describe('QueueService', () => {
           id: 'queue-entry-1',
           bookingId: 'booking-1',
           position: 1,
+          currentRank: 1,
+          peopleAhead: 0,
           status: 'IN_PROGRESS',
           enqueuedAt: calledQueueEntry.enqueuedAt,
           estimatedMinutes: 0,
