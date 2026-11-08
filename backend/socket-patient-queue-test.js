@@ -111,6 +111,33 @@ function waitForQueueStatus(socket, bookingId, expectedStatus) {
   });
 }
 
+function waitForNotification(socket, bookingId, expectedType) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      socket.off('notification', handleNotification);
+      reject(new Error(`Timed out waiting for ${expectedType}`));
+    }, 5000);
+
+    function handleNotification(notification) {
+      if (notification?.type !== expectedType) {
+        return;
+      }
+
+      if (notification?.payload?.bookingId !== bookingId) {
+        return;
+      }
+
+      clearTimeout(timeout);
+      socket.off('notification', handleNotification);
+
+      console.log(`${expectedType} notification:`, notification.payload);
+      resolve(notification);
+    }
+
+    socket.on('notification', handleNotification);
+  });
+}
+
 async function main() {
   let patientId;
   let bookingId;
@@ -175,32 +202,59 @@ async function main() {
     // The gateway verifies the JWT and joins the personal room asynchronously.
     await new Promise((resolve) => setTimeout(resolve, 300));
 
+    const approvalNotification = waitForNotification(
+      socket,
+      bookingId,
+      'booking.approved',
+    );
+
     await authenticatedPost(
       `/reviews/${bookingId}/action`,
       receptionist.access_token,
       { action: 'approve' },
     );
+    await approvalNotification;
 
     const waitingEvent = waitForQueueStatus(socket, bookingId, 'WAITING');
+    const checkedInNotification = waitForNotification(
+      socket,
+      bookingId,
+      'patient.checked_in',
+    );
     const enqueueResult = await authenticatedPost(
       `/reviews/${bookingId}/queue`,
       receptionist.access_token,
     );
-    await waitingEvent;
+    await Promise.all([waitingEvent, checkedInNotification]);
 
     const entryId = enqueueResult.queueEntry.id;
 
     const calledEvent = waitForQueueStatus(socket, bookingId, 'CALLED');
+    const calledNotification = waitForNotification(
+      socket,
+      bookingId,
+      'patient.called',
+    );
     await authenticatedPost(`/queue/${entryId}/call`, doctor.access_token);
-    await calledEvent;
+    await Promise.all([calledEvent, calledNotification]);
 
     const startedEvent = waitForQueueStatus(socket, bookingId, 'IN_PROGRESS');
+    const startedNotification = waitForNotification(
+      socket,
+      bookingId,
+      'consultation.started',
+    );
     await authenticatedPost(`/queue/${entryId}/start`, doctor.access_token);
-    await startedEvent;
+    await Promise.all([startedEvent, startedNotification]);
 
     const completedEvent = waitForQueueStatus(socket, bookingId, 'DONE');
+    const completedNotification = waitForNotification(
+      socket,
+      bookingId,
+      'consultation.completed',
+    );
     await authenticatedPost(`/queue/${entryId}/complete`, doctor.access_token);
-    await completedEvent;
+    await Promise.all([completedEvent, completedNotification]);
 
     const recoveredStatus = await request(
       `/bookings/${bookingId}/queue-status`,
@@ -217,8 +271,42 @@ async function main() {
       );
     }
 
+    const notifications = await request('/notifications', {
+      headers: {
+        Authorization: `Bearer ${patient.access_token}`,
+      },
+    });
+
+    const expectedNotificationTypes = [
+      'booking.approved',
+      'patient.checked_in',
+      'patient.called',
+      'consultation.started',
+      'consultation.completed',
+    ];
+
+    const bookingNotifications = notifications.filter(
+      (notification) => notification.payload?.bookingId === bookingId,
+    );
+
+    for (const type of expectedNotificationTypes) {
+      const notificationExists = bookingNotifications.some(
+        (notification) => notification.type === type,
+      );
+
+      if (!notificationExists) {
+        throw new Error(`Persisted notification ${type} was not found`);
+      }
+    }
+
     console.log('HTTP recovery:', recoveredStatus);
-    console.log('PASS: patient queue realtime lifecycle is working');
+    console.log(
+      'Persisted notifications:',
+      bookingNotifications.map((notification) => notification.type),
+    );
+    console.log(
+      'PASS: patient queue and notification lifecycle is working',
+    );
     testPassed = true;
   } finally {
     socket?.disconnect();
