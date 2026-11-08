@@ -318,6 +318,8 @@ model QueueEntry {
   booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   resource Resource @relation(fields: [resourceId], references: [id])
 
+  @@unique([bookingId])
+  @@unique([resourceId, position])
   @@map("queue_entries")
 }
 
