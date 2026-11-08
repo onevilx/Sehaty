@@ -45,6 +45,10 @@ describe('QueueService', () => {
     emitToUser: jest.fn(),
   };
 
+  const eventEmitterMock = {
+    emit: jest.fn(),
+  };
+
   const approvedBooking = {
     id: 'booking-1',
     status: 'APPROVED',
@@ -81,6 +85,7 @@ describe('QueueService', () => {
       prismaMock as never,
       new BookingFsmService(),
       appGatewayMock as never,
+      eventEmitterMock as never,
     );
 
     prismaMock.$transaction.mockImplementation(
@@ -161,6 +166,11 @@ describe('QueueService', () => {
     expect(transactionMock.booking.update).toHaveBeenCalledWith({
       where: { id: 'booking-1' },
       data: { status: 'IN_QUEUE' },
+    });
+
+    expect(eventEmitterMock.emit).toHaveBeenCalledWith('patient.checked_in', {
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
     });
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
@@ -247,6 +257,7 @@ describe('QueueService', () => {
     expect(transactionMock.queueEntry.create).not.toHaveBeenCalled();
     expect(appGatewayMock.emitToRoom).not.toHaveBeenCalled();
     expect(appGatewayMock.emitToUser).not.toHaveBeenCalled();
+    expect(eventEmitterMock.emit).not.toHaveBeenCalled();
   });
 
   it('throws when the booking does not exist', async () => {
@@ -445,7 +456,12 @@ describe('QueueService', () => {
 
     prismaMock.queueEntry.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.queueEntry.findUnique
-      .mockResolvedValueOnce(waitingQueueEntry)
+      .mockResolvedValueOnce({
+        ...waitingQueueEntry,
+        booking: {
+          patientId: 'patient-1',
+        },
+      })
       .mockResolvedValue(calledQueueEntry);
     prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
     prismaMock.resource.findUnique.mockResolvedValue({
@@ -464,6 +480,11 @@ describe('QueueService', () => {
         status: 'WAITING',
       },
       data: { status: 'CALLED' },
+    });
+
+    expect(eventEmitterMock.emit).toHaveBeenCalledWith('patient.called', {
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
     });
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
@@ -544,7 +565,12 @@ describe('QueueService', () => {
     };
 
     prismaMock.queueEntry.findUnique
-      .mockResolvedValueOnce(calledQueueEntry)
+      .mockResolvedValueOnce({
+        ...calledQueueEntry,
+        booking: {
+          patientId: 'patient-1',
+        },
+      })
       .mockResolvedValue(inProgressQueueEntry);
     prismaMock.booking.findUnique.mockResolvedValue(approvedBooking);
 
@@ -581,6 +607,11 @@ describe('QueueService', () => {
         status: 'CALLED',
       },
       data: { status: 'IN_PROGRESS' },
+    });
+
+    expect(eventEmitterMock.emit).toHaveBeenCalledWith('consultation.started', {
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
     });
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
@@ -668,7 +699,12 @@ describe('QueueService', () => {
     };
 
     prismaMock.queueEntry.findUnique
-      .mockResolvedValueOnce(inProgressQueueEntry)
+      .mockResolvedValueOnce({
+        ...inProgressQueueEntry,
+        booking: {
+          patientId: 'patient-1',
+        },
+      })
       .mockResolvedValueOnce(completedQueueEntry)
       .mockResolvedValueOnce(remainingQueueEntry);
 
@@ -727,6 +763,14 @@ describe('QueueService', () => {
       },
       data: { status: 'DONE' },
     });
+
+    expect(eventEmitterMock.emit).toHaveBeenCalledWith(
+      'consultation.completed',
+      {
+        user_id: 'patient-1',
+        booking_id: 'booking-1',
+      },
+    );
 
     expect(appGatewayMock.emitToRoom).toHaveBeenCalledWith(
       'resource:resource-1',

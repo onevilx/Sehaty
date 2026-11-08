@@ -3,6 +3,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   BookingFsmService,
@@ -17,6 +18,7 @@ export class ReceptionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly bookingFsm: BookingFsmService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async reviewAction(bookingId: string, dto: ReviewActionDto) {
@@ -58,6 +60,21 @@ export class ReceptionService {
           createdAt: true,
         },
       });
+
+      if (updatedBooking.status === 'APPROVED') {
+        this.eventEmitter.emit('booking.approved', {
+          user_id: updatedBooking.patientId,
+          booking_id: updatedBooking.id,
+        });
+      }
+
+      if (updatedBooking.status === 'REJECTED') {
+        this.eventEmitter.emit('booking.rejected', {
+          user_id: updatedBooking.patientId,
+          booking_id: updatedBooking.id,
+          reason: dto.reason ?? null,
+        });
+      }
 
       return {
         booking: updatedBooking,

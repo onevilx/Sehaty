@@ -10,6 +10,7 @@ import { BookingFsmService } from './booking-fsm.service';
 import { BookingStatus } from './booking-fsm.service';
 import { AppGateway } from '../gateway/app.gateway';
 import { Prisma } from '@prisma/client';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 export interface QueueActor {
   userId: string;
@@ -22,6 +23,7 @@ export class QueueService {
     private readonly prisma: PrismaService,
     private readonly bookingFsm: BookingFsmService,
     private readonly appGateway: AppGateway,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   private async assertResourceAccess(
@@ -342,6 +344,12 @@ export class QueueService {
     );
 
     const { queueEntry, created } = transactionResult;
+    if (created) {
+      this.eventEmitter.emit('patient.checked_in', {
+        user_id: booking.patientId,
+        booking_id: queueEntry.bookingId,
+      });
+    }
     const snapshot = await this.buildQueueSnapshot(resource.id);
 
     const queueStatus = snapshot.entries.find(
@@ -435,6 +443,11 @@ export class QueueService {
         id: true,
         resourceId: true,
         status: true,
+        booking: {
+          select: {
+            patientId: true,
+          },
+        },
       },
     });
 
@@ -500,6 +513,11 @@ export class QueueService {
       );
     }
 
+    this.eventEmitter.emit('patient.called', {
+      user_id: queueEntry.booking.patientId,
+      booking_id: updatedQueueEntry.bookingId,
+    });
+
     const snapshot = await this.buildQueueSnapshot(
       updatedQueueEntry.resourceId,
     );
@@ -523,6 +541,11 @@ export class QueueService {
         status: true,
         position: true,
         enqueuedAt: true,
+        booking: {
+          select: {
+            patientId: true,
+          },
+        },
       },
     });
 
@@ -627,6 +650,11 @@ export class QueueService {
       return currentQueueEntry;
     });
 
+    this.eventEmitter.emit('consultation.started', {
+      user_id: queueEntry.booking.patientId,
+      booking_id: updatedQueueEntry.bookingId,
+    });
+
     const snapshot = await this.buildQueueSnapshot(
       updatedQueueEntry.resourceId,
     );
@@ -651,6 +679,11 @@ export class QueueService {
         position: true,
         status: true,
         enqueuedAt: true,
+        booking: {
+          select: {
+            patientId: true,
+          },
+        },
       },
     });
 
@@ -752,6 +785,11 @@ export class QueueService {
       }
 
       return currentQueueEntry;
+    });
+
+    this.eventEmitter.emit('consultation.completed', {
+      user_id: queueEntry.booking.patientId,
+      booking_id: updatedQueueEntry.bookingId,
     });
 
     const snapshot = await this.buildQueueSnapshot(
