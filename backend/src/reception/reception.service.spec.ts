@@ -13,12 +13,17 @@ describe('ReceptionService', () => {
     },
   };
 
+  const eventEmitterMock = {
+    emit: jest.fn(),
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
 
     service = new ReceptionService(
       prismaMock as never,
       new BookingFsmService(),
+      eventEmitterMock as never,
     );
   });
 
@@ -122,6 +127,47 @@ describe('ReceptionService', () => {
         createdAt: true,
       },
     });
+    expect(eventEmitterMock.emit).toHaveBeenCalledTimes(1);
+    expect(eventEmitterMock.emit).toHaveBeenCalledWith('booking.approved', {
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
+    });
+  });
+
+  it('rejects a booking and emits the rejection reason', async () => {
+    const booking = {
+      id: 'booking-1',
+      patientId: 'patient-1',
+      resourceId: 'resource-1',
+      status: 'IN_REVIEW',
+      createdAt: new Date('2026-10-01T09:00:00.000Z'),
+    };
+
+    const updatedBooking = {
+      ...booking,
+      status: 'REJECTED',
+    };
+
+    prismaMock.booking.findUnique.mockResolvedValue(booking);
+    prismaMock.booking.update.mockResolvedValue(updatedBooking);
+
+    await expect(
+      service.reviewAction('booking-1', {
+        action: 'reject',
+        reason: 'Missing required document',
+      }),
+    ).resolves.toEqual({
+      booking: updatedBooking,
+      action: 'reject',
+      reason: 'Missing required document',
+    });
+
+    expect(eventEmitterMock.emit).toHaveBeenCalledTimes(1);
+    expect(eventEmitterMock.emit).toHaveBeenCalledWith('booking.rejected', {
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
+      reason: 'Missing required document',
+    });
   });
 
   it('rejects an invalid booking transition', async () => {
@@ -138,6 +184,7 @@ describe('ReceptionService', () => {
     ).rejects.toThrow(ConflictException);
 
     expect(prismaMock.booking.update).not.toHaveBeenCalled();
+    expect(eventEmitterMock.emit).not.toHaveBeenCalled();
   });
 
   it('rejects an action for an unknown booking', async () => {
@@ -148,6 +195,7 @@ describe('ReceptionService', () => {
     ).rejects.toThrow(NotFoundException);
 
     expect(prismaMock.booking.update).not.toHaveBeenCalled();
+    expect(eventEmitterMock.emit).not.toHaveBeenCalled();
   });
   it('starts a review for a submitted booking', async () => {
     const booking = {
@@ -185,5 +233,6 @@ describe('ReceptionService', () => {
         createdAt: true,
       },
     });
+    expect(eventEmitterMock.emit).not.toHaveBeenCalled();
   });
 });
