@@ -4,6 +4,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
+import type { VerifyTwoFactorCodeDto } from './dto/verify-two-factor-code.dto';
 
 jest.mock('@nestjs/jwt', () => ({
   JwtService: class JwtService {},
@@ -13,6 +14,7 @@ describe('AuthController refresh cookies', () => {
   const expiresAt = new Date('2030-01-01T00:00:00.000Z');
 
   const authResult = {
+    requiresTwoFactor: false as const,
     publicResponse: {
       user: {
         id: 'user-1',
@@ -36,6 +38,7 @@ describe('AuthController refresh cookies', () => {
     login: jest.Mock;
     refreshAccessToken: jest.Mock;
     logout: jest.Mock;
+    verifyTwoFactorLogin: jest.Mock;
   };
   let response: Response;
 
@@ -45,6 +48,7 @@ describe('AuthController refresh cookies', () => {
       login: jest.fn(),
       refreshAccessToken: jest.fn(),
       logout: jest.fn(),
+      verifyTwoFactorLogin: jest.fn(),
     };
 
     const configService = {
@@ -65,28 +69,28 @@ describe('AuthController refresh cookies', () => {
   it.each([
     ['register', {} as RegisterDto],
     ['login', {} as LoginDto],
-  ] as const)('sets the refresh cookie after %s without exposing it', async (
-    method,
-    dto,
-  ) => {
-    authService[method].mockResolvedValue(authResult);
+  ] as const)(
+    'sets the refresh cookie after %s without exposing it',
+    async (method, dto) => {
+      authService[method].mockResolvedValue(authResult);
 
-    const result = await controller[method](dto as never, response);
+      const result = await controller[method](dto as never, response);
 
-    expect(response.cookie).toHaveBeenCalledWith(
-      'refresh_token',
-      'raw-refresh-token',
-      {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        path: '/auth',
-        expires: expiresAt,
-      },
-    );
-    expect(result).toBe(authResult.publicResponse);
-    expect(result).not.toHaveProperty('refreshToken');
-  });
+      expect(response.cookie).toHaveBeenCalledWith(
+        'refresh_token',
+        'raw-refresh-token',
+        {
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          path: '/auth',
+          expires: expiresAt,
+        },
+      );
+      expect(result).toBe(authResult.publicResponse);
+      expect(result).not.toHaveProperty('refreshToken');
+    },
+  );
 
   it('replaces the refresh cookie after rotation', async () => {
     authService.refreshAccessToken.mockResolvedValue({
@@ -112,6 +116,55 @@ describe('AuthController refresh cookies', () => {
     expect(result).toEqual({ access_token: 'new-access-token' });
   });
 
+  it('withholds the refresh cookie while a two-factor login challenge is pending', async () => {
+    const pendingResult = {
+      requiresTwoFactor: true as const,
+      publicResponse: {
+        twofa_required: true,
+        challenge_id: 'challenge-1',
+        expires_at: expiresAt,
+      },
+    };
+
+    authService.login.mockResolvedValue(pendingResult);
+
+    const result = await controller.login({} as LoginDto, response);
+
+    expect(result).toBe(pendingResult.publicResponse);
+    expect(response.clearCookie).toHaveBeenCalledWith('refresh_token', {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: '/auth',
+    });
+    expect(response.cookie).not.toHaveBeenCalled();
+  });
+
+  it('sets the refresh cookie only after a two-factor login code succeeds', async () => {
+    authService.verifyTwoFactorLogin.mockResolvedValue(authResult);
+
+    const dto = {
+      challenge_id: 'challenge-1',
+      code: '123456',
+    } as VerifyTwoFactorCodeDto;
+
+    const result = await controller.verifyTwoFactorLogin(dto, response);
+
+    expect(authService.verifyTwoFactorLogin).toHaveBeenCalledWith(dto);
+    expect(response.cookie).toHaveBeenCalledWith(
+      'refresh_token',
+      'raw-refresh-token',
+      {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        path: '/auth',
+        expires: expiresAt,
+      },
+    );
+    expect(result).toBe(authResult.publicResponse);
+  });
+
   it('revokes the session and clears the cookie during logout', async () => {
     const request = {
       cookies: { refresh_token: 'refresh-token' },
@@ -120,14 +173,11 @@ describe('AuthController refresh cookies', () => {
     await controller.logout(request, response);
 
     expect(authService.logout).toHaveBeenCalledWith('refresh-token');
-    expect(response.clearCookie).toHaveBeenCalledWith(
-      'refresh_token',
-      {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        path: '/auth',
-      },
-    );
+    expect(response.clearCookie).toHaveBeenCalledWith('refresh_token', {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: '/auth',
+    });
   });
 });
