@@ -8,11 +8,11 @@ import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
 import { QueueService } from './queue.service';
 import { QueueController } from './queue.controller';
-
+import { PatientQueueController } from './patient-queue.controller';
 
 @Module({
   imports: [AuthModule, PrismaModule],
   providers: [ReceptionService, BookingFsmService, ChatGateway, ChatService, QueueService],
-  controllers: [ReceptionController, QueueController],
+  controllers: [ReceptionController, QueueController, PatientQueueController,],
 })
 export class ReceptionModule {}
