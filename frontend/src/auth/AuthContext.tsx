@@ -15,6 +15,8 @@ import type {
   LoginInput,
   Permission,
   RegisterInput,
+  TwoFactorRequiredResponse,
+  VerifyTwoFactorCodeInput,
 } from "./types";
 
 import {
@@ -25,6 +27,7 @@ import {
   requestAccessTokenRefresh,
   ApiError,
   logout as logoutRequest,
+  verifyTwoFactorLogin as verifyTwoFactorLoginRequest,
 } from "./auth-api";
 
 const ACCESS_TOKEN_KEY = "sehaty.access_token";
@@ -34,30 +37,22 @@ function readAccessToken(): string | null {
     return null;
   }
 
-  return window.sessionStorage.getItem(
-    ACCESS_TOKEN_KEY,
-  );
+  return window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 function saveAccessToken(token: string): void {
-  window.sessionStorage.setItem(
-    ACCESS_TOKEN_KEY,
-    token,
-  );
+  window.sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
 }
 
 function removeAccessToken(): void {
-  window.sessionStorage.removeItem(
-    ACCESS_TOKEN_KEY,
-  );
+  window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
 }
 
 async function fetchSession(accessToken: string) {
-  const [user, permissionResponse] =
-    await Promise.all([
-      getCurrentUser(accessToken),
-      getPermissions(accessToken),
-    ]);
+  const [user, permissionResponse] = await Promise.all([
+    getCurrentUser(accessToken),
+    getPermissions(accessToken),
+  ]);
 
   return {
     user,
@@ -74,7 +69,8 @@ interface AuthContextValue {
   loading: boolean;
   isAuthenticated: boolean;
 
-  login: (input: LoginInput) => Promise<AuthUser>;
+  login: (input: LoginInput) => Promise<AuthUser | TwoFactorRequiredResponse>;
+  verifyTwoFactorLogin: (input: VerifyTwoFactorCodeInput) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
 
@@ -84,37 +80,23 @@ interface AuthContextValue {
 
   hasRole: (...requiredRoles: AppRole[]) => boolean;
 
-  hasPermission: (
-    action: string,
-    resource: string,
-  ) => boolean;
+  hasPermission: (action: string, resource: string) => boolean;
 }
 
-const AuthContext = createContext<
-  AuthContextValue | undefined
->(undefined);
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const [user, setUser] =
-    useState<AuthUser | null>(null);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
 
-  const [permissions, setPermissions] =
-    useState<Permission[]>([]);
+  const [permissions, setPermissions] = useState<Permission[]>([]);
 
-  const [accessToken, setAccessToken] =
-    useState<string | null>(() =>
-      readAccessToken(),
-    );
+  const [accessToken, setAccessToken] = useState<string | null>(() =>
+    readAccessToken(),
+  );
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const refreshPromiseRef =
-    useRef<Promise<string> | null>(null);
+  const refreshPromiseRef = useRef<Promise<string> | null>(null);
 
   const clearSession = useCallback(() => {
     removeAccessToken();
@@ -123,49 +105,37 @@ export function AuthProvider({
     setPermissions([]);
   }, []);
 
-  const replaceUser = useCallback(
-    (updatedUser: AuthUser): void => {
-      setUser(updatedUser);
-    },
-    [],
-  );
+  const replaceUser = useCallback((updatedUser: AuthUser): void => {
+    setUser(updatedUser);
+  }, []);
 
-  const refreshAccessToken = useCallback(
-    (): Promise<string> => {
-      if (refreshPromiseRef.current) {
-        return refreshPromiseRef.current;
+  const refreshAccessToken = useCallback((): Promise<string> => {
+    if (refreshPromiseRef.current) {
+      return refreshPromiseRef.current;
+    }
+
+    const refreshRequest = requestAccessTokenRefresh()
+      .then((response) => {
+        saveAccessToken(response.access_token);
+        setAccessToken(response.access_token);
+
+        return response.access_token;
+      })
+      .catch((error: unknown) => {
+        clearSession();
+        throw error;
+      });
+
+    const sharedRefresh = refreshRequest.finally(() => {
+      if (refreshPromiseRef.current === sharedRefresh) {
+        refreshPromiseRef.current = null;
       }
+    });
 
-      const refreshRequest =
-        requestAccessTokenRefresh()
-          .then((response) => {
-            saveAccessToken(response.access_token);
-            setAccessToken(response.access_token);
+    refreshPromiseRef.current = sharedRefresh;
 
-            return response.access_token;
-          })
-          .catch((error: unknown) => {
-            clearSession();
-            throw error;
-          });
-
-      const sharedRefresh =
-        refreshRequest.finally(() => {
-          if (
-            refreshPromiseRef.current ===
-            sharedRefresh
-          ) {
-            refreshPromiseRef.current = null;
-          }
-        });
-
-      refreshPromiseRef.current =
-        sharedRefresh;
-
-      return sharedRefresh;
-    },
-    [clearSession],
-  );
+    return sharedRefresh;
+  }, [clearSession]);
 
   useEffect(() => {
     let active = true;
@@ -175,37 +145,29 @@ export function AuthProvider({
 
       try {
         let sessionToken: string;
-        let session: Awaited<
-          ReturnType<typeof fetchSession>
-        >;
+        let session: Awaited<ReturnType<typeof fetchSession>>;
 
         if (storedToken) {
           try {
-            session =
-              await fetchSession(storedToken);
+            session = await fetchSession(storedToken);
 
             sessionToken = storedToken;
           } catch (error) {
             const accessTokenExpired =
-              error instanceof ApiError &&
-              error.status === 401;
+              error instanceof ApiError && error.status === 401;
 
             if (!accessTokenExpired) {
               throw error;
             }
 
-            sessionToken =
-              await refreshAccessToken();
+            sessionToken = await refreshAccessToken();
 
-            session =
-              await fetchSession(sessionToken);
+            session = await fetchSession(sessionToken);
           }
         } else {
-          sessionToken =
-            await refreshAccessToken();
+          sessionToken = await refreshAccessToken();
 
-          session =
-            await fetchSession(sessionToken);
+          session = await fetchSession(sessionToken);
         }
 
         if (!active) {
@@ -231,21 +193,14 @@ export function AuthProvider({
     return () => {
       active = false;
     };
-  }, [
-    clearSession,
-    refreshAccessToken,
-  ]);
+  }, [clearSession, refreshAccessToken]);
 
   const establishSession = useCallback(
-    async (
-      response: AuthResponse,
-    ): Promise<AuthUser> => {
+    async (response: AuthResponse): Promise<AuthUser> => {
       saveAccessToken(response.access_token);
 
       try {
-        const session = await fetchSession(
-          response.access_token,
-        );
+        const session = await fetchSession(response.access_token);
 
         setAccessToken(response.access_token);
         setUser(session.user);
@@ -262,39 +217,43 @@ export function AuthProvider({
 
   async function login(
     input: LoginInput,
-  ): Promise<AuthUser> {
+  ): Promise<AuthUser | TwoFactorRequiredResponse> {
     const response = await loginRequest(input);
+
+    if ("twofa_required" in response) {
+      return response;
+    }
 
     return establishSession(response);
   }
 
-  async function register(
-    input: RegisterInput,
+  async function verifyTwoFactorLogin(
+    input: VerifyTwoFactorCodeInput,
   ): Promise<AuthUser> {
+    const response = await verifyTwoFactorLoginRequest(input);
+
+    return establishSession(response);
+  }
+
+  async function register(input: RegisterInput): Promise<AuthUser> {
     const response = await registerRequest(input);
 
     return establishSession(response);
   }
 
-  const logout = useCallback(
-    async (): Promise<void> => {
-      try {
-        const activeRefresh =
-          refreshPromiseRef.current;
+  const logout = useCallback(async (): Promise<void> => {
+    try {
+      const activeRefresh = refreshPromiseRef.current;
 
-        if (activeRefresh) {
-          await activeRefresh.catch(
-            () => undefined,
-          );
-        }
-
-        await logoutRequest();
-      } finally {
-        clearSession();
+      if (activeRefresh) {
+        await activeRefresh.catch(() => undefined);
       }
-    },
-    [clearSession],
-  );
+
+      await logoutRequest();
+    } finally {
+      clearSession();
+    }
+  }, [clearSession]);
 
   async function refreshUser(): Promise<void> {
     if (!accessToken) {
@@ -302,9 +261,7 @@ export function AuthProvider({
     }
 
     try {
-      const session = await fetchSession(
-        accessToken,
-      );
+      const session = await fetchSession(accessToken);
 
       setUser(session.user);
       setPermissions(session.permissions);
@@ -316,22 +273,14 @@ export function AuthProvider({
 
   const roles = user?.roles ?? [];
 
-  function hasRole(
-    ...requiredRoles: AppRole[]
-  ): boolean {
-    return requiredRoles.some((role) =>
-      roles.includes(role),
-    );
+  function hasRole(...requiredRoles: AppRole[]): boolean {
+    return requiredRoles.some((role) => roles.includes(role));
   }
 
-  function hasPermission(
-    action: string,
-    resource: string,
-  ): boolean {
+  function hasPermission(action: string, resource: string): boolean {
     return permissions.some(
       (permission) =>
-        permission.action === action &&
-        permission.resource === resource,
+        permission.action === action && permission.resource === resource,
     );
   }
 
@@ -341,9 +290,9 @@ export function AuthProvider({
     permissions,
     accessToken,
     loading,
-    isAuthenticated:
-      user !== null && accessToken !== null,
+    isAuthenticated: user !== null && accessToken !== null,
     login,
+    verifyTwoFactorLogin,
     register,
     logout,
     refreshAccessToken,
@@ -353,20 +302,14 @@ export function AuthProvider({
     hasPermission,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider",
-    );
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
   return context;
