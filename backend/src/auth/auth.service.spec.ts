@@ -165,10 +165,9 @@ describe('AuthService refresh sessions', () => {
     expect(result.publicResponse.access_token).toEqual(expect.any(String));
     expect(result.refreshToken).not.toBe(refreshToken);
 
-    const rotatedPayload = await jwtService.verifyAsync(
-      result.refreshToken,
-      { secret: REFRESH_SECRET },
-    );
+    const rotatedPayload = await jwtService.verifyAsync(result.refreshToken, {
+      secret: REFRESH_SECRET,
+    });
 
     expect(rotatedPayload).toMatchObject({
       sub: 'user-1',
@@ -238,9 +237,7 @@ describe('AuthService refresh sessions', () => {
   });
 
   it('keeps logout idempotent for an invalid refresh token', async () => {
-    await expect(
-      service.logout('not-a-valid-jwt'),
-    ).resolves.toBeUndefined();
+    await expect(service.logout('not-a-valid-jwt')).resolves.toBeUndefined();
 
     expect(prisma.refreshSession.deleteMany).not.toHaveBeenCalled();
   });

@@ -136,6 +136,10 @@ export class ChatGateway implements OnGatewayConnection {
         }
       }
       const snapshot = await this.queueService.getQueueSnapshot(
+        {
+          userId: user.sub,
+          roles: user.roles,
+        },
         payload.resourceId,
       );
       await client.join(`resource:${payload.resourceId}`);

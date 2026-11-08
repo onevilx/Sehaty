@@ -83,10 +83,15 @@ export class NotificationsService {
   }
 
   @OnEvent('booking.rejected')
-  async onBookingRejected(data: { user_id: string; booking_id: string }) {
+  async onBookingRejected(data: {
+    user_id: string;
+    booking_id: string;
+    reason?: string | null;
+  }) {
     await this.create(data.user_id, 'booking.rejected', {
       bookingId: data.booking_id,
       message: 'Your booking has been rejected.',
+      reason: data.reason ?? null,
     });
   }
 
@@ -103,11 +108,35 @@ export class NotificationsService {
     });
   }
 
+  @OnEvent('patient.checked_in')
+  async onPatientCheckedIn(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'patient.checked_in', {
+      bookingId: data.booking_id,
+      message: 'You have been checked in.',
+    });
+  }
+
   @OnEvent('patient.called')
   async onPatientCalled(data: { user_id: string; booking_id: string }) {
     await this.create(data.user_id, 'patient.called', {
       bookingId: data.booking_id,
       message: "It's your turn! Please proceed to the consultation room.",
+    });
+  }
+
+  @OnEvent('consultation.started')
+  async onConsultationStarted(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'consultation.started', {
+      bookingId: data.booking_id,
+      message: 'Your consultation has started.',
+    });
+  }
+
+  @OnEvent('consultation.completed')
+  async onConsultationCompleted(data: { user_id: string; booking_id: string }) {
+    await this.create(data.user_id, 'consultation.completed', {
+      bookingId: data.booking_id,
+      message: 'Your consultation has been completed.',
     });
   }
 }

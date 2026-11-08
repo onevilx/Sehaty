@@ -9,6 +9,7 @@ const authApiMocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   getPermissions: vi.fn(),
   login: vi.fn(),
+  verifyTwoFactorLogin: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
   requestAccessTokenRefresh: vi.fn(),
@@ -199,5 +200,80 @@ describe("AuthProvider token lifecycle", () => {
     expect(result.current.user).toBeNull();
     expect(result.current.accessToken).toBeNull();
     expect(window.sessionStorage.getItem("sehaty.access_token")).toBeNull();
+  });
+
+  it("returns a 2FA challenge without establishing a session", async () => {
+    const { result } = renderHook(() => useAuth(), {
+      wrapper,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    authApiMocks.getCurrentUser.mockClear();
+    authApiMocks.getPermissions.mockClear();
+    authApiMocks.login.mockResolvedValue({
+      twofa_required: true,
+      challenge_id: "challenge-1",
+      expires_at: "2026-11-08T12:05:00.000Z",
+    });
+
+    let response: Awaited<ReturnType<typeof result.current.login>>;
+
+    await act(async () => {
+      response = await result.current.login({
+        email: "patient@sehaty.test",
+        password: "correct-password",
+      });
+    });
+
+    expect(response!).toEqual({
+      twofa_required: true,
+      challenge_id: "challenge-1",
+      expires_at: "2026-11-08T12:05:00.000Z",
+    });
+    expect(authApiMocks.getCurrentUser).not.toHaveBeenCalled();
+    expect(authApiMocks.getPermissions).not.toHaveBeenCalled();
+  });
+
+  it("establishes the session after a valid 2FA code", async () => {
+    const { result } = renderHook(() => useAuth(), {
+      wrapper,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    authApiMocks.getCurrentUser.mockClear();
+    authApiMocks.getPermissions.mockClear();
+    authApiMocks.verifyTwoFactorLogin.mockResolvedValue({
+      user,
+      access_token: "two-factor-access-token",
+    });
+
+    let authenticatedUser: AuthUser | undefined;
+
+    await act(async () => {
+      authenticatedUser = await result.current.verifyTwoFactorLogin({
+        challenge_id: "challenge-1",
+        code: "123456",
+      });
+    });
+
+    expect(authApiMocks.verifyTwoFactorLogin).toHaveBeenCalledWith({
+      challenge_id: "challenge-1",
+      code: "123456",
+    });
+    expect(authApiMocks.getCurrentUser).toHaveBeenCalledWith(
+      "two-factor-access-token",
+    );
+    expect(authenticatedUser).toEqual(user);
+    expect(result.current.user).toEqual(user);
+    expect(result.current.accessToken).toBe("two-factor-access-token");
+    expect(window.sessionStorage.getItem("sehaty.access_token")).toBe(
+      "two-factor-access-token",
+    );
   });
 });

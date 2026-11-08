@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { LiveIndicator } from "../ui/LiveIndicator";
 import { SAvatar } from "../ui/SAvatar";
+import { useAuth } from "../../auth/AuthContext";
 
 interface NavItem {
   to: string;
@@ -31,11 +32,34 @@ const ADMIN_NAV: NavItem[] = [
   { to: "/admin/settings", icon: "ph-gear", label: "Settings" },
 ];
 
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+
+  return (
+    parts
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "U"
+  );
+}
+
+function formatRole(role?: string): string {
+  if (!role) {
+    return "User";
+  }
+
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
 export function AppLayout() {
   const { t } = useTranslation();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
   const nav = isAdmin ? ADMIN_NAV : PATIENT_NAV;
+
+  const { user } = useAuth();
+  const userName = user?.full_name ?? "User";
+  const userRole = user?.roles[0];
 
   return (
     <div
@@ -93,7 +117,10 @@ export function AppLayout() {
         </div>
 
         <nav style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
-          <div className="k" style={{ marginBottom: "5px", marginInlineStart: "8px" }}>
+          <div
+            className="k"
+            style={{ marginBottom: "5px", marginInlineStart: "8px" }}
+          >
             {isAdmin ? "Admin" : "Menu"}
           </div>
           {nav.map((item) => (
@@ -108,13 +135,20 @@ export function AppLayout() {
                 padding: "6px 8px",
                 borderRadius: "0",
                 fontSize: "13.5px",
-                color: isActive ? "var(--color-accent-900)" : "color-mix(in srgb, var(--color-text) 80%, transparent)",
+                color: isActive
+                  ? "var(--color-accent-900)"
+                  : "color-mix(in srgb, var(--color-text) 80%, transparent)",
                 textDecoration: "none",
-                background: isActive ? "var(--color-accent-200)" : "transparent",
+                background: isActive
+                  ? "var(--color-accent-200)"
+                  : "transparent",
                 fontWeight: isActive ? 600 : 400,
               })}
             >
-              <i className={`ph-duotone ${item.icon}`} style={{ fontSize: "16px", opacity: 0.8, flexShrink: 0 }} />
+              <i
+                className={`ph-duotone ${item.icon}`}
+                style={{ fontSize: "16px", opacity: 0.8, flexShrink: 0 }}
+              />
               {item.label}
               {item.badge !== undefined && item.badge > 0 && (
                 <span
@@ -143,10 +177,30 @@ export function AppLayout() {
             padding: "6px",
           }}
         >
-          <SAvatar initials="YA" presence="online" />
+          <SAvatar
+            initials={getInitials(userName)}
+            src={user?.avatar_url}
+            alt={`${userName}'s avatar`}
+            presence="online"
+          />
+
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: "12.5px", fontWeight: 600 }}>Yasmine A.</div>
-            <div style={{ fontSize: "10.5px" }} className="mut">Patient</div>
+            <div
+              title={userName}
+              style={{
+                fontSize: "12.5px",
+                fontWeight: 600,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {userName}
+            </div>
+
+            <div style={{ fontSize: "10.5px" }} className="mut">
+              {formatRole(userRole)}
+            </div>
           </div>
         </div>
       </aside>
@@ -169,7 +223,14 @@ export function AppLayout() {
             marginBottom: "4px",
           }}
         >
-          <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: "7px" }}>
+          <div
+            style={{
+              marginInlineStart: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: "7px",
+            }}
+          >
             <LiveIndicator />
             <button
               style={{
