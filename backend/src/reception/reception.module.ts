@@ -9,6 +9,7 @@ import { ChatService } from './chat.service';
 import { QueueService } from './queue.service';
 import { QueueController } from './queue.controller';
 import { ResourcesModule } from '../resources/resources.module';
+import { PatientQueueController } from './patient-queue.controller';
 
 @Module({
   imports: [AuthModule, PrismaModule, ResourcesModule],
@@ -19,6 +20,7 @@ import { ResourcesModule } from '../resources/resources.module';
     ChatService,
     QueueService,
   ],
-  controllers: [ReceptionController, QueueController],
+  controllers: [ReceptionController, QueueController, PatientQueueController],
+
 })
 export class ReceptionModule {}
