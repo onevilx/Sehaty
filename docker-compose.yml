@@ -42,6 +42,14 @@ services:
       timeout: 5s
       retries: 5
 
+  # ---- Development Email Inbox ----
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   # ---- NestJS Backend ----
   backend:
     build:
@@ -62,6 +70,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
   # ---- React Frontend ----
   frontend:
