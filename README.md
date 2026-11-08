@@ -198,7 +198,7 @@ npm run start:dev     # starts at http://localhost:3000 with hot reload
 
 ## Available Endpoints
 
-### Backend API (`/api`)
+### Backend API (Port 3000)
 
 | Method | Route | Module | Description |
 |--------|-------|--------|-------------|
@@ -206,17 +206,35 @@ npm run start:dev     # starts at http://localhost:3000 with hot reload
 | `GET` | `/notifications` | Dev 5 | List user notifications |
 | `POST` | `/notifications/:id/read` | Dev 5 | Mark notification as read |
 | `POST` | `/notifications/read-all` | Dev 5 | Mark all as read |
+| `GET` | `/bookings/:bookingId/queue-status` | Dev 4 | Get the authenticated patient's queue status |
+| `POST` | `/reviews/:bookingId/queue` | Dev 4 | Check an approved booking into its queue |
+| `GET` | `/queue/:resourceId` | Dev 4 | Get an authorized staff queue snapshot |
+| `POST` | `/queue/:entryId/call` | Dev 4 | Call the next patient |
+| `POST` | `/queue/:entryId/start` | Dev 4 | Start a consultation |
+| `POST` | `/queue/:entryId/complete` | Dev 4 | Complete a consultation |
 | `GET` | `/analytics/summary` | Dev 5 | Dashboard statistics |
 | `GET` | `/analytics/export` | Dev 5 | CSV data export |
+
+Detailed Dev 4 request, response, authorization, and recovery contracts are in
+[`backend/DEV4_API_CONTRACTS.md`](backend/DEV4_API_CONTRACTS.md).
 
 ### WebSocket Events (Port 3000)
 
 | Event | Direction | Description |
 |-------|-----------|-------------|
-| `auth` | Client → Server | Authenticate with `{ userId }` |
-| `join-room` | Client → Server | Join a room (e.g., queue room) |
-| `leave-room` | Client → Server | Leave a room |
-| `notification` | Server → Client | Real-time notification push |
+| Socket handshake `auth.token` | Client → Server | Authenticate the connection with a JWT access token |
+| `join-queue` | Client → Server | Authorized staff request to join a resource queue room |
+| `queue-snapshot` | Server → Client | Initial staff snapshot after `join-queue` succeeds |
+| `queue-updated` | Server → Client | Updated staff snapshot for an authorized resource room |
+| `queue-status-updated` | Server → Client | Private patient queue status update |
+| `notification` | Server → Client | Persisted real-time notification sent to the authenticated user's room |
+| `join-chat` | Client → Server | Join an authorized booking chat and receive its history |
+| `send-chat-message` | Client → Server | Persist and broadcast a message using the authenticated sender |
+| `chat-message` | Server → Client | New message for an authorized booking chat room |
+
+Clients do not authenticate by sending a user ID and cannot join arbitrary room
+names. The server derives the user room from the verified JWT and authorizes
+resource and booking rooms before joining them.
 
 ---
 
