@@ -27,12 +27,13 @@ model User {
   createdAt      DateTime  @default(now()) @map("created_at")
   doctorResource Resource?
 
-  accounts          Account[]
-  refreshSessions   RefreshSession[]
-  userRoles         UserRole[]
-  notifications     Notification[]
-  chatMessages      ChatMessage[]
-  clinicMemberships ClinicMember[]
+  accounts           Account[]
+  refreshSessions    RefreshSession[]
+  userRoles          UserRole[]
+  notifications      Notification[]
+  chatMessages       ChatMessage[]
+  clinicMemberships  ClinicMember[]
+  TwoFactorChallenge TwoFactorChallenge[]
 
   @@map("users")
 }
@@ -61,6 +62,29 @@ model RefreshSession {
 
   @@index([userId])
   @@map("refresh_sessions")
+}
+
+enum TwoFactorPurpose {
+  ENABLE
+  LOGIN
+  DISABLE
+}
+
+model TwoFactorChallenge {
+  id             String           @id @default(uuid())
+  userId         String           @map("user_id")
+  purpose        TwoFactorPurpose
+  codeHash       String           @map("code_hash")
+  expiresAt      DateTime         @map("expires_at")
+  failedAttempts Int              @default(0) @map("failed_attempts")
+  usedAt         DateTime?        @map("used_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, usedAt])
+  @@index([expiresAt])
+  @@map("two_factor_challenges")
 }
 
 model Role {
@@ -318,6 +342,8 @@ model QueueEntry {
   booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   resource Resource @relation(fields: [resourceId], references: [id])
 
+  @@unique([bookingId])
+  @@unique([resourceId, position])
   @@map("queue_entries")
 }
 
