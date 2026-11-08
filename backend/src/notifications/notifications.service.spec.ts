@@ -1,0 +1,137 @@
+import { NotificationsService } from './notifications.service';
+
+describe('NotificationsService', () => {
+  let service: NotificationsService;
+
+  const prismaMock = {
+    notification: {
+      create: jest.fn(),
+      findMany: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+    },
+  };
+
+  const gatewayMock = {
+    emitToUser: jest.fn(),
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    service = new NotificationsService(
+      prismaMock as never,
+      gatewayMock as never,
+    );
+  });
+
+  it('stores a notification and emits it only to the target user', async () => {
+    const notification = {
+      id: 'notification-1',
+      userId: 'patient-1',
+      type: 'patient.called',
+      payload: {
+        bookingId: 'booking-1',
+      },
+      isRead: false,
+      createdAt: new Date('2026-11-07T10:00:00.000Z'),
+    };
+
+    prismaMock.notification.create.mockResolvedValue(notification);
+
+    await expect(
+      service.create('patient-1', 'patient.called', {
+        bookingId: 'booking-1',
+      }),
+    ).resolves.toEqual(notification);
+
+    expect(prismaMock.notification.create).toHaveBeenCalledWith({
+      data: {
+        userId: 'patient-1',
+        type: 'patient.called',
+        payload: {
+          bookingId: 'booking-1',
+        },
+      },
+    });
+    expect(gatewayMock.emitToUser).toHaveBeenCalledTimes(1);
+    expect(gatewayMock.emitToUser).toHaveBeenCalledWith(
+      'patient-1',
+      'notification',
+      notification,
+    );
+  });
+
+  it('creates an approval notification with booking context', async () => {
+    const createSpy = jest
+      .spyOn(service, 'create')
+      .mockResolvedValue({} as never);
+
+    await service.onBookingApproved({
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
+    });
+
+    expect(createSpy).toHaveBeenCalledWith('patient-1', 'booking.approved', {
+      bookingId: 'booking-1',
+      message: 'Your booking has been approved!',
+    });
+  });
+
+  it('creates a rejection notification containing the reason', async () => {
+    const createSpy = jest
+      .spyOn(service, 'create')
+      .mockResolvedValue({} as never);
+
+    await service.onBookingRejected({
+      user_id: 'patient-1',
+      booking_id: 'booking-1',
+      reason: 'The insurance document is unreadable',
+    });
+
+    expect(createSpy).toHaveBeenCalledWith('patient-1', 'booking.rejected', {
+      bookingId: 'booking-1',
+      message: 'Your booking has been rejected.',
+      reason: 'The insurance document is unreadable',
+    });
+  });
+
+  it.each([
+    {
+      listener: 'onPatientCheckedIn' as const,
+      type: 'patient.checked_in',
+      message: 'You have been checked in.',
+    },
+    {
+      listener: 'onPatientCalled' as const,
+      type: 'patient.called',
+      message: "It's your turn! Please proceed to the consultation room.",
+    },
+    {
+      listener: 'onConsultationStarted' as const,
+      type: 'consultation.started',
+      message: 'Your consultation has started.',
+    },
+    {
+      listener: 'onConsultationCompleted' as const,
+      type: 'consultation.completed',
+      message: 'Your consultation has been completed.',
+    },
+  ])(
+    'creates the $type lifecycle notification',
+    async ({ listener, type, message }) => {
+      const createSpy = jest
+        .spyOn(service, 'create')
+        .mockResolvedValue({} as never);
+
+      await service[listener]({
+        user_id: 'patient-1',
+        booking_id: 'booking-1',
+      });
+
+      expect(createSpy).toHaveBeenCalledWith('patient-1', type, {
+        bookingId: 'booking-1',
+        message,
+      });
+    },
+  );
+});

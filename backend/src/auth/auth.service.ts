@@ -15,6 +15,24 @@ import { ConfigService } from '@nestjs/config';
 import type { RefreshTokenPayload } from './interfaces/refresh-token-payload.interface';
 import type { JwtDuration } from './types/jwt-duration.type';
 import { createHash, randomUUID } from 'node:crypto';
+import { TwoFactorPurpose } from '@prisma/client';
+import { TwoFactorService } from './two-factor.service';
+import { VerifyTwoFactorCodeDto } from './dto/verify-two-factor-code.dto';
+
+interface AuthenticatedUserRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  avatarUrl: string | null;
+  locale: string;
+  twofaEnabled: boolean;
+  createdAt: Date;
+  userRoles: Array<{
+    role: {
+      name: string;
+    };
+  }>;
+}
 
 @Injectable()
 export class AuthService {
@@ -22,6 +40,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly twoFactorService: TwoFactorService,
   ) {}
 
   private signAccessToken(
@@ -32,35 +51,26 @@ export class AuthService {
     return this.jwtService.signAsync({ sub: userId, email, roles });
   }
 
-  private signRefreshToken(
-    userId: string,
-    sessionId: string,
-  ): Promise<string> {
+  private signRefreshToken(userId: string, sessionId: string): Promise<string> {
     const payload: RefreshTokenPayload = {
       sub: userId,
       sid: sessionId,
       jti: randomUUID(),
     };
     const secret = this.configService.getOrThrow<string>('JWT_REFRESH_SECRET');
-    const expiresIn = this.configService.get<JwtDuration>( 'JWT_REFRESH_EXPIRES_IN') ?? '7d';
-    return this.jwtService.signAsync(
-      payload,
-      {
-        secret,
-        expiresIn,
-      },
-    );
+    const expiresIn =
+      this.configService.get<JwtDuration>('JWT_REFRESH_EXPIRES_IN') ?? '7d';
+    return this.jwtService.signAsync(payload, {
+      secret,
+      expiresIn,
+    });
   }
 
   private hashRefreshToken(token: string): string {
-    return createHash('sha256')
-      .update(token)
-      .digest('hex');
+    return createHash('sha256').update(token).digest('hex');
   }
 
-  private async revokeRefreshSession(
-    sessionId: string,
-  ): Promise<void> {
+  private async revokeRefreshSession(sessionId: string): Promise<void> {
     await this.prisma.refreshSession.deleteMany({
       where: {
         id: sessionId,
@@ -69,22 +79,16 @@ export class AuthService {
   }
 
   private async issueRefreshToken(
-  userId: string,
-  sessionId: string,
+    userId: string,
+    sessionId: string,
   ): Promise<{
     refreshToken: string;
     tokenHash: string;
     expiresAt: Date;
   }> {
-    const refreshToken = await this.signRefreshToken(
-      userId,
-      sessionId,
-    );
+    const refreshToken = await this.signRefreshToken(userId, sessionId);
 
-    const payload =
-      this.jwtService.decode<RefreshTokenPayload>(
-        refreshToken,
-      );
+    const payload = this.jwtService.decode<RefreshTokenPayload>(refreshToken);
 
     if (!payload?.exp) {
       throw new InternalServerErrorException(
@@ -100,19 +104,13 @@ export class AuthService {
   }
 
   //sesio issuer
-  private async createRefreshSession(
-    userId: string,
-  ): Promise<{
+  private async createRefreshSession(userId: string): Promise<{
     refreshToken: string;
     expiresAt: Date;
   }> {
     const sessionId = randomUUID();
 
-    const {
-      refreshToken,
-      tokenHash,
-      expiresAt,
-    } = await this.issueRefreshToken(
+    const { refreshToken, tokenHash, expiresAt } = await this.issueRefreshToken(
       userId,
       sessionId,
     );
@@ -127,6 +125,37 @@ export class AuthService {
     });
 
     return {
+      refreshToken,
+      expiresAt,
+    };
+  }
+
+  private async createAuthenticatedSessionResponse(
+    user: AuthenticatedUserRecord,
+  ) {
+    const roles = user.userRoles.map(({ role }) => role.name);
+
+    const accessToken = await this.signAccessToken(user.id, user.email, roles);
+
+    const { refreshToken, expiresAt } = await this.createRefreshSession(
+      user.id,
+    );
+
+    return {
+      requiresTwoFactor: false as const,
+      publicResponse: {
+        user: {
+          id: user.id,
+          email: user.email,
+          full_name: user.fullName,
+          avatar_url: user.avatarUrl,
+          locale: user.locale,
+          twofa_enabled: user.twofaEnabled,
+          roles,
+          created_at: user.createdAt,
+        },
+        access_token: accessToken,
+      },
       refreshToken,
       expiresAt,
     };
@@ -184,8 +213,9 @@ export class AuthService {
         user.email,
         roles,
       );
-      const { refreshToken, expiresAt } =
-        await this.createRefreshSession(user.id);
+      const { refreshToken, expiresAt } = await this.createRefreshSession(
+        user.id,
+      );
       return {
         publicResponse: {
           user: {
@@ -255,57 +285,44 @@ export class AuthService {
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    const roles = user.userRoles.map(({ role }) => role.name);
-    const accessToken = await this.signAccessToken(user.id, user.email, roles);
-    const { refreshToken, expiresAt } = await this.createRefreshSession(user.id);
+    if (user.twofaEnabled) {
+      const challenge = await this.twoFactorService.issueCode(
+        user.id,
+        user.email,
+        TwoFactorPurpose.LOGIN,
+      );
 
-    return {
-      publicResponse: {
-        user: {
-          id: user.id,
-          email: user.email,
-          full_name: user.fullName,
-          avatar_url: user.avatarUrl,
-          locale: user.locale,
-          twofa_enabled: user.twofaEnabled,
-          roles,
-          created_at: user.createdAt,
+      return {
+        requiresTwoFactor: true as const,
+        publicResponse: {
+          twofa_required: true,
+          challenge_id: challenge.challengeId,
+          expires_at: challenge.expiresAt,
         },
-        access_token: accessToken,
-      },
-      refreshToken,
-      expiresAt,
-    };
+      };
+    }
+    return this.createAuthenticatedSessionResponse(user);
   }
   //refresh
   async refreshAccessToken(refreshToken: string) {
-  let payload: RefreshTokenPayload;
+    let payload: RefreshTokenPayload;
 
-  try {
-    payload =
-      await this.jwtService.verifyAsync<RefreshTokenPayload>(
+    try {
+      payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
         refreshToken,
         {
-          secret:
-            this.configService.getOrThrow<string>(
-              'JWT_REFRESH_SECRET',
-            ),
+          secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
         },
       );
-  } catch {
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
-    );
-  }
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
 
-  if (!payload.sub || !payload.sid || !payload.jti) {
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
-    );
-  }
+    if (!payload.sub || !payload.sid || !payload.jti) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
 
-  const session =
-    await this.prisma.refreshSession.findUnique({
+    const session = await this.prisma.refreshSession.findUnique({
       where: {
         id: payload.sid,
       },
@@ -331,65 +348,45 @@ export class AuthService {
       },
     });
 
-  const receivedTokenHash = this.hashRefreshToken(refreshToken);
+    const receivedTokenHash = this.hashRefreshToken(refreshToken);
 
-  if (!session) {
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
+    if (!session) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    if (session.expiresAt <= new Date()) {
+      await this.revokeRefreshSession(payload.sid);
+
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    if (session.userId !== payload.sub) {
+      await this.revokeRefreshSession(payload.sid);
+
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    if (session.tokenHash !== receivedTokenHash) {
+      await this.revokeRefreshSession(payload.sid);
+
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    const roles = session.user.userRoles.map(({ role }) => role.name);
+
+    const accessToken = await this.signAccessToken(
+      session.user.id,
+      session.user.email,
+      roles,
     );
-  }
 
-  if (session.expiresAt <= new Date()) {
-    await this.revokeRefreshSession(
-      payload.sid,
-    );
+    const {
+      refreshToken: rotatedRefreshToken,
+      tokenHash: rotatedTokenHash,
+      expiresAt: rotatedExpiresAt,
+    } = await this.issueRefreshToken(session.user.id, payload.sid);
 
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
-    );
-  }
-
-  if (session.userId !== payload.sub) {
-    await this.revokeRefreshSession(
-      payload.sid,
-    );
-
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
-    );
-  }
-
-  if (session.tokenHash !== receivedTokenHash) {
-    await this.revokeRefreshSession(
-      payload.sid,
-    );
-
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
-    );
-  }
-
-  const roles = session.user.userRoles.map(
-    ({ role }) => role.name,
-  );
-
-  const accessToken = await this.signAccessToken(
-    session.user.id,
-    session.user.email,
-    roles,
-  );
-
-  const {
-    refreshToken: rotatedRefreshToken,
-    tokenHash: rotatedTokenHash,
-    expiresAt: rotatedExpiresAt,
-  } = await this.issueRefreshToken(
-    session.user.id,
-    payload.sid,
-  );
-
-  const rotationResult =
-    await this.prisma.refreshSession.updateMany({
+    const rotationResult = await this.prisma.refreshSession.updateMany({
       where: {
         id: payload.sid,
         userId: payload.sub,
@@ -404,61 +401,48 @@ export class AuthService {
       },
     });
 
-  if (rotationResult.count !== 1) {
-    await this.revokeRefreshSession(
-      payload.sid,
-    );
+    if (rotationResult.count !== 1) {
+      await this.revokeRefreshSession(payload.sid);
 
-    throw new UnauthorizedException(
-      'Invalid or expired refresh token',
-    );
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    return {
+      publicResponse: {
+        access_token: accessToken,
+      },
+      refreshToken: rotatedRefreshToken,
+      expiresAt: rotatedExpiresAt,
+    };
   }
+  //logout
+  async logout(refreshToken?: string): Promise<void> {
+    if (!refreshToken) {
+      return;
+    }
 
-  return {
-    publicResponse: {
-      access_token: accessToken,
-    },
-    refreshToken: rotatedRefreshToken,
-    expiresAt: rotatedExpiresAt,
-  };
-}
-//logout
-async logout(
-  refreshToken?: string,
-): Promise<void> {
-  if (!refreshToken) {
-    return;
-  }
-
-  let payload: RefreshTokenPayload;
-  try {
-    payload =
-      await this.jwtService.verifyAsync<RefreshTokenPayload>(
+    let payload: RefreshTokenPayload;
+    try {
+      payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
         refreshToken,
         {
-          secret:
-            this.configService.getOrThrow<string>(
-              'JWT_REFRESH_SECRET',
-            ),
+          secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
           ignoreExpiration: true,
         },
       );
-  } catch {
-    return;
+    } catch {
+      return;
+    }
+    if (typeof payload.sid !== 'string' || typeof payload.sub !== 'string') {
+      return;
+    }
+    await this.prisma.refreshSession.deleteMany({
+      where: {
+        id: payload.sid,
+        userId: payload.sub,
+      },
+    });
   }
-  if (
-    typeof payload.sid !== 'string' ||
-    typeof payload.sub !== 'string'
-  ) {
-    return;
-  }
-  await this.prisma.refreshSession.deleteMany({
-    where: {
-      id: payload.sid,
-      userId: payload.sub,
-    },
-  });
-}
 
   async getPermissions(userId: string) {
     const user = await this.prisma.user.findUnique({
@@ -525,6 +509,190 @@ async logout(
     return {
       roles: user.userRoles.map(({ role }) => role.name),
       permissions,
+    };
+  }
+
+  //twofactor
+  async requestTwoFactorEnable(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        email: true,
+        twofaEnabled: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.twofaEnabled) {
+      throw new ConflictException(
+        'Two-factor authentication is already enabled',
+      );
+    }
+
+    const challenge = await this.twoFactorService.issueCode(
+      userId,
+      user.email,
+      TwoFactorPurpose.ENABLE,
+    );
+
+    return {
+      message: 'Verification code sent',
+      challenge_id: challenge.challengeId,
+      expires_at: challenge.expiresAt,
+    };
+  }
+  async verifyTwoFactorEnable(userId: string, dto: VerifyTwoFactorCodeDto) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        twofaEnabled: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.twofaEnabled) {
+      throw new ConflictException(
+        'Two-factor authentication is already enabled',
+      );
+    }
+
+    await this.twoFactorService.verifyCode(
+      userId,
+      dto.challenge_id,
+      TwoFactorPurpose.ENABLE,
+      dto.code,
+    );
+
+    await this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        twofaEnabled: true,
+      },
+    });
+
+    return {
+      message: 'Two-factor authentication enabled',
+      twofa_enabled: true,
+    };
+  }
+  async verifyTwoFactorLogin(dto: VerifyTwoFactorCodeDto) {
+    const userId = await this.twoFactorService.verifyLoginCode(
+      dto.challenge_id,
+      dto.code,
+    );
+
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        avatarUrl: true,
+        locale: true,
+        twofaEnabled: true,
+        createdAt: true,
+        userRoles: {
+          select: {
+            role: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user?.twofaEnabled) {
+      throw new UnauthorizedException('Invalid or expired verification code');
+    }
+
+    return this.createAuthenticatedSessionResponse(user);
+  }
+  async requestTwoFactorDisable(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        email: true,
+        twofaEnabled: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (!user.twofaEnabled) {
+      throw new ConflictException('Two-factor authentication is not enabled');
+    }
+
+    const challenge = await this.twoFactorService.issueCode(
+      userId,
+      user.email,
+      TwoFactorPurpose.DISABLE,
+    );
+
+    return {
+      message: 'Verification code sent',
+      challenge_id: challenge.challengeId,
+      expires_at: challenge.expiresAt,
+    };
+  }
+
+  async verifyTwoFactorDisable(userId: string, dto: VerifyTwoFactorCodeDto) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        twofaEnabled: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (!user.twofaEnabled) {
+      throw new ConflictException('Two-factor authentication is not enabled');
+    }
+
+    await this.twoFactorService.verifyCode(
+      userId,
+      dto.challenge_id,
+      TwoFactorPurpose.DISABLE,
+      dto.code,
+    );
+
+    await this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        twofaEnabled: false,
+        twofaSecret: null,
+      },
+    });
+
+    return {
+      message: 'Two-factor authentication disabled',
+      twofa_enabled: false,
     };
   }
 }

@@ -4,7 +4,7 @@ jest.mock('@nestjs/jwt', () => ({
 
 import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
@@ -94,6 +94,7 @@ describe('ChatGateway', () => {
     ).toHaveBeenCalledWith('doctor-1');
 
     expect(queueServiceMock.getQueueSnapshot).toHaveBeenCalledWith(
+      { userId: 'doctor-1', roles: ['doctor'] },
       'resource-1',
     );
     expect(client.join).toHaveBeenCalledWith('resource:resource-1');
@@ -155,10 +156,32 @@ describe('ChatGateway', () => {
     ).not.toHaveBeenCalled();
 
     expect(queueServiceMock.getQueueSnapshot).toHaveBeenCalledWith(
+      { userId: 'staff-1', roles },
       'resource-1',
     );
     expect(client.join).toHaveBeenCalledWith('resource:resource-1');
     expect(client.emit).toHaveBeenCalledWith('queue-snapshot', snapshot);
+  });
+
+  it('does not join a room when the queue service denies access', async () => {
+    const client = makeClient('doctor-1', ['doctor']);
+    resourcesServiceMock.findDoctorResourceByUserId.mockResolvedValue({
+      id: 'resource-1',
+    });
+    queueServiceMock.getQueueSnapshot.mockRejectedValue(
+      new ForbiddenException('You are not assigned to this resource queue'),
+    );
+
+    await expect(
+      gateway.handleJoinQueue(client as never, { resourceId: 'resource-1' }),
+    ).rejects.toThrow(WsException);
+
+    expect(queueServiceMock.getQueueSnapshot).toHaveBeenCalledWith(
+      { userId: 'doctor-1', roles: ['doctor'] },
+      'resource-1',
+    );
+    expect(client.join).not.toHaveBeenCalled();
+    expect(client.emit).not.toHaveBeenCalled();
   });
 
   it('rejects a patient requesting queue access', async () => {

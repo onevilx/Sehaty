@@ -2,12 +2,29 @@ import React from "react";
 
 interface SAvatarProps {
   initials: string;
+  src?: string | null;
+  alt?: string;
   size?: number;
   presence?: "online" | "offline" | "away";
   style?: React.CSSProperties;
 }
 
-export function SAvatar({ initials, size = 32, presence, style }: SAvatarProps) {
+export function SAvatar({
+  initials,
+  src,
+  alt = "",
+  size = 32,
+  presence,
+  style,
+}: SAvatarProps) {
+  const [imageFailed, setImageFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImageFailed(false);
+  }, [src]);
+
+  const showImage = Boolean(src) && !imageFailed;
+
   return (
     <div
       style={{
@@ -26,7 +43,24 @@ export function SAvatar({ initials, size = 32, presence, style }: SAvatarProps) 
         ...style,
       }}
     >
-      {initials}
+      {showImage ? (
+        <img
+          src={src ?? undefined}
+          alt={alt}
+          onError={() => {
+            setImageFailed(true);
+          }}
+          style={{
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            objectFit: "cover",
+          }}
+        />
+      ) : (
+        initials
+      )}
+
       {presence && (
         <span
           style={{
