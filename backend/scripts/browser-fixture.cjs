@@ -30,6 +30,9 @@ async function create() {
       clinicId: clinic.id, userId: users.doctor.id, type: 'DOCTOR', avgServiceMin: 20, name: `Dev5 browser resource ${runId}`,
     } });
     await tx.clinicMember.create({ data: { clinicId: clinic.id, userId: users.doctor.id, staffRole: 'DOCTOR' } });
+    for (const [name, staffRole] of [['admin', 'ADMIN'], ['receptionist', 'RECEPTIONIST']]) {
+      await tx.clinicMember.create({ data: { clinicId: clinic.id, userId: users[name].id, staffRole } });
+    }
     await tx.schedule.create({ data: { resourceId: resource.id, dayOfWeek: start.weekday, startTime: '09:00', endTime: '10:00' } });
     const slot = await tx.slot.create({ data: { resourceId: resource.id, startAt: start.toJSDate(), endAt: start.plus({ minutes: 20 }).toJSDate(), status: 'BOOKED' } });
     await tx.slot.create({ data: { resourceId: resource.id, startAt: start.plus({ minutes: 20 }).toJSDate(), endAt: start.plus({ minutes: 40 }).toJSDate(), status: 'AVAILABLE' } });

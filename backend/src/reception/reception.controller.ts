@@ -7,6 +7,7 @@ import {
   Get,
   HttpStatus,
   HttpCode,
+  Req,
 } from '@nestjs/common';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -14,6 +15,11 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { ReceptionService } from './reception.service';
 import { ReviewActionDto } from './dto/review-action.dto';
 import { QueueService } from './queue.service';
+import { Request } from 'express';
+import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { bookingActor } from '../booking/booking-actor';
+
+type AuthenticatedRequest = Request & { user: JwtPayload };
 
 @Controller('reviews')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -25,26 +31,47 @@ export class ReceptionController {
   @HttpCode(HttpStatus.OK)
   @Post(':id/action')
   @Roles('receptionist', 'admin')
-  reviewAction(@Param('id') bookingId: string, @Body() dto: ReviewActionDto) {
-    return this.receptionService.reviewAction(bookingId, dto);
+  reviewAction(
+    @Param('id') bookingId: string,
+    @Body() dto: ReviewActionDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.receptionService.reviewAction(
+      bookingId,
+      dto,
+      bookingActor(req.user),
+    );
   }
 
   @Get('next')
   @Roles('receptionist', 'admin')
-  getNextBookingForReview() {
-    return this.receptionService.getNextBookingForReview();
+  getNextBookingForReview(@Req() req: AuthenticatedRequest) {
+    return this.receptionService.getNextBookingForReview(
+      bookingActor(req.user),
+    );
   }
-
 
   @Get(':id')
   @Roles('receptionist', 'admin')
-  getBookingById(@Param('id') bookingId: string){
-    return this.receptionService.getBookingById(bookingId);
+  getBookingById(
+    @Param('id') bookingId: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.receptionService.getBookingById(
+      bookingId,
+      bookingActor(req.user),
+    );
   }
 
   @Post(':id/queue')
   @Roles('receptionist', 'admin')
-  enqueueBooking(@Param('id') bookingId: string) {
-    return this.queueService.enqueueBooking(bookingId);
+  enqueueBooking(
+    @Param('id') bookingId: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.queueService.enqueueBooking(bookingId, {
+      userId: req.user.sub,
+      roles: req.user.roles,
+    });
   }
 }
