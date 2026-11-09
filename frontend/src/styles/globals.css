@@ -44,6 +44,7 @@ code {
 .workspace-form textarea, .workspace-actions input, .workspace-heading input { padding:10px; font:inherit; color:var(--color-text); background:var(--color-bg); border:1px solid var(--color-divider); max-width:100%; }
 .workspace-form textarea { width:100%; box-sizing:border-box; resize:vertical; }
 .workspace-note p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.workspace-reason { white-space:pre-wrap; overflow-wrap:anywhere; }
 .workspace-visit-details { display:flex; flex-wrap:wrap; gap:12px 24px; margin-block:16px; }
 .workspace-visit-details dt { font-size:0.85em; color:var(--color-text-secondary, inherit); }
 .workspace-visit-details dd { margin:0; overflow-wrap:anywhere; }

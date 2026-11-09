@@ -107,6 +107,7 @@ async function create() {
           resourceId: resource.id,
           slotId: slot.id,
           type: 'consultation',
+          reason: 'Recurring headaches\nFollow-up requested',
           status: 'APPROVED',
         },
       });
@@ -127,6 +128,7 @@ async function create() {
         resourceName: resource.name,
         bookingId: booking.id,
         documentId: document.id,
+        reason: booking.reason,
         scheduledAt: slot.startAt.toISOString(),
         clinic: { name: clinic.name, timezone: clinic.timezone },
       };
