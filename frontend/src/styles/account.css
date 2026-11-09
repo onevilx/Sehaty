@@ -1,0 +1,174 @@
+/* Presentation for the existing Dev1 account forms; request/state logic stays in the pages. */
+.account-page {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  display: grid;
+  gap: 24px;
+  color: var(--color-text);
+}
+.account-page-heading h1 {
+  margin: 0;
+  font: 600 30px/1.3 var(--font-heading);
+  letter-spacing: -0.5px;
+}
+.account-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: 12px;
+  padding: 24px;
+}
+.account-card h2 {
+  margin: 0 0 20px;
+  font: 600 20px/1.4 var(--font-heading);
+}
+.account-card p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.account-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.account-page input:not([type="file"]),
+.account-input {
+  min-height: 44px;
+  border-radius: 8px !important;
+}
+.account-input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-divider);
+}
+.account-page input[readonly] {
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  background: var(--color-bg);
+}
+.account-page button {
+  border-radius: 8px !important;
+  min-height: 40px;
+}
+.account-form > button {
+  justify-self: start;
+}
+.account-form > button,
+.account-form > [role],
+.account-form > .account-actions {
+  grid-column: 1 / -1;
+}
+.account-role-field > span {
+  display: block;
+  margin-block-end: 10px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.account-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account-roles > span {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-900);
+  border: 1px solid var(--color-divider);
+}
+.account-avatar-controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.account-avatar-controls > div:last-child {
+  min-width: 0;
+}
+.account-avatar label {
+  display: block;
+  font-weight: 500;
+  margin-block-end: 10px;
+}
+.account-avatar input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  color: var(--color-text);
+  font: inherit;
+}
+.account-avatar input[type="file"]::file-selector-button {
+  border: 1px solid var(--color-divider);
+  background: var(--color-accent-100);
+  color: var(--color-accent-900);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-inline-end: 12px;
+  cursor: pointer;
+  font: inherit;
+}
+.account-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.account-avatar > .account-actions,
+.account-avatar > button {
+  margin-block-start: 20px;
+}
+.account-page [role="alert"] {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--color-accent-2-100);
+  color: var(--color-accent-2-800);
+}
+.account-page [role="status"] {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-900);
+}
+.account-security > p {
+  margin-block: 12px;
+  max-width: 65ch;
+}
+.account-security-status strong {
+  margin-inline-start: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-divider);
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--color-bg);
+}
+.account-security > button {
+  margin-block-start: 8px;
+}
+.account-security .account-form {
+  margin-block-start: 20px;
+  max-width: 520px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 700px) {
+  .account-page {
+    gap: 18px;
+  }
+  .account-card {
+    padding: 18px;
+  }
+  .account-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-avatar-controls {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .account-avatar-controls > div:last-child {
+    width: 100%;
+  }
+}

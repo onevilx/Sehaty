@@ -867,3 +867,7 @@ body:has(.doctor-shell)::after {
     padding: 16px;
   }
 }
+.doctor-sidebar-footer > a.active {
+  background: var(--doctor-lime);
+  color: var(--doctor-forest);
+}
