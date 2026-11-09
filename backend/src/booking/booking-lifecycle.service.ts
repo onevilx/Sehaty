@@ -33,6 +33,7 @@ export interface BookingTransitionResult {
     | 'resourceId'
     | 'slotId'
     | 'type'
+    | 'reason'
     | 'status'
     | 'createdAt'
   >;
@@ -231,6 +232,7 @@ export class BookingLifecycleService {
       resourceId: booking.resourceId,
       slotId: booking.slotId,
       type: booking.type,
+      reason: booking.reason,
       status: booking.status,
       createdAt: booking.createdAt,
     };
