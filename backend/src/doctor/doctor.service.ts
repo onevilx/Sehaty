@@ -10,10 +10,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ResourcesService } from '../resources/resources.service';
 
 const patientFields = { id: true, fullName: true, avatarUrl: true } as const;
+// Match Dev3's doctor staff-read states; drafts and reception reviews stay private.
+const doctorBookingStates = ['APPROVED', 'IN_QUEUE', 'IN_PROGRESS', 'DONE'];
 const documentFields = {
   id: true,
   fileName: true,
-  fileUrl: true,
   status: true,
   docType: true,
 } as const;
@@ -27,6 +28,22 @@ export class DoctorService {
 
   private async scope(userId: string) {
     return this.resources.findDoctorResourceByUserId(userId);
+  }
+
+  private bookingScope(
+    resourceId: string,
+    userId: string,
+  ): Prisma.BookingWhereInput {
+    return {
+      OR: [
+        {
+          resourceId,
+          slotId: { not: null },
+          status: { in: doctorBookingStates },
+        },
+        { consultation: { doctorUserId: userId } },
+      ],
+    };
   }
 
   private calendarDate(date: string | undefined, timezone: string) {
@@ -93,10 +110,9 @@ export class DoctorService {
       this.prisma.booking.findMany({
         where: {
           resourceId: resource.id,
-          OR: [
-            { slot: { startAt: range } },
-            { slotId: null, createdAt: range },
-          ],
+          status: { in: doctorBookingStates },
+          slotId: { not: null },
+          slot: { startAt: range },
         },
         select: {
           id: true,
@@ -116,7 +132,7 @@ export class DoctorService {
         orderBy: { position: 'asc' },
       }),
     ]);
-    // Include active walk-ins even when their booking was submitted on an earlier day.
+    // Include active visits whose scheduled slot was on an earlier day.
     const existing = new Set(bookings.map((booking) => booking.id));
     if (day.hasSame(DateTime.now().setZone(clinic.timezone), 'day')) {
       bookings.push(
@@ -128,6 +144,8 @@ export class DoctorService {
                 .map((entry) => entry.bookingId),
             },
             resourceId: resource.id,
+            status: { in: doctorBookingStates },
+            slotId: { not: null },
           },
           select: {
             id: true,
@@ -165,10 +183,7 @@ export class DoctorService {
     const booking = await this.prisma.booking.findFirst({
       where: {
         id: bookingId,
-        OR: [
-          { resourceId: resource.id },
-          { consultation: { doctorUserId: userId } },
-        ],
+        ...this.bookingScope(resource.id, userId),
       },
       include: {
         documents: { select: documentFields },
@@ -273,10 +288,7 @@ export class DoctorService {
       throw new BadRequestException('Invalid patient search');
     const bookings = await this.prisma.booking.findMany({
       where: {
-        OR: [
-          { resourceId: resource.id },
-          { consultation: { doctorUserId: userId } },
-        ],
+        ...this.bookingScope(resource.id, userId),
       },
       select: { patientId: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
@@ -303,10 +315,7 @@ export class DoctorService {
     const visits = await this.prisma.booking.findMany({
       where: {
         patientId,
-        OR: [
-          { resourceId: resource.id },
-          { consultation: { doctorUserId: userId } },
-        ],
+        ...this.bookingScope(resource.id, userId),
       },
       include: { documents: { select: documentFields }, consultation: true },
       orderBy: { createdAt: 'desc' },

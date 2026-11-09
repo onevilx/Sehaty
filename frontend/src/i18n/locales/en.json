@@ -43,7 +43,9 @@
     "BOOKED": "Booked",
     "HELD": "Held",
     "BLOCKED": "Blocked",
-    "UPLOADED": "Uploaded"
+    "UPLOADED": "Uploaded",
+    "CORRECTION_REQUIRED": "Correction required",
+    "PENDING_REVIEW": "Pending review"
   },
   "common": {
     "loading": "Loading…",
@@ -136,7 +138,9 @@
     "language": "Language",
     "settings": "Settings",
     "role": "Doctor",
-    "clinic": "Clinic"
+    "clinic": "Clinic",
+    "previewDocument": "Preview document",
+    "sharedNoteHelp": "The note and instructions below appear in the patient’s visit summary after completion."
   },
   "navigation": {
     "Dashboard": "Dashboard",
@@ -164,7 +168,10 @@
     "patient.called": "It is your turn",
     "consultation.started": "Your consultation has started",
     "consultation.completed": "Your consultation is complete",
-    "queue.moved": "Your queue position changed"
+    "queue.moved": "Your queue position changed",
+    "document.correction_requested": "A document needs correction",
+    "document.replaced": "Your replacement is awaiting review",
+    "document.accepted": "Your document was accepted"
   },
   "connection": {
     "live": "Live",

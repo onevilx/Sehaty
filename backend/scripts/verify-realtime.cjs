@@ -25,8 +25,12 @@ const { AppGateway } = require('../dist/src/gateway/app.gateway');
 const { ChatGateway } = require('../dist/src/reception/chat.gateway');
 const { ChatService } = require('../dist/src/reception/chat.service');
 const { QueueService } = require('../dist/src/reception/queue.service');
-const { BookingAccessService } = require('../dist/src/booking/booking-access.service');
-const { BookingLifecycleService } = require('../dist/src/booking/booking-lifecycle.service');
+const {
+  BookingAccessService,
+} = require('../dist/src/booking/booking-access.service');
+const {
+  BookingLifecycleService,
+} = require('../dist/src/booking/booking-lifecycle.service');
 const { SlotsService } = require('../dist/src/slots/slots.service');
 const {
   BookingFsmService,
@@ -166,6 +170,7 @@ async function verify(tx) {
     const doctor = await actor('doctor', ['doctor']);
     const noMember = await actor('doctor-no-membership', ['doctor']);
     const admin = await actor('admin', ['admin']);
+    const unassignedAdmin = await actor('admin-no-clinic', ['admin']);
     const receptionist = await actor('receptionist', ['receptionist']);
     const mixedAdmin = await actor('admin-doctor', ['admin', 'doctor']);
     const mixedReceptionist = await actor('receptionist-doctor', [
@@ -198,17 +203,27 @@ async function verify(tx) {
       },
     });
     for (const [account, staffRole] of [
-      [admin, 'ADMIN'], [receptionist, 'RECEPTIONIST'],
-      [mixedAdmin, 'ADMIN'], [mixedReceptionist, 'RECEPTIONIST'],
+      [admin, 'ADMIN'],
+      [receptionist, 'RECEPTIONIST'],
+      [mixedAdmin, 'ADMIN'],
+      [mixedReceptionist, 'RECEPTIONIST'],
     ]) {
-      await tx.clinicMember.create({ data: {
-        clinicId: 'clinic-main', userId: account.id, staffRole,
-      } });
+      await tx.clinicMember.create({
+        data: {
+          clinicId: 'clinic-main',
+          userId: account.id,
+          staffRole,
+        },
+      });
     }
-    const slot = await tx.slot.create({ data: {
-      resourceId: resource.id, startAt: new Date(),
-      endAt: new Date(Date.now() + 15 * 60000), status: 'BOOKED',
-    } });
+    const slot = await tx.slot.create({
+      data: {
+        resourceId: resource.id,
+        startAt: new Date(),
+        endAt: new Date(Date.now() + 15 * 60000),
+        status: 'BOOKED',
+      },
+    });
     const bookingA = await tx.booking.create({
       data: {
         patientId: a.id,
@@ -218,9 +233,18 @@ async function verify(tx) {
         status: 'APPROVED',
       },
     });
+    const slotB = await tx.slot.create({
+      data: {
+        resourceId: resource.id,
+        startAt: new Date(Date.now() + 15 * 60000),
+        endAt: new Date(Date.now() + 30 * 60000),
+        status: 'BOOKED',
+      },
+    });
     const bookingB = await tx.booking.create({
       data: {
         patientId: b.id,
+        slotId: slotB.id,
         resourceId: resource.id,
         type: 'consultation',
         status: 'APPROVED',
@@ -233,6 +257,23 @@ async function verify(tx) {
         resourceId: missingMembershipResource.id,
         type: 'consultation',
         status: 'APPROVED',
+      },
+    });
+    const unapprovedSlot = await tx.slot.create({
+      data: {
+        resourceId: resource.id,
+        startAt: new Date(Date.now() + 30 * 60000),
+        endAt: new Date(Date.now() + 45 * 60000),
+        status: 'BOOKED',
+      },
+    });
+    const unapproved = await tx.booking.create({
+      data: {
+        patientId: foreignPatient.id,
+        resourceId: resource.id,
+        slotId: unapprovedSlot.id,
+        type: 'consultation',
+        status: 'SUBMITTED',
       },
     });
     await tx.consultation.create({
@@ -256,6 +297,20 @@ async function verify(tx) {
       400,
     );
     assert.equal((await api(noMember, '/doctor/day')).status, 404);
+    assert(
+      !board.body.bookings.some((booking) => booking.id === unapproved.id),
+    );
+    assert.equal(
+      (await api(doctor, `/doctor/consultations/${unapproved.id}`)).status,
+      404,
+    );
+    assert.equal(
+      (await api(doctor, `/doctor/patients/${foreignPatient.id}`)).status,
+      404,
+    );
+    pass(
+      'unapproved bookings assigned to the same resource stay private from doctors',
+    );
     pass(
       'doctor day API enforces role, linkage, membership, clinic date and resource scope',
     );
@@ -292,6 +347,22 @@ async function verify(tx) {
     const patients = await api(doctor, '/doctor/patients');
     assert.equal(patients.status, 200);
     assert(!patients.body.some((patient) => patient.id === foreignPatient.id));
+    const searched = await api(doctor, '/doctor/patients?q=patient-a');
+    assert.deepEqual(
+      searched.body.map((patient) => patient.id),
+      [a.id],
+    );
+    assert.deepEqual(
+      (await api(doctor, '/doctor/patients?q=no-matching-patient-xyz')).body,
+      [],
+    );
+    assert.equal(
+      (await api(doctor, '/doctor/patients?q=' + 'x'.repeat(101))).status,
+      400,
+    );
+    pass(
+      'patient search remains scoped and handles empty results and invalid searches',
+    );
     const privateVisit = await api(
       doctor,
       `/doctor/consultations/${bookingB.id}`,
@@ -543,6 +614,22 @@ async function verify(tx) {
       pass(`${account.roles.join('+')} queue access is preserved`);
     }
 
+    const orphanStaffSocket = await connect(makeSocket(unassignedAdmin.token));
+    assert(
+      (
+        await request(
+          orphanStaffSocket,
+          'join-queue',
+          { resourceId: resource.id },
+          'exception',
+        )
+      ).message,
+    );
+    assert(!rooms(orphanStaffSocket).has(`resource:${resource.id}`));
+    pass(
+      'an admin JWT without current clinic membership cannot join a staff queue',
+    );
+
     const submission = event(adminSocket, 'notification');
     await app
       .get(NotificationsService)
@@ -555,6 +642,18 @@ async function verify(tx) {
       0,
     );
     pass('booking submissions notify reception/admin rather than the patient');
+    assert.equal(
+      await tx.notification.count({
+        where: {
+          userId: unassignedAdmin.id,
+          type: 'booking.submitted',
+        },
+      }),
+      0,
+    );
+    pass(
+      'staff without matching current clinic membership receive no booking submission details',
+    );
 
     await request(sa, 'join-chat', { bookingId: bookingA.id }, 'chat-history');
     await request(sb, 'join-chat', { bookingId: bookingB.id }, 'chat-history');
@@ -627,7 +726,8 @@ async function verify(tx) {
     const patientNotification = event(sa, 'notification');
     const queue = app.get(QueueService);
     const enqueued = await queue.enqueueBooking(bookingA.id, {
-      userId: receptionist.id, roles: receptionist.roles,
+      userId: receptionist.id,
+      roles: receptionist.roles,
     });
     assert.equal((await queueUpdate).resource.id, resource.id);
     assert.equal((await patientStatus).bookingId, bookingA.id);

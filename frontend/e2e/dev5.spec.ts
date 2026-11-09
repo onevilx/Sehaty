@@ -14,6 +14,7 @@ interface Fixture {
   resourceId: string;
   resourceName: string;
   bookingId: string;
+  documentId: string;
   users: Record<string, Account>;
 }
 let fixture: Fixture;
@@ -72,9 +73,68 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "My Workspace" }),
     ).toBeVisible();
+    const logo = page.locator(".doctor-logo-full");
+    await expect(logo).toHaveJSProperty("naturalWidth", 159);
+    await expect(logo).toHaveJSProperty("naturalHeight", 54);
+    expect((await logo.boundingBox())!.width).toBe(159);
+    expect((await logo.boundingBox())!.height).toBe(54);
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    expect(
+      Math.round((await page.locator(".doctor-sidebar").boundingBox())!.width),
+    ).toBe(72);
+    await expect(page.locator(".doctor-logo-symbol img")).toHaveJSProperty(
+      "naturalWidth",
+      36,
+    );
+    expect(
+      (await page.locator(".doctor-logo-symbol img").boundingBox())!.width,
+    ).toBe(36);
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
     const row = page.getByTestId(`booking-${fixture.bookingId}`);
     await row.getByRole("button").click();
     const panel = page.getByRole("dialog");
+    await expect(panel).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: "Call", exact: true }),
+    ).toBeVisible();
+    const popupBounds = (await panel.boundingBox())!;
+    expect(popupBounds.x).toBeGreaterThanOrEqual(0);
+    expect(popupBounds.x + popupBounds.width).toBeLessThanOrEqual(
+      page.viewportSize()!.width,
+    );
+    await page.keyboard.press("Escape");
+    await expect(row.getByRole("button")).toBeFocused();
+    await row.getByRole("button").click();
+    const visit = await request.get(
+      `/api/doctor/consultations/${fixture.bookingId}`,
+      {
+        headers: { Authorization: `Bearer ${fixture.users.doctor.token}` },
+      },
+    );
+    expect((await visit.json()).documents[0]).not.toHaveProperty("fileUrl");
+    const preview = await request.get(
+      `/api/booking/${fixture.bookingId}/staff/documents/${fixture.documentId}`,
+      { headers: { Authorization: `Bearer ${fixture.users.doctor.token}` } },
+    );
+    expect(preview.ok()).toBe(true);
+    const previewUrl = (await preview.json()).url;
+    const file = await request.get(previewUrl);
+    expect(file.status()).toBe(200);
+    expect(file.headers()["content-type"]).toContain("application/pdf");
+    const anonymousFile = await request.get(previewUrl.split("?")[0]);
+    expect(anonymousFile.status()).toBe(403);
+    const foreignPreview = await request.get(
+      `/api/booking/${fixture.bookingId}/staff/documents/${fixture.documentId}`,
+      { headers: { Authorization: `Bearer ${fixture.users.patient.token}` } },
+    );
+    expect(foreignPreview.status()).toBe(403);
+    const popup = page.waitForEvent("popup");
+    await panel.getByRole("button", { name: "Preview document" }).click();
+    const documentTab = await popup;
+    await expect(documentTab).toHaveURL(
+      /\/(sihaty|sehaty)-documents\/dev5-browser\//,
+    );
+    await documentTab.close();
     await panel.getByRole("button", { name: "Call", exact: true }).click();
     await expect(panel.getByText("Called", { exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "Start", exact: true }).click();
@@ -178,6 +238,10 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "مساحة عملي" }),
     ).toBeVisible();
+    await expect(page.locator(".doctor-logo-full")).toHaveJSProperty(
+      "naturalWidth",
+      131,
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth + 2,

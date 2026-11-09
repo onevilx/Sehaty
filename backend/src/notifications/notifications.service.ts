@@ -76,11 +76,31 @@ export class NotificationsService {
 
   @OnEvent('booking.submitted')
   async onBookingSubmitted(data: { user_id: string; booking_id: string }) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: data.booking_id },
+      select: { resourceId: true },
+    });
+    if (!booking) return;
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: { clinicId: true },
+    });
+    if (!resource) return;
+    const clinicId = resource.clinicId;
     const staff = await this.prisma.user.findMany({
       where: {
-        userRoles: {
-          some: { role: { name: { in: ['admin', 'receptionist'] } } },
-        },
+        OR: [
+          {
+            userRoles: { some: { role: { name: 'admin' } } },
+            clinicMemberships: { some: { clinicId, staffRole: 'ADMIN' } },
+          },
+          {
+            userRoles: { some: { role: { name: 'receptionist' } } },
+            clinicMemberships: {
+              some: { clinicId, staffRole: 'RECEPTIONIST' },
+            },
+          },
+        ],
       },
       select: { id: true },
     });
