@@ -360,3 +360,9 @@ git push origin dev1/auth-module
 ---
 
 **Happy coding! 🚀**
+
+## Dev5 workspace and verification
+
+See [the Dev5 implementation runbook](docs/DEV5_IMPLEMENTATION.md) for doctor,
+consultation, notification and analytics contracts, migration instructions,
+measurement coverage and the automated verification commands.

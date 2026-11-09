@@ -23,3 +23,30 @@ code {
   padding: 2px 6px;
   border-radius: 0;
 }
+
+/* Shared Dev5 workspace primitives, using the existing design tokens. */
+.workspace-heading, .workspace-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.workspace-heading { justify-content:space-between; margin-block-end:20px; }
+.workspace-heading h1 { margin:0; }
+.workspace-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; }
+.workspace-card { background:var(--color-surface); border:1px solid var(--color-divider); padding:20px; margin-block:16px; }
+.workspace-value { font-size:2rem; }
+.workspace-list { list-style:none; padding:0; }
+.workspace-list > li { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; border-block-end:1px solid var(--color-divider); padding:16px; }
+.notification-unread { background:var(--color-accent-100); }
+.workspace-bar { height:12px; background:var(--color-neutral-300); margin-block-start:8px; }
+.workspace-bar > span { display:block; height:100%; background:var(--color-accent); }
+.workspace-table-wrap { overflow-x:auto; }
+.workspace-table { border-collapse:collapse; width:100%; }
+.workspace-table th, .workspace-table td { text-align:start; padding:12px; border-block-end:1px solid var(--color-divider); }
+.workspace-form { display:grid; gap:18px; }
+.workspace-form label { display:grid; gap:6px; }
+.workspace-form textarea, .workspace-actions input, .workspace-heading input { padding:10px; font:inherit; color:var(--color-text); background:var(--color-bg); border:1px solid var(--color-divider); max-width:100%; }
+.workspace-form textarea { width:100%; box-sizing:border-box; resize:vertical; }
+.workspace-note p { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width:700px) {
+  .app-shell { grid-template-columns:1fr !important; }
+  .app-shell > aside { border-block-end:1px solid var(--color-divider); }
+  .app-shell nav { display:flex !important; flex-wrap:wrap; }
+  .app-shell > main { padding:16px !important; }
+}
