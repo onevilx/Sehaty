@@ -390,3 +390,14 @@ Replacement uses the existing 10 MiB PDF/JPEG/PNG/DOCX content validation and pr
 The additive migration `20261109000000_document_correction_review` adds reason, version and reviewer metadata. Coordinate the existing-database migration reconciliation before deployment; do not reset data or blindly apply the main migration history to an older Dev3 database.
 
 Patient notifications use `document.correction_requested`, `document.replaced` and `document.accepted` after commit, with `{ user_id, booking_id, document_id }`. The Documents listener reuses the existing NotificationsService; it does not duplicate Booking notification emissions. Reception can query pending replacements through Booking staff detail; no separate reception notification recipient policy is introduced.
+
+### Optional appointment reason
+
+Booking includes `reason: string | null`, separate from document correction or reception rejection reasons. Input is optional, trimmed and limited to 1,000 characters. Blank strings and JSON null normalize to null; omitted input does not change an existing value.
+
+- `POST /booking` accepts optional `reason` with `resourceId` and `type`.
+- After `POST /booking/from-hold`, the authenticated owner can set/edit it while DRAFT through `PATCH /booking/:id` with `{ "reason": "Recurring headaches" }`. Use `{ "reason": null }` to clear it. An empty update body returns 400; edits after submission return 409. No active hold is required merely to preserve draft information.
+- Owned patient list/detail/create/update/submission responses include `reason`.
+- Existing authorized `GET /booking/:id/staff` exposes it as `booking.reason`, including to the assigned doctor under the existing clinic/status checks. Reception detail and lifecycle summaries include the field. General reception worklists intentionally omit this free text.
+
+The additive migration `20261109120000_add_booking_reason` adds a nullable TEXT column. Existing Bookings retain their data with reason=null. Apply the reviewed migration and regenerate Prisma Client before using the new application code. Ownership and draft/submission locking remain server-enforced.
