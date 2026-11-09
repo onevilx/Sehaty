@@ -8,6 +8,7 @@ import { InlineState } from "../../components/ui/InlineState";
 import { SButton } from "../../components/ui/SButton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { DocumentList } from "./DocumentList";
+import { VisitDetails } from "./VisitDetails";
 
 export default function ConsultationPage() {
   const { bookingId = "" } = useParams();
@@ -79,8 +80,16 @@ export default function ConsultationPage() {
           {data.doctor?.fullName} · {data.resource.name}
         </p>
         <StatusBadge status={data.booking.status} />
+        <VisitDetails
+          clinic={data.clinic}
+          scheduledAt={data.scheduledAt}
+          scheduledLocal={data.scheduledLocal}
+        />
         <p>
-          {t("doctor.visitType")}: {data.booking.type}
+          {t("doctor.visitType")}:{" "}
+          {t(`doctor.visitTypes.${data.booking.type}`, {
+            defaultValue: data.booking.type,
+          })}
         </p>
       </div>
       <DocumentList bookingId={bookingId} documents={data.documents} />

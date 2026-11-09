@@ -15,7 +15,12 @@ export interface Note {
   instructions: string;
   updatedAt: string;
 }
-export interface VisitView {
+export interface VisitContext {
+  scheduledAt: string | null;
+  scheduledLocal: string | null;
+  clinic: { id: string; name: string; timezone: string } | null;
+}
+export interface VisitView extends VisitContext {
   booking: { id: string; status: string; type: string; createdAt: string };
   patient: Patient | null;
   doctor: Patient | null;
@@ -31,7 +36,14 @@ export interface DayBoard {
   clinic: { id: string; name: string };
   resource: { id: string; name: string };
   schedule: { id: string; startTime: string; endTime: string }[];
-  slots: { id: string; startAt: string; endAt: string; status: string }[];
+  slots: {
+    id: string;
+    startAt: string;
+    endAt: string;
+    startLocal: string;
+    endLocal: string;
+    status: string;
+  }[];
   bookings: {
     id: string;
     slotId: string | null;

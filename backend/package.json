@@ -21,7 +21,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "seed:rbac": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-rbac.ts",
     "seed:dev-users": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-dev-users.ts",
-    "verify:realtime": "node scripts/verify-realtime.cjs"
+    "verify:realtime": "node scripts/verify-realtime.cjs",
+    "verify:doctor-concurrency": "node scripts/verify-doctor-concurrency.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

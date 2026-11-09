@@ -18,6 +18,7 @@ import { SButton } from "../../components/ui/SButton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { LiveIndicator } from "../../components/ui/LiveIndicator";
 import { DocumentList } from "./DocumentList";
+import { VisitDetails } from "./VisitDetails";
 
 function dateOffset(date: string, days: number) {
   const result = new Date(`${date}T12:00:00Z`);
@@ -57,11 +58,19 @@ function PatientPanel({
   return (
     <>
       <h2>{data.patient?.fullName || t("doctor.patient")}</h2>
+      <VisitDetails
+        clinic={data.clinic}
+        scheduledAt={data.scheduledAt}
+        scheduledLocal={data.scheduledLocal}
+      />
 
       <div className="doctor-detail-status">
         <StatusBadge status={data.queueEntry?.status || data.booking.status} />
         <span>
-          {t("doctor.visitType")}: {data.booking.type}
+          {t("doctor.visitType")}:{" "}
+          {t(`doctor.visitTypes.${data.booking.type}`, {
+            defaultValue: data.booking.type,
+          })}
         </span>
       </div>
       <div className="workspace-actions">
@@ -150,17 +159,10 @@ export default function DoctorBoard() {
       />
     );
   const time = (value: string) =>
-    new Date(value).toLocaleTimeString(i18n.language, {
-      timeZone: data.timezone,
+    new Date(`${value}Z`).toLocaleTimeString(i18n.language, {
+      timeZone: "UTC",
       hour: "2-digit",
       minute: "2-digit",
-    });
-  const localTime = (value: string) =>
-    new Date(value).toLocaleTimeString("en-GB", {
-      timeZone: data.timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
     });
   const formatDate = (value: string, options: Intl.DateTimeFormatOptions) =>
     new Date(`${value}T12:00:00Z`).toLocaleDateString(i18n.language, {
@@ -216,7 +218,7 @@ export default function DoctorBoard() {
               <button className="doctor-booking">
                 <span className="doctor-slot-time">
                   {slot
-                    ? `${time(slot.startAt)}–${time(slot.endAt)}`
+                    ? `${time(slot.startLocal)}–${time(slot.endLocal)}`
                     : t("doctor.arrival")}
                   <ChevronRight size={14} aria-hidden="true" />
                 </span>
@@ -263,7 +265,7 @@ export default function DoctorBoard() {
         ) : (
           <div className="doctor-empty-slot">
             <span>
-              {slot ? `${time(slot.startAt)}–${time(slot.endAt)}` : "—"}
+              {slot ? `${time(slot.startLocal)}–${time(slot.endLocal)}` : "—"}
             </span>
             <span>
               {past
@@ -370,7 +372,7 @@ export default function DoctorBoard() {
             const used = new Set<string>();
             const sections = day.schedule.map((schedule) => {
               const slots = day.slots.filter((slot) => {
-                const start = localTime(slot.startAt);
+                const start = slot.startLocal.slice(11, 16);
                 return (
                   !used.has(slot.id) &&
                   start >= schedule.startTime &&
