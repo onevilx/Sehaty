@@ -5,6 +5,8 @@ import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
 import type { AuthUser } from "../../auth/types";
 import { SAvatar } from "../../components/ui/SAvatar";
+import { SButton } from "../../components/ui/SButton";
+import "../../styles/account.css";
 
 const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
 
@@ -169,38 +171,40 @@ export default function ProfileAvatarSection() {
   const displayedAvatar = previewUrl ?? user.avatar_url;
 
   return (
-    <section aria-busy={isSaving}>
+    <section className="account-card account-avatar" aria-busy={isSaving}>
       <h2>Profile picture</h2>
 
-      <SAvatar
-        initials={getInitials(user.full_name)}
-        src={displayedAvatar}
-        alt={`${user.full_name}'s avatar`}
-        size={96}
-      />
-
-      <div>
-        <label htmlFor="profile-avatar">Choose a new picture</label>
-
-        <input
-          ref={inputRef}
-          id="profile-avatar"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={isSaving}
-          onChange={handleFileChange}
+      <div className="account-avatar-controls">
+        <SAvatar
+          initials={getInitials(user.full_name)}
+          src={displayedAvatar}
+          alt={`${user.full_name}'s avatar`}
+          size={96}
         />
-      </div>
 
-      {selectedFile && (
         <div>
+          <label htmlFor="profile-avatar">Choose a new picture</label>
+
+          <input
+            ref={inputRef}
+            id="profile-avatar"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={isSaving}
+            onChange={handleFileChange}
+          />
+        </div>
+      </div>
+      {selectedFile && (
+        <div className="account-actions">
           <p>{selectedFile.name}</p>
 
-          <button type="button" disabled={isSaving} onClick={uploadAvatar}>
+          <SButton type="button" disabled={isSaving} onClick={uploadAvatar}>
             {isSaving ? "Uploading..." : "Upload avatar"}
-          </button>
+          </SButton>
 
-          <button
+          <SButton
+            variant="secondary"
             type="button"
             disabled={isSaving}
             onClick={() => {
@@ -209,14 +213,19 @@ export default function ProfileAvatarSection() {
             }}
           >
             Cancel
-          </button>
+          </SButton>
         </div>
       )}
 
       {!selectedFile && user.avatar_url && (
-        <button type="button" disabled={isSaving} onClick={removeAvatar}>
+        <SButton
+          variant="secondary"
+          type="button"
+          disabled={isSaving}
+          onClick={removeAvatar}
+        >
           {isSaving ? "Removing..." : "Remove avatar"}
-        </button>
+        </SButton>
       )}
 
       {errorMessage && <p role="alert">{errorMessage}</p>}
