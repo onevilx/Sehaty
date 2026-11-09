@@ -239,3 +239,46 @@ profile read-only/dirty states, current breadcrumbs and responsive layouts at
 390px in RTL. The 2FA challenge/cancel UI was inspected with an intercepted fake
 response: no real code email was sent and the doctor's 2FA was not changed. The
 existing English labels in those Dev1 screens were preserved in this UI pass.
+
+
+## Shared action and public-page follow-up — 2026-11-09
+
+The booking popup now groups metadata, reason, documents and actions, keeps status
+badges compact, and explains when an approved appointment still needs reception
+check-in. Call/Start remain restricted to the existing queue states. Consultation
+and patient-history links use the same shared button appearance as actions;
+back links, preview loading, keyboard focus and refresh states are consistent.
+
+The existing SButton implementation supplies the shared SButtonLink variant,
+loading state and native spinner. Navigation stays an anchor; ordinary buttons
+no longer submit a surrounding form by default. Submit controls explicitly keep
+`type="submit"`. Three component tests cover those behavior contracts.
+
+On small screens the anchored popup uses bottom placement, including in RTL.
+This fixes an observed negative horizontal position from desktop left placement.
+The browser regression checks viewport bounds, Escape dismissal and restored
+trigger focus. A separate inspection confirmed an approved booking has the
+check-in hint and no Call action; its Arabic 390px popup stays inside the viewport.
+Disposable inspection fixtures were removed; the user's local preview was kept.
+
+The public landing page reuses the exported EN/AR logos and shared controls with
+scoped doctor-brand styles. EN/FR/AR text, keyboard skip navigation and 320/390px
+layouts are verified. Hardcoded provider availability, operating hours and
+invented live statistics were removed. Account links use the existing login and
+registration routes. This page is not a claim of exact Figma matching or of
+implementing teammates' booking/search/queue frontend screens.
+
+Latest frontend verification: 75 tests in 15 files, production Docker/Vite build,
+and six HTTPS browser flows passed. These six include the existing five Dev5
+flows and public-page keyboard/account navigation, translations, original logo
+geometry and narrow RTL bounds. Desktop and Arabic mobile screenshots of the
+landing and popup were inspected. The rebuilt frontend is served locally through
+nginx; backend services and existing preview data were preserved. Vite still
+reports its non-failing bundle-size warning.
+
+The user explicitly narrowed this follow-up to Dev5.md. Dev1's login/register
+screens and authentication logic were not changed. The separately diagnosed
+missing auth palette and unwired provider buttons remain Dev1 work. The clinic
+settings shell now disables its unwired Save action and explains unavailability;
+clinic mutation APIs and the search/queue destination stubs remain owner work.
+PR #74 remains a draft and the tracking issues stay open for review.

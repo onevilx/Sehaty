@@ -44,7 +44,7 @@ function DocumentPreview({
       <SButton
         type="button"
         variant="secondary"
-        disabled={busy}
+        loading={busy}
         onClick={() => void preview()}
       >
         {t(busy ? "common.loading" : "doctor.previewDocument")}

@@ -20,6 +20,7 @@
   --font-body: "Space Grotesk", sans-serif;
   --font-heading: "Space Grotesk", sans-serif;
   --font-arabic: "Tajawal", sans-serif;
+  --button-radius: 8px;
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 14px;
@@ -531,10 +532,6 @@ body:has(.doctor-shell)::after {
   background: #fff;
   border-radius: 8px;
 }
-.doctor-theme .workspace-actions button,
-.doctor-theme .workspace-form button {
-  border-radius: 6px !important;
-}
 .doctor-booking-popover {
   width: min(370px, calc(100vw - 32px));
   max-height: min(650px, var(--radix-popover-content-available-height));
@@ -555,8 +552,13 @@ body:has(.doctor-shell)::after {
   position: absolute;
   top: 12px;
   inset-inline-end: 12px;
-  border: 0;
-  background: transparent;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--doctor-border);
+  border-radius: 7px;
+  background: #fff;
   color: inherit;
   cursor: pointer;
 }
@@ -870,4 +872,132 @@ body:has(.doctor-shell)::after {
 .doctor-sidebar-footer > a.active {
   background: var(--doctor-lime);
   color: var(--doctor-forest);
+}
+
+.doctor-patient-panel {
+  display: grid;
+  gap: 18px;
+}
+.doctor-panel-heading {
+  padding-inline-end: 24px;
+}
+.doctor-panel-heading > p {
+  margin: 0 0 6px;
+  color: var(--doctor-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.doctor-panel-heading h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.doctor-patient-panel .workspace-visit-details {
+  margin: 0;
+  gap: 12px;
+}
+.doctor-patient-panel .workspace-visit-details > div {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+.doctor-patient-panel .workspace-visit-details dd {
+  margin-block-start: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.doctor-patient-panel .doctor-detail-status {
+  margin: 0;
+  padding-block: 14px;
+  gap: 8px;
+  justify-items: start;
+}
+.doctor-patient-panel .doctor-detail-status > span:first-child {
+  border-radius: 5px;
+}
+.doctor-patient-panel .doctor-detail-status > span:last-child {
+  font-size: 12px;
+  color: var(--doctor-muted);
+}
+.doctor-patient-panel > section h2,
+.doctor-patient-panel > section h3 {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.doctor-patient-panel > section p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.doctor-patient-panel > section:last-of-type {
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--doctor-border);
+}
+.doctor-patient-panel .workspace-list {
+  margin: 0;
+}
+.doctor-patient-panel .workspace-list > li {
+  padding: 12px 0;
+  gap: 8px;
+}
+.doctor-patient-panel .workspace-list > li > span:first-child {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.doctor-check-in-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--doctor-soft);
+  color: var(--doctor-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.doctor-panel-actions {
+  border-block-start: 1px solid var(--doctor-border);
+  padding-block-start: 16px;
+  gap: 8px;
+}
+.doctor-panel-actions > button,
+.doctor-panel-actions > a {
+  min-height: 40px;
+  flex: 1 1 135px;
+}
+.doctor-dialog-close:hover {
+  background: var(--doctor-soft);
+}
+
+.doctor-visit-actions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 20px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--doctor-border);
+}
+.doctor-page .workspace-card > section,
+.doctor-page .workspace-card > .workspace-note {
+  margin-block-start: 20px;
+}
+.doctor-week-toolbar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.doctor-week-label:has(input:focus-visible) {
+  outline: 2px solid var(--doctor-forest);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.doctor-brand button {
+  min-height: 30px;
+  min-width: 30px;
 }

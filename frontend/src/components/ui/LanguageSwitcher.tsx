@@ -19,6 +19,7 @@ export function LanguageSwitcher() {
 
   return (
     <span
+      className="language-switcher"
       style={{
         display: "inline-flex",
         border: "1px solid var(--color-divider)",
@@ -35,7 +36,8 @@ export function LanguageSwitcher() {
             padding: "3px 8px",
             cursor: "pointer",
             position: "relative",
-            background: current === lang.code ? "var(--color-accent)" : "transparent",
+            background:
+              current === lang.code ? "var(--color-accent)" : "transparent",
             color: current === lang.code ? "var(--color-bg)" : undefined,
             borderInlineStart:
               lang.code !== "en" ? "1px solid var(--color-divider)" : undefined,

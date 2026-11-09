@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -73,7 +74,10 @@ export default function ConsultationPage() {
     );
   return (
     <section className="doctor-page">
-      <Link to="/doctor">{t("doctor.back")}</Link>
+      <Link className="workspace-back-link" to="/doctor">
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t("doctor.back")}
+      </Link>
       <h1>{t("doctor.consultation")}</h1>
       <div className="workspace-card">
         <h2>{data.patient?.fullName}</h2>
@@ -139,7 +143,7 @@ export default function ConsultationPage() {
           </p>
         )}
         <div className="workspace-actions">
-          <SButton type="submit" disabled={busy || !data.canEdit}>
+          <SButton type="submit" loading={busy} disabled={!data.canEdit}>
             {t("common.save")}
           </SButton>
           <SButton

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import {
@@ -14,12 +13,13 @@ import type { DayBoard, VisitView, WeekBoard } from "./types";
 import { useSocket } from "../../hooks/useSocket";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { InlineState } from "../../components/ui/InlineState";
-import { SButton } from "../../components/ui/SButton";
+import { SButton, SButtonLink } from "../../components/ui/SButton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { LiveIndicator } from "../../components/ui/LiveIndicator";
 import { DocumentList } from "./DocumentList";
 import { VisitDetails } from "./VisitDetails";
 import { BookingReason } from "./BookingReason";
+import { useIsMobile } from "../components/ui/use-mobile";
 
 function dateOffset(date: string, days: number) {
   const result = new Date(`${date}T12:00:00Z`);
@@ -48,6 +48,7 @@ function PatientPanel({
         type="error"
         title={t("common.error")}
         message={t("common.requestFailed")}
+        action={{ label: t("common.retry"), onClick: () => void reload() }}
       />
     );
   const transition = async (operation: "call" | "start") => {
@@ -57,8 +58,11 @@ function PatientPanel({
     }
   };
   return (
-    <>
-      <h2>{data.patient?.fullName || t("doctor.patient")}</h2>
+    <div className="doctor-patient-panel">
+      <header className="doctor-panel-heading">
+        <p>{t("doctor.bookingDetails")}</p>
+        <h2>{data.patient?.fullName || t("doctor.patient")}</h2>
+      </header>
       <VisitDetails
         clinic={data.clinic}
         scheduledAt={data.scheduledAt}
@@ -75,35 +79,42 @@ function PatientPanel({
         </span>
       </div>
       <BookingReason reason={data.booking.reason} />
-      <div className="workspace-actions">
+      <DocumentList bookingId={bookingId} documents={data.documents} />
+      {data.booking.status === "APPROVED" && !data.queueEntry && (
+        <p className="doctor-check-in-hint">{t("doctor.checkInRequired")}</p>
+      )}
+      <div className="workspace-actions doctor-panel-actions">
         {data.queueEntry?.status === "WAITING" && (
-          <SButton disabled={busy} onClick={() => void transition("call")}>
+          <SButton loading={busy} onClick={() => void transition("call")}>
             {t("doctor.call")}
           </SButton>
         )}
         {data.queueEntry?.status === "CALLED" && (
-          <SButton disabled={busy} onClick={() => void transition("start")}>
+          <SButton loading={busy} onClick={() => void transition("start")}>
             {t("doctor.start")}
           </SButton>
         )}
         {["IN_PROGRESS", "DONE"].includes(data.booking.status) && (
-          <Link to={`/doctor/consultations/${bookingId}`}>
+          <SButtonLink to={`/doctor/consultations/${bookingId}`}>
             {t("doctor.openConsultation")}
-          </Link>
+          </SButtonLink>
         )}
         {data.patient && (
-          <Link to={`/doctor/patients/${data.patient.id}`}>
+          <SButtonLink
+            variant="secondary"
+            to={`/doctor/patients/${data.patient.id}`}
+          >
             {t("doctor.patientHistory")}
-          </Link>
+          </SButtonLink>
         )}
       </div>
-      <DocumentList bookingId={bookingId} documents={data.documents} />
-    </>
+    </div>
   );
 }
 
 export default function DoctorBoard() {
   const { t, i18n } = useTranslation();
+  const isMobile = useIsMobile();
   const [date, setDate] = useState("");
   const { data, loading, error, reload } = useLoad<WeekBoard>(
     `/doctor/week${date ? `?date=${date}` : ""}`,
@@ -217,7 +228,7 @@ export default function DoctorBoard() {
             onOpenChange={(open) => setSelected(open ? booking.id : null)}
           >
             <Popover.Trigger asChild>
-              <button className="doctor-booking">
+              <button type="button" className="doctor-booking">
                 <span className="doctor-slot-time">
                   {slot
                     ? `${time(slot.startLocal)}–${time(slot.endLocal)}`
@@ -241,8 +252,15 @@ export default function DoctorBoard() {
               <Popover.Portal>
                 <Popover.Content
                   className="doctor-theme doctor-booking-popover"
-                  side={i18n.dir() === "rtl" ? "left" : "right"}
+                  side={
+                    isMobile
+                      ? "bottom"
+                      : i18n.dir() === "rtl"
+                        ? "left"
+                        : "right"
+                  }
                   align="start"
+                  sticky="always"
                   sideOffset={10}
                   collisionPadding={16}
                   aria-label={t("doctor.bookingDetails")}
@@ -253,7 +271,6 @@ export default function DoctorBoard() {
                   >
                     <X size={18} />
                   </Popover.Close>
-                  <h2>{t("doctor.bookingDetails")}</h2>
                   <PatientPanel
                     bookingId={booking.id}
                     onAction={action}
@@ -300,15 +317,21 @@ export default function DoctorBoard() {
       <div className="doctor-week-toolbar">
         <div className="doctor-week-controls">
           <button
+            type="button"
             aria-label={t("doctor.previousWeek")}
             onClick={() => move(-7)}
           >
             <ArrowLeft size={15} />
           </button>
-          <button aria-label={t("doctor.nextWeek")} onClick={() => move(7)}>
+          <button
+            type="button"
+            aria-label={t("doctor.nextWeek")}
+            onClick={() => move(7)}
+          >
             <ArrowRight size={15} />
           </button>
           <button
+            type="button"
             onClick={() => {
               setDate("");
               setSelected(null);
@@ -343,6 +366,7 @@ export default function DoctorBoard() {
         <div className="doctor-week-connection">
           <LiveIndicator />
           <button
+            type="button"
             onClick={() => void reload()}
             aria-label={t("common.refresh")}
             disabled={loading}

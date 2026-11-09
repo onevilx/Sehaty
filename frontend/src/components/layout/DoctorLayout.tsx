@@ -66,7 +66,9 @@ export function DoctorLayout() {
             </span>
           </NavLink>
           <button
+            type="button"
             onClick={() => setCollapsed(!collapsed)}
+            aria-expanded={!collapsed}
             aria-label={t(
               collapsed ? "doctor.expandSidebar" : "doctor.collapseSidebar",
             )}
