@@ -25,6 +25,9 @@ const { AppGateway } = require('../dist/src/gateway/app.gateway');
 const { ChatGateway } = require('../dist/src/reception/chat.gateway');
 const { ChatService } = require('../dist/src/reception/chat.service');
 const { QueueService } = require('../dist/src/reception/queue.service');
+const { BookingAccessService } = require('../dist/src/booking/booking-access.service');
+const { BookingLifecycleService } = require('../dist/src/booking/booking-lifecycle.service');
+const { SlotsService } = require('../dist/src/slots/slots.service');
 const {
   BookingFsmService,
 } = require('../dist/src/reception/booking-fsm.service');
@@ -85,6 +88,9 @@ async function verify(tx) {
       ChatGateway,
       ChatService,
       QueueService,
+      BookingAccessService,
+      BookingLifecycleService,
+      SlotsService,
       BookingFsmService,
       ResourcesService,
       NotificationsService,
@@ -191,10 +197,23 @@ async function verify(tx) {
         staffRole: 'DOCTOR',
       },
     });
+    for (const [account, staffRole] of [
+      [admin, 'ADMIN'], [receptionist, 'RECEPTIONIST'],
+      [mixedAdmin, 'ADMIN'], [mixedReceptionist, 'RECEPTIONIST'],
+    ]) {
+      await tx.clinicMember.create({ data: {
+        clinicId: 'clinic-main', userId: account.id, staffRole,
+      } });
+    }
+    const slot = await tx.slot.create({ data: {
+      resourceId: resource.id, startAt: new Date(),
+      endAt: new Date(Date.now() + 15 * 60000), status: 'BOOKED',
+    } });
     const bookingA = await tx.booking.create({
       data: {
         patientId: a.id,
         resourceId: resource.id,
+        slotId: slot.id,
         type: 'consultation',
         status: 'APPROVED',
       },
@@ -607,7 +626,9 @@ async function verify(tx) {
     const patientStatus = event(sa, 'queue-status-updated');
     const patientNotification = event(sa, 'notification');
     const queue = app.get(QueueService);
-    const enqueued = await queue.enqueueBooking(bookingA.id);
+    const enqueued = await queue.enqueueBooking(bookingA.id, {
+      userId: receptionist.id, roles: receptionist.roles,
+    });
     assert.equal((await queueUpdate).resource.id, resource.id);
     assert.equal((await patientStatus).bookingId, bookingA.id);
     assert.equal((await patientNotification).type, 'patient.checked_in');
