@@ -34,7 +34,13 @@ export function DoctorLayout() {
       ? t("doctor.myPatients")
       : pathname.startsWith("/doctor/consultations/")
         ? t("doctor.consultation")
-        : null;
+        : pathname === "/profile"
+          ? t("nav.profile")
+          : pathname === "/settings"
+            ? t("nav.settings")
+            : pathname === "/notifications"
+              ? t("notifications.title")
+              : null;
   const { unreadCount } = useNotifications();
   const { data } = useLoad<DayBoard>("/doctor/day");
   const [collapsed, setCollapsed] = useState(false);
