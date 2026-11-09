@@ -1,0 +1,39 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { I18nextProvider } from 'react-i18next';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '../../i18n';
+import NotificationCenter from './NotificationCenter';
+
+const mocks = vi.hoisted(() => ({ state: {} as Record<string, any> }));
+vi.mock('../../notifications/NotificationProvider', () => ({ useNotifications: () => mocks.state }));
+vi.mock('../../auth/AuthContext', () => ({ useAuth: () => ({ user: { roles: ['patient'] } }) }));
+const view = () => <I18nextProvider i18n={i18n}><MemoryRouter><NotificationCenter /></MemoryRouter></I18nextProvider>;
+beforeEach(() => {
+  mocks.state = { items: [], unreadCount: 0, loading: true, error: false,
+    reload: vi.fn().mockResolvedValue(undefined), markRead: vi.fn().mockResolvedValue(undefined), markAllRead: vi.fn().mockResolvedValue(undefined) };
+});
+afterEach(async () => { cleanup(); await i18n.changeLanguage('en'); });
+
+describe('Notification center localized states', () => {
+  it.each(['en', 'fr', 'ar'])('shows loading, empty, retry and owned summary actions in %s', async (language) => {
+    await i18n.changeLanguage(language);
+    const { rerender } = render(view());
+    expect(screen.getByText(i18n.t('common.loading'))).toBeVisible();
+    mocks.state.loading = false; rerender(view());
+    expect(screen.getByText(i18n.t('notifications.empty'))).toBeVisible();
+    mocks.state.error = true; rerender(view());
+    expect(screen.queryByText(i18n.t('notifications.empty'))).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common.retry') }));
+    expect(mocks.state.reload).toHaveBeenCalledOnce();
+    mocks.state.error = false; mocks.state.unreadCount = 1;
+    mocks.state.items = [{ id: 'n1', userId: 'p1', type: 'consultation.completed',
+      payload: { bookingId: 'visit/a' }, isRead: false, createdAt: '2026-11-09T10:00:00Z' }];
+    rerender(view());
+    expect(screen.getByText(i18n.t('notificationTypes.consultation.completed'))).toBeVisible();
+    expect(screen.getByRole('link', { name: i18n.t('notifications.appointment') })).toHaveAttribute('href', '/visits/visit%2Fa');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('notifications.markRead') }));
+    await waitFor(() => expect(mocks.state.markRead).toHaveBeenCalledWith('n1'));
+    await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('notifications.markAll') })).toBeEnabled());
+  });
+});
