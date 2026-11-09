@@ -30,6 +30,10 @@ export class DoctorController {
   day(@Req() req: AuthRequest, @Query('date') date?: string) {
     return this.service.day(req.user.sub, date);
   }
+  @Get('week')
+  week(@Req() req: AuthRequest, @Query('date') date?: string) {
+    return this.service.week(req.user.sub, date);
+  }
   @Get('patients')
   patients(@Req() req: AuthRequest, @Query('q') q?: string) {
     return this.service.patients(req.user.sub, q);

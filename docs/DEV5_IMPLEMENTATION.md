@@ -36,6 +36,7 @@ unique. Patient summaries require that patient's own DONE booking.
 | `GET /analytics/summary` | Admin | Clinic-local day metrics |
 | `GET /analytics/export` | Admin | JSON summary |
 | `GET /doctor/day?date=YYYY-MM-DD` | Linked doctor | Schedule, slots, bookings and queue |
+| `GET /doctor/week?date=YYYY-MM-DD` | Linked doctor | Seven clinic-local days, starting Monday |
 | `GET /doctor/patients?q=` | Linked doctor | Name search within doctor scope |
 | `GET /doctor/patients/:id` | Linked doctor | Allowed visits/documents/own notes |
 | `GET /doctor/consultations/:bookingId` | Linked doctor | Authorized visit and own note |
