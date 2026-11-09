@@ -101,7 +101,7 @@ describe('AuthController refresh cookies', () => {
 
     const request = {
       cookies: { refresh_token: 'old-refresh-token' },
-    } as Request;
+    } as unknown as Request;
 
     const result = await controller.refresh(request, response);
 
@@ -168,7 +168,7 @@ describe('AuthController refresh cookies', () => {
   it('revokes the session and clears the cookie during logout', async () => {
     const request = {
       cookies: { refresh_token: 'refresh-token' },
-    } as Request;
+    } as unknown as Request;
 
     await controller.logout(request, response);
 
