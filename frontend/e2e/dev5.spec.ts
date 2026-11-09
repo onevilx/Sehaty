@@ -15,6 +15,8 @@ interface Fixture {
   resourceName: string;
   bookingId: string;
   documentId: string;
+  scheduledAt: string;
+  clinic: { name: string; timezone: string };
   users: Record<string, Account>;
 }
 let fixture: Fixture;
@@ -91,6 +93,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     ).toBe(36);
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     const row = page.getByTestId(`booking-${fixture.bookingId}`);
+    await expect(row).toContainText("09:00");
     await row.getByRole("button").click();
     const panel = page.getByRole("dialog");
     await expect(panel).toBeVisible();
@@ -142,6 +145,16 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "Consultation", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".workspace-visit-details")).toContainText(
+      fixture.clinic.name,
+    );
+    await expect(page.locator(".workspace-visit-details")).toContainText(
+      new Date(fixture.scheduledAt).toLocaleString("en", {
+        timeZone: fixture.clinic.timezone,
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
+    );
     await page
       .getByLabel("Consultation note")
       .fill("Dev5 browser consultation note");
@@ -197,6 +210,9 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "Visit summary", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".workspace-visit-details")).toContainText(
+      fixture.clinic.name,
+    );
     await expect(
       page.getByText("Dev5 browser consultation note", { exact: true }),
     ).toBeVisible();

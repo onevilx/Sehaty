@@ -1381,64 +1381,68 @@ Use owner APIs/services instead.
 
 # Sehaty — Dev 5 Final Checklist
 
+Verified against the implementation on 2026-11-09. See `docs/DEV5_IMPLEMENTATION.md`
+for commands, evidence and limitations. Checkmarks cover the Dev5.md MVP; they do
+not claim full matching of newer Figma screens or a merged PR.
+
 ## Platform
 
 ### Notifications
 
 ```text
-[ ] Notification model
-[ ] GET /notifications
-[ ] mark one read
-[ ] mark all read
-[ ] JWT identity
-[ ] ownership check
-[ ] 4 internal events
-[ ] live notification.created
-[ ] frontend bell
-[ ] unread count
-[ ] /notifications page
+[x] Notification model
+[x] GET /notifications
+[x] mark one read
+[x] mark all read
+[x] JWT identity
+[x] ownership check
+[x] 4 internal events
+[x] live notification.created (existing wire event: notification)
+[x] frontend bell
+[x] unread count
+[x] /notifications page
 ```
 
 ### Analytics
 
 ```text
-[ ] GET /analytics/summary
-[ ] Admin only
-[ ] Bookings Today
-[ ] Average Wait Today
-[ ] Patients Seen Today
-[ ] Doctor Load
-[ ] /admin/analytics
-[ ] 3 KPI cards
-[ ] 1 simple chart
+[x] GET /analytics/summary
+[x] Admin only
+[x] Bookings Today
+[x] Average Wait Today
+[x] Patients Seen Today
+[x] Doctor Load
+[x] /admin/analytics
+[x] 3 KPI cards
+[x] 1 simple chart
 ```
 
 ### Realtime
 
 ```text
-[ ] One gateway
-[ ] JWT handshake
-[ ] user:<id>
-[ ] resource:<id>
-[ ] notification.created
-[ ] queue.update
-[ ] chat can reuse gateway
-[ ] frontend shared socket hook
-[ ] reconnect -> REST reload
+[x] One shared Socket.IO server/namespace (existing AppGateway + ChatGateway)
+[x] JWT handshake
+[x] user:<id>
+[x] resource:<id>
+[x] notification.created (existing wire event: notification)
+[x] queue.update (existing wire event: queue-updated)
+[x] chat can reuse gateway
+[x] frontend shared socket hook
+[x] reconnect -> REST reload
 ```
 
 ### Design / i18n / RTL
 
 ```text
-[ ] One component library
-[ ] 10 reusable components
-[ ] EN
-[ ] FR
-[ ] AR
-[ ] language switcher
-[ ] Arabic -> RTL
-[ ] core strings use t()
-[ ] backend status mapping
+[x] One component library
+[x] 10 reusable components
+[x] EN
+[x] FR
+[x] AR
+[x] language switcher
+[x] Arabic -> RTL
+[x] core strings use t()
+[x] backend status mapping
 ```
 
 ---
@@ -1448,45 +1452,45 @@ Use owner APIs/services instead.
 ### Doctor Day Board
 
 ```text
-[ ] /doctor
-[ ] resolve logged doctor Resource
-[ ] load Schedule
-[ ] load Slots
-[ ] load Queue
-[ ] show merged day board
-[ ] click patient slot
-[ ] Call
-[ ] Start
-[ ] Open Consultation
-[ ] live queue.update
+[x] /doctor
+[x] resolve logged doctor Resource
+[x] load Schedule
+[x] load Slots
+[x] load Queue
+[x] show merged day board
+[x] click patient slot
+[x] Call
+[x] Start
+[x] Open Consultation
+[x] live queue.update (existing wire event: queue-updated)
 ```
 
 ### Consultation
 
 ```text
-[ ] /doctor/consultations/:bookingId
-[ ] doctor authorization
-[ ] patient info
-[ ] reason
-[ ] documents read only
-[ ] Consultation model
-[ ] note
-[ ] instructions
-[ ] save
-[ ] complete through Dev4
-[ ] return to Doctor Board
+[x] /doctor/consultations/:bookingId
+[x] doctor authorization
+[x] patient info
+[ ] reason — upstream Booking has no reason field; display actual visit type
+[x] documents read only
+[x] Consultation model
+[x] note
+[x] instructions
+[x] save
+[x] complete through Dev4
+[x] return to Doctor Board
 ```
 
 ### My Patients
 
 ```text
-[ ] /doctor/patients
-[ ] search by name
-[ ] only scoped patients
-[ ] patient detail
-[ ] past visits
-[ ] allowed documents
-[ ] own consultation summaries
+[x] /doctor/patients
+[x] search by name
+[x] only scoped patients
+[x] patient detail
+[x] past visits
+[x] allowed documents
+[x] own consultation summaries
 ```
 
 ---
@@ -1494,18 +1498,18 @@ Use owner APIs/services instead.
 # Docker
 
 ```text
-[ ] docker compose up
-[ ] PostgreSQL
-[ ] Backend
-[ ] Frontend
-[ ] MinIO
-[ ] nginx
-[ ] .env.example
-[ ] Prisma migrations/startup
-[ ] frontend env wiring
-[ ] WebSocket proxy
-[ ] HTTPS proxy
-[ ] MinIO bucket setup if needed
+[x] docker compose up
+[x] PostgreSQL
+[x] Backend
+[x] Frontend
+[x] MinIO
+[x] nginx
+[x] .env.example
+[x] Prisma migrations/startup
+[x] frontend env wiring
+[x] WebSocket proxy
+[x] HTTPS proxy
+[x] MinIO bucket setup if needed
 ```
 
 ---
