@@ -231,6 +231,7 @@ async function verify(tx) {
         slotId: slot.id,
         type: 'consultation',
         status: 'APPROVED',
+        reason: 'Recurring headaches\nFollow-up requested',
         createdAt: new Date('2000-01-01T12:00:00Z'),
       },
     });
@@ -275,6 +276,7 @@ async function verify(tx) {
         slotId: unapprovedSlot.id,
         type: 'consultation',
         status: 'SUBMITTED',
+        reason: 'Unapproved private reason',
       },
     });
     await tx.consultation.create({
@@ -344,6 +346,21 @@ async function verify(tx) {
     assert.equal(
       (await api(doctor, `/doctor/patients/${foreignPatient.id}`)).status,
       404,
+    );
+    const reasonPath = `/doctor/consultations/${bookingA.id}`;
+    const reasonView = await api(doctor, reasonPath);
+    assert.equal(reasonView.status, 200);
+    assert.equal(reasonView.body.booking.reason, bookingA.reason);
+    assert.equal(
+      (await api(doctor, `/doctor/consultations/${bookingB.id}`)).body.booking
+        .reason,
+      null,
+    );
+    assert.equal((await api(undefined, reasonPath)).status, 401);
+    assert.equal((await api(b, reasonPath)).status, 403);
+    assert.equal((await api(noMember, reasonPath)).status, 404);
+    pass(
+      'appointment reasons are nullable, read-only and limited to authorized doctor visits',
     );
     const patients = await api(doctor, '/doctor/patients');
     assert.equal(patients.status, 200);

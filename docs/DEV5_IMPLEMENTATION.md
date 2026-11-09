@@ -14,8 +14,10 @@ component library.
   and current DOCTOR clinic membership. The current application uses `clinic-main`.
 - Dev3 owns booking/document writes. Doctor APIs select only authorized booking,
   patient and document metadata. Private object keys are not returned by Dev5 APIs;
-  previews use Dev3's authorized signed-URL endpoint. The current main schema has no booking-reason field;
-  the workspace displays the actual visit type rather than inventing a reason.
+  previews use Dev3's authorized signed-URL endpoint. The appointment reason comes
+  from Dev3's nullable Booking.reason field and appears read only in the booking
+  popup and consultation. Existing bookings without a reason show a translated
+  empty state; visit type remains a separate value.
 - Dev4 owns queue transitions. The frontend calls the existing call/start/complete
   APIs. Saving a consultation never changes Booking or QueueEntry directly.
 - Dev5 writes Consultation, Notification and its own AnalyticsVisit read model.
@@ -191,7 +193,17 @@ the note. These are test fixtures only; the implementation never reassigns a
 Resource. All generated fixture rows are removed in `finally` and cleanup is
 checked. This differs from `verify:realtime`, whose writes are rolled back.
 
-Known upstream gap: Booking has no reason field. Dev5 displays its actual visit
-type; the reason checklist stays unchecked. A free-text reason needs a Dev3-owned
-contract. Historical analytics measurement limits above also remain applicable.
+Dev3's optional appointment reason was integrated from main commit `1da6acd`.
+The authorized consultation response includes `booking.reason`; the doctor popup
+and consultation display it as escaped text, preserving line breaks. Dev5 does
+not add a Booking write or an editing control. EN/FR/AR include reason and
+missing-reason labels. Existing null values remain valid.
+
+Final validation after integration: 213 backend tests, 72 frontend tests, both
+production builds, 38 actual Nest/JWT/PostgreSQL checks and all five HTTPS browser
+flows passed. The reason checks cover the authorized value, null values, denied
+access, plain-text rendering and both doctor views. All 12 migrations are applied
+locally, including Dev3's additive reason migration; existing data was not reset.
+The separate concurrency verification above also passed before this read-only
+field integration. Historical analytics measurement limits remain applicable.
 No PR has been merged by this work.

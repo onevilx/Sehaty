@@ -9,6 +9,7 @@ import { SButton } from "../../components/ui/SButton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { DocumentList } from "./DocumentList";
 import { VisitDetails } from "./VisitDetails";
+import { BookingReason } from "./BookingReason";
 
 export default function ConsultationPage() {
   const { bookingId = "" } = useParams();
@@ -92,6 +93,7 @@ export default function ConsultationPage() {
           })}
         </p>
       </div>
+      <BookingReason reason={data.booking.reason} />
       <DocumentList bookingId={bookingId} documents={data.documents} />
       <p>{t("doctor.sharedNoteHelp")}</p>
       <form
