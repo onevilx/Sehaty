@@ -360,3 +360,33 @@ git push origin dev1/auth-module
 ---
 
 **Happy coding! 🚀**
+
+## Dev3 Booking integration notes
+
+Patient booking list/detail include `slot: { startAt, endAt }` in UTC, or `slot: null` before final submission. Resource IDs are existing catalog strings; the server validates existence and doctor/machine booking-type consistency.
+
+This integration preserves main's migration history and adds three migrations for BookingHold, document-deletion coordination and document correction metadata. A fresh database or an existing database already following main's history can use the reviewed `prisma migrate deploy` path. An existing Dev3 development database with the alternative initial-schema history requires explicit reconciliation first: do not reset it, concatenate histories, or assume deployment is interchangeable.
+
+Document uploads use private MinIO storage. Configure the internal endpoint and browser-reachable signing origin to the same service. The API proxy permits 11 MiB multipart bodies for the 10 MiB file limit. The runtime NODE_PATH resolves existing compiled `src/...` imports without modifying other developers' service logic.
+
+Reception/Queue staff access requires the matching live clinic membership in addition to the JWT role. Check-in, consultation start and completion coordinate Booking and QueueEntry writes in the same transaction through the shared Booking lifecycle service.
+
+Patients can call `POST /booking/:id/cancel` with `{ "expectedStatus": "APPROVED" }` (use the actual current state). Eligible states are DRAFT, SUBMITTED, IN_REVIEW and APPROVED. An assigned appointment must start more than 20 minutes after server time; exactly 20 minutes or less returns 409. Unassigned drafts can be cancelled. Successful retries do not restore the Slot again; Booking history and documents remain.
+
+### Document correction during reception review
+
+Booking review and document review are separate. A correction does not return the Booking to DRAFT and does not require another hold or submission.
+
+- Reception/admin in the Booking's clinic: `POST /booking/:id/staff/documents/:docId/review` with `{ "action": "request_correction", "expectedVersion": 0, "reason": "Please upload a readable ID" }`.
+- The owning patient: `PUT /booking/:id/documents/:docId/replacement`, using multipart fields `expectedVersion` (Text) and `file` (File). Do not send `docType`; replacement preserves it.
+- Reception/admin: the same review endpoint with `{ "action": "accept", "expectedVersion": 2 }` after reviewing the replacement.
+
+Use the current `reviewVersion` returned by the API; the numbers above illustrate an initial version-0 document, correction request (version 1), replacement (version 2), then acceptance (version 3). Both existing patient document lists and staff detail include the correction state/reason/version.
+
+Corrections and replacements require an IN_REVIEW Booking. Document states progress from CORRECTION_REQUIRED to PENDING_REVIEW to APPROVED. Both Booking approval APIs reject unresolved corrections, including a replacement awaiting acceptance. Invalid versions or Booking states return 409; invalid DTOs return 400; access checks retain 401/403/404 behavior.
+
+Replacement uses the existing 10 MiB PDF/JPEG/PNG/DOCX content validation and private storage. A unique new object is saved before metadata changes; failed persistence cleans up the new object and preserves the previous file. Old-object cleanup happens after commit and is best effort. Cleanup/event-delivery failures are logged; there is no durable cleanup queue or event outbox.
+
+The additive migration `20261109000000_document_correction_review` adds reason, version and reviewer metadata. Coordinate the existing-database migration reconciliation before deployment; do not reset data or blindly apply the main migration history to an older Dev3 database.
+
+Patient notifications use `document.correction_requested`, `document.replaced` and `document.accepted` after commit, with `{ user_id, booking_id, document_id }`. The Documents listener reuses the existing NotificationsService; it does not duplicate Booking notification emissions. Reception can query pending replacements through Booking staff detail; no separate reception notification recipient policy is introduced.
