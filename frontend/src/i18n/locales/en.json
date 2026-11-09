@@ -140,7 +140,12 @@
     "role": "Doctor",
     "clinic": "Clinic",
     "previewDocument": "Preview document",
-    "sharedNoteHelp": "The note and instructions below appear in the patient’s visit summary after completion."
+    "sharedNoteHelp": "The note and instructions below appear in the patient’s visit summary after completion.",
+    "lastVisit": "Last visit",
+    "visitTypes": {
+      "consultation": "Consultation",
+      "machine": "Machine appointment"
+    }
   },
   "navigation": {
     "Dashboard": "Dashboard",

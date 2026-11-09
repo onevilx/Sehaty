@@ -18,6 +18,29 @@ const documentFields = {
   status: true,
   docType: true,
 } as const;
+const visitSlotFields = {
+  startAt: true,
+  resource: {
+    select: { clinic: { select: { id: true, name: true, timezone: true } } },
+  },
+} as const;
+type VisitSlot = Prisma.SlotGetPayload<{ select: typeof visitSlotFields }>;
+function localDateTime(instant: Date, timezone: string) {
+  // Display-only wall time; canonical UTC instants remain in startAt/scheduledAt.
+  // Keeps schedule grouping consistent when clients have different timezone data.
+  return DateTime.fromJSDate(instant, { zone: timezone }).toFormat(
+    "yyyy-MM-dd'T'HH:mm:ss",
+  );
+}
+function visitContext(slot: VisitSlot | null) {
+  return {
+    scheduledAt: slot?.startAt ?? null,
+    scheduledLocal: slot
+      ? localDateTime(slot.startAt, slot.resource.clinic.timezone)
+      : null,
+    clinic: slot?.resource.clinic ?? null,
+  };
+}
 
 @Injectable()
 export class DoctorService {
@@ -168,7 +191,11 @@ export class DoctorService {
       timezone: clinic.timezone,
       date: selected,
       schedule,
-      slots,
+      slots: slots.map((slot) => ({
+        ...slot,
+        startLocal: localDateTime(slot.startAt, clinic.timezone),
+        endLocal: localDateTime(slot.endAt, clinic.timezone),
+      })),
       bookings: bookings.map((booking) => ({
         ...booking,
         patient:
@@ -186,6 +213,7 @@ export class DoctorService {
         ...this.bookingScope(resource.id, userId),
       },
       include: {
+        slot: { select: visitSlotFields },
         documents: { select: documentFields },
         consultation: true,
         queueEntries: { select: { id: true, status: true } },
@@ -201,6 +229,7 @@ export class DoctorService {
       select: patientFields,
     });
     return {
+      ...visitContext(booking.slot),
       booking: {
         id: booking.id,
         status: booking.status,
@@ -290,8 +319,12 @@ export class DoctorService {
       where: {
         ...this.bookingScope(resource.id, userId),
       },
-      select: { patientId: true, createdAt: true },
-      orderBy: { createdAt: 'desc' },
+      select: {
+        patientId: true,
+        status: true,
+        slot: { select: visitSlotFields },
+      },
+      orderBy: { slot: { startAt: 'desc' } },
     });
     const patients = await this.prisma.user.findMany({
       where: {
@@ -302,12 +335,25 @@ export class DoctorService {
       orderBy: { fullName: 'asc' },
       take: 100,
     });
-    return patients.map((patient) => ({
-      ...patient,
-      lastVisit:
-        bookings.find((booking) => booking.patientId === patient.id)
-          ?.createdAt ?? null,
-    }));
+    return patients.map((patient) => {
+      const latest = bookings.find(
+        (booking) =>
+          booking.patientId === patient.id &&
+          booking.status === 'DONE' &&
+          booking.slot,
+      );
+      return {
+        ...patient,
+        lastVisit: latest?.slot?.startAt ?? null,
+        lastVisitLocal: latest?.slot
+          ? localDateTime(
+              latest.slot.startAt,
+              latest.slot.resource.clinic.timezone,
+            )
+          : null,
+        timezone: latest?.slot?.resource.clinic.timezone ?? null,
+      };
+    });
   }
 
   async patient(userId: string, patientId: string) {
@@ -317,8 +363,12 @@ export class DoctorService {
         patientId,
         ...this.bookingScope(resource.id, userId),
       },
-      include: { documents: { select: documentFields }, consultation: true },
-      orderBy: { createdAt: 'desc' },
+      include: {
+        slot: { select: visitSlotFields },
+        documents: { select: documentFields },
+        consultation: true,
+      },
+      orderBy: { slot: { startAt: 'desc' } },
     });
     if (!visits.length) throw new NotFoundException('Patient not found');
     const patient = await this.prisma.user.findUnique({
@@ -328,6 +378,7 @@ export class DoctorService {
     return {
       patient,
       visits: visits.map((visit) => ({
+        ...visitContext(visit.slot),
         id: visit.id,
         type: visit.type,
         status: visit.status,
@@ -342,16 +393,21 @@ export class DoctorService {
   }
 
   async summaries(patientId: string) {
-    return this.prisma.consultation.findMany({
+    const summaries = await this.prisma.consultation.findMany({
       where: { booking: { patientId, status: 'DONE' } },
       select: {
         bookingId: true,
         updatedAt: true,
         doctor: { select: { fullName: true } },
+        booking: { select: { slot: { select: visitSlotFields } } },
       },
       orderBy: { updatedAt: 'desc' },
       take: 100,
     });
+    return summaries.map(({ booking, ...summary }) => ({
+      ...summary,
+      ...visitContext(booking.slot),
+    }));
   }
 
   async summary(patientId: string, bookingId: string) {
@@ -363,9 +419,11 @@ export class DoctorService {
         instructions: true,
         updatedAt: true,
         doctor: { select: { fullName: true } },
+        booking: { select: { slot: { select: visitSlotFields } } },
       },
     });
     if (!summary) throw new NotFoundException('Visit summary not found');
-    return summary;
+    const { booking, ...fields } = summary;
+    return { ...fields, ...visitContext(booking.slot) };
   }
 }

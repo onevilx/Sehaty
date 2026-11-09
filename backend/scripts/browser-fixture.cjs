@@ -127,6 +127,8 @@ async function create() {
         resourceName: resource.name,
         bookingId: booking.id,
         documentId: document.id,
+        scheduledAt: slot.startAt.toISOString(),
+        clinic: { name: clinic.name, timezone: clinic.timezone },
       };
     });
   } catch (error) {

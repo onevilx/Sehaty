@@ -1,25 +1,26 @@
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
-import type { Document, Note, Patient } from "./types";
+import type { Document, Note, Patient, VisitContext } from "./types";
 import { InlineState } from "../../components/ui/InlineState";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { DocumentList } from "./DocumentList";
+import { VisitDetails } from "./VisitDetails";
 
 interface PatientDetail {
   patient: Patient | null;
-  visits: {
+  visits: (VisitContext & {
     id: string;
     type: string;
     status: string;
     createdAt: string;
     documents: Document[];
     consultation: Note | null;
-  }[];
+  })[];
 }
 export default function PatientPage() {
   const { patientId = "" } = useParams();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data, loading, error, reload } = useLoad<PatientDetail>(
     `/doctor/patients/${encodeURIComponent(patientId)}`,
   );
@@ -41,11 +42,14 @@ export default function PatientPage() {
       <h2>{t("doctor.visits")}</h2>
       {data.visits.map((visit) => (
         <article className="workspace-card" key={visit.id}>
-          <h3>{visit.type}</h3>
-          <p>
-            {t("doctor.bookedOn")}:{" "}
-            {new Date(visit.createdAt).toLocaleDateString(i18n.language)}
-          </p>
+          <h3>
+            {t(`doctor.visitTypes.${visit.type}`, { defaultValue: visit.type })}
+          </h3>
+          <VisitDetails
+            clinic={visit.clinic}
+            scheduledAt={visit.scheduledAt}
+            scheduledLocal={visit.scheduledLocal}
+          />
           <StatusBadge status={visit.status} />
           <DocumentList bookingId={visit.id} documents={visit.documents} />
           {visit.consultation && (

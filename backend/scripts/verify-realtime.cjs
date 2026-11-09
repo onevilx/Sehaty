@@ -231,6 +231,7 @@ async function verify(tx) {
         slotId: slot.id,
         type: 'consultation',
         status: 'APPROVED',
+        createdAt: new Date('2000-01-01T12:00:00Z'),
       },
     });
     const slotB = await tx.slot.create({
@@ -756,6 +757,35 @@ async function verify(tx) {
     const shared = await api(a, `/visits/${bookingA.id}`);
     assert.equal(shared.status, 200);
     assert.equal(shared.body.note, 'Visit note');
+    const clinic = await tx.clinic.findUniqueOrThrow({
+      where: { id: resource.clinicId },
+    });
+    assert.equal(shared.body.scheduledAt, slot.startAt.toISOString());
+    assert.equal(shared.body.scheduledLocal.length, 19);
+    assert.equal(
+      board.body.slots.find((value) => value.id === slot.id).startLocal,
+      shared.body.scheduledLocal,
+    );
+    assert.equal(shared.body.clinic.name, clinic.name);
+    assert.equal(shared.body.clinic.timezone, clinic.timezone);
+    const detail = await api(doctor, `/doctor/consultations/${bookingA.id}`);
+    assert.equal(detail.body.scheduledAt, shared.body.scheduledAt);
+    const history = await api(doctor, `/doctor/patients/${a.id}`);
+    assert.equal(history.body.visits[0].scheduledAt, shared.body.scheduledAt);
+    const patientList = await api(doctor, '/doctor/patients');
+    assert.equal(
+      patientList.body.find((patient) => patient.id === a.id).lastVisit,
+      shared.body.scheduledAt,
+    );
+    const summaries = await api(a, '/visits');
+    assert.equal(
+      summaries.body.find((summary) => summary.bookingId === bookingA.id)
+        .scheduledAt,
+      shared.body.scheduledAt,
+    );
+    pass(
+      'consultation, history and patient summary use scheduled visit time and the real clinic, not booking creation',
+    );
     assert.equal((await api(b, `/visits/${bookingA.id}`)).status, 404);
     assert.equal(
       (await api(doctor, `/doctor/consultations/${bookingA.id}`, write)).status,
