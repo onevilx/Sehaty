@@ -1,3 +1,5 @@
+import { BookingModule } from './booking/booking.module';
+import { DocumentsModule } from './documents/documents.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -32,6 +34,8 @@ import { DoctorModule } from './doctor/doctor.module';
     AnalyticsModule,
     AuthModule,
     UsersModule,
+    DocumentsModule,
+    BookingModule,
     ReceptionModule,
     ClinicsModule,
     ResourcesModule,

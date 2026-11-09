@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { JwtService } from '@nestjs/jwt';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { TwoFactorService } from './two-factor.service';
 import { AuthService } from './auth.service';
 
 jest.mock('@nestjs/jwt', () => ({
@@ -106,6 +107,10 @@ describe('AuthService refresh sessions', () => {
       prisma as unknown as PrismaService,
       jwtService,
       configService as unknown as ConfigService,
+      {
+        issueCode: jest.fn(),
+        verifyCode: jest.fn(),
+      } as unknown as TwoFactorService,
     );
   });
 
