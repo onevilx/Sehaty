@@ -21,7 +21,7 @@ export default function NotificationCenter() {
       <SButton variant="secondary" disabled={busy || !unreadCount} onClick={() => void action(markAllRead)}>{t('notifications.markAll')}</SButton>
     </div>
     {(error || failed) && <InlineState type="error" title={t('common.error')} message={t('common.requestFailed')} action={{ label: t('common.retry'), onClick: () => void reload() }} />}
-    {loading && !items.length ? <InlineState type="loading" title={t('common.loading')} /> : !items.length ? <InlineState type="empty" title={t('notifications.empty')} message="" /> :
+    {loading && !items.length ? <InlineState type="loading" title={t('common.loading')} /> : !items.length ? (!(error || failed) && <InlineState type="empty" title={t('notifications.empty')} message="" />) :
       <ul className="workspace-list">{items.map((notification) => <li key={notification.id} className={notification.isRead ? '' : 'notification-unread'}>
         <div><strong>{t(`notificationTypes.${notification.type}`, { defaultValue: t('notifications.update') })}</strong>
           <div>{notification.payload.reason && <p>{notification.payload.reason}</p>}</div>
