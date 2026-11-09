@@ -13,14 +13,16 @@ component library.
 - Dev2's `findDoctorResourceByUserId` supplies the doctor's linked DOCTOR resource
   and current DOCTOR clinic membership. The current application uses `clinic-main`.
 - Dev3 owns booking/document writes. Doctor APIs select only authorized booking,
-  patient and document data. The current main schema has no booking-reason field;
+  patient and document metadata. Private object keys are not returned by Dev5 APIs;
+  previews use Dev3's authorized signed-URL endpoint. The current main schema has no booking-reason field;
   the workspace displays the actual visit type rather than inventing a reason.
 - Dev4 owns queue transitions. The frontend calls the existing call/start/complete
   APIs. Saving a consultation never changes Booking or QueueEntry directly.
 - Dev5 writes Consultation, Notification and its own AnalyticsVisit read model.
 
-A doctor can read patients currently assigned to their resource or previously
-seen through their own consultation. Other doctors' notes are hidden. Saving
+A doctor can read approved or later assigned appointments, and patients previously
+seen through their own consultation. Drafts and reception reviews remain private.
+This follows the doctor read states in Dev3 BookingAccessService. Other doctors' notes are hidden. Saving
 requires a current resource/membership check and an IN_PROGRESS booking; completed
 notes are read-only. The save transaction is serializable and the booking ID is
 unique. Patient summaries require that patient's own DONE booking.
@@ -101,7 +103,9 @@ npm run test:e2e
 The browser suite requires local Docker services, the `clinic-main` clinic,
 existing RBAC roles, and installed Google Chrome. It creates disposable accounts
 and appointment fixtures, performs real login and the doctor/patient/admin
-flows, and removes its fixtures in `afterAll`. Do not run it against production.
+flows, and removes its fixtures and private MinIO object in `afterAll`. It also verifies
+that signed document previews work through HTTPS and unsigned requests fail.
+Do not run it against production.
 
 ```sh
 docker compose exec backend npm run verify:realtime
@@ -124,3 +128,43 @@ schedule with live queue state inside slots; visual alignment remains in progres
 
 Work is tracked in #49 and #67–#72. Keep issues open until their remaining
 acceptance checks and the official design review pass.
+
+## Private document proxy
+
+Dev3 stores private MinIO object keys, not public document URLs. Doctor preview
+buttons request `GET /booking/:id/staff/documents/:docId` with the existing access
+JWT. That service checks current booking and clinic access before signing. The
+HTTPS proxy preserves the signed URI, query and original Host for
+`/sehaty-documents/` and the existing `/sihaty-documents/` bucket. A custom bucket
+name requires a matching nginx location. Public avatar routes remain separate.
+
+If a bind-mounted nginx configuration was replaced during a Git update, recreate
+only that local container to refresh its file mount and upstream addresses:
+
+```sh
+docker compose up -d --no-deps --force-recreate nginx
+```
+
+## Verified design references and pending contract choice
+
+The doctor workspace uses the official EN/AR lockups and compact symbol exported
+from Figma, with native SVG dimensions preserved. Source nodes and placements are
+in `frontend/src/assets/brand/README.md`. Inspected properties include canvas
+`#F5F5EE`, sidebar `#104F46`, highlight `#DDEC94`, border `#D3DED4`, primary text
+`#19372E`, secondary text `#486255`, 244/72 px sidebar modes, Space Grotesk for
+Latin and Tajawal for Arabic. The booking popup is anchored to its actual slot,
+clamped to the viewport and returns keyboard focus when dismissed.
+
+The newer Consultation Studio handoff (`3366:36927`, especially `3366:36931` and
+`3366:36932`) asks for private clinical drafts, separate patient-facing fields,
+versioned finalization and consistent report publication with DONE. This differs
+from `Dev5.md`, which defines one shared note and instructions. The current MVP
+follows that existing contract and explicitly tells the doctor those fields are
+shared after completion. It does not claim to implement the newer private-report
+contract. That choice and the remaining consultation/history visual alignment
+are pending; the full official-design work is not complete.
+
+After the latest main merge, queue staff access requires the corresponding live
+clinic membership. Submission notifications follow that same clinic/role scope,
+including when a user has multiple JWT roles. Tests also deny orphaned staff
+accounts and hide pre-approval bookings from doctor read APIs.

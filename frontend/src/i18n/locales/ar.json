@@ -43,7 +43,9 @@
     "BOOKED": "محجوز",
     "HELD": "محجوز مؤقتاً",
     "BLOCKED": "مغلق",
-    "UPLOADED": "مرفوع"
+    "UPLOADED": "تم الرفع",
+    "CORRECTION_REQUIRED": "يلزم التصحيح",
+    "PENDING_REVIEW": "في انتظار المراجعة"
   },
   "common": {
     "loading": "جارٍ التحميل…",
@@ -136,7 +138,9 @@
     "language": "اللغة",
     "settings": "الإعدادات",
     "role": "طبيب",
-    "clinic": "العيادة"
+    "clinic": "العيادة",
+    "previewDocument": "معاينة المستند",
+    "sharedNoteHelp": "تظهر الملاحظة والتعليمات أدناه في ملخص زيارة المريض بعد إكمال الاستشارة."
   },
   "navigation": {
     "Dashboard": "لوحة التحكم",
@@ -164,7 +168,10 @@
     "patient.called": "حان دورك",
     "consultation.started": "بدأت استشارتك",
     "consultation.completed": "اكتملت استشارتك",
-    "queue.moved": "تغير موقعك في الطابور"
+    "queue.moved": "تغير موقعك في الطابور",
+    "document.correction_requested": "يلزم تصحيح مستند",
+    "document.replaced": "المستند البديل في انتظار المراجعة",
+    "document.accepted": "تم قبول المستند"
   },
   "connection": {
     "live": "متصل",
