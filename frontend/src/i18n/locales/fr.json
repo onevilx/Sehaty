@@ -147,7 +147,9 @@
       "machine": "Rendez-vous sur équipement"
     },
     "reason": "Motif du rendez-vous",
-    "reasonNotProvided": "Aucun motif renseigné"
+    "reasonNotProvided": "Aucun motif renseigné",
+    "patientsHelp": "Patients qui vous sont attribués ou que vous avez déjà suivis.",
+    "noCompletedVisit": "Aucune visite terminée"
   },
   "navigation": {
     "Dashboard": "Tableau de bord",

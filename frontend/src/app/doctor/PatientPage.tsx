@@ -36,7 +36,7 @@ export default function PatientPage() {
       />
     );
   return (
-    <section>
+    <section className="doctor-page">
       <Link to="/doctor/patients">{t("doctor.myPatients")}</Link>
       <h1>{data.patient?.fullName}</h1>
       <h2>{t("doctor.visits")}</h2>
