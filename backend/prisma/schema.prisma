@@ -275,6 +275,7 @@ model Booking {
   resourceId String   @map("resource_id")
   slotId     String?  @map("slot_id")
   type       String // 'consultation' | 'machine'
+  reason     String?
   status     String   @default("DRAFT") // DRAFT → SUBMITTED → IN_REVIEW → APPROVED → IN_QUEUE → IN_PROGRESS → DONE | REJECTED | CANCELLED
   period     String? // MORNING | AFTERNOON | EVENING | null
   qrToken    String?  @map("qr_token")
