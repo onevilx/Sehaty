@@ -72,7 +72,7 @@ export default function ConsultationPage() {
       />
     );
   return (
-    <section>
+    <section className="doctor-page">
       <Link to="/doctor">{t("doctor.back")}</Link>
       <h1>{t("doctor.consultation")}</h1>
       <div className="workspace-card">

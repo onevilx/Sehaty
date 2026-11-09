@@ -207,3 +207,20 @@ locally, including Dev3's additive reason migration; existing data was not reset
 The separate concurrency verification above also passed before this read-only
 field integration. Historical analytics measurement limits remain applicable.
 No PR has been merged by this work.
+
+## Visual follow-up — patient pages
+
+A populated manual preview exposed presentation gaps that the functional checks
+had not caught: Tailwind's heading reset left patient-page titles at body size,
+and inactive sidebar links could inherit the older global blue hover color.
+Doctor-scoped styles now restore heading hierarchy and keep sidebar hover/focus
+within the doctor palette. My patients reuses FormField, SInput, SAvatar and
+SButton for the search panel and patient rows, with responsive clinic-local visit
+dates and a translated no-completed-visit state. Breadcrumbs identify the current
+patient or consultation section. Backend reads and authorization are unchanged.
+
+Verified after rebuilding the frontend: all 72 frontend tests and five HTTPS
+browser flows pass. Additional browser inspection verified the 30px patient title,
+search filtering, sidebar hover color, and Arabic layout at 390px without page
+overflow. Desktop and Arabic mobile screenshots were inspected. These checks
+address the reported views; they do not assert complete Figma visual matching.
