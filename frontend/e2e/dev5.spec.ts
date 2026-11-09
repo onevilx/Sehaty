@@ -213,6 +213,19 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("link", { name: "Notifications (0)", exact: true }),
     ).toBeVisible();
+    const completedVisit = page.locator("li").filter({
+      has: page.getByText("Your consultation is complete", { exact: true }),
+    });
+    const summaryLink = completedVisit.getByRole("link");
+    await expect(summaryLink).toHaveAttribute(
+      "href",
+      `/visits/${fixture.bookingId}`,
+    );
+    await summaryLink.click();
+    await expect(page).toHaveURL(`/visits/${fixture.bookingId}`);
+    await expect(
+      page.getByText("Dev5 browser consultation note", { exact: true }),
+    ).toBeVisible();
   });
 
   test("admin analytics uses real recorded doctor completion data", async ({
