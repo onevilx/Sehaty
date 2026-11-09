@@ -1,4 +1,4 @@
-import { cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SocketProvider } from './SocketProvider';
 import { useSocket } from './useSocket';
@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     accessToken: 'token-a' as string | null,
     isAuthenticated: true,
     loading: false,
+    refreshAccessToken: vi.fn(),
   },
 }));
 
@@ -23,6 +24,8 @@ function makeSocket() {
     connect: vi.fn(),
     disconnect: vi.fn(),
     emit: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
   };
 }
 
@@ -126,6 +129,38 @@ describe('SocketProvider', () => {
     const { unmount } = mountSocket();
     unmount();
     expect(socket.disconnect).toHaveBeenCalledTimes(1);
+    expect(socket.auth).toEqual({});
+  });
+
+  it('refreshes once after server expiry and retries an unchanged token', async () => {
+    mocks.auth.refreshAccessToken.mockResolvedValue('token-a');
+    mountSocket();
+    const handler = socket.on.mock.calls.find(([name]) => name === 'disconnect')![1];
+    await act(async () => { handler('io server disconnect'); });
+    expect(mocks.auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(socket.connect).toHaveBeenCalledTimes(2);
+    await act(async () => { handler('io server disconnect'); });
+    expect(mocks.auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not refresh for ordinary transport interruptions', () => {
+    mountSocket();
+    const handler = socket.on.mock.calls.find(([name]) => name === 'disconnect')![1];
+    handler('transport close');
+    expect(mocks.auth.refreshAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('does not reconnect after logout while a refresh is pending', async () => {
+    let resolve!: (token: string) => void;
+    mocks.auth.refreshAccessToken.mockReturnValue(new Promise<string>((done) => { resolve = done; }));
+    const { rerender } = mountSocket();
+    const handler = socket.on.mock.calls.find(([name]) => name === 'disconnect')![1];
+    handler('io server disconnect');
+    mocks.auth.accessToken = null;
+    mocks.auth.isAuthenticated = false;
+    rerender();
+    await act(async () => { resolve('token-a'); });
+    expect(socket.connect).toHaveBeenCalledTimes(1);
     expect(socket.auth).toEqual({});
   });
 });

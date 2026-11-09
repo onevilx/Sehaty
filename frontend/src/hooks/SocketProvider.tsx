@@ -3,10 +3,11 @@ import { io } from 'socket.io-client';
 import { useAuth } from '../auth/AuthContext';
 import { SocketContext } from './useSocket';
 
-const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3000';
+const WS_URL = import.meta.env.VITE_WS_URL ||
+  (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
 
 export function SocketProvider({ children }: { children: ReactNode }) {
-  const { accessToken, isAuthenticated, loading } = useAuth();
+  const { accessToken, isAuthenticated, loading, refreshAccessToken } = useAuth();
 
   const [socket] = useState(() =>
     io(WS_URL, {
@@ -34,10 +35,29 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     }
 
     socket.auth = { token: accessToken };
+    let active = true;
+    let refreshAttempted = false;
+    const disconnected = (reason: string) => {
+      if (reason !== 'io server disconnect' || refreshAttempted) return;
+      refreshAttempted = true;
+      void refreshAccessToken().then((token) => {
+        // A changed token reconnects through the effect; an identical token
+        // needs an explicit retry because AuthContext may not rerender.
+        if (active && token === accessToken) {
+          socket.auth = { token };
+          socket.connect();
+        }
+      }).catch(() => { /* AuthContext clears a failed session. */ });
+    };
+    socket.on('disconnect', disconnected);
     socket.connect();
 
-    return resetConnection;
-  }, [socket, accessToken, isAuthenticated, loading]);
+    return () => {
+      active = false;
+      socket.off('disconnect', disconnected);
+      resetConnection();
+    };
+  }, [socket, accessToken, isAuthenticated, loading, refreshAccessToken]);
 
   return (
     <SocketContext.Provider value={socket}>

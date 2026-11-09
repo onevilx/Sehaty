@@ -16,6 +16,7 @@ import { ResourcesModule } from './resources/resources.module';
 import { SchedulesModule } from './schedules/schedules.module';
 import { SlotsModule } from './slots/slots.module';
 import { SlotGenerationModule } from './slot-generation/slot-generation.module';
+import { DoctorModule } from './doctor/doctor.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { SlotGenerationModule } from './slot-generation/slot-generation.module';
     SchedulesModule,
     SlotsModule,
     SlotGenerationModule,
+    DoctorModule,
   ],
   controllers: [AppController],
   providers: [AppService],

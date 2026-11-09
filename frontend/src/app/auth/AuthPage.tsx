@@ -1324,7 +1324,7 @@ function CredentialsForm({ s, onTwoFactorRequired }: CredFormProps) {
 
       const defaultPath = user.roles.includes("admin")
         ? "/admin"
-        : "/dashboard";
+        : user.roles.includes("doctor") ? "/doctor" : "/dashboard";
 
       navigate(requestedPath ?? defaultPath, { replace: true });
     } catch (error) {
@@ -1495,7 +1495,7 @@ function TwoFAForm({ s, challengeId, onBack }: TwoFAFormProps) {
 
       const defaultPath = user.roles.includes("admin")
         ? "/admin"
-        : "/dashboard";
+        : user.roles.includes("doctor") ? "/doctor" : "/dashboard";
 
       navigate(requestedPath ?? defaultPath, { replace: true });
     } catch (error) {

@@ -1,8 +1,18 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 type BadgeFamily = "neutral" | "accent" | "accent-2" | "outline";
 
 const STATUS_MAP: Record<string, BadgeFamily> = {
+  WAITING: "accent",
+  CALLED: "accent-2",
+  IN_QUEUE: "accent",
+  IN_PROGRESS: "accent",
+  DONE: "outline",
+  AVAILABLE: "outline",
+  BOOKED: "accent",
+  HELD: "neutral",
+  BLOCKED: "neutral",
   // Booking statuses
   DRAFT: "neutral",
   SUBMITTED: "neutral",
@@ -64,8 +74,9 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, label, icon, style }: StatusBadgeProps) {
+  const { t } = useTranslation();
   const family = STATUS_MAP[status] ?? "neutral";
-  const display = label ?? status.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+  const display = label ?? t(`status.${status}`, { defaultValue: status.replace(/_/g, " ") });
 
   return (
     <span
