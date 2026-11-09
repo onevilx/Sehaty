@@ -1,4 +1,5 @@
 import React from "react";
+import { SButton } from "./SButton";
 
 interface ToastProps {
   type: "success" | "error" | "info";
@@ -14,7 +15,13 @@ const ICONS: Record<string, { icon: string; color: string }> = {
   info: { icon: "ph-info", color: "var(--color-accent-700)" },
 };
 
-export function SToast({ type, title, message, onDismiss, action }: ToastProps) {
+export function SToast({
+  type,
+  title,
+  message,
+  onDismiss,
+  action,
+}: ToastProps) {
   const { icon, color } = ICONS[type];
   return (
     <div
@@ -34,10 +41,10 @@ export function SToast({ type, title, message, onDismiss, action }: ToastProps) 
         <b>{title}</b>
         {message && <div className="mut">{message}</div>}
         {action && (
-          <button
+          <SButton
+            variant="ghost"
             onClick={action.onClick}
             style={{
-              all: "unset",
               cursor: "pointer",
               fontSize: "12px",
               textDecoration: "underline",
@@ -47,14 +54,14 @@ export function SToast({ type, title, message, onDismiss, action }: ToastProps) 
             }}
           >
             {action.label}
-          </button>
+          </SButton>
         )}
       </div>
       {onDismiss && (
-        <button
+        <SButton
+          variant="ghost"
           onClick={onDismiss}
           style={{
-            all: "unset",
             cursor: "pointer",
             width: "30px",
             height: "30px",
@@ -66,7 +73,7 @@ export function SToast({ type, title, message, onDismiss, action }: ToastProps) 
           aria-label="Dismiss"
         >
           <i className="ph-duotone ph-x" />
-        </button>
+        </SButton>
       )}
     </div>
   );

@@ -249,7 +249,8 @@ export function AppLayout() {
             }}
           >
             <LiveIndicator />
-            <button
+            <NavLink
+              to="/search"
               style={{
                 width: "30px",
                 height: "30px",
@@ -268,7 +269,7 @@ export function AppLayout() {
                 aria-hidden="true"
                 className="ph-duotone ph-magnifying-glass"
               />
-            </button>
+            </NavLink>
             <NavLink
               to="/notifications"
               style={{
