@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Sehaty" },
+  "app": {
+    "name": "Sehaty"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "appointments": "Appointments",
@@ -31,6 +33,111 @@
     "REJECTED": "Rejected",
     "NO_SHOW": "No show",
     "CANCELLED": "Cancelled",
-    "EXPIRED": "Expired"
+    "EXPIRED": "Expired",
+    "IN_QUEUE": "In queue",
+    "WAITING": "Waiting",
+    "CALLED": "Called",
+    "IN_PROGRESS": "In progress",
+    "DONE": "Done",
+    "AVAILABLE": "Available",
+    "BOOKED": "Booked",
+    "HELD": "Held",
+    "BLOCKED": "Blocked",
+    "UPLOADED": "Uploaded"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Unable to load this page",
+    "requestFailed": "Please try again.",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "minutes": "min",
+    "noData": "No recorded data yet.",
+    "save": "Save",
+    "search": "Search",
+    "actionFailed": "The action could not be completed. Reload and try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "empty": "You are all caught up.",
+    "update": "New update",
+    "appointment": "View appointments"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "bookings": "Bookings today",
+    "wait": "Average wait today",
+    "seen": "Recorded patients seen today",
+    "doctorLoad": "Patients seen per doctor",
+    "coverage": "Wait times and completed visits are recorded from this deployment onwards. Older queue rows do not contain these measurements."
+  },
+  "doctor": {
+    "board": "Doctor day board",
+    "myPatients": "My patients",
+    "date": "Date",
+    "schedule": "Schedule",
+    "noSchedule": "No schedule for this day",
+    "noAppointments": "No appointments for this day",
+    "time": "Time",
+    "patient": "Patient",
+    "status": "Status",
+    "actions": "Actions",
+    "walkIn": "Unscheduled",
+    "call": "Call",
+    "start": "Start",
+    "openConsultation": "Open consultation",
+    "back": "Back to day board",
+    "consultation": "Consultation",
+    "note": "Consultation note",
+    "instructions": "Instructions / treatment",
+    "complete": "Save and complete consultation",
+    "saved": "Consultation saved.",
+    "readOnly": "This visit is read-only. Notes can be edited only during your active consultation.",
+    "documents": "Documents",
+    "noDocuments": "No documents supplied.",
+    "visitType": "Visit type",
+    "resourceRequired": "A linked doctor resource and current clinic membership are required.",
+    "searchName": "Search by name",
+    "noPatients": "No patients found.",
+    "lastActivity": "Last booking activity",
+    "visits": "Visits",
+    "bookedOn": "Booked on",
+    "summaries": "Visit summaries",
+    "summary": "Visit summary"
+  },
+  "navigation": {
+    "Dashboard": "Dashboard",
+    "Appointments": "Appointments",
+    "Documents": "Documents",
+    "Live queue": "Live queue",
+    "Chat": "Chat",
+    "Notifications": "Notifications",
+    "Visit summaries": "Visit summaries",
+    "Doctor day board": "Doctor day board",
+    "My patients": "My patients",
+    "Operations": "Operations",
+    "Users": "Users",
+    "Resources": "Resources",
+    "Schedules": "Schedules",
+    "Analytics": "Analytics",
+    "Audit log": "Audit log",
+    "Settings": "Settings"
+  },
+  "notificationTypes": {
+    "booking.submitted": "A booking is ready for review",
+    "booking.approved": "Your booking was approved",
+    "booking.rejected": "Your booking was rejected",
+    "patient.checked_in": "You have been checked in",
+    "patient.called": "It is your turn",
+    "consultation.started": "Your consultation has started",
+    "consultation.completed": "Your consultation is complete",
+    "queue.moved": "Your queue position changed"
+  },
+  "connection": {
+    "live": "Live",
+    "reconnecting": "Reconnecting…",
+    "offline": "Offline"
   }
 }

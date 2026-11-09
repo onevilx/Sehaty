@@ -7,6 +7,7 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
 describe('ResourcesService', () => {
   let service: ResourcesService;
   const prismaMock = {
+    $transaction: jest.fn(),
     slot: {
       findMany: jest.fn(),
     },
@@ -25,6 +26,9 @@ describe('ResourcesService', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    prismaMock.$transaction.mockImplementation((operation) =>
+      operation(prismaMock),
+    );
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ResourcesService,
@@ -95,7 +99,10 @@ describe('ResourcesService', () => {
         holdExpiresAt: expiredAt,
       },
     ]);
-    prismaMock.resource.findUnique.mockResolvedValueOnce({ id: 'resource-1' });
+    prismaMock.resource.findUnique.mockResolvedValueOnce({
+      id: 'resource-1',
+      clinic: { timezone: 'Africa/Casablanca' },
+    });
     const result = await service.getSlots('resource-1', '2026-09-14');
 
     expect(result).toEqual([
@@ -125,7 +132,10 @@ describe('ResourcesService', () => {
         holdExpiresAt: expiresAt,
       },
     ]);
-    prismaMock.resource.findUnique.mockResolvedValueOnce({ id: 'resource-1' });
+    prismaMock.resource.findUnique.mockResolvedValueOnce({
+      id: 'resource-1',
+      clinic: { timezone: 'Africa/Casablanca' },
+    });
     const result = await service.getSlots('resource-1', '2026-09-14');
 
     expect(result).toEqual([

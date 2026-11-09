@@ -1,0 +1,165 @@
+jest.mock('@nestjs/jwt', () => ({ JwtService: class JwtService {} }));
+import { Test } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
+import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import {
+  DoctorController,
+  PatientSummaryController,
+} from './doctor.controller';
+import { DoctorService } from './doctor.service';
+import { AnalyticsController } from '../analytics/analytics.controller';
+import { AnalyticsService } from '../analytics/analytics.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+
+describe('Dev5 HTTP authorization and input validation', () => {
+  let app: INestApplication;
+  const doctor = {
+    day: jest.fn(),
+    patients: jest.fn(),
+    patient: jest.fn(),
+    consultation: jest.fn(),
+    save: jest.fn(),
+    summaries: jest.fn(),
+    summary: jest.fn(),
+  };
+  const analytics = { getSummary: jest.fn(), getExport: jest.fn() };
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    const module = await Test.createTestingModule({
+      controllers: [
+        DoctorController,
+        PatientSummaryController,
+        AnalyticsController,
+      ],
+      providers: [
+        JwtAuthGuard,
+        RolesGuard,
+        { provide: DoctorService, useValue: doctor },
+        { provide: AnalyticsService, useValue: analytics },
+        {
+          provide: JwtService,
+          useValue: {
+            verifyAsync: jest.fn(async (token: string) => {
+              if (
+                !['doctor', 'patient', 'admin', 'receptionist'].includes(token)
+              )
+                throw new Error('Invalid JWT');
+              return {
+                sub: `${token}-verified-id`,
+                email: `${token}@sehaty.test`,
+                roles: [token],
+              };
+            }),
+          },
+        },
+      ],
+    }).compile();
+    app = module.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    await app.init();
+  });
+  afterEach(async () => app.close());
+
+  it('rejects guests before reading doctor data', async () => {
+    await request(app.getHttpServer()).get('/doctor/day').expect(401);
+    expect(doctor.day).not.toHaveBeenCalled();
+  });
+  it.each(['patient', 'receptionist', 'admin'])(
+    'denies doctor routes for %s',
+    async (role) => {
+      await request(app.getHttpServer())
+        .get('/doctor/day')
+        .set('Authorization', `Bearer ${role}`)
+        .expect(403);
+      expect(doctor.day).not.toHaveBeenCalled();
+    },
+  );
+  it('uses the verified doctor identity for the day board', async () => {
+    doctor.day.mockResolvedValue({ slots: [] });
+    await request(app.getHttpServer())
+      .get('/doctor/day?date=2026-11-09')
+      .set('Authorization', 'Bearer doctor')
+      .expect(200);
+    expect(doctor.day).toHaveBeenCalledWith('doctor-verified-id', '2026-11-09');
+  });
+  it('rejects client-selected doctor identity in consultation writes', async () => {
+    await request(app.getHttpServer())
+      .put('/doctor/consultations/booking-1')
+      .set('Authorization', 'Bearer doctor')
+      .send({ note: 'Note', instructions: '', doctorUserId: 'another-doctor' })
+      .expect(400);
+    expect(doctor.save).not.toHaveBeenCalled();
+  });
+  it('rejects oversized notes', async () => {
+    await request(app.getHttpServer())
+      .put('/doctor/consultations/booking-1')
+      .set('Authorization', 'Bearer doctor')
+      .send({ note: 'x'.repeat(10001), instructions: '' })
+      .expect(400);
+    expect(doctor.save).not.toHaveBeenCalled();
+  });
+  it('saves notes using verified identity', async () => {
+    doctor.save.mockResolvedValue({ id: 'note-1' });
+    await request(app.getHttpServer())
+      .put('/doctor/consultations/booking-1')
+      .set('Authorization', 'Bearer doctor')
+      .send({ note: 'Note', instructions: 'Instructions' })
+      .expect(200);
+    expect(doctor.save).toHaveBeenCalledWith(
+      'doctor-verified-id',
+      'booking-1',
+      { note: 'Note', instructions: 'Instructions' },
+    );
+  });
+  it('uses the verified patient identity for visit summaries', async () => {
+    doctor.summary.mockResolvedValue({ note: 'Shared note' });
+    await request(app.getHttpServer())
+      .get('/visits/booking-1?patientId=someone-else')
+      .set('Authorization', 'Bearer patient')
+      .expect(200);
+    expect(doctor.summary).toHaveBeenCalledWith(
+      'patient-verified-id',
+      'booking-1',
+    );
+  });
+  it('does not allow a doctor to read the patient summary endpoint', async () => {
+    await request(app.getHttpServer())
+      .get('/visits/booking-1')
+      .set('Authorization', 'Bearer doctor')
+      .expect(403);
+  });
+  it('requires JWT for analytics', async () => {
+    await request(app.getHttpServer()).get('/analytics/summary').expect(401);
+    expect(analytics.getSummary).not.toHaveBeenCalled();
+  });
+  it.each(['patient', 'doctor', 'receptionist'])(
+    'denies analytics for %s',
+    async (role) => {
+      await request(app.getHttpServer())
+        .get('/analytics/summary')
+        .set('Authorization', `Bearer ${role}`)
+        .expect(403);
+      await request(app.getHttpServer())
+        .get('/analytics/export')
+        .set('Authorization', `Bearer ${role}`)
+        .expect(403);
+      expect(analytics.getSummary).not.toHaveBeenCalled();
+    },
+  );
+  it('allows admin analytics', async () => {
+    analytics.getSummary.mockResolvedValue({ bookingsToday: 2 });
+    await request(app.getHttpServer())
+      .get('/analytics/summary')
+      .set('Authorization', 'Bearer admin')
+      .expect(200);
+    expect(analytics.getSummary).toHaveBeenCalledTimes(1);
+  });
+});

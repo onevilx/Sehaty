@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SlotsService } from './slots.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -7,12 +8,32 @@ describe('SlotsService', () => {
   let service: SlotsService;
 
   const prismaMock = {
+    $transaction: jest.fn(),
     slot: {
+      findUnique: jest.fn(),
       updateMany: jest.fn(),
     },
   };
   beforeEach(async () => {
     jest.resetAllMocks();
+    prismaMock.$transaction.mockImplementation((operation) =>
+      operation(prismaMock),
+    );
+    const start = DateTime.utc()
+      .plus({ days: 1 })
+      .startOf('day')
+      .set({ hour: 9 });
+    prismaMock.slot.findUnique.mockResolvedValue({
+      startAt: start.toJSDate(),
+      endAt: start.plus({ minutes: 20 }).toJSDate(),
+      resource: {
+        avgServiceMin: 20,
+        clinic: { timezone: 'UTC' },
+        schedules: [
+          { dayOfWeek: start.weekday, startTime: '09:00', endTime: '10:00' },
+        ],
+      },
+    });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SlotsService,
@@ -188,6 +209,7 @@ describe('SlotsService', () => {
       where: {
         id: 'slot-1',
         status: 'AVAILABLE',
+        bookings: { none: { status: { notIn: ['REJECTED', 'CANCELLED'] } } },
         startAt: {
           gt: expect.any(Date),
         },
