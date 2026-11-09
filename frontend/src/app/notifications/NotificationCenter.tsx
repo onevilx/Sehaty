@@ -1,37 +1,111 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { useNotifications } from '../../notifications/NotificationProvider';
-import { SButton } from '../../components/ui/SButton';
-import { InlineState } from '../../components/ui/InlineState';
-import { useAuth } from '../../auth/AuthContext';
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNotifications } from "../../notifications/NotificationProvider";
+import { SButton, SButtonLink } from "../../components/ui/SButton";
+import { InlineState } from "../../components/ui/InlineState";
+import { useAuth } from "../../auth/AuthContext";
 
 export default function NotificationCenter() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
-  const { items, unreadCount, loading, error, markRead, markAllRead, reload } = useNotifications();
+  const { items, unreadCount, loading, error, markRead, markAllRead, reload } =
+    useNotifications();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const action = async (operation: () => Promise<void>) => {
-    setBusy(true); setFailed(false);
-    try { await operation(); } catch { setFailed(true); } finally { setBusy(false); }
+    setBusy(true);
+    setFailed(false);
+    try {
+      await operation();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   };
-  return <section>
-    <div className="workspace-heading"><h1>{t('notifications.title')}</h1>
-      <SButton variant="secondary" disabled={busy || !unreadCount} onClick={() => void action(markAllRead)}>{t('notifications.markAll')}</SButton>
-    </div>
-    {(error || failed) && <InlineState type="error" title={t('common.error')} message={t('common.requestFailed')} action={{ label: t('common.retry'), onClick: () => void reload() }} />}
-    {loading && !items.length ? <InlineState type="loading" title={t('common.loading')} /> : !items.length ? (!(error || failed) && <InlineState type="empty" title={t('notifications.empty')} message="" />) :
-      <ul className="workspace-list">{items.map((notification) => <li key={notification.id} className={notification.isRead ? '' : 'notification-unread'}>
-        <div><strong>{t(`notificationTypes.${notification.type}`, { defaultValue: t('notifications.update') })}</strong>
-          <div>{notification.payload.reason && <p>{notification.payload.reason}</p>}</div>
-          <small>{new Date(notification.createdAt).toLocaleString(i18n.language)}</small>
-        </div>
-        <div className="workspace-actions">
-          {!notification.isRead && <SButton disabled={busy} variant="secondary" onClick={() => void action(() => markRead(notification.id))}>{t('notifications.markRead')}</SButton>}
-          {notification.payload.bookingId && user?.roles.includes('patient') && notification.type !== 'booking.submitted' &&
-            <Link to={notification.type === 'consultation.completed' ? `/visits/${encodeURIComponent(notification.payload.bookingId)}` : `/appointments?booking=${encodeURIComponent(notification.payload.bookingId)}`}>{t('notifications.appointment')}</Link>}
-        </div>
-      </li>)}</ul>}
-  </section>;
+  return (
+    <section>
+      <div className="workspace-heading">
+        <h1>{t("notifications.title")}</h1>
+        <SButton
+          variant="secondary"
+          disabled={busy || !unreadCount}
+          onClick={() => void action(markAllRead)}
+        >
+          {t("notifications.markAll")}
+        </SButton>
+      </div>
+      {(error || failed) && (
+        <InlineState
+          type="error"
+          title={t("common.error")}
+          message={t("common.requestFailed")}
+          action={{ label: t("common.retry"), onClick: () => void reload() }}
+        />
+      )}
+      {loading && !items.length ? (
+        <InlineState type="loading" title={t("common.loading")} />
+      ) : !items.length ? (
+        !(error || failed) && (
+          <InlineState
+            type="empty"
+            title={t("notifications.empty")}
+            message=""
+          />
+        )
+      ) : (
+        <ul className="workspace-list">
+          {items.map((notification) => (
+            <li
+              key={notification.id}
+              className={notification.isRead ? "" : "notification-unread"}
+            >
+              <div>
+                <strong>
+                  {t(`notificationTypes.${notification.type}`, {
+                    defaultValue: t("notifications.update"),
+                  })}
+                </strong>
+                <div>
+                  {notification.payload.reason && (
+                    <p>{notification.payload.reason}</p>
+                  )}
+                </div>
+                <small>
+                  {new Date(notification.createdAt).toLocaleString(
+                    i18n.language,
+                  )}
+                </small>
+              </div>
+              <div className="workspace-actions">
+                {!notification.isRead && (
+                  <SButton
+                    disabled={busy}
+                    variant="secondary"
+                    onClick={() => void action(() => markRead(notification.id))}
+                  >
+                    {t("notifications.markRead")}
+                  </SButton>
+                )}
+                {notification.payload.bookingId &&
+                  user?.roles.includes("patient") &&
+                  notification.type !== "booking.submitted" && (
+                    <SButtonLink
+                      variant="secondary"
+                      to={
+                        notification.type === "consultation.completed"
+                          ? `/visits/${encodeURIComponent(notification.payload.bookingId)}`
+                          : `/appointments?booking=${encodeURIComponent(notification.payload.bookingId)}`
+                      }
+                    >
+                      {t("notifications.appointment")}
+                    </SButtonLink>
+                  )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }

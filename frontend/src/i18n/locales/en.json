@@ -14,10 +14,60 @@
     "settings": "Settings"
   },
   "landing": {
-    "hero": "Arrive when it is actually your turn.",
-    "subtitle": "Book a doctor or a machine, get your documents checked before you leave home.",
-    "cta": "Book an appointment",
-    "queue": "See today's queue"
+    "hero": "Your visit, with less waiting.",
+    "subtitle": "Keep your appointment, documents and clinic updates connected. Prepare before you arrive, and follow your visit from your own account.",
+    "skip": "Skip to content",
+    "navigation": "Main navigation",
+    "how": "How it works",
+    "connected": "Stay connected",
+    "login": "Log in",
+    "eyebrow": "A clearer path to your appointment",
+    "create": "Create an account",
+    "discover": "Discover Sehaty",
+    "accountNote": "Already registered? Log in to continue your visit.",
+    "journeyLabel": "Before. During. After.",
+    "journeyTitle": "Your visit, connected.",
+    "journeyNote": "One account to follow each stage of your visit.",
+    "howTitle": "A little preparation. A simpler visit.",
+    "howIntro": "From arranging an appointment to finding your visit summary, keep the next step in sight.",
+    "steps": {
+      "book": {
+        "title": "Plan your appointment",
+        "short": "Start with your clinic and appointment.",
+        "body": "Arrange a visit with a doctor or for an examination, and keep your appointment details together."
+      },
+      "prepare": {
+        "title": "Prepare your documents",
+        "short": "Get ready before you arrive.",
+        "body": "Provide the documents needed for your appointment so reception can review them before your visit."
+      },
+      "visit": {
+        "title": "Follow your visit",
+        "short": "Stay informed when your turn comes.",
+        "body": "After reception checks you in, follow clinic updates and receive a notification when you are called."
+      }
+    },
+    "connectedTitle": "The details you need, in one place.",
+    "connectedBody": "Your account keeps appointment updates and completed consultation summaries within reach.",
+    "features": {
+      "notifications": {
+        "title": "Updates for you",
+        "body": "See appointment approvals, reception decisions and notifications when you are called."
+      },
+      "documents": {
+        "title": "Documents for your visit",
+        "body": "Keep the documents for your appointment available to the staff handling your visit."
+      },
+      "summary": {
+        "title": "After the consultation",
+        "body": "Read your consultation note and instructions once your visit is completed."
+      }
+    },
+    "startTitle": "Ready for your next visit?",
+    "startBody": "Create your Sehaty account, or sign in with the account you already use.",
+    "legal": "Legal information",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service"
   },
   "status": {
     "DRAFT": "Draft",
@@ -58,7 +108,8 @@
     "save": "Save",
     "search": "Search",
     "actionFailed": "The action could not be completed. Reload and try again.",
-    "close": "Close"
+    "close": "Close",
+    "featureUnavailable": "This feature is not available yet."
   },
   "notifications": {
     "title": "Notifications",
@@ -149,7 +200,8 @@
     "reason": "Appointment reason",
     "reasonNotProvided": "No reason provided",
     "patientsHelp": "Patients assigned to you or previously seen by you.",
-    "noCompletedVisit": "No completed visit"
+    "noCompletedVisit": "No completed visit",
+    "checkInRequired": "Waiting for reception check-in."
   },
   "navigation": {
     "Dashboard": "Dashboard",
