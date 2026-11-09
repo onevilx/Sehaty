@@ -11,6 +11,14 @@ export class NotificationsService {
     private readonly gateway: AppGateway,
   ) {}
 
+  async unreadCount(userId: string) {
+    return {
+      count: await this.prisma.notification.count({
+        where: { userId, isRead: false },
+      }),
+    };
+  }
+
   /** Get all notifications for a user (newest first) */
   async findAllForUser(userId: string) {
     return this.prisma.notification.findMany({
@@ -68,10 +76,22 @@ export class NotificationsService {
 
   @OnEvent('booking.submitted')
   async onBookingSubmitted(data: { user_id: string; booking_id: string }) {
-    await this.create(data.user_id, 'booking.submitted', {
-      bookingId: data.booking_id,
-      message: 'Your booking has been submitted for review.',
+    const staff = await this.prisma.user.findMany({
+      where: {
+        userRoles: {
+          some: { role: { name: { in: ['admin', 'receptionist'] } } },
+        },
+      },
+      select: { id: true },
     });
+    await Promise.all(
+      staff.map((user) =>
+        this.create(user.id, 'booking.submitted', {
+          bookingId: data.booking_id,
+          message: 'A booking has been submitted for review.',
+        }),
+      ),
+    );
   }
 
   @OnEvent('booking.approved')

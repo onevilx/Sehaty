@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Sehaty" },
+  "app": {
+    "name": "Sehaty"
+  },
   "nav": {
     "dashboard": "Tableau de bord",
     "appointments": "Rendez-vous",
@@ -31,6 +33,111 @@
     "REJECTED": "Rejeté",
     "NO_SHOW": "Absent",
     "CANCELLED": "Annulé",
-    "EXPIRED": "Expiré"
+    "EXPIRED": "Expiré",
+    "IN_QUEUE": "En file",
+    "WAITING": "En attente",
+    "CALLED": "Appelé",
+    "IN_PROGRESS": "En cours",
+    "DONE": "Terminé",
+    "AVAILABLE": "Disponible",
+    "BOOKED": "Réservé",
+    "HELD": "Retenu",
+    "BLOCKED": "Bloqué",
+    "UPLOADED": "Téléversé"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "error": "Impossible de charger cette page",
+    "requestFailed": "Veuillez réessayer.",
+    "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "minutes": "min",
+    "noData": "Aucune donnée enregistrée.",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "actionFailed": "L’action a échoué. Actualisez et réessayez."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Tout marquer comme lu",
+    "markRead": "Marquer comme lu",
+    "empty": "Vous êtes à jour.",
+    "update": "Nouvelle information",
+    "appointment": "Voir les rendez-vous"
+  },
+  "analytics": {
+    "title": "Statistiques",
+    "bookings": "Réservations aujourd’hui",
+    "wait": "Attente moyenne aujourd’hui",
+    "seen": "Patients reçus enregistrés aujourd’hui",
+    "doctorLoad": "Patients reçus par médecin",
+    "coverage": "Les temps d’attente et les consultations terminées sont enregistrés depuis ce déploiement. Ces mesures ne sont pas disponibles pour les anciennes files."
+  },
+  "doctor": {
+    "board": "Journée du médecin",
+    "myPatients": "Mes patients",
+    "date": "Date",
+    "schedule": "Horaires",
+    "noSchedule": "Aucun horaire pour cette journée",
+    "noAppointments": "Aucun rendez-vous pour cette journée",
+    "time": "Heure",
+    "patient": "Patient",
+    "status": "Statut",
+    "actions": "Actions",
+    "walkIn": "Sans horaire",
+    "call": "Appeler",
+    "start": "Commencer",
+    "openConsultation": "Ouvrir la consultation",
+    "back": "Retour à la journée",
+    "consultation": "Consultation",
+    "note": "Note de consultation",
+    "instructions": "Instructions / traitement",
+    "complete": "Enregistrer et terminer la consultation",
+    "saved": "Consultation enregistrée.",
+    "readOnly": "Cette visite est en lecture seule. Les notes sont modifiables uniquement pendant votre consultation active.",
+    "documents": "Documents",
+    "noDocuments": "Aucun document fourni.",
+    "visitType": "Type de visite",
+    "resourceRequired": "Une ressource médecin liée et une appartenance actuelle à la clinique sont requises.",
+    "searchName": "Rechercher par nom",
+    "noPatients": "Aucun patient trouvé.",
+    "lastActivity": "Dernière activité de réservation",
+    "visits": "Visites",
+    "bookedOn": "Réservé le",
+    "summaries": "Résumés de visite",
+    "summary": "Résumé de visite"
+  },
+  "navigation": {
+    "Dashboard": "Tableau de bord",
+    "Appointments": "Rendez-vous",
+    "Documents": "Documents",
+    "Live queue": "File en direct",
+    "Chat": "Discussion",
+    "Notifications": "Notifications",
+    "Visit summaries": "Résumés de visite",
+    "Doctor day board": "Journée du médecin",
+    "My patients": "Mes patients",
+    "Operations": "Opérations",
+    "Users": "Utilisateurs",
+    "Resources": "Ressources",
+    "Schedules": "Horaires",
+    "Analytics": "Statistiques",
+    "Audit log": "Journal d’audit",
+    "Settings": "Paramètres"
+  },
+  "notificationTypes": {
+    "booking.submitted": "Une réservation est prête à être examinée",
+    "booking.approved": "Votre réservation a été approuvée",
+    "booking.rejected": "Votre réservation a été refusée",
+    "patient.checked_in": "Votre arrivée est enregistrée",
+    "patient.called": "C’est votre tour",
+    "consultation.started": "Votre consultation a commencé",
+    "consultation.completed": "Votre consultation est terminée",
+    "queue.moved": "Votre position dans la file a changé"
+  },
+  "connection": {
+    "live": "En direct",
+    "reconnecting": "Reconnexion…",
+    "offline": "Hors ligne"
   }
 }

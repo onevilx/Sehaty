@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { LiveIndicator } from "../ui/LiveIndicator";
 import { SAvatar } from "../ui/SAvatar";
 import { useAuth } from "../../auth/AuthContext";
+import { useNotifications } from '../../notifications/NotificationProvider';
 
 interface NavItem {
   to: string;
@@ -20,6 +21,13 @@ const PATIENT_NAV: NavItem[] = [
   { to: "/queue", icon: "ph-queue", label: "Live queue" },
   { to: "/chat", icon: "ph-chat-circle-dots", label: "Chat" },
   { to: "/notifications", icon: "ph-bell", label: "Notifications" },
+  { to: '/visits', icon: 'ph-file-text', label: 'Visit summaries' },
+];
+
+const DOCTOR_NAV: NavItem[] = [
+  { to: '/doctor', icon: 'ph-calendar-dots', label: 'Doctor day board' },
+  { to: '/doctor/patients', icon: 'ph-users', label: 'My patients' },
+  { to: '/notifications', icon: 'ph-bell', label: 'Notifications' },
 ];
 
 const ADMIN_NAV: NavItem[] = [
@@ -55,14 +63,15 @@ export function AppLayout() {
   const { t } = useTranslation();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
-  const nav = isAdmin ? ADMIN_NAV : PATIENT_NAV;
-
   const { user } = useAuth();
+  const { unreadCount } = useNotifications();
+  const nav = isAdmin ? ADMIN_NAV : user?.roles.includes('doctor') ? DOCTOR_NAV : PATIENT_NAV;
   const userName = user?.full_name ?? "User";
   const userRole = user?.roles[0];
 
   return (
     <div
+      className="app-shell"
       style={{
         display: "grid",
         gridTemplateColumns: "var(--rail-width) 1fr",
@@ -127,7 +136,7 @@ export function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === "/admin"}
+              end={item.to === "/admin" || item.to === "/doctor"}
               style={({ isActive }) => ({
                 display: "flex",
                 alignItems: "center",
@@ -145,11 +154,11 @@ export function AppLayout() {
                 fontWeight: isActive ? 600 : 400,
               })}
             >
-              <i
+              <i aria-hidden="true"
                 className={`ph-duotone ${item.icon}`}
                 style={{ fontSize: "16px", opacity: 0.8, flexShrink: 0 }}
               />
-              {item.label}
+              {t(`navigation.${item.label}`, { defaultValue: item.label })}
               {item.badge !== undefined && item.badge > 0 && (
                 <span
                   style={{
@@ -245,9 +254,9 @@ export function AppLayout() {
                 fontSize: "17px",
                 cursor: "pointer",
               }}
-              aria-label="Search"
+              aria-label={t("common.search")}
             >
-              <i className="ph-duotone ph-magnifying-glass" />
+              <i aria-hidden="true" className="ph-duotone ph-magnifying-glass" />
             </button>
             <NavLink
               to="/notifications"
@@ -265,20 +274,20 @@ export function AppLayout() {
                 position: "relative",
                 textDecoration: "none",
               }}
-              aria-label="Notifications"
+              aria-label={`${t('notifications.title')} (${unreadCount})`}
             >
-              <i className="ph-duotone ph-bell" />
-              <span
+              <i aria-hidden="true" className="ph-duotone ph-bell" />
+              {unreadCount > 0 && <span
                 style={{
                   position: "absolute",
                   top: "3px",
                   insetInlineEnd: "3px",
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
+                  minWidth: '14px',
+                  fontSize: '10px',
+                  paddingInline: '2px',
                   background: "var(--color-accent-2-600)",
                 }}
-              />
+              >{unreadCount > 99 ? '99+' : unreadCount}</span>}
             </NavLink>
             <LanguageSwitcher />
           </div>

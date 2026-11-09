@@ -66,13 +66,28 @@ export class ChatGateway implements OnGatewayConnection {
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
 
-      if (!payload.sub || !payload.email || !Array.isArray(payload.roles)) {
+      if (
+        typeof payload.sub !== 'string' ||
+        !payload.sub ||
+        typeof payload.email !== 'string' ||
+        !payload.email ||
+        !Array.isArray(payload.roles) ||
+        !payload.roles.every((role) => typeof role === 'string')
+      ) {
         client.disconnect();
         return;
       }
 
       client.data.user = payload;
-      client.join(`user:${payload.sub}`);
+      await client.join(`user:${payload.sub}`);
+      if (typeof payload.exp === 'number') {
+        const timer = setTimeout(
+          () => client.disconnect(),
+          Math.min(Math.max(0, payload.exp * 1000 - Date.now()), 2147483647),
+        );
+        timer.unref();
+        client.once('disconnect', () => clearTimeout(timer));
+      }
     } catch {
       client.disconnect();
     }
