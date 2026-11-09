@@ -2,7 +2,8 @@
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { randomUUID, randomBytes } = require('node:crypto');
-if (!['development', 'test'].includes(process.env.NODE_ENV)) throw new Error('Verification requires NODE_ENV=development or test');
+if (!['development', 'test'].includes(process.env.NODE_ENV))
+  throw new Error('Verification requires NODE_ENV=development or test');
 const { PrismaClient } = require('@prisma/client');
 const { Test } = require('@nestjs/testing');
 const { EventEmitterModule } = require('@nestjs/event-emitter');
@@ -238,6 +239,28 @@ async function verify(tx) {
     assert.equal((await api(noMember, '/doctor/day')).status, 404);
     pass(
       'doctor day API enforces role, linkage, membership, clinic date and resource scope',
+    );
+    const week = await api(doctor, '/doctor/week');
+    assert.equal(week.status, 200);
+    assert.equal(week.body.days.length, 7);
+    assert.equal(week.body.days[0].date, week.body.startDate);
+    assert.equal(new Date(`${week.body.startDate}T12:00:00Z`).getUTCDay(), 1);
+    assert(
+      week.body.days.every(
+        (day) =>
+          day.resource.id === resource.id &&
+          !day.bookings.some((booking) => booking.id === foreignBooking.id),
+      ),
+    );
+    assert.equal((await api(undefined, '/doctor/week')).status, 401);
+    assert.equal((await api(a, '/doctor/week')).status, 403);
+    assert.equal((await api(noMember, '/doctor/week')).status, 404);
+    assert.equal(
+      (await api(doctor, '/doctor/week?date=2026-02-30')).status,
+      400,
+    );
+    pass(
+      'weekly board returns seven Monday-based clinic days within verified doctor scope',
     );
     assert.equal(
       (await api(doctor, `/doctor/consultations/${foreignBooking.id}`)).status,

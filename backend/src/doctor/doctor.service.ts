@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DateTime } from 'luxon';
-import { Prisma } from '@prisma/client';
+import { Prisma, type Clinic } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ResourcesService } from '../resources/resources.service';
 
@@ -29,20 +29,56 @@ export class DoctorService {
     return this.resources.findDoctorResourceByUserId(userId);
   }
 
+  private calendarDate(date: string | undefined, timezone: string) {
+    const selected = date ?? DateTime.now().setZone(timezone).toISODate()!;
+    if (typeof selected !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(selected))
+      throw new BadRequestException('Invalid date');
+    const day = DateTime.fromISO(selected, { zone: timezone }).startOf('day');
+    if (!day.isValid || day.toISODate() !== selected)
+      throw new BadRequestException('Invalid date');
+    return day;
+  }
+
   async day(userId: string, date?: string) {
     const resource = await this.scope(userId);
     const clinic = await this.prisma.clinic.findUniqueOrThrow({
       where: { id: resource.clinicId },
     });
-    const selected =
-      date ?? DateTime.now().setZone(clinic.timezone).toISODate()!;
-    if (typeof selected !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(selected))
-      throw new BadRequestException('Invalid date');
-    const day = DateTime.fromISO(selected, { zone: clinic.timezone }).startOf(
-      'day',
+    return this.loadDay(
+      resource,
+      clinic,
+      this.calendarDate(date, clinic.timezone),
     );
-    if (!day.isValid || day.toISODate() !== selected)
-      throw new BadRequestException('Invalid date');
+  }
+
+  async week(userId: string, date?: string) {
+    const resource = await this.scope(userId);
+    const clinic = await this.prisma.clinic.findUniqueOrThrow({
+      where: { id: resource.clinicId },
+    });
+    const start = this.calendarDate(date, clinic.timezone).startOf('week');
+    const days = await Promise.all(
+      Array.from({ length: 7 }, (_, index) =>
+        this.loadDay(resource, clinic, start.plus({ days: index })),
+      ),
+    );
+    return {
+      resource,
+      clinic: { id: clinic.id, name: clinic.name },
+      timezone: clinic.timezone,
+      startDate: start.toISODate(),
+      days,
+    };
+  }
+
+  private async loadDay(
+    resource: Awaited<
+      ReturnType<ResourcesService['findDoctorResourceByUserId']>
+    >,
+    clinic: Clinic,
+    day: DateTime,
+  ) {
+    const selected = day.toISODate()!;
     const range = { gte: day.toJSDate(), lt: day.plus({ days: 1 }).toJSDate() };
     const [schedule, slots, bookings, queue] = await Promise.all([
       this.prisma.schedule.findMany({
@@ -110,6 +146,7 @@ export class DoctorService {
     });
     return {
       resource,
+      clinic: { id: clinic.id, name: clinic.name },
       timezone: clinic.timezone,
       date: selected,
       schedule,
