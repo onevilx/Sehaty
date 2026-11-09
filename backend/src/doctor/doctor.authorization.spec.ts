@@ -17,6 +17,7 @@ describe('Dev5 HTTP authorization and input validation', () => {
   let app: INestApplication;
   const doctor = {
     day: jest.fn(),
+    week: jest.fn(),
     patients: jest.fn(),
     patient: jest.fn(),
     consultation: jest.fn(),
@@ -89,6 +90,23 @@ describe('Dev5 HTTP authorization and input validation', () => {
       .set('Authorization', 'Bearer doctor')
       .expect(200);
     expect(doctor.day).toHaveBeenCalledWith('doctor-verified-id', '2026-11-09');
+  });
+  it('uses verified identity for the weekly board and denies other roles', async () => {
+    doctor.week.mockResolvedValue({ days: [] });
+    await request(app.getHttpServer()).get('/doctor/week').expect(401);
+    await request(app.getHttpServer())
+      .get('/doctor/week')
+      .set('Authorization', 'Bearer patient')
+      .expect(403);
+    await request(app.getHttpServer())
+      .get('/doctor/week?date=2026-11-09&userId=someone-else')
+      .set('Authorization', 'Bearer doctor')
+      .expect(200);
+    expect(doctor.week).toHaveBeenCalledTimes(1);
+    expect(doctor.week).toHaveBeenCalledWith(
+      'doctor-verified-id',
+      '2026-11-09',
+    );
   });
   it('rejects client-selected doctor identity in consultation writes', async () => {
     await request(app.getHttpServer())
