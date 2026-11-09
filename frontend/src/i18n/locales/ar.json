@@ -147,7 +147,9 @@
       "machine": "موعد جهاز طبي"
     },
     "reason": "سبب الموعد",
-    "reasonNotProvided": "لم يُذكر سبب للموعد"
+    "reasonNotProvided": "لم يُذكر سبب للموعد",
+    "patientsHelp": "المرضى المسندون إليك أو الذين سبق لك متابعتهم.",
+    "noCompletedVisit": "لا توجد زيارة مكتملة"
   },
   "navigation": {
     "Dashboard": "لوحة التحكم",
