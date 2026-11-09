@@ -9,6 +9,7 @@ RUN npx prisma generate && npm run build
 
 # ---- Run Stage ----
 FROM node:20-slim
+ENV NODE_PATH=/app/dist
 RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=builder /app/dist ./dist

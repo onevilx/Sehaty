@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { BookingAccessModule } from '../booking/booking-access.module';
+import { BookingModule } from '../booking/booking.module';
 import { ReceptionService } from './reception.service';
 import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -11,8 +13,14 @@ import { QueueController } from './queue.controller';
 import { PatientQueueController } from './patient-queue.controller';
 
 @Module({
-  imports: [AuthModule, PrismaModule],
-  providers: [ReceptionService, BookingFsmService, ChatGateway, ChatService, QueueService],
-  controllers: [ReceptionController, QueueController, PatientQueueController,],
+  imports: [AuthModule, PrismaModule, BookingModule, BookingAccessModule],
+  providers: [
+    ReceptionService,
+    BookingFsmService,
+    ChatGateway,
+    ChatService,
+    QueueService,
+  ],
+  controllers: [ReceptionController, QueueController, PatientQueueController],
 })
 export class ReceptionModule {}
