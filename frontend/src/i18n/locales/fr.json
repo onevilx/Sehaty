@@ -14,10 +14,60 @@
     "settings": "Paramètres"
   },
   "landing": {
-    "hero": "Arrivez quand c'est vraiment votre tour.",
-    "subtitle": "Réservez un médecin ou un appareil, faites vérifier vos documents avant de quitter la maison.",
-    "cta": "Prendre rendez-vous",
-    "queue": "Voir la file d'attente"
+    "hero": "Votre visite, avec moins d’attente.",
+    "subtitle": "Retrouvez votre rendez-vous, vos documents et les informations de la clinique. Préparez votre venue et suivez votre visite depuis votre compte.",
+    "skip": "Aller au contenu",
+    "navigation": "Navigation principale",
+    "how": "Comment ça marche",
+    "connected": "Restez informé",
+    "login": "Se connecter",
+    "eyebrow": "Un parcours plus clair pour votre rendez-vous",
+    "create": "Créer un compte",
+    "discover": "Découvrir Sehaty",
+    "accountNote": "Déjà inscrit ? Connectez-vous pour suivre votre visite.",
+    "journeyLabel": "Avant. Pendant. Après.",
+    "journeyTitle": "Votre visite, connectée.",
+    "journeyNote": "Un compte pour suivre chaque étape de votre visite.",
+    "howTitle": "Un peu de préparation. Une visite plus simple.",
+    "howIntro": "Du rendez-vous au compte rendu, gardez la prochaine étape en vue.",
+    "steps": {
+      "book": {
+        "title": "Planifiez votre rendez-vous",
+        "short": "Commencez par votre clinique et votre rendez-vous.",
+        "body": "Organisez une consultation ou un examen et retrouvez les détails de votre rendez-vous au même endroit."
+      },
+      "prepare": {
+        "title": "Préparez vos documents",
+        "short": "Préparez votre venue.",
+        "body": "Fournissez les documents nécessaires pour que l’accueil puisse les vérifier avant votre visite."
+      },
+      "visit": {
+        "title": "Suivez votre visite",
+        "short": "Restez informé lorsque votre tour approche.",
+        "body": "Après votre enregistrement à l’accueil, suivez les informations de la clinique et recevez une notification lorsque vous êtes appelé."
+      }
+    },
+    "connectedTitle": "Les informations utiles, au même endroit.",
+    "connectedBody": "Votre compte vous permet de retrouver les mises à jour et les comptes rendus de vos consultations terminées.",
+    "features": {
+      "notifications": {
+        "title": "Vos notifications",
+        "body": "Retrouvez les validations de rendez-vous, les décisions de l’accueil et les notifications d’appel."
+      },
+      "documents": {
+        "title": "Les documents de votre visite",
+        "body": "Les documents de votre rendez-vous restent accessibles au personnel chargé de votre visite."
+      },
+      "summary": {
+        "title": "Après la consultation",
+        "body": "Consultez la note et les instructions de votre médecin une fois votre visite terminée."
+      }
+    },
+    "startTitle": "Prêt pour votre prochaine visite ?",
+    "startBody": "Créez votre compte Sehaty ou connectez-vous à votre compte habituel.",
+    "legal": "Informations légales",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d’utilisation"
   },
   "status": {
     "DRAFT": "Brouillon",
@@ -58,7 +108,8 @@
     "save": "Enregistrer",
     "search": "Rechercher",
     "actionFailed": "L’action a échoué. Actualisez et réessayez.",
-    "close": "Fermer"
+    "close": "Fermer",
+    "featureUnavailable": "Cette fonctionnalité n’est pas encore disponible."
   },
   "notifications": {
     "title": "Notifications",
@@ -149,7 +200,8 @@
     "reason": "Motif du rendez-vous",
     "reasonNotProvided": "Aucun motif renseigné",
     "patientsHelp": "Patients qui vous sont attribués ou que vous avez déjà suivis.",
-    "noCompletedVisit": "Aucune visite terminée"
+    "noCompletedVisit": "Aucune visite terminée",
+    "checkInRequired": "En attente de l’enregistrement à l’accueil."
   },
   "navigation": {
     "Dashboard": "Tableau de bord",

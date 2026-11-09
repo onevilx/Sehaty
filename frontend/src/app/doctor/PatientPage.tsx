@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
@@ -5,6 +6,7 @@ import type { Document, Note, Patient, VisitContext } from "./types";
 import { InlineState } from "../../components/ui/InlineState";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { DocumentList } from "./DocumentList";
+import { SButtonLink } from "../../components/ui/SButton";
 import { VisitDetails } from "./VisitDetails";
 
 interface PatientDetail {
@@ -37,7 +39,10 @@ export default function PatientPage() {
     );
   return (
     <section className="doctor-page">
-      <Link to="/doctor/patients">{t("doctor.myPatients")}</Link>
+      <Link className="workspace-back-link" to="/doctor/patients">
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t("doctor.myPatients")}
+      </Link>
       <h1>{data.patient?.fullName}</h1>
       <h2>{t("doctor.visits")}</h2>
       {data.visits.map((visit) => (
@@ -60,9 +65,11 @@ export default function PatientPage() {
               <p>{visit.consultation.instructions}</p>
             </div>
           )}
-          <Link to={`/doctor/consultations/${visit.id}`}>
-            {t("doctor.openConsultation")}
-          </Link>
+          <div className="doctor-visit-actions">
+            <SButtonLink to={`/doctor/consultations/${visit.id}`}>
+              {t("doctor.openConsultation")}
+            </SButtonLink>
+          </div>
         </article>
       ))}
     </section>

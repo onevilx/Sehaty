@@ -279,5 +279,32 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
         () => document.documentElement.scrollWidth <= window.innerWidth + 2,
       ),
     ).toBe(true);
+    const booking = page
+      .getByTestId(`booking-${fixture.bookingId}`)
+      .getByRole("button");
+    await booking.click();
+    const panel = page.getByRole("dialog");
+    await expect(panel.locator(".doctor-patient-panel")).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await panel.boundingBox();
+        return Boolean(
+          box &&
+          box.x >= -1 &&
+          box.y >= -1 &&
+          box.x + box.width <= 391 &&
+          box.y + box.height <= 845,
+        );
+      })
+      .toBe(true);
+    await panel
+      .getByRole("link", { name: "سجل المريض", exact: true })
+      .scrollIntoViewIfNeeded();
+    await expect(
+      panel.getByRole("link", { name: "سجل المريض", exact: true }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(booking).toBeFocused();
   });
 });

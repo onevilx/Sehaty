@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
@@ -70,7 +71,10 @@ export default function VisitSummaryPage() {
     );
   return (
     <article className="workspace-card workspace-note">
-      <Link to="/visits">{t("doctor.summaries")}</Link>
+      <Link className="workspace-back-link" to="/visits">
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t("doctor.summaries")}
+      </Link>
       <h1>{t("doctor.summary")}</h1>
       <h2>{data.clinic?.name || "Sehaty"}</h2>
       <p>{data.doctor.fullName}</p>
