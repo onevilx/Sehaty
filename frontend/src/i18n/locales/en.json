@@ -145,7 +145,9 @@
     "visitTypes": {
       "consultation": "Consultation",
       "machine": "Machine appointment"
-    }
+    },
+    "reason": "Appointment reason",
+    "reasonNotProvided": "No reason provided"
   },
   "navigation": {
     "Dashboard": "Dashboard",

@@ -1471,7 +1471,7 @@ not claim full matching of newer Figma screens or a merged PR.
 [x] /doctor/consultations/:bookingId
 [x] doctor authorization
 [x] patient info
-[ ] reason — upstream Booking has no reason field; display actual visit type
+[x] reason — Dev3 appointment reason, read only, with translated empty state
 [x] documents read only
 [x] Consultation model
 [x] note

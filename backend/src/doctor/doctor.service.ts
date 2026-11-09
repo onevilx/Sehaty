@@ -234,6 +234,7 @@ export class DoctorService {
         id: booking.id,
         status: booking.status,
         type: booking.type,
+        reason: booking.reason,
         createdAt: booking.createdAt,
       },
       patient,

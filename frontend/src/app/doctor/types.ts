@@ -21,7 +21,13 @@ export interface VisitContext {
   clinic: { id: string; name: string; timezone: string } | null;
 }
 export interface VisitView extends VisitContext {
-  booking: { id: string; status: string; type: string; createdAt: string };
+  booking: {
+    id: string;
+    status: string;
+    type: string;
+    reason: string | null;
+    createdAt: string;
+  };
   patient: Patient | null;
   doctor: Patient | null;
   documents: Document[];
