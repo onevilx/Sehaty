@@ -140,7 +140,12 @@
     "role": "Médecin",
     "clinic": "Clinique",
     "previewDocument": "Afficher le document",
-    "sharedNoteHelp": "La note et les consignes ci-dessous figurent dans le résumé du patient une fois la consultation terminée."
+    "sharedNoteHelp": "La note et les consignes ci-dessous figurent dans le résumé du patient une fois la consultation terminée.",
+    "lastVisit": "Dernière visite",
+    "visitTypes": {
+      "consultation": "Consultation",
+      "machine": "Rendez-vous sur équipement"
+    }
   },
   "navigation": {
     "Dashboard": "Tableau de bord",

@@ -109,6 +109,7 @@ Do not run it against production.
 
 ```sh
 docker compose exec backend npm run verify:realtime
+docker compose exec backend npm run verify:doctor-concurrency
 ```
 
 The realtime verification starts an isolated local Nest listener using real
@@ -121,13 +122,12 @@ back. Run this verification in development/test only.
 
 Official Figma file: https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ
 Doctor desktop frame: `3271:446`; Arabic RTL frame: `3271:2044`.
-The design is being inspected through the user's authenticated Chrome because
-the Figma connector requires reauthentication. Functional browser checks do not
-constitute a claim of completed visual matching. The doctor design uses a weekly
-schedule with live queue state inside slots; visual alignment remains in progress.
+The design was inspected through the user's authenticated Chrome because
+the Figma connector still requires reauthentication. The doctor design supplies a
+weekly schedule with live queue state inside slots. The agreed completion scope
+is Dev5.md; functional browser checks are not a claim of full visual matching.
 
-Work is tracked in #49 and #67–#72. Keep issues open until their remaining
-acceptance checks and the official design review pass.
+Work is tracked in #49 and #67–#72. Issues remain open for review of draft PR #74.
 
 ## Private document proxy
 
@@ -145,7 +145,7 @@ only that local container to refresh its file mount and upstream addresses:
 docker compose up -d --no-deps --force-recreate nginx
 ```
 
-## Verified design references and pending contract choice
+## Verified design references and agreed MVP scope
 
 The doctor workspace uses the official EN/AR lockups and compact symbol exported
 from Figma, with native SVG dimensions preserved. Source nodes and placements are
@@ -155,16 +155,43 @@ in `frontend/src/assets/brand/README.md`. Inspected properties include canvas
 Latin and Tajawal for Arabic. The booking popup is anchored to its actual slot,
 clamped to the viewport and returns keyboard focus when dismissed.
 
-The newer Consultation Studio handoff (`3366:36927`, especially `3366:36931` and
-`3366:36932`) asks for private clinical drafts, separate patient-facing fields,
-versioned finalization and consistent report publication with DONE. This differs
-from `Dev5.md`, which defines one shared note and instructions. The current MVP
-follows that existing contract and explicitly tells the doctor those fields are
-shared after completion. It does not claim to implement the newer private-report
-contract. That choice and the remaining consultation/history visual alignment
-are pending; the full official-design work is not complete.
+The user confirmed `Dev5.md` as the source of truth. Consultation notes and
+instructions are shared with the booking patient after completion, as the doctor
+form explains. The newer Figma private-draft/report fields and versioned
+finalization are outside this MVP. Figma supplies visual references where they
+fit the agreed scope; full matching of those expanded screens is not a completion
+requirement for this implementation.
 
 After the latest main merge, queue staff access requires the corresponding live
 clinic membership. Submission notifications follow that same clinic/role scope,
 including when a user has multiple JWT roles. Tests also deny orphaned staff
 accounts and hide pre-approval bookings from doctor read APIs.
+
+## MVP verification checkpoint — 2026-11-09
+
+The user confirmed that Dev5.md defines the scope. Its final checklist now records
+verified implementation status. Notifications, admin analytics, authenticated
+realtime, doctor scheduling/actions, shared consultation notes, scoped patient
+history, EN/FR/AR and Docker wiring are implemented in draft PR #74.
+
+The consultation, visit history and patient summary use the booking slot's
+scheduled date and actual clinic. Last visit means the latest completed scheduled
+visit, not booking creation. Missing historical dates stay empty. The server also
+returns display-only clinic-local wall times alongside canonical UTC instants;
+clients localize those display values without recomputing timezone rules. This
+avoids the observed one-hour difference between Node and the installed Chrome
+for Africa/Casablanca. Queue actions and stored timestamps still use canonical
+IDs and instants.
+
+`verify:doctor-concurrency` uses separate real PostgreSQL transactions and a
+barrier to overlap first saves. One wins and one returns 409; only one owned row
+exists. It also pauses a real scope lookup while reassigning its disposable
+resource and verifies that concurrent stale/replacement writes cannot take over
+the note. These are test fixtures only; the implementation never reassigns a
+Resource. All generated fixture rows are removed in `finally` and cleanup is
+checked. This differs from `verify:realtime`, whose writes are rolled back.
+
+Known upstream gap: Booking has no reason field. Dev5 displays its actual visit
+type; the reason checklist stays unchecked. A free-text reason needs a Dev3-owned
+contract. Historical analytics measurement limits above also remain applicable.
+No PR has been merged by this work.
