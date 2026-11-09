@@ -19,10 +19,13 @@ import { useLoad } from "../../app/doctor/useLoad";
 import type { DayBoard } from "../../app/doctor/types";
 import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { SAvatar } from "../ui/SAvatar";
+import logoEnDark from "../../assets/brand/sehaty-logo-en-dark.svg";
+import logoArDark from "../../assets/brand/sehaty-logo-ar-dark.svg";
+import symbolDark from "../../assets/brand/sehaty-symbol-dark.svg";
 import "../../styles/doctor.css";
 
 export function DoctorLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
   const { data } = useLoad<DayBoard>("/doctor/day");
@@ -39,7 +42,14 @@ export function DoctorLayout() {
       <aside className="doctor-sidebar">
         <div className="doctor-brand">
           <NavLink to="/doctor" aria-label="Sehaty">
-            sehaty
+            <img
+              className="doctor-logo-full"
+              src={i18n.dir() === "rtl" ? logoArDark : logoEnDark}
+              alt=""
+            />
+            <span className="doctor-logo-symbol">
+              <img src={symbolDark} alt="" />
+            </span>
           </NavLink>
           <button
             onClick={() => setCollapsed(!collapsed)}

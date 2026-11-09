@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import * as Dialog from "@radix-ui/react-dialog";
+import * as Popover from "@radix-ui/react-popover";
 import {
   ArrowLeft,
   ArrowRight,
@@ -64,7 +64,6 @@ function PatientPanel({
           {t("doctor.visitType")}: {data.booking.type}
         </span>
       </div>
-      <DocumentList documents={data.documents} />
       <div className="workspace-actions">
         {data.queueEntry?.status === "WAITING" && (
           <SButton disabled={busy} onClick={() => void transition("call")}>
@@ -87,6 +86,7 @@ function PatientPanel({
           </Link>
         )}
       </div>
+      <DocumentList bookingId={bookingId} documents={data.documents} />
     </>
   );
 }
@@ -133,6 +133,7 @@ export default function DoctorBoard() {
       await reload();
     } catch {
       setFailed(true);
+      await reload();
     } finally {
       setBusy(false);
     }
@@ -207,24 +208,58 @@ export default function DoctorBoard() {
         className={`doctor-slot doctor-slot-${status.toLowerCase()}${past ? " doctor-slot-past" : ""}`}
       >
         {booking ? (
-          <button
-            className="doctor-booking"
-            onClick={() => setSelected(booking.id)}
+          <Popover.Root
+            open={selected === booking.id}
+            onOpenChange={(open) => setSelected(open ? booking.id : null)}
           >
-            <span className="doctor-slot-time">
-              {slot
-                ? `${time(slot.startAt)}–${time(slot.endAt)}`
-                : t("doctor.arrival")}
-              <ChevronRight size={14} aria-hidden="true" />
-            </span>
-            <strong>{booking.patient?.fullName || t("doctor.patient")}</strong>
-            <span className="doctor-slot-meta">
-              <span>{t(`status.${status}`, { defaultValue: status })}</span>
-              {entry && (
-                <span>{t("doctor.queueRank", { rank: entry.position })}</span>
-              )}
-            </span>
-          </button>
+            <Popover.Trigger asChild>
+              <button className="doctor-booking">
+                <span className="doctor-slot-time">
+                  {slot
+                    ? `${time(slot.startAt)}–${time(slot.endAt)}`
+                    : t("doctor.arrival")}
+                  <ChevronRight size={14} aria-hidden="true" />
+                </span>
+                <strong>
+                  {booking.patient?.fullName || t("doctor.patient")}
+                </strong>
+                <span className="doctor-slot-meta">
+                  <span>{t(`status.${status}`, { defaultValue: status })}</span>
+                  {entry && (
+                    <span>
+                      {t("doctor.queueRank", { rank: entry.position })}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </Popover.Trigger>
+            {selected === booking.id && (
+              <Popover.Portal>
+                <Popover.Content
+                  className="doctor-theme doctor-booking-popover"
+                  side={i18n.dir() === "rtl" ? "left" : "right"}
+                  align="start"
+                  sideOffset={10}
+                  collisionPadding={16}
+                  aria-label={t("doctor.bookingDetails")}
+                >
+                  <Popover.Close
+                    className="doctor-dialog-close"
+                    aria-label={t("common.close")}
+                  >
+                    <X size={18} />
+                  </Popover.Close>
+                  <h2>{t("doctor.bookingDetails")}</h2>
+                  <PatientPanel
+                    bookingId={booking.id}
+                    onAction={action}
+                    busy={busy}
+                  />
+                  {failed && <p role="alert">{t("common.actionFailed")}</p>}
+                </Popover.Content>
+              </Popover.Portal>
+            )}
+          </Popover.Root>
         ) : (
           <div className="doctor-empty-slot">
             <span>
@@ -445,37 +480,6 @@ export default function DoctorBoard() {
           </span>
         ))}
       </div>
-      <Dialog.Root
-        open={Boolean(selected)}
-        onOpenChange={(open) => {
-          if (!open) setSelected(null);
-        }}
-      >
-        <Dialog.Portal>
-          <Dialog.Overlay className="doctor-dialog-overlay" />
-          <Dialog.Content className="doctor-dialog doctor-theme">
-            <Dialog.Close
-              className="doctor-dialog-close"
-              aria-label={t("common.close")}
-            >
-              <X size={20} />
-            </Dialog.Close>
-            <Dialog.Title>{t("doctor.bookingDetails")}</Dialog.Title>
-            <Dialog.Description>
-              {t("doctor.patientHistory")}
-            </Dialog.Description>
-            {selected && (
-              <PatientPanel
-                key={selected}
-                bookingId={selected}
-                onAction={action}
-                busy={busy}
-              />
-            )}
-            {failed && <p role="alert">{t("common.actionFailed")}</p>}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
     </section>
   );
 }

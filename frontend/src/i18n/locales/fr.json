@@ -43,7 +43,9 @@
     "BOOKED": "Réservé",
     "HELD": "Retenu",
     "BLOCKED": "Bloqué",
-    "UPLOADED": "Téléversé"
+    "UPLOADED": "Téléversé",
+    "CORRECTION_REQUIRED": "Correction requise",
+    "PENDING_REVIEW": "En attente de validation"
   },
   "common": {
     "loading": "Chargement…",
@@ -136,7 +138,9 @@
     "language": "Langue",
     "settings": "Paramètres",
     "role": "Médecin",
-    "clinic": "Clinique"
+    "clinic": "Clinique",
+    "previewDocument": "Afficher le document",
+    "sharedNoteHelp": "La note et les consignes ci-dessous figurent dans le résumé du patient une fois la consultation terminée."
   },
   "navigation": {
     "Dashboard": "Tableau de bord",
@@ -164,7 +168,10 @@
     "patient.called": "C’est votre tour",
     "consultation.started": "Votre consultation a commencé",
     "consultation.completed": "Votre consultation est terminée",
-    "queue.moved": "Votre position dans la file a changé"
+    "queue.moved": "Votre position dans la file a changé",
+    "document.correction_requested": "Un document doit être corrigé",
+    "document.replaced": "Votre document de remplacement attend une validation",
+    "document.accepted": "Votre document a été accepté"
   },
   "connection": {
     "live": "En direct",

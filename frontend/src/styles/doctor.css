@@ -1,31 +1,35 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap");
 
 /* Scoped to Dev5 doctor views. Canvas, sidebar background and sidebar widths
    match inspected Figma properties; other values await the remaining design review. */
 .doctor-theme {
   --doctor-forest: #104f46;
-  --doctor-lime: #deed94;
+  --doctor-lime: #ddec94;
   --doctor-soft: #e8f0e3;
-  --doctor-border: #d8e2d7;
-  --doctor-muted: #678078;
+  --doctor-border: #d3ded4;
+  --doctor-muted: #486255;
   --color-bg: #f5f5ee;
   --color-surface: #fff;
-  --color-text: var(--doctor-forest);
+  --color-text: #19372e;
   --color-divider: var(--doctor-border);
   --color-accent: var(--doctor-forest);
   --color-accent-100: #eef3e9;
   --color-accent-200: #e0ebd6;
   --color-accent-900: #104f46;
   --color-neutral-300: #e8eee4;
-  --font-body: "IBM Plex Sans Arabic", sans-serif;
-  --font-heading: "IBM Plex Sans Arabic", sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", sans-serif;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-arabic: "Tajawal", sans-serif;
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 14px;
 }
 body:has(.doctor-shell)::after {
   display: none;
+}
+[dir="rtl"] .doctor-theme {
+  --font-body: "Tajawal", sans-serif;
+  --font-heading: "Tajawal", sans-serif;
 }
 .doctor-theme h1,
 .doctor-theme h2,
@@ -58,14 +62,28 @@ body:has(.doctor-shell)::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline: 10px;
-  gap: 12px;
+  padding-inline: 0;
+  gap: 8px;
 }
 .doctor-brand > a {
-  font-size: 31px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  line-height: 0;
+}
+.doctor-logo-symbol {
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.doctor-shell-collapsed .doctor-logo-full {
+  display: none;
+}
+.doctor-shell-collapsed .doctor-logo-symbol {
+  display: grid;
+}
+.doctor-shell-collapsed .doctor-brand {
+  flex-direction: column;
 }
 .doctor-brand button {
   color: #e5efde;
@@ -216,9 +234,7 @@ body:has(.doctor-shell)::after {
   color: var(--doctor-muted);
 }
 .doctor-heading .doctor-eyebrow {
-  font:
-    500 10px/1.6 "IBM Plex Mono",
-    monospace;
+  font: 500 10px/1.6 var(--font-body);
   color: #27866f;
   text-transform: uppercase;
   margin-block-end: 3px;
@@ -519,26 +535,21 @@ body:has(.doctor-shell)::after {
 .doctor-theme .workspace-form button {
   border-radius: 6px !important;
 }
-.doctor-dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: #0d292766;
-  z-index: 40;
-}
-.doctor-dialog {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: min(100%, 480px);
+.doctor-booking-popover {
+  width: min(370px, calc(100vw - 32px));
+  max-height: min(650px, var(--radix-popover-content-available-height));
   overflow-y: auto;
-  background: #f5f5ee;
-  padding: 36px 26px;
-  box-shadow: -12px 0 45px #0d292722;
+  background: #fff;
+  padding: 16px;
+  border: 1px solid var(--doctor-border);
+  border-radius: 11px;
+  box-shadow: 0 8px 24px #0d292722;
   z-index: 41;
 }
-.doctor-dialog h2 {
-  font-size: 24px;
+.doctor-booking-popover h2 {
+  font-size: 18px;
   margin-block: 8px;
+  padding-inline-end: 24px;
 }
 .doctor-dialog-close {
   position: absolute;
@@ -560,7 +571,6 @@ body:has(.doctor-shell)::after {
   grid-template-columns: 72px minmax(0, 1fr);
 }
 .doctor-shell-collapsed .doctor-nav-label,
-.doctor-shell-collapsed .doctor-brand > a,
 .doctor-shell-collapsed .doctor-sidebar-caption {
   display: none;
 }
@@ -619,6 +629,15 @@ body:has(.doctor-shell)::after {
   }
   .doctor-brand > a {
     display: block !important;
+  }
+  .doctor-shell-collapsed .doctor-brand {
+    flex-direction: row;
+  }
+  .doctor-shell-collapsed .doctor-logo-full {
+    display: block;
+  }
+  .doctor-shell-collapsed .doctor-logo-symbol {
+    display: none;
   }
   .doctor-sidebar nav {
     display: flex;
