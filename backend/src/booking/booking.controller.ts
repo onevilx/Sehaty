@@ -5,6 +5,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Patch,
   HttpCode,
   Req,
   Query,
@@ -15,6 +16,7 @@ import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { BookingReasonDto } from './dto/booking-reason.dto';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingService } from './booking.service';
 import { BookingHoldsService } from './booking-holds.service';
@@ -130,6 +132,15 @@ export class BookingController {
   @Post()
   create(@Req() req: AuthenticatedRequest, @Body() dto: CreateBookingDto) {
     return this.bookingService.create(req.user.sub, dto);
+  }
+
+  @Patch(':id')
+  updateReason(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: BookingReasonDto,
+  ) {
+    return this.bookingService.updateReason(id, req.user.sub, dto);
   }
 
   @Get('mine')
