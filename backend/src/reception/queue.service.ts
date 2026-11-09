@@ -2,12 +2,14 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { BookingFsmService } from './booking-fsm.service';
-import { BookingStatus } from './booking-fsm.service';
+import { BookingLifecycleService } from '../booking/booking-lifecycle.service';
+import { BookingAccessService } from '../booking/booking-access.service';
+import { lockBooking } from '../booking/booking-lock';
 import { AppGateway } from '../gateway/app.gateway';
 import { Prisma } from '@prisma/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -19,47 +21,44 @@ export interface QueueActor {
 
 @Injectable()
 export class QueueService {
+  private readonly logger = new Logger(QueueService.name);
   constructor(
     private readonly prisma: PrismaService,
-    private readonly bookingFsm: BookingFsmService,
+    private readonly lifecycle: BookingLifecycleService,
     private readonly appGateway: AppGateway,
     private readonly eventEmitter: EventEmitter2,
+    private readonly access: BookingAccessService,
   ) {}
+
+  private async emitNotificationAfterCommit(
+    name: string,
+    payload: { user_id: string; booking_id: string },
+  ) {
+    try {
+      await this.eventEmitter.emitAsync(name, payload);
+    } catch {
+      this.logger.error(
+        `Queue committed but notification failed: ${name}, ${payload.booking_id}`,
+      );
+    }
+  }
 
   private async assertResourceAccess(
     actor: QueueActor,
     resourceId: string,
     allowReceptionist: boolean,
   ) {
-    if (actor.roles.includes('admin')) {
-      return;
-    }
-
-    if (allowReceptionist && actor.roles.includes('receptionist')) {
-      return;
-    }
-
-    if (!actor.roles.includes('doctor')) {
+    const scope = await this.access.getResourceScope(
+      this.prisma,
+      resourceId,
+      actor,
+    );
+    if (
+      !scope.doctor &&
+      !(scope.reception && (allowReceptionist || actor.roles.includes('admin')))
+    ) {
       throw new ForbiddenException(
-        'You do not have permission to access this queue',
-      );
-    }
-
-    const resource = await this.prisma.resource.findUnique({
-      where: { id: resourceId },
-      select: {
-        id: true,
-        userId: true,
-      },
-    });
-
-    if (!resource) {
-      throw new NotFoundException(`Resource with id ${resourceId} not found`);
-    }
-
-    if (resource.userId !== actor.userId) {
-      throw new ForbiddenException(
-        'You are not assigned to this resource queue',
+        'You do not have permission to access this resource queue',
       );
     }
   }
@@ -75,10 +74,15 @@ export class QueueService {
       } catch (error) {
         const isRetryableConflict =
           error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2034';
+          (error.code === 'P2034' ||
+            // Prisma wraps raw SELECT ... FOR UPDATE serialization errors as P2010.
+            (error.code === 'P2010' && error.meta?.code === '40001'));
 
-        if (!isRetryableConflict || attempt === maxAttempts) {
-          throw error;
+        if (!isRetryableConflict) throw error;
+        if (attempt === maxAttempts) {
+          throw new ConflictException(
+            'Queue changed concurrently; refresh before retrying',
+          );
         }
       }
     }
@@ -146,7 +150,7 @@ export class QueueService {
     }
   }
 
-  async enqueueBooking(bookingId: string) {
+  async enqueueBooking(bookingId: string, actor: QueueActor) {
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
       select: {
@@ -160,6 +164,10 @@ export class QueueService {
     if (!booking) {
       throw new NotFoundException(`Booking with id ${bookingId} not found`);
     }
+
+    const scope = await this.access.getForStaff(this.prisma, bookingId, actor);
+    if (!scope.reception)
+      throw new ForbiddenException('Reception access is required for check-in');
 
     const resource = await this.prisma.resource.findUnique({
       where: { id: booking.resourceId },
@@ -235,6 +243,7 @@ export class QueueService {
     const transactionResult = await this.runSerializableTransaction(() =>
       this.prisma.$transaction(
         async (tx) => {
+          await lockBooking(tx, bookingId);
           const currentBooking = await tx.booking.findUnique({
             where: {
               id: booking.id,
@@ -279,6 +288,7 @@ export class QueueService {
             return {
               queueEntry: existingQueueEntry,
               created: false,
+              events: [],
             };
           }
 
@@ -298,23 +308,6 @@ export class QueueService {
           });
           const nextPosition = (positionResult._max.position ?? 0) + 1;
 
-          const nextState = this.bookingFsm.transition(
-            {
-              id: currentBooking.id,
-              status: currentBooking.status as BookingStatus,
-            },
-            'check_in',
-          );
-
-          await tx.booking.update({
-            where: {
-              id: currentBooking.id,
-            },
-            data: {
-              status: nextState.status,
-            },
-          });
-
           const createdQueueEntry = await tx.queueEntry.create({
             data: {
               bookingId: currentBooking.id,
@@ -332,9 +325,17 @@ export class QueueService {
             },
           });
 
+          const transition = await this.lifecycle.transitionInTransaction(
+            tx,
+            currentBooking.id,
+            'check_in',
+            actor,
+            'APPROVED',
+          );
           return {
             queueEntry: createdQueueEntry,
             created: true,
+            events: transition.events,
           };
         },
         {
@@ -344,8 +345,9 @@ export class QueueService {
     );
 
     const { queueEntry, created } = transactionResult;
+    await this.lifecycle.emitAfterCommit(transactionResult.events);
     if (created) {
-      this.eventEmitter.emit('patient.checked_in', {
+      await this.emitNotificationAfterCommit('patient.checked_in', {
         user_id: booking.patientId,
         booking_id: queueEntry.bookingId,
       });
@@ -513,7 +515,7 @@ export class QueueService {
       );
     }
 
-    this.eventEmitter.emit('patient.called', {
+    await this.emitNotificationAfterCommit('patient.called', {
       user_id: queueEntry.booking.patientId,
       booking_id: updatedQueueEntry.bookingId,
     });
@@ -561,7 +563,8 @@ export class QueueService {
       );
     }
 
-    const updatedQueueEntry = await this.prisma.$transaction(async (tx) => {
+    const transactionResult = await this.prisma.$transaction(async (tx) => {
+      await lockBooking(tx, queueEntry.bookingId);
       const claimResult = await tx.queueEntry.updateMany({
         where: {
           id: queueEntry.id,
@@ -612,20 +615,13 @@ export class QueueService {
         );
       }
 
-      const nextState = this.bookingFsm.transition(
-        {
-          id: booking.id,
-          status: booking.status as BookingStatus,
-        },
+      const transition = await this.lifecycle.transitionInTransaction(
+        tx,
+        booking.id,
         'start_consultation',
+        actor,
+        'IN_QUEUE',
       );
-
-      await tx.booking.update({
-        where: { id: booking.id },
-        data: {
-          status: nextState.status,
-        },
-      });
 
       const currentQueueEntry = await tx.queueEntry.findUnique({
         where: {
@@ -647,10 +643,12 @@ export class QueueService {
         );
       }
 
-      return currentQueueEntry;
+      return { queueEntry: currentQueueEntry, events: transition.events };
     });
+    const updatedQueueEntry = transactionResult.queueEntry;
+    await this.lifecycle.emitAfterCommit(transactionResult.events);
 
-    this.eventEmitter.emit('consultation.started', {
+    await this.emitNotificationAfterCommit('consultation.started', {
       user_id: queueEntry.booking.patientId,
       booking_id: updatedQueueEntry.bookingId,
     });
@@ -699,7 +697,8 @@ export class QueueService {
       );
     }
 
-    const updatedQueueEntry = await this.prisma.$transaction(async (tx) => {
+    const transactionResult = await this.prisma.$transaction(async (tx) => {
+      await lockBooking(tx, queueEntry.bookingId);
       const claimResult = await tx.queueEntry.updateMany({
         where: {
           id: queueEntry.id,
@@ -752,17 +751,13 @@ export class QueueService {
         );
       }
 
-      const nextState = this.bookingFsm.transition(
-        {
-          id: booking.id,
-          status: booking.status as BookingStatus,
-        },
+      const transition = await this.lifecycle.transitionInTransaction(
+        tx,
+        booking.id,
         'complete',
+        actor,
+        'IN_PROGRESS',
       );
-      await tx.booking.update({
-        where: { id: booking.id },
-        data: { status: nextState.status },
-      });
 
       const currentQueueEntry = await tx.queueEntry.findUnique({
         where: {
@@ -784,10 +779,12 @@ export class QueueService {
         );
       }
 
-      return currentQueueEntry;
+      return { queueEntry: currentQueueEntry, events: transition.events };
     });
+    const updatedQueueEntry = transactionResult.queueEntry;
+    await this.lifecycle.emitAfterCommit(transactionResult.events);
 
-    this.eventEmitter.emit('consultation.completed', {
+    await this.emitNotificationAfterCommit('consultation.completed', {
       user_id: queueEntry.booking.patientId,
       booking_id: updatedQueueEntry.bookingId,
     });

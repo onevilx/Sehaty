@@ -26,8 +26,9 @@ describe('ResourcesService', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    prismaMock.$transaction.mockImplementation((operation) =>
-      operation(prismaMock),
+    prismaMock.$transaction.mockImplementation(
+      (callback: (tx: typeof prismaMock) => Promise<unknown>) =>
+        callback(prismaMock),
     );
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -101,7 +102,7 @@ describe('ResourcesService', () => {
     ]);
     prismaMock.resource.findUnique.mockResolvedValueOnce({
       id: 'resource-1',
-      clinic: { timezone: 'Africa/Casablanca' },
+      clinic: { timezone: 'UTC' },
     });
     const result = await service.getSlots('resource-1', '2026-09-14');
 
@@ -134,7 +135,7 @@ describe('ResourcesService', () => {
     ]);
     prismaMock.resource.findUnique.mockResolvedValueOnce({
       id: 'resource-1',
-      clinic: { timezone: 'Africa/Casablanca' },
+      clinic: { timezone: 'UTC' },
     });
     const result = await service.getSlots('resource-1', '2026-09-14');
 

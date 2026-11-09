@@ -16,21 +16,22 @@ describe('SlotsService', () => {
   };
   beforeEach(async () => {
     jest.resetAllMocks();
-    prismaMock.$transaction.mockImplementation((operation) =>
-      operation(prismaMock),
+    prismaMock.$transaction.mockImplementation(
+      (callback: (tx: typeof prismaMock) => Promise<unknown>) =>
+        callback(prismaMock),
     );
     const start = DateTime.utc()
       .plus({ days: 1 })
       .startOf('day')
-      .set({ hour: 9 });
+      .plus({ hours: 10 });
     prismaMock.slot.findUnique.mockResolvedValue({
       startAt: start.toJSDate(),
-      endAt: start.plus({ minutes: 20 }).toJSDate(),
+      endAt: start.plus({ minutes: 30 }).toJSDate(),
       resource: {
-        avgServiceMin: 20,
+        avgServiceMin: 30,
         clinic: { timezone: 'UTC' },
         schedules: [
-          { dayOfWeek: start.weekday, startTime: '09:00', endTime: '10:00' },
+          { dayOfWeek: start.weekday, startTime: '10:00', endTime: '11:00' },
         ],
       },
     });
@@ -209,13 +210,13 @@ describe('SlotsService', () => {
       where: {
         id: 'slot-1',
         status: 'AVAILABLE',
-        bookings: { none: { status: { notIn: ['REJECTED', 'CANCELLED'] } } },
         startAt: {
           gt: expect.any(Date),
         },
         resource: {
           status: 'ONLINE',
         },
+        bookings: { none: { status: { notIn: ['REJECTED', 'CANCELLED'] } } },
       },
       data: {
         status: 'HELD',
