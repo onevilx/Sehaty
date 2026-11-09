@@ -1,31 +1,102 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { useLoad } from './useLoad';
-import type { DayBoard, VisitView } from './types';
-import { useSocket } from '../../hooks/useSocket';
-import { useAuthenticatedRequest } from '../../api/useAuthenticatedRequest';
-import { InlineState } from '../../components/ui/InlineState';
-import { SButton } from '../../components/ui/SButton';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { DocumentList } from './DocumentList';
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
+import * as Dialog from "@radix-ui/react-dialog";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  RefreshCw,
+  X,
+} from "lucide-react";
+import { useLoad } from "./useLoad";
+import type { DayBoard, VisitView, WeekBoard } from "./types";
+import { useSocket } from "../../hooks/useSocket";
+import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { InlineState } from "../../components/ui/InlineState";
+import { SButton } from "../../components/ui/SButton";
+import { StatusBadge } from "../../components/ui/StatusBadge";
+import { LiveIndicator } from "../../components/ui/LiveIndicator";
+import { DocumentList } from "./DocumentList";
 
-function PatientPanel({ bookingId }: { bookingId: string }) {
+function dateOffset(date: string, days: number) {
+  const result = new Date(`${date}T12:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+function PatientPanel({
+  bookingId,
+  onAction,
+  busy,
+}: {
+  bookingId: string;
+  onAction: (id: string, operation: "call" | "start") => Promise<void>;
+  busy: boolean;
+}) {
   const { t } = useTranslation();
-  const { data, loading, error } = useLoad<VisitView>(`/doctor/consultations/${encodeURIComponent(bookingId)}`);
-  if (loading) return <InlineState type="loading" title={t('common.loading')} />;
-  if (error || !data) return <InlineState type="error" title={t('common.error')} message={t('common.requestFailed')} />;
-  return <aside className="workspace-card"><h2>{data.patient?.fullName || t('doctor.patient')}</h2>
-    <p>{t('doctor.visitType')}: {data.booking.type}</p><StatusBadge status={data.booking.status} />
-    <DocumentList documents={data.documents} />
-    {['IN_PROGRESS', 'DONE'].includes(data.booking.status) && <Link to={`/doctor/consultations/${bookingId}`}>{t('doctor.openConsultation')}</Link>}
-  </aside>;
+  const { data, loading, error, reload } = useLoad<VisitView>(
+    `/doctor/consultations/${encodeURIComponent(bookingId)}`,
+  );
+  if (loading && !data)
+    return <InlineState type="loading" title={t("common.loading")} />;
+  if (error || !data)
+    return (
+      <InlineState
+        type="error"
+        title={t("common.error")}
+        message={t("common.requestFailed")}
+      />
+    );
+  const transition = async (operation: "call" | "start") => {
+    if (data.queueEntry) {
+      await onAction(data.queueEntry.id, operation);
+      await reload();
+    }
+  };
+  return (
+    <>
+      <h2>{data.patient?.fullName || t("doctor.patient")}</h2>
+
+      <div className="doctor-detail-status">
+        <StatusBadge status={data.queueEntry?.status || data.booking.status} />
+        <span>
+          {t("doctor.visitType")}: {data.booking.type}
+        </span>
+      </div>
+      <DocumentList documents={data.documents} />
+      <div className="workspace-actions">
+        {data.queueEntry?.status === "WAITING" && (
+          <SButton disabled={busy} onClick={() => void transition("call")}>
+            {t("doctor.call")}
+          </SButton>
+        )}
+        {data.queueEntry?.status === "CALLED" && (
+          <SButton disabled={busy} onClick={() => void transition("start")}>
+            {t("doctor.start")}
+          </SButton>
+        )}
+        {["IN_PROGRESS", "DONE"].includes(data.booking.status) && (
+          <Link to={`/doctor/consultations/${bookingId}`}>
+            {t("doctor.openConsultation")}
+          </Link>
+        )}
+        {data.patient && (
+          <Link to={`/doctor/patients/${data.patient.id}`}>
+            {t("doctor.patientHistory")}
+          </Link>
+        )}
+      </div>
+    </>
+  );
 }
 
 export default function DoctorBoard() {
   const { t, i18n } = useTranslation();
-  const [date, setDate] = useState('');
-  const { data, loading, error, reload } = useLoad<DayBoard>(`/doctor/day${date ? `?date=${date}` : ''}`);
+  const [date, setDate] = useState("");
+  const { data, loading, error, reload } = useLoad<WeekBoard>(
+    `/doctor/week${date ? `?date=${date}` : ""}`,
+  );
   const request = useAuthenticatedRequest();
   const socket = useSocket();
   const [selected, setSelected] = useState<string | null>(null);
@@ -34,45 +105,377 @@ export default function DoctorBoard() {
   const resourceId = data?.resource.id;
   useEffect(() => {
     if (!resourceId) return;
-    const join = () => { socket.emit('join-queue', { resourceId }); void reload(); };
-    const update = (snapshot: { resource?: { id: string } }) => { if (snapshot.resource?.id === resourceId) void reload(); };
+    const join = () => {
+      socket.emit("join-queue", { resourceId });
+      void reload();
+    };
+    const update = (snapshot: { resource?: { id: string } }) => {
+      if (snapshot.resource?.id === resourceId) void reload();
+    };
     const denied = () => setFailed(true);
-    socket.on('connect', join); socket.on('queue-updated', update); socket.on('exception', denied);
-    if (socket.connected) socket.emit('join-queue', { resourceId });
-    return () => { socket.off('connect', join); socket.off('queue-updated', update); socket.off('exception', denied); };
+    socket.on("connect", join);
+    socket.on("queue-updated", update);
+    socket.on("exception", denied);
+    if (socket.connected) socket.emit("join-queue", { resourceId });
+    return () => {
+      socket.off("connect", join);
+      socket.off("queue-updated", update);
+      socket.off("exception", denied);
+    };
   }, [socket, resourceId, reload]);
-  const action = async (id: string, operation: 'call' | 'start') => {
-    setBusy(true); setFailed(false);
-    try { await request(`/queue/${encodeURIComponent(id)}/${operation}`, { method: 'POST' }); await reload(); }
-    catch { setFailed(true); } finally { setBusy(false); }
+  const action = async (id: string, operation: "call" | "start") => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await request(`/queue/${encodeURIComponent(id)}/${operation}`, {
+        method: "POST",
+      });
+      await reload();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   };
-  if (loading && !data) return <InlineState type="loading" title={t('common.loading')} />;
-  if (error || !data) return <InlineState type="error" title={t('common.error')} message={t('doctor.resourceRequired')} action={{ label: t('common.retry'), onClick: () => void reload() }} />;
-  const time = (value: string) => new Date(value).toLocaleTimeString(i18n.language, { timeZone: data.timezone, hour: '2-digit', minute: '2-digit' });
-  const rows = [
-    ...data.slots.map((slot) => ({ slot, booking: data.bookings.find((booking) => booking.slotId === slot.id && !['CANCELLED', 'REJECTED'].includes(booking.status)) })),
-    ...data.bookings.filter((booking) => !booking.slotId).map((booking) => ({ slot: null, booking })),
+  if (loading && !data)
+    return <InlineState type="loading" title={t("common.loading")} />;
+  if (error || !data)
+    return (
+      <InlineState
+        type="error"
+        title={t("common.error")}
+        message={t("doctor.resourceRequired")}
+        action={{ label: t("common.retry"), onClick: () => void reload() }}
+      />
+    );
+  const time = (value: string) =>
+    new Date(value).toLocaleTimeString(i18n.language, {
+      timeZone: data.timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  const localTime = (value: string) =>
+    new Date(value).toLocaleTimeString("en-GB", {
+      timeZone: data.timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  const formatDate = (value: string, options: Intl.DateTimeFormatOptions) =>
+    new Date(`${value}T12:00:00Z`).toLocaleDateString(i18n.language, {
+      timeZone: "UTC",
+      ...options,
+    });
+  const queue = new Map(
+    data.days
+      .flatMap((day) => day.queue)
+      .map((entry) => [entry.bookingId, entry]),
+  );
+  const bookings = [
+    ...new Map(
+      data.days
+        .flatMap((day) => day.bookings)
+        .map((booking) => [booking.id, booking]),
+    ).values(),
   ];
-  return <section>
-    <div className="workspace-heading"><div><h1>{t('doctor.board')}</h1><p>{data.resource.name} · {data.timezone}</p></div>
-      <label>{t('doctor.date')} <input type="date" value={date || data.date} onChange={(event) => { setDate(event.target.value); setSelected(null); }} /></label>
-      <SButton variant="secondary" onClick={() => void reload()}>{t('common.refresh')}</SButton>
-    </div>
-    <p>{t('doctor.schedule')}: {data.schedule.length ? data.schedule.map((entry) => `${entry.startTime}–${entry.endTime}`).join(' · ') : t('doctor.noSchedule')}</p>
-    {failed && <p role="alert">{t('common.actionFailed')}</p>}
-    {!rows.length ? <InlineState type="empty" title={t('doctor.noAppointments')} message="" /> : <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr>
-      <th>{t('doctor.time')}</th><th>{t('doctor.patient')}</th><th>{t('doctor.status')}</th><th>{t('doctor.actions')}</th>
-    </tr></thead><tbody>{rows.map(({ slot, booking }) => {
-      const entry = data.queue.find((queue) => queue.bookingId === booking?.id);
-      return <tr key={slot?.id || booking!.id}><td>{slot ? time(slot.startAt) : t('doctor.walkIn')}</td>
-        <td>{booking ? <SButton variant="ghost" onClick={() => setSelected(booking.id)}>{booking.patient?.fullName || t('doctor.patient')}</SButton> : '—'}</td>
-        <td><StatusBadge status={entry?.status || booking?.status || slot?.status || 'AVAILABLE'} /></td>
-        <td><div className="workspace-actions">
-          {entry?.status === 'WAITING' && <SButton disabled={busy} onClick={() => void action(entry.id, 'call')}>{t('doctor.call')}</SButton>}
-          {entry?.status === 'CALLED' && <SButton disabled={busy} onClick={() => void action(entry.id, 'start')}>{t('doctor.start')}</SButton>}
-          {booking && ['IN_PROGRESS', 'DONE'].includes(booking.status) && <Link to={`/doctor/consultations/${booking.id}`}>{t('doctor.openConsultation')}</Link>}
-        </div></td></tr>;
-    })}</tbody></table></div>}
-    {selected && <PatientPanel key={selected} bookingId={selected} />}
-  </section>;
+  const counts = ["WAITING", "CALLED", "IN_PROGRESS", "DONE"].map((status) => ({
+    status,
+    count: bookings.filter(
+      (booking) => (queue.get(booking.id)?.status || booking.status) === status,
+    ).length,
+  }));
+  const move = (days: number) => {
+    setDate(dateOffset(data.startDate, days));
+    setSelected(null);
+  };
+  const bookingCard = (
+    day: DayBoard,
+    booking: DayBoard["bookings"][number] | undefined,
+    slot: DayBoard["slots"][number] | null,
+  ) => {
+    const entry = booking && queue.get(booking.id);
+    const status =
+      entry?.status || booking?.status || slot?.status || "AVAILABLE";
+    const past =
+      status === "AVAILABLE" &&
+      slot &&
+      new Date(slot.endAt).getTime() < Date.now();
+    return (
+      <article
+        key={slot?.id || booking!.id}
+        data-testid={booking ? `booking-${booking.id}` : undefined}
+        className={`doctor-slot doctor-slot-${status.toLowerCase()}${past ? " doctor-slot-past" : ""}`}
+      >
+        {booking ? (
+          <button
+            className="doctor-booking"
+            onClick={() => setSelected(booking.id)}
+          >
+            <span className="doctor-slot-time">
+              {slot
+                ? `${time(slot.startAt)}–${time(slot.endAt)}`
+                : t("doctor.arrival")}
+              <ChevronRight size={14} aria-hidden="true" />
+            </span>
+            <strong>{booking.patient?.fullName || t("doctor.patient")}</strong>
+            <span className="doctor-slot-meta">
+              <span>{t(`status.${status}`, { defaultValue: status })}</span>
+              {entry && (
+                <span>{t("doctor.queueRank", { rank: entry.position })}</span>
+              )}
+            </span>
+          </button>
+        ) : (
+          <div className="doctor-empty-slot">
+            <span>
+              {slot ? `${time(slot.startAt)}–${time(slot.endAt)}` : "—"}
+            </span>
+            <span>
+              {past
+                ? t("doctor.pastSlot")
+                : t(`status.${status}`, { defaultValue: status })}
+            </span>
+          </div>
+        )}
+      </article>
+    );
+  };
+  return (
+    <section className="doctor-workspace">
+      <div className="doctor-heading">
+        <div>
+          <p className="doctor-eyebrow">{t("doctor.workspace")}</p>
+          <h1>{t("doctor.workspaceTitle")}</h1>
+          <p>{t("doctor.weekSubtitle")}</p>
+        </div>
+        <div className="doctor-assignment">
+          <span className="doctor-initials">
+            {data.resource.name.trim().slice(0, 2).toUpperCase()}
+          </span>
+          <div>
+            <strong>{data.resource.name}</strong>
+            <small>{t("doctor.assignedResource")}</small>
+          </div>
+        </div>
+      </div>
+      <div className="doctor-week-toolbar">
+        <div className="doctor-week-controls">
+          <button
+            aria-label={t("doctor.previousWeek")}
+            onClick={() => move(-7)}
+          >
+            <ArrowLeft size={15} />
+          </button>
+          <button aria-label={t("doctor.nextWeek")} onClick={() => move(7)}>
+            <ArrowRight size={15} />
+          </button>
+          <button
+            onClick={() => {
+              setDate("");
+              setSelected(null);
+              void reload();
+            }}
+          >
+            {t("doctor.today")}
+          </button>
+        </div>
+        <label className="doctor-week-label">
+          <strong>
+            {formatDate(data.startDate, { day: "numeric", month: "short" })}–
+            {formatDate(dateOffset(data.startDate, 6), {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </strong>
+          <small>
+            {t("doctor.clinicTime")} · {data.timezone}
+          </small>
+          <input
+            type="date"
+            aria-label={t("doctor.date")}
+            value={date || data.startDate}
+            onChange={(event) => {
+              setDate(event.target.value);
+              setSelected(null);
+            }}
+          />
+        </label>
+        <div className="doctor-week-connection">
+          <LiveIndicator />
+          <button
+            onClick={() => void reload()}
+            aria-label={t("common.refresh")}
+            disabled={loading}
+          >
+            <RefreshCw size={15} className={loading ? "doctor-spinning" : ""} />
+          </button>
+        </div>
+      </div>
+      {failed && <p role="alert">{t("common.actionFailed")}</p>}
+      <div className="doctor-queue-summary">
+        {counts.map(({ status, count }) => (
+          <span
+            key={status}
+            className={`doctor-count doctor-count-${status.toLowerCase()}`}
+          >
+            <b>{count}</b> {t(`status.${status}`)}
+          </span>
+        ))}
+        <small>{t("doctor.queueOrder")}</small>
+      </div>
+      <div
+        className="doctor-calendar"
+        tabIndex={0}
+        role="region"
+        aria-label={t("doctor.weekSchedule")}
+      >
+        <div className="doctor-calendar-grid">
+          {data.days.map((day) => {
+            const used = new Set<string>();
+            const sections = day.schedule.map((schedule) => {
+              const slots = day.slots.filter((slot) => {
+                const start = localTime(slot.startAt);
+                return (
+                  !used.has(slot.id) &&
+                  start >= schedule.startTime &&
+                  start < schedule.endTime
+                );
+              });
+              slots.forEach((slot) => used.add(slot.id));
+              return {
+                id: schedule.id,
+                title: `${schedule.startTime}–${schedule.endTime}`,
+                slots,
+              };
+            });
+            const other = day.slots.filter((slot) => !used.has(slot.id));
+            if (other.length)
+              sections.push({
+                id: "other",
+                title: t("doctor.otherSlots"),
+                slots: other,
+              });
+            const slotIds = new Set(day.slots.map((slot) => slot.id));
+            const arrivals = day.bookings.filter(
+              (booking) => !booking.slotId || !slotIds.has(booking.slotId),
+            );
+            return (
+              <section
+                className="doctor-calendar-day"
+                key={day.date}
+                aria-label={formatDate(day.date, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              >
+                <header>
+                  <div>
+                    <strong>{formatDate(day.date, { weekday: "long" })}</strong>
+                    <span>
+                      {formatDate(day.date, { day: "numeric", month: "short" })}
+                    </span>
+                  </div>
+                  <small>
+                    {t("doctor.slotCount", { count: day.slots.length })} ·{" "}
+                    {t("doctor.sessionCount", { count: day.schedule.length })}
+                  </small>
+                </header>
+                <div className="doctor-day-scroll">
+                  {sections.map((group) => (
+                    <div className="doctor-availability" key={group.id}>
+                      <h2>{group.title}</h2>
+                      <p>{t("doctor.availability")}</p>
+                      {group.slots.map((slot) =>
+                        bookingCard(
+                          day,
+                          day.bookings.find(
+                            (booking) =>
+                              booking.slotId === slot.id &&
+                              !["CANCELLED", "REJECTED", "EXPIRED"].includes(
+                                booking.status,
+                              ),
+                          ),
+                          slot,
+                        ),
+                      )}
+                      {!group.slots.length && (
+                        <p className="doctor-no-slots">
+                          {t("doctor.noGeneratedSlots")}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                  {arrivals.length > 0 && (
+                    <div className="doctor-availability">
+                      <h2>{t("doctor.arrivals")}</h2>
+                      {arrivals.map((booking) =>
+                        bookingCard(day, booking, null),
+                      )}
+                    </div>
+                  )}
+                  {!sections.length && !arrivals.length && (
+                    <p className="doctor-no-slots">{t("doctor.noSchedule")}</p>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+      <div className="doctor-calendar-footer">
+        <small>{t("doctor.scrollHint")}</small>
+        <span>{t("doctor.weekSchedule")}</span>
+      </div>
+      <div className="doctor-legend">
+        {[
+          "AVAILABLE",
+          "BOOKED",
+          "WAITING",
+          "CALLED",
+          "IN_PROGRESS",
+          "DONE",
+        ].map((status) => (
+          <span
+            key={status}
+            className={`doctor-legend-${status.toLowerCase()}`}
+          >
+            {t(`status.${status}`)}
+          </span>
+        ))}
+      </div>
+      <Dialog.Root
+        open={Boolean(selected)}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="doctor-dialog-overlay" />
+          <Dialog.Content className="doctor-dialog doctor-theme">
+            <Dialog.Close
+              className="doctor-dialog-close"
+              aria-label={t("common.close")}
+            >
+              <X size={20} />
+            </Dialog.Close>
+            <Dialog.Title>{t("doctor.bookingDetails")}</Dialog.Title>
+            <Dialog.Description>
+              {t("doctor.patientHistory")}
+            </Dialog.Description>
+            {selected && (
+              <PatientPanel
+                key={selected}
+                bookingId={selected}
+                onAction={action}
+                busy={busy}
+              />
+            )}
+            {failed && <p role="alert">{t("common.actionFailed")}</p>}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </section>
+  );
 }

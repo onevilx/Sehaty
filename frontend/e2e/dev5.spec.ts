@@ -1,85 +1,187 @@
-import { expect, test, type Page } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import path from 'node:path';
+import { expect, test, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, '../..');
-interface Account { id: string; email: string; password: string; token: string }
-interface Fixture { runId: string; resourceId: string; resourceName: string; bookingId: string; users: Record<string, Account> }
+const root = path.resolve(import.meta.dirname, "../..");
+interface Account {
+  id: string;
+  email: string;
+  password: string;
+  token: string;
+}
+interface Fixture {
+  runId: string;
+  resourceId: string;
+  resourceName: string;
+  bookingId: string;
+  users: Record<string, Account>;
+}
 let fixture: Fixture;
-const docker = (args: string[], input?: string) => execFileSync('docker', ['compose', 'exec', '-T', 'backend', 'node', 'scripts/browser-fixture.cjs', ...args], {
-  cwd: root, encoding: 'utf8', input, timeout: 30000,
-});
+const docker = (args: string[], input?: string) =>
+  execFileSync(
+    "docker",
+    [
+      "compose",
+      "exec",
+      "-T",
+      "backend",
+      "node",
+      "scripts/browser-fixture.cjs",
+      ...args,
+    ],
+    {
+      cwd: root,
+      encoding: "utf8",
+      input,
+      timeout: 30000,
+    },
+  );
 async function login(page: Page, role: string) {
   const account = fixture.users[role];
-  await page.goto('/login');
+  await page.goto("/login");
   await page.locator('input[type="email"]').fill(account.email);
   await page.locator('input[type="password"]').fill(account.password);
   await page.locator('button[type="submit"]').click();
   await expect(page).not.toHaveURL(/\/login/);
 }
 
-test.describe('Dev5 MVP with real authentication and PostgreSQL', () => {
-  test.describe.configure({ mode: 'serial' });
-  test.beforeAll(() => { fixture = JSON.parse(docker(['create'])); });
-  test.afterAll(() => { if (fixture) docker(['cleanup'], JSON.stringify(fixture)); });
+test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
+  test.describe.configure({ mode: "serial" });
+  test.beforeAll(() => {
+    fixture = JSON.parse(docker(["create"]));
+  });
+  test.afterAll(() => {
+    if (fixture) docker(["cleanup"], JSON.stringify(fixture));
+  });
 
-  test('doctor calls, starts, saves and completes the consultation', async ({ page, request }) => {
-    const checkedIn = await request.post(`/api/reviews/${fixture.bookingId}/queue`, { headers: { Authorization: `Bearer ${fixture.users.receptionist.token}` } });
+  test("doctor calls, starts, saves and completes the consultation", async ({
+    page,
+    request,
+  }) => {
+    const checkedIn = await request.post(
+      `/api/reviews/${fixture.bookingId}/queue`,
+      {
+        headers: {
+          Authorization: `Bearer ${fixture.users.receptionist.token}`,
+        },
+      },
+    );
     expect(checkedIn.ok()).toBe(true);
-    await login(page, 'doctor');
+    await login(page, "doctor");
     await expect(page).toHaveURL(/\/doctor$/);
-    await expect(page.getByRole('heading', { name: 'Doctor day board' })).toBeVisible();
-    const row = page.getByRole('row').filter({ hasText: 'Dev5 browser patient' });
-    await row.getByRole('button', { name: 'Call', exact: true }).click();
-    await expect(row.getByText('Called', { exact: true })).toBeVisible();
-    await row.getByRole('button', { name: 'Start', exact: true }).click();
-    await row.getByRole('link', { name: 'Open consultation' }).click();
-    await expect(page.getByRole('heading', { name: 'Consultation', exact: true })).toBeVisible();
-    await page.getByLabel('Consultation note').fill('Dev5 browser consultation note');
-    await page.getByLabel('Instructions / treatment').fill('Dev5 browser instructions');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.getByText('Consultation saved.', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "My Workspace" }),
+    ).toBeVisible();
+    const row = page.getByTestId(`booking-${fixture.bookingId}`);
+    await row.getByRole("button").click();
+    const panel = page.getByRole("dialog");
+    await panel.getByRole("button", { name: "Call", exact: true }).click();
+    await expect(panel.getByText("Called", { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Start", exact: true }).click();
+    await panel.getByRole("link", { name: "Open consultation" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Consultation", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByLabel("Consultation note")
+      .fill("Dev5 browser consultation note");
+    await page
+      .getByLabel("Instructions / treatment")
+      .fill("Dev5 browser instructions");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(
+      page.getByText("Consultation saved.", { exact: true }),
+    ).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel('Consultation note')).toHaveValue('Dev5 browser consultation note');
-    await page.getByRole('button', { name: 'Save and complete consultation' }).click();
+    await expect(page.getByLabel("Consultation note")).toHaveValue(
+      "Dev5 browser consultation note",
+    );
+    await page
+      .getByRole("button", { name: "Save and complete consultation" })
+      .click();
     await expect(page).toHaveURL(/\/doctor$/);
-    await expect(page.getByRole('row').filter({ hasText: 'Dev5 browser patient' }).getByText('Done', { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByTestId(`booking-${fixture.bookingId}`)
+        .getByText("Done", { exact: true }),
+    ).toBeVisible();
   });
 
-  test('doctor sees the scoped patient history and their saved note', async ({ page }) => {
-    await login(page, 'doctor');
-    await page.getByRole('link', { name: 'My patients', exact: true }).click();
-    await page.getByRole('link', { name: 'Dev5 browser patient', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Dev5 browser patient' })).toBeVisible();
-    await expect(page.getByText('Dev5 browser consultation note', { exact: true })).toBeVisible();
+  test("doctor sees the scoped patient history and their saved note", async ({
+    page,
+  }) => {
+    await login(page, "doctor");
+    await page.getByRole("link", { name: "My patients", exact: true }).click();
+    await page
+      .getByRole("link", { name: "Dev5 browser patient", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Dev5 browser patient" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Dev5 browser consultation note", { exact: true }),
+    ).toBeVisible();
   });
 
-  test('patient sees their completed visit summary and can mark notifications read', async ({ page }) => {
-    await login(page, 'patient');
-    await page.getByRole('link', { name: 'Visit summaries', exact: true }).click();
-    await page.getByRole('link').filter({ hasText: 'Dev5 browser doctor' }).click();
-    await expect(page.getByRole('heading', { name: 'Visit summary', exact: true })).toBeVisible();
-    await expect(page.getByText('Dev5 browser consultation note', { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Notifications', exact: true }).click();
-    await expect(page.getByText('Your consultation is complete', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Mark all as read' }).click();
-    await expect(page.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
-    await expect(page.getByRole('link', { name: 'Notifications (0)', exact: true })).toBeVisible();
+  test("patient sees their completed visit summary and can mark notifications read", async ({
+    page,
+  }) => {
+    await login(page, "patient");
+    await page
+      .getByRole("link", { name: "Visit summaries", exact: true })
+      .click();
+    await page
+      .getByRole("link")
+      .filter({ hasText: "Dev5 browser doctor" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Visit summary", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Dev5 browser consultation note", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("link", { name: "Notifications", exact: true })
+      .click();
+    await expect(
+      page.getByText("Your consultation is complete", { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Mark all as read" }).click();
+    await expect(
+      page.getByRole("button", { name: "Mark all as read" }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("link", { name: "Notifications (0)", exact: true }),
+    ).toBeVisible();
   });
 
-  test('admin analytics uses real recorded doctor completion data', async ({ page }) => {
-    await login(page, 'admin');
-    await page.getByRole('link', { name: 'Analytics', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Analytics', exact: true })).toBeVisible();
-    await expect(page.getByText(`${fixture.resourceName} · 1`, { exact: true })).toBeVisible();
+  test("admin analytics uses real recorded doctor completion data", async ({
+    page,
+  }) => {
+    await login(page, "admin");
+    await page.getByRole("link", { name: "Analytics", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Analytics", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(`${fixture.resourceName} · 1`, { exact: true }),
+    ).toBeVisible();
   });
 
-  test('doctor workspace supports Arabic and a narrow mobile viewport', async ({ page }) => {
+  test("doctor workspace supports Arabic and a narrow mobile viewport", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await login(page, 'doctor');
+    await login(page, "doctor");
     await page.locator('input[name="lang"][value="ar"]').check();
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByRole('heading', { name: 'جدول يوم الطبيب' })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2)).toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(
+      page.getByRole("heading", { name: "مساحة عملي" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 2,
+      ),
+    ).toBe(true);
   });
 });
