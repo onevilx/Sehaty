@@ -220,8 +220,10 @@ Direction: client to server.
 ```
 
 Only `receptionist`, `doctor`, and `admin` sockets may request a queue.
-Administrators and receptionists retain access to all resource queues, including
-when their account also has the doctor role. Other doctors must have a linked
+Following the Dev3 booking integration, administrators and receptionists require
+a matching live ADMIN or RECEPTIONIST membership in the resource's clinic.
+That staff grant still applies when the account also has the doctor role; a JWT
+role alone does not grant access to another clinic. Other doctors must have a linked
 DOCTOR resource and current DOCTOR clinic membership, resolved through
 `ResourcesService.findDoctorResourceByUserId(jwt.sub)`. The requested resource ID
 must match that resource before fetching the queue or joining

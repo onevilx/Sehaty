@@ -6,7 +6,6 @@ export interface Patient {
 export interface Document {
   id: string;
   fileName: string;
-  fileUrl: string;
   status: string;
   docType: string;
 }

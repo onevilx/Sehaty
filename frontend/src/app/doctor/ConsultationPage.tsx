@@ -1,57 +1,147 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { useLoad } from './useLoad';
-import type { VisitView } from './types';
-import { useAuthenticatedRequest } from '../../api/useAuthenticatedRequest';
-import { InlineState } from '../../components/ui/InlineState';
-import { SButton } from '../../components/ui/SButton';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { DocumentList } from './DocumentList';
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useLoad } from "./useLoad";
+import type { VisitView } from "./types";
+import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { InlineState } from "../../components/ui/InlineState";
+import { SButton } from "../../components/ui/SButton";
+import { StatusBadge } from "../../components/ui/StatusBadge";
+import { DocumentList } from "./DocumentList";
 
 export default function ConsultationPage() {
-  const { bookingId = '' } = useParams();
+  const { bookingId = "" } = useParams();
   const { t } = useTranslation();
-  const { data, loading, error, reload } = useLoad<VisitView>(`/doctor/consultations/${encodeURIComponent(bookingId)}`);
+  const { data, loading, error, reload } = useLoad<VisitView>(
+    `/doctor/consultations/${encodeURIComponent(bookingId)}`,
+  );
   const request = useAuthenticatedRequest();
   const navigate = useNavigate();
-  const [note, setNote] = useState('');
-  const [instructions, setInstructions] = useState('');
+  const [note, setNote] = useState("");
+  const [instructions, setInstructions] = useState("");
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<'saved' | 'error' | null>(null);
-  const initialized = useRef('');
+  const [feedback, setFeedback] = useState<"saved" | "error" | null>(null);
+  const initialized = useRef("");
   useEffect(() => {
     if (data && (initialized.current !== bookingId || !dirty)) {
-      setNote(data.consultation?.note || ''); setInstructions(data.consultation?.instructions || '');
+      setNote(data.consultation?.note || "");
+      setInstructions(data.consultation?.instructions || "");
       initialized.current = bookingId;
     }
   }, [data, bookingId, dirty]);
   const save = async (complete: boolean) => {
     if (!data?.canEdit) return;
-    setBusy(true); setFeedback(null);
+    setBusy(true);
+    setFeedback(null);
     try {
-      await request(`/doctor/consultations/${encodeURIComponent(bookingId)}`, { method: 'PUT', body: JSON.stringify({ note, instructions }) });
+      await request(`/doctor/consultations/${encodeURIComponent(bookingId)}`, {
+        method: "PUT",
+        body: JSON.stringify({ note, instructions }),
+      });
       if (complete) {
-        if (!data.queueEntry) throw new Error('No active queue entry');
-        await request(`/queue/${encodeURIComponent(data.queueEntry.id)}/complete`, { method: 'POST' });
-        navigate('/doctor');
-      } else { await reload(); setDirty(false); setFeedback('saved'); }
-    } catch { setFeedback('error'); } finally { setBusy(false); }
+        if (!data.queueEntry) throw new Error("No active queue entry");
+        await request(
+          `/queue/${encodeURIComponent(data.queueEntry.id)}/complete`,
+          { method: "POST" },
+        );
+        navigate("/doctor");
+      } else {
+        await reload();
+        setDirty(false);
+        setFeedback("saved");
+      }
+    } catch {
+      setFeedback("error");
+      await reload();
+    } finally {
+      setBusy(false);
+    }
   };
-  if (loading && !data) return <InlineState type="loading" title={t('common.loading')} />;
-  if (error || !data) return <InlineState type="error" title={t('common.error')} message={t('common.requestFailed')} action={{ label: t('common.retry'), onClick: () => void reload() }} />;
-  return <section>
-    <Link to="/doctor">{t('doctor.back')}</Link><h1>{t('doctor.consultation')}</h1>
-    <div className="workspace-card"><h2>{data.patient?.fullName}</h2><p>{data.doctor?.fullName} · {data.resource.name}</p><StatusBadge status={data.booking.status} /><p>{t('doctor.visitType')}: {data.booking.type}</p></div>
-    <DocumentList documents={data.documents} />
-    <form className="workspace-form" onSubmit={(event) => { event.preventDefault(); void save(false); }}>
-      <label>{t('doctor.note')}<textarea rows={8} maxLength={10000} value={note} readOnly={!data.canEdit} disabled={busy} onChange={(event) => { setNote(event.target.value); setDirty(true); setFeedback(null); }} /></label>
-      <label>{t('doctor.instructions')}<textarea rows={5} maxLength={10000} value={instructions} readOnly={!data.canEdit} disabled={busy} onChange={(event) => { setInstructions(event.target.value); setDirty(true); setFeedback(null); }} /></label>
-      {feedback && <p role="status">{t(feedback === 'saved' ? 'doctor.saved' : 'common.actionFailed')}</p>}
-      <div className="workspace-actions"><SButton type="submit" disabled={busy || !data.canEdit}>{t('common.save')}</SButton>
-        <SButton type="button" variant="secondary" disabled={busy || !data.canEdit || !data.queueEntry} onClick={() => void save(true)}>{t('doctor.complete')}</SButton></div>
-      {!data.canEdit && <p>{t('doctor.readOnly')}</p>}
-    </form>
-  </section>;
+  if (loading && !data)
+    return <InlineState type="loading" title={t("common.loading")} />;
+  if (error || !data)
+    return (
+      <InlineState
+        type="error"
+        title={t("common.error")}
+        message={t("common.requestFailed")}
+        action={{ label: t("common.retry"), onClick: () => void reload() }}
+      />
+    );
+  return (
+    <section>
+      <Link to="/doctor">{t("doctor.back")}</Link>
+      <h1>{t("doctor.consultation")}</h1>
+      <div className="workspace-card">
+        <h2>{data.patient?.fullName}</h2>
+        <p>
+          {data.doctor?.fullName} · {data.resource.name}
+        </p>
+        <StatusBadge status={data.booking.status} />
+        <p>
+          {t("doctor.visitType")}: {data.booking.type}
+        </p>
+      </div>
+      <DocumentList bookingId={bookingId} documents={data.documents} />
+      <p>{t("doctor.sharedNoteHelp")}</p>
+      <form
+        className="workspace-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save(false);
+        }}
+      >
+        <label>
+          {t("doctor.note")}
+          <textarea
+            rows={8}
+            maxLength={10000}
+            value={note}
+            readOnly={!data.canEdit}
+            disabled={busy}
+            onChange={(event) => {
+              setNote(event.target.value);
+              setDirty(true);
+              setFeedback(null);
+            }}
+          />
+        </label>
+        <label>
+          {t("doctor.instructions")}
+          <textarea
+            rows={5}
+            maxLength={10000}
+            value={instructions}
+            readOnly={!data.canEdit}
+            disabled={busy}
+            onChange={(event) => {
+              setInstructions(event.target.value);
+              setDirty(true);
+              setFeedback(null);
+            }}
+          />
+        </label>
+        {feedback && (
+          <p role="status">
+            {t(feedback === "saved" ? "doctor.saved" : "common.actionFailed")}
+          </p>
+        )}
+        <div className="workspace-actions">
+          <SButton type="submit" disabled={busy || !data.canEdit}>
+            {t("common.save")}
+          </SButton>
+          <SButton
+            type="button"
+            variant="secondary"
+            disabled={busy || !data.canEdit || !data.queueEntry}
+            onClick={() => void save(true)}
+          >
+            {t("doctor.complete")}
+          </SButton>
+        </div>
+        {!data.canEdit && <p>{t("doctor.readOnly")}</p>}
+      </form>
+    </section>
+  );
 }
