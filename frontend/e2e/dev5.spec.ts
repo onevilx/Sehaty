@@ -15,6 +15,7 @@ interface Fixture {
   resourceName: string;
   bookingId: string;
   documentId: string;
+  reason: string;
   scheduledAt: string;
   clinic: { name: string; timezone: string };
   users: Record<string, Account>;
@@ -97,6 +98,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await row.getByRole("button").click();
     const panel = page.getByRole("dialog");
     await expect(panel).toBeVisible();
+    await expect(panel.locator(".workspace-reason")).toHaveText(fixture.reason);
     await expect(
       panel.getByRole("button", { name: "Call", exact: true }),
     ).toBeVisible();
@@ -145,6 +147,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "Consultation", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".workspace-reason")).toHaveText(fixture.reason);
     await expect(page.locator(".workspace-visit-details")).toContainText(
       fixture.clinic.name,
     );

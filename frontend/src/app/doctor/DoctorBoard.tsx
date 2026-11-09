@@ -19,6 +19,7 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { LiveIndicator } from "../../components/ui/LiveIndicator";
 import { DocumentList } from "./DocumentList";
 import { VisitDetails } from "./VisitDetails";
+import { BookingReason } from "./BookingReason";
 
 function dateOffset(date: string, days: number) {
   const result = new Date(`${date}T12:00:00Z`);
@@ -73,6 +74,7 @@ function PatientPanel({
           })}
         </span>
       </div>
+      <BookingReason reason={data.booking.reason} />
       <div className="workspace-actions">
         {data.queueEntry?.status === "WAITING" && (
           <SButton disabled={busy} onClick={() => void transition("call")}>
