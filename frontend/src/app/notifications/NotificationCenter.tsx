@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useNotifications } from '../../notifications/NotificationProvider';
 import { SButton } from '../../components/ui/SButton';
 import { InlineState } from '../../components/ui/InlineState';
+import { useAuth } from '../../auth/AuthContext';
 
 export default function NotificationCenter() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const { items, unreadCount, loading, error, markRead, markAllRead, reload } = useNotifications();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -27,7 +29,8 @@ export default function NotificationCenter() {
         </div>
         <div className="workspace-actions">
           {!notification.isRead && <SButton disabled={busy} variant="secondary" onClick={() => void action(() => markRead(notification.id))}>{t('notifications.markRead')}</SButton>}
-          {notification.payload.bookingId && <Link to="/appointments">{t('notifications.appointment')}</Link>}
+          {notification.payload.bookingId && user?.roles.includes('patient') && notification.type !== 'booking.submitted' &&
+            <Link to={notification.type === 'consultation.completed' ? `/visits/${encodeURIComponent(notification.payload.bookingId)}` : `/appointments?booking=${encodeURIComponent(notification.payload.bookingId)}`}>{t('notifications.appointment')}</Link>}
         </div>
       </li>)}</ul>}
   </section>;
