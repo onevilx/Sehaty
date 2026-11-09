@@ -147,7 +147,9 @@
       "machine": "Machine appointment"
     },
     "reason": "Appointment reason",
-    "reasonNotProvided": "No reason provided"
+    "reasonNotProvided": "No reason provided",
+    "patientsHelp": "Patients assigned to you or previously seen by you.",
+    "noCompletedVisit": "No completed visit"
   },
   "navigation": {
     "Dashboard": "Dashboard",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 import {
   Bell,
   CalendarDays,
@@ -27,6 +27,14 @@ import "../../styles/doctor.css";
 export function DoctorLayout() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const sectionTitle = pathname.startsWith("/doctor/patients/")
+    ? t("doctor.patientHistory")
+    : pathname === "/doctor/patients"
+      ? t("doctor.myPatients")
+      : pathname.startsWith("/doctor/consultations/")
+        ? t("doctor.consultation")
+        : null;
   const { unreadCount } = useNotifications();
   const { data } = useLoad<DayBoard>("/doctor/day");
   const [collapsed, setCollapsed] = useState(false);
@@ -132,6 +140,12 @@ export function DoctorLayout() {
             <span>{t("doctor.role")}</span>
             <ChevronRight size={15} aria-hidden="true" />
             <NavLink to="/doctor">{t("doctor.workspaceTitle")}</NavLink>
+            {sectionTitle && (
+              <>
+                <ChevronRight size={15} aria-hidden="true" />
+                <span aria-current="page">{sectionTitle}</span>
+              </>
+            )}
           </div>
           <NavLink
             className="doctor-mobile-back"
