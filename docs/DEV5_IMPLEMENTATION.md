@@ -224,3 +224,18 @@ browser flows pass. Additional browser inspection verified the 30px patient titl
 search filtering, sidebar hover color, and Arabic layout at 390px without page
 overflow. Desktop and Arabic mobile screenshots were inspected. These checks
 address the reported views; they do not assert complete Figma visual matching.
+
+The next manual screenshots exposed the same raw-control presentation in Dev1's
+Profile and Settings pages. Those existing views now reuse FormField, SInput and
+SButton with a shared, scoped account stylesheet for cards, responsive form rows,
+file selection, roles and feedback. The shared doctor shell labels profile,
+settings and notifications correctly in the breadcrumb and highlights the active
+footer link. This is frontend presentation integration in Dev1-owned screens;
+profile/2FA requests, state, validation and backend code remain unchanged.
+
+All 72 existing frontend tests, including the profile, avatar and 2FA behavior
+suites, pass; the production frontend build passes. Browser inspection checked
+profile read-only/dirty states, current breadcrumbs and responsive layouts at
+390px in RTL. The 2FA challenge/cancel UI was inspected with an intercepted fake
+response: no real code email was sent and the doctor's 2FA was not changed. The
+existing English labels in those Dev1 screens were preserved in this UI pass.
