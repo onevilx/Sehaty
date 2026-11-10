@@ -112,13 +112,8 @@ const grants: Record<RoleName, PermissionSeed[]> = {
 
 export async function seedRbac(prisma: Prisma.TransactionClient) {
   for (const roleName of roles) {
-    const role = await prisma.role.upsert({
-      where: { name: roleName },
-      update: {},
-      create: { name: roleName },
-    });
-
     const uniquePermissions = new Map<string, PermissionSeed>();
+    const permissionIds: string[] = [];
 
     for (const permission of grants[roleName]) {
       const key = `${permission.resource}:${permission.action}`;
@@ -134,20 +129,23 @@ export async function seedRbac(prisma: Prisma.TransactionClient) {
         create: permissionData,
       });
 
-      await prisma.rolePermission.upsert({
-        where: {
-          roleId_permissionId: {
-            roleId: role.id,
-            permissionId: permission.id,
-          },
-        },
-        update: {},
-        create: {
-          roleId: role.id,
-          permissionId: permission.id,
-        },
-      });
+      permissionIds.push(permission.id);
     }
+
+    // Existing grants, including an empty set, are administrator configuration.
+    // Create the role and its default grants together only when it is missing.
+    await prisma.role.upsert({
+      where: { name: roleName },
+      update: {},
+      create: {
+        name: roleName,
+        rolePermissions: {
+          create: permissionIds.map((permissionId) => ({
+            permission: { connect: { id: permissionId } },
+          })),
+        },
+      },
+    });
   }
 }
 
