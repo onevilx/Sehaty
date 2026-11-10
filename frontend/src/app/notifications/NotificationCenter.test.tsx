@@ -92,4 +92,42 @@ describe("Notification center localized states", () => {
       );
     },
   );
+  it("shows the read action only on unread items and disables mark-all at zero", async () => {
+    mocks.state.loading = false;
+    mocks.state.items = [
+      {
+        id: "read",
+        type: "patient.called",
+        payload: { reason: "Already read example" },
+        isRead: true,
+        createdAt: "2026-11-10T10:00:00Z",
+      },
+    ];
+    render(view());
+    expect(screen.getByText("Already read example")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Mark as read" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Mark all as read" }),
+    ).toBeDisabled();
+  });
+  it("clears a mutation failure when retrying the load", async () => {
+    mocks.state.loading = false;
+    mocks.state.unreadCount = 1;
+    mocks.state.items = [
+      {
+        id: "unread",
+        type: "patient.called",
+        payload: {},
+        isRead: false,
+        createdAt: "2026-11-10T10:00:00Z",
+      },
+    ];
+    mocks.state.markRead.mockRejectedValue(new Error("Offline"));
+    render(view());
+    fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(mocks.state.reload).toHaveBeenCalledOnce();
+  });
 });

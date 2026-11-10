@@ -54,6 +54,24 @@ New reads: `GET /doctor/consultations` (`q`, `scope`, `month`, `report`, `order`
 `page`) and `GET /doctor/consultations/:bookingId/report`. New primary UI route:
 `/doctor/consultations`. Existing doctor and patient routes remain supported.
 
+### Notification read/loading states
+
+Read notifications remain available as history and can be viewed again. Opening
+the bell does not change read state. The explicit read action appears only for
+unread items; repeating a read is idempotent and the server count remains accurate.
+Mark-all is disabled at zero unread, during loading and while a mutation is pending.
+
+Initial loading is separate from a successful empty response. Refreshing cached
+items retains them with an accessible loading indicator. A failed load shows an
+error/retry without claiming the user is caught up; retrying clears a stale local
+mutation error and reloads authoritative state. Error/status roles announce these
+states on the full page as well as the bell preview.
+
+Regression coverage includes delayed requests, HTTP503 recovery, mixed read/unread
+history, absent read buttons on read items, repeated reads, cached-data failures,
+failed mutations and successful recovery. Browser failures are injected only in
+that isolated test page; the local user's demo/real notifications are preserved.
+
 ### Source and limits
 
 Figma Workspace `3271:446`, Studio `3366:35709` (AR `3366:36318`), My Consultations
@@ -80,7 +98,7 @@ OAuth implementation. External provider setup remains deployment configuration.
 ### Current validation
 
 - Backend: 228 tests in 28 suites; Docker/Nest production build.
-- Frontend: 83 tests in 16 files; Docker/Vite production build.
+- Frontend: 95 tests in 17 files; Docker/Vite production build.
 - Forty Nest/JWT/Socket.IO/PostgreSQL integration checks, including report privacy,
   stale versions, failures before/after queue commit, publication recovery,
   idempotent finalization/notification, chat, room isolation and analytics.
@@ -89,8 +107,9 @@ OAuth implementation. External provider setup remains deployment configuration.
 - HTTPS browser evidence includes the full doctor lifecycle, save/reload, reviewed
   reason snapshots, patient-only report viewing, real history filters/sort, dialog
   focus return, notifications, analytics, Arabic/mobile bounds and original landing
-  artwork/reversible story/reduced motion. All 13 HTTPS browser flows passed
-  against the final rebuilt app (8 authenticated flows and 5 public landing flows).
+  artwork/reversible story/reduced motion. The notification-state follow-up passes
+  all 9 authenticated browser flows; the 5 unchanged public landing flows retain
+  their previous passing result (14 distinct flows covered).
 - All 14 local migrations are applied; nginx configuration validates. Existing
   preview data is preserved. Verification uses disposable database/MinIO fixtures
   and cleans them up; no reset was run.
