@@ -67,7 +67,7 @@ describe("Consultation flow", () => {
     view.booking.reason = "<img src=x onerror=alert(1)> Recurring headaches";
     const { container } = renderPage();
     expect(screen.getByText(view.booking.reason)).toBeVisible();
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".workspace-reason img")).toBeNull();
     expect(screen.queryByRole("textbox", { name: "doctor.reason" })).toBeNull();
   });
   it("shows an explicit empty state for existing bookings without a reason", () => {
@@ -94,6 +94,23 @@ describe("Consultation flow", () => {
         }),
       },
     );
+  });
+  it("previews unsaved text without making a request or interpreting markup", () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText("doctor.note"), {
+      target: { value: "<script>unsafe()</script> A shared visit note" },
+    });
+    fireEvent.change(screen.getByLabelText("doctor.instructions"), {
+      target: { value: "Return in a week" },
+    });
+    const preview = screen.getByTestId("visit-summary-preview");
+    expect(preview).toHaveTextContent(
+      "<script>unsafe()</script> A shared visit note",
+    );
+    expect(preview).toHaveTextContent("Return in a week");
+    expect(preview.querySelector("script")).toBeNull();
+    expect(screen.getByText("shell.preview")).toBeVisible();
+    expect(mocks.request).not.toHaveBeenCalled();
   });
   it("saves before completing through the queue API and returns to the board", async () => {
     renderPage();

@@ -1,0 +1,33 @@
+<svg width="1440" height="1000" viewBox="0 0 1440 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2104_505)">
+<path opacity="0.44" d="M0 643C292 611 471 629 692 680C960 741 1171 732 1440 656V1000H0V643Z" fill="#D3DED4"/>
+<path d="M0 765C402 665 781 764 1440 696V1000H0V765Z" fill="#F5F5EE"/>
+<path d="M1036 228C1162 228 1264 330 1264 456V797H808V456C808 330 910 228 1036 228Z" fill="white"/>
+<path d="M1036 278C1134 278 1214 358 1214 456V747H858V456C858 358 938 278 1036 278Z" fill="#DDEC94"/>
+<path opacity="0.13" d="M1036 278C938 278 858 358 858 456V747H979V456C979 382 1008 316 1036 278Z" fill="#197B61"/>
+<path opacity="0.7" d="M1214 419L858 552M1214 575L858 709M1036 278V747" stroke="white" stroke-width="3"/>
+<path opacity="0.18" d="M1214 747L1440 921H838L858 747H1214Z" fill="#DDEC94"/>
+<path d="M67 675V520C67 472 106 433 154 433H294V480H154C132 480 114 498 114 520V675H67Z" fill="#D3DED4"/>
+<path d="M242 714V600C242 546 286 502 340 502H526V548H340C312 548 289 571 289 600V714H242Z" fill="white"/>
+<path opacity="0.07" d="M242 714H572V749H242V714Z" fill="#104F46"/>
+<path opacity="0.22" d="M73 748C232 705 341 731 519 760C769 801 869 800 1118 785" stroke="#197B61" stroke-width="2"/>
+<path opacity="0.04" d="M457 873C578.503 873 677 865.837 677 857C677 848.163 578.503 841 457 841C335.497 841 237 848.163 237 857C237 865.837 335.497 873 457 873Z" fill="#104F46"/>
+<path d="M366 735V843M551 735V843" stroke="#486255" stroke-width="5" stroke-linecap="round"/>
+<path d="M336 723C336 714 343 707 352 707H566C575 707 582 714 582 723V740H336V723Z" fill="white"/>
+<path d="M427 574H487V706H427V574Z" fill="#D3DED4"/>
+<path d="M414 583C406 548 414 522 439 503C452 538 446 565 414 583ZM458 604C485 573 515 563 547 575C530 609 501 619 458 604Z" fill="#197B61"/>
+<path d="M461 607C449 555 460 515 496 488C513 537 502 578 461 607Z" fill="#104F46"/>
+<path opacity="0.6" d="M1237 839C1314 809 1381 803 1440 822V1000H1230L1237 839Z" fill="white"/>
+</g>
+<path d="M1036 278C1134 278 1214 358 1214 456V747H858V456C858 358 938 278 1036 278Z" fill="url(#paint0_linear_2104_505)"/>
+<path opacity="0.16" d="M1214 747L1440 921H838L858 747H1214Z" fill="white"/>
+<defs>
+<linearGradient id="paint0_linear_2104_505" x1="900" y1="300" x2="1200" y2="900" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#F5F5EE" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_2104_505">
+<rect width="1440" height="1000" fill="white"/>
+</clipPath>
+</defs>
+</svg>

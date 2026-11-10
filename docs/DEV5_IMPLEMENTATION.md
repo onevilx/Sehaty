@@ -124,8 +124,9 @@ back. Run this verification in development/test only.
 
 Official Figma file: https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ
 Doctor desktop frame: `3271:446`; Arabic RTL frame: `3271:2044`.
-The design was inspected through the user's authenticated Chrome because
-the Figma connector still requires reauthentication. The doctor design supplies a
+The doctor design was originally inspected through the user's authenticated
+Chrome while the connector required reauthentication. The connector became
+available during the 2026-11-10 landing follow-up described below. The doctor design supplies a
 weekly schedule with live queue state inside slots. The agreed completion scope
 is Dev5.md; functional browser checks are not a claim of full visual matching.
 
@@ -282,3 +283,118 @@ missing auth palette and unwired provider buttons remain Dev1 work. The clinic
 settings shell now disables its unwired Save action and explains unavailability;
 clinic mutation APIs and the search/queue destination stubs remain owner work.
 PR #74 remains a draft and the tracking issues stay open for review.
+
+
+## Official Figma landing implementation — 2026-11-10
+
+The owner requested the official landing instead of the previous custom layout,
+and specified that Arabic should use the Figma RTL composition. The source is
+[Desktop EN 2410:243](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=2410-243),
+Desktop AR 2410:1195 and the Mobile EN/AR sections 2410:2147 / 2410:3815.
+
+The connector was reauthenticated successfully. Detailed context, screenshots,
+written A–L motion guidance and original SVG masters were retrieved directly.
+The handoff describes 21 key moments of one future scroll-driven story, not 21
+independent production sections. The implementation uses a pinned visit scene,
+whole-pose changes, the connected roles section, final sign-in invitation and
+editorial footer. With reduced motion the narrative becomes ordinary readable
+static moments, without a long empty pin. `get_motion_context` returned no native
+animated nodes; scroll interpolation follows the written motion map, not an
+exported animation timeline.
+
+The existing SButtonLink and LanguageSwitcher are reused. The switcher gains an
+optional compact Radix menu; its existing radio presentation remains available.
+All public account actions use `/login`, following the source. EN and AR use their
+separate layouts, original light-surface logos and mobile vignettes. French
+retains project support using the EN composition with translated copy. Contact
+is intentionally inactive at the owner's request. No auth screens or backend
+contracts were changed.
+
+Thirty-one original local SVGs are recorded in
+`frontend/src/assets/landing/manifest.json`; root geometry is preserved and the
+artwork wrapper applies the scene transform. The mobile architectural vignette
+uses its separate 112×176 asset. Compact wordmarks use the native text/component
+geometry from the source. No screenshot is shipped as the webpage, and no runtime
+URL points to temporary Figma assets. The illustrated Lina/SH-0930 request is
+presentation content, not a live patient record; scrolling never calls booking,
+review or queue mutation APIs.
+
+Verification: 75 frontend tests, Docker/Vite production build and all nine HTTPS
+browser flows passed on the rebuilt frontend. The four landing flows cover
+keyboard/sign-in navigation, Arabic menu/asset geometry and 320/390px bounds,
+reversible request-to-completion presentation without domain writes, and reduced
+motion/French. The original five integration flows also pass. Desktop EN/AR and
+mobile EN/AR hero renders, the roles/footer and EN scene states were inspected.
+All 31 SVG files have non-empty content and unchanged native dimensions.
+
+The connector subsequently reached its Education-plan call limit. Of 64 retained
+moment/layout metadata reads, five AR mobile reads were limited; those slots
+reuse the related captured AR actor placements and matching mobile scene layout.
+Full independent comparison of every intermediate AR moment and all other Dev5
+Figma screens is still pending. The checked browser behavior is not a claim that
+the entire frontend is pixel-identical to every expanded Figma frame. Source
+references and these limits are kept in the landing folder README. Existing user
+preview data remains available; temporary integration fixtures were cleaned up.
+
+
+## Official Figma shared shell and Dev5 views — 2026-11-10
+
+The owner requested the remaining Dev5 pages and reusable components from the
+same Figma file. Connector reads are working again. Detailed context and rendered
+references were inspected for global shell page `2003:253`, doctor EN/AR sidebars
+`3271:447` / `3271:2045`, compact master `2002:966`, patient sidebar `2002:827`,
+mobile drawer `2009:4848`, utility header `3271:644`, notification/empty popups
+`2002:1409` / `2002:1469`, language/account menus `2002:1821` / `2002:1851`, and
+shared buttons, inputs and cards. Source IDs and adaptations are recorded in
+`frontend/src/components/layout/README.md` and `frontend/src/assets/shell/README.md`.
+
+A single role-driven AppShell replaces the separate doctor and older patient/admin
+shells. Expanded 244px and compact 72px navigation, original EN/AR lockups, actual
+account data, active-state geometry, notification count/preview, language menu,
+settings/account actions, mobile drawer and clinic/breadcrumb header are shared.
+The notification preview uses current provider data and the existing mark-all API.
+Popover dismissal restores focus; nested mobile sheets stay within the viewport.
+French remains available under Dev5.md even though Figma shell references show
+EN/AR. Shared styles are scoped to the authenticated shell; Dev1 AuthPage and its
+login/register styling are unchanged. Existing owner destination routes remain.
+
+Twenty-two unchanged local SVG icon exports retain their 20×20 root dimensions.
+ShellIcon uses those original shapes as masks at native size, with the Figma
+foreground color for each state. Brand geometry remains unchanged and unmirrored.
+Existing shared SButton, FormField/SInput, AppCard, SAvatar and StatusBadge are
+reused with scoped style variables, preserving their older defaults elsewhere.
+
+Doctor workspace `3271:446` supplies the bounded desktop calendar reference and
+signed-in doctor card. Consultation `3366:35709` supplies the paired form/document
+panels and persistent actions. The implementation deliberately retains the MVP's
+two shared fields rather than private clinical notes, report versions or a
+separate publication lifecycle. Unsaved note/instruction edits appear as text in
+a clearly marked preview, without API requests. Save/complete still uses the
+existing save-before-Dev4-complete sequence. The patient receives the same document
+presentation for an authorized completed visit. Patient history, notification
+center and measured analytics reuse the shared surfaces/controls. My Patients
+retains its scoped MVP route; the expanded Figma My Consultations application is
+not introduced. Admin resource/schedule screens remain with Dev2.
+
+Visual review included desktop workspace, consultation, patient list/history,
+patient summary, notification preview/page and analytics, plus Arabic mobile
+board, drawer, account/language sheets and consultation. The mobile sheet was
+corrected after screenshot review exposed a transformed popper containing block:
+it now measures x=12, width=366 at390px and passes a separate320px bounds check.
+User preview data is retained; screenshot and browser fixtures are disposable.
+
+This pass does not claim every intermediate landing state or expanded clinical
+screen is pixel-identical. The five earlier quota-limited AR landing selections
+remain documented in the landing README. No backend/schema/auth implementation
+or teammate domain mutations are included in this visual follow-up.
+
+Final verification for this pass: **76 frontend tests in 15 files**, **10 HTTPS
+Playwright flows**, Docker/Vite production build and nginx configuration/reload
+passed. The six authenticated flows cover save/complete and persisted summaries,
+scoped patient history, notification preview/marking, recorded admin analytics,
+Arabic mobile booking panels, compact navigation, keyboard language selection,
+Escape/focus return and a 320px mobile sheet bounds assertion. Four public flows
+cover the illustrated landing. All 22 shell SVG roots were checked against their
+manifest; all 31 landing assets retain their previously verified dimensions.
+The existing non-failing Vite bundle warning remains. Unchanged backend evidence
+from the earlier checkpoint is retained, rather than claimed as rerun here.
