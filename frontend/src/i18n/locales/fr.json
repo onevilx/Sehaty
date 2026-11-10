@@ -148,7 +148,12 @@
       "atHome": "Sur son téléphone · à la maison",
       "availableTime": "Créneau disponible",
       "approve": "Valider la visite",
-      "attach": "Joindre les documents"
+      "attach": "Joindre les documents",
+      "queueUpdate": "Mise à jour de la file",
+      "yourTurn": "C’est votre tour.",
+      "doctorWaiting": "Le médecin vous attend dans la salle de consultation.",
+      "chatThanks": "Accueil : Merci Lina. Nous poursuivons la vérification de votre demande.",
+      "replyShort": "J’ai joint une photo plus nette."
     }
   },
   "status": {
@@ -191,7 +196,8 @@
     "search": "Rechercher",
     "actionFailed": "L’action a échoué. Actualisez et réessayez.",
     "close": "Fermer",
-    "featureUnavailable": "Cette fonctionnalité n’est pas encore disponible."
+    "featureUnavailable": "Cette fonctionnalité n’est pas encore disponible.",
+    "cancel": "Annuler"
   },
   "notifications": {
     "title": "Notifications",
@@ -199,7 +205,8 @@
     "markRead": "Marquer comme lu",
     "empty": "Vous êtes à jour.",
     "update": "Nouvelle information",
-    "appointment": "Voir les rendez-vous"
+    "appointment": "Voir les rendez-vous",
+    "summary": "Voir le résumé de visite"
   },
   "analytics": {
     "title": "Statistiques",
@@ -314,7 +321,8 @@
     "queue.moved": "Votre position dans la file a changé",
     "document.correction_requested": "Un document doit être corrigé",
     "document.replaced": "Votre document de remplacement attend une validation",
-    "document.accepted": "Votre document a été accepté"
+    "document.accepted": "Votre document a été accepté",
+    "consultation.report.ready": "Votre résumé de visite est prêt"
   },
   "connection": {
     "live": "En direct",
@@ -350,5 +358,119 @@
     "preview": "Aperçu — pas encore enregistré",
     "summaryHelp": "Le patient pourra consulter la note et les instructions enregistrées une fois la visite terminée.",
     "notificationsHelp": "Les actualités de votre compte et de vos soins apparaîtront ici."
+  },
+  "studio": {
+    "title": "Studio de consultation",
+    "subtitle": "Documentez la visite. Vérifiez ce que recevra le patient.",
+    "myConsultations": "Mes consultations",
+    "historySubtitle": "Consultez votre historique et les résumés de visite.",
+    "scheduled": "Consultation prévue",
+    "privateTitle": "Notes cliniques privées",
+    "privateSubtitle": "Notes de soins. Faites défiler pour rédiger le résumé patient.",
+    "jump": "Résumé patient ↓",
+    "privateNotice": "PARTIE 1 · NOTES CLINIQUES PRIVÉES",
+    "privateHelp": "Ces notes restent privées. Passez à la partie 2 : résumé patient.",
+    "edit": "Modifier",
+    "emptyField": "Pas encore renseigné.",
+    "readOnly": "Lecture seule",
+    "sharingTitle": "PARTIE 2 · RÉSUMÉ PATIENT",
+    "sharingHelp": "Seul le contenu ci-dessous figure dans le rapport patient. Les notes privées ne sont jamais copiées automatiquement.",
+    "reviewReason": "Vérifier le motif à partager",
+    "removeReason": "Retirer le motif partagé",
+    "previewTitle": "Aperçu du rapport patient",
+    "previewHelp": "Seul le contenu approuvé par le médecin sera partagé.",
+    "previewBadge": "Aperçu — Non partagé avec le patient",
+    "finalized": "Finalisé",
+    "finalizedHelp": "Ce résumé finalisé est en lecture seule et accessible au patient.",
+    "backSchedule": "Retour au planning",
+    "draftHelp": "Les modifications restent privées jusqu’à la finalisation.",
+    "save": "Enregistrer",
+    "saved": "Progression enregistrée.",
+    "saveFailed": "Échec de l’enregistrement. Votre brouillon est conservé ; réessayez.",
+    "summaryRequired": "Rédigez le résumé patient avant de terminer la consultation.",
+    "finalizeFailed": "Finalisation impossible. Le brouillon enregistré est conservé. Réessayez pour publier le rapport.",
+    "retryFinalize": "Réessayer la finalisation",
+    "reviewComplete": "Vérifier et terminer",
+    "apply": "Appliquer",
+    "clear": "Effacer le champ",
+    "shareReasonTitle": "Vérifier le motif à partager",
+    "shareReasonHelp": "Ce texte exact figurera dans le rapport patient. Modifier le motif privé ne changera pas cette copie validée.",
+    "includeReason": "Inclure dans le rapport patient",
+    "confirmTitle": "Vérifier le résumé patient",
+    "confirmHelp": "Vérifiez ce que recevra le patient. La finalisation termine la visite et rend ce rapport non modifiable.",
+    "backEditing": "Revenir à la rédaction",
+    "finalizeComplete": "Finaliser et terminer",
+    "completedTitle": "Consultation terminée",
+    "completedHelp": "Le résumé patient est finalisé et ne peut plus être modifié.",
+    "reference": "Référence de réservation",
+    "viewHistory": "Voir dans Mes consultations",
+    "backWorkspace": "Retour à mon espace",
+    "clinicalCare": "Sehaty · Soins cliniques",
+    "details": "Détails de la consultation",
+    "backDetails": "Retour aux détails",
+    "notRecorded": "Non renseigné",
+    "resource": "Ressource",
+    "timeline": "Chronologie de la visite",
+    "checkedIn": "Arrivée du patient",
+    "report": "Rapport",
+    "reportAvailable": "Le rapport patient finalisé est disponible.",
+    "reportMissing": "Aucun rapport finalisé n’est disponible pour cette visite.",
+    "viewSummary": "Voir le résumé",
+    "search": "Rechercher un patient ou une référence",
+    "dateFilter": "Filtrer par mois",
+    "reportFilter": "Filtrer par disponibilité du rapport",
+    "anyDate": "Toutes les dates",
+    "anyReport": "Tous les rapports",
+    "notAvailable": "Non disponible",
+    "clearFilters": "Effacer les filtres",
+    "history": "Historique des consultations",
+    "completed": "Terminées",
+    "allConsultations": "Toutes les consultations",
+    "scheduledTimes": "Horaires prévus",
+    "consultationDate": "Date de consultation",
+    "noResults": "Aucune consultation ne correspond à ces filtres.",
+    "viewDetails": "Voir les détails",
+    "selectVisit": "Sélectionnez une visite pour voir ses détails et la disponibilité du rapport.",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "conflict": "Cette consultation a changé ailleurs. Votre brouillon est conservé ici. Rechargez la version enregistrée avant de modifier.",
+    "reloadSaved": "Recharger la version enregistrée",
+    "reloadConfirm": "Remplacer vos modifications locales par la version enregistrée ?",
+    "fields": {
+      "clinicalReason": {
+        "label": "Motif de consultation",
+        "help": "Pourquoi le patient consulte-t-il ?"
+      },
+      "clinicalHistory": {
+        "label": "Symptômes et antécédents",
+        "help": "Notez les symptômes et le contexte pertinent."
+      },
+      "clinicalExamination": {
+        "label": "Examen et observations",
+        "help": "Notez les observations effectuées pendant la visite."
+      },
+      "clinicalAssessment": {
+        "label": "Évaluation",
+        "help": "Notez votre évaluation et les examens complémentaires nécessaires."
+      },
+      "clinicalPlan": {
+        "label": "Plan et suivi",
+        "help": "Notez le plan de soins et le suivi."
+      },
+      "note": {
+        "label": "Résumé de consultation",
+        "help": "Expliquez la visite au patient en termes clairs. Obligatoire pour finaliser."
+      },
+      "instructions": {
+        "label": "Recommandations du médecin",
+        "help": "Ajoutez des recommandations pour le patient. Facultatif."
+      },
+      "nextSteps": {
+        "label": "Prochaines étapes",
+        "help": "Précisez le suivi ou la prochaine démarche. Facultatif."
+      }
+    },
+    "started": "Début de consultation",
+    "visitCompleted": "Consultation terminée"
   }
 }

@@ -957,3 +957,141 @@ body:has(.landing-theme)::after {
 .landing-patient-home-window p {
   color: #486255;
 }
+
+.landing-called-card {
+  background: #104f46;
+  color: white;
+  gap: 8px;
+  border-radius: 16px;
+}
+.landing-called-card .landing-visit-identity {
+  color: white;
+}
+.landing-called-card .landing-visit-identity > span:first-child,
+.landing-called-card .landing-called-label,
+.landing-called-card .landing-visit-status {
+  color: #ddec94;
+}
+.landing-called-card .landing-called-title {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+}
+.landing-called-card .landing-visit-status {
+  padding: 0;
+  background: transparent;
+  min-height: 20px;
+  font-size: 14px;
+}
+.landing-called-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+.landing-called-card .landing-called-label {
+  font-size: 14px;
+  line-height: 20px;
+}
+.landing-visit-hint > img {
+  flex-shrink: 0;
+}
+.landing-visit-hint:has(> img) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f5f5ee;
+}
+
+.landing-reception-crop {
+  position: absolute;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.landing-ar-review {
+  border-radius: 12px;
+  padding: 12px;
+  gap: 5px;
+}
+.landing-ar-review .landing-visit-status {
+  background: #f5f5ee;
+}
+.landing-ar-review-time {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 30px;
+}
+.landing-ar-review-time strong {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.landing-ar-review-time b {
+  font:
+    500 28px/30px "Space Grotesk",
+    sans-serif;
+}
+.landing-ar-review-chat {
+  display: grid;
+  gap: 5px;
+  color: #104f46;
+}
+.landing-ar-review-chat small {
+  color: #197b61;
+  font-size: 13px;
+  line-height: 18px;
+}
+.landing-ar-review-chat p {
+  padding: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+  background: #f5f5ee;
+  border-radius: 8px;
+}
+.landing-ar-review-chat p:nth-of-type(2) {
+  background: #ddec94;
+}
+.landing-ar-review .landing-demo-send {
+  margin-top: 0;
+  font-size: 16px;
+  line-height: 24px;
+  min-height: 44px;
+  padding: 10px;
+}
+.landing-reception-display {
+  position: absolute;
+  left: 18px;
+  top: 462px;
+  width: 354px;
+  height: 370px;
+  border-radius: 16px;
+  background: #104f46;
+  z-index: 30;
+}
+.landing-patient-reply {
+  position: absolute;
+  left: 24px;
+  top: 378px;
+  width: 102px;
+  padding: 8px;
+  border: 1px solid #d3ded4;
+  border-radius: 16px;
+  background: white;
+  color: #104f46;
+  font: 500 14px/20px var(--font-body);
+  z-index: 30;
+  box-shadow: 0 8px 12px #104f461f;
+}
+[data-artwork="phone-reply"] {
+  z-index: 30;
+}
+
+@media (max-width: 700px) {
+  [dir="rtl"] .landing-theme .landing-story-viewport .landing-scene-copy {
+    gap: 8px;
+  }
+}
