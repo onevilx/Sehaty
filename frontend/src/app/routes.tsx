@@ -7,6 +7,7 @@ import { LoginPage, RegisterPage } from "./auth/AuthPage";
 import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 
 import ProfilePage from "./profile/ProfilePage";
+import AppointmentsPage from "./appointments/AppointmentsPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -101,14 +102,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/appointments",
-        element: (
-          <DevStub
-            dev={3}
-            page="Appointments"
-            specId="pt6"
-            description="Appointment list with status badges, filters, and appointment detail view."
-          />
-        ),
+        Component: AppointmentsPage,
       },
       {
         path: "/documents",
