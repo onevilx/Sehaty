@@ -1,5 +1,4 @@
-import { apiRequest } from "../api/api-client";
-
+import { apiRequest, getApiUrl } from "../api/api-client";
 import type {
   AuthResponse,
   AuthUser,
@@ -9,8 +8,8 @@ import type {
   RegisterInput,
   RefreshResponse,
   VerifyTwoFactorCodeInput,
+  OAuthProvider,
 } from "./types";
-
 export { ApiError } from "../api/api-client";
 
 export function login(input: LoginInput): Promise<LoginResponse> {
@@ -56,4 +55,8 @@ export function verifyTwoFactorLogin(
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export function startOAuthLogin(provider: OAuthProvider): void {
+  window.location.assign(getApiUrl(`/auth/oauth/${provider}`));
 }
