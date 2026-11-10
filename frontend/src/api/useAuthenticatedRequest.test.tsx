@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api-client";
 import { useAuthenticatedRequest } from "./useAuthenticatedRequest";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../../auth/AuthContext";
 
 const mocks = vi.hoisted(() => ({
   apiRequest: vi.fn(),

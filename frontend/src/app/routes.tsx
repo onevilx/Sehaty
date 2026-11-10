@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { DevStub } from "./stubs/DevStub";
@@ -7,6 +7,10 @@ import { LoginPage, RegisterPage } from "./auth/AuthPage";
 import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 
 import ProfilePage from "./profile/ProfilePage";
+
+//dev4-dazai-front
+import { ReceptionLayout } from "./reception/ReceptionLayout";
+import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -63,10 +67,41 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
+  // ── Reception routes ──
+  {
+    element: (
+      <RequireRole
+        role={["receptionist", "admin"]}
+        redirectTo="/dashboard"
+      />
+    ),
+    children: [
+      {
+        Component: ReceptionLayout,
+        children: [
+          {
+            path: "/reception",
+            element: (
+              <Navigate
+                to="/reception/reviews"
+                replace
+              />
+            ),
+          },
+          {
+            path: "/reception/reviews",
+            Component: ReceptionReviewsPage,
+          },
+        ],
+      },
+    ],
+  },
+
   // ── Authenticated routes ──
   {
     /*every route in this group now require a valid authentication 
-    if ure in devolopment and u wanna skip that replace the "element" with a component:*/
+    if ure in devolopment and u wanna skip that replace the "element" with a component:**/
 
     //Component: AppLayout,
     element: (
