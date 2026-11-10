@@ -352,7 +352,6 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-
   });
 
   test("patient sees their completed visit summary and can mark notifications read", async ({
@@ -414,6 +413,87 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(page).toHaveURL(`/visits/${fixture.bookingId}`);
     await expect(
       page.getByText("Dev5 browser consultation note", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("notification loading, errors, read history and recovery are distinct", async ({
+    page,
+  }) => {
+    let release!: () => void;
+    let failInitialLoads = true;
+    const initialLoadGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let rows = [
+      {
+        id: "mock-unread",
+        userId: fixture.users.doctor.id,
+        type: "patient.called",
+        payload: { reason: "Unread browser example" },
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "mock-read",
+        userId: fixture.users.doctor.id,
+        type: "booking.approved",
+        payload: { reason: "Already read browser example" },
+        isRead: true,
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    await page.route("**/api/notifications/unread-count", (route) =>
+      route.fulfill({
+        json: { count: rows.filter((row) => !row.isRead).length },
+      }),
+    );
+    await page.route("**/api/notifications", async (route) => {
+      if (failInitialLoads) {
+        await initialLoadGate;
+        await route.fulfill({
+          status: 503,
+          json: { message: "Simulated load failure" },
+        });
+      } else await route.fulfill({ json: rows });
+    });
+    await page.route("**/api/notifications/mock-unread/read", async (route) => {
+      rows = rows.map((row) => ({ ...row, isRead: true }));
+      await route.fulfill({ status: 201, json: rows[0] });
+    });
+    await login(page, "doctor");
+    await page.getByRole("button", { name: /^Notifications \(/ }).click();
+    const popup = page.getByRole("dialog", {
+      name: "Notifications",
+      exact: true,
+    });
+    await expect(popup.getByRole("status")).toHaveText("Loading…");
+    await expect(popup.getByText("You are all caught up.")).toHaveCount(0);
+    release();
+    await expect(popup.getByRole("alert")).toBeVisible();
+    await expect(popup.getByText("You are all caught up.")).toHaveCount(0);
+    failInitialLoads = false;
+    await popup.getByRole("button", { name: "Retry", exact: true }).click();
+    await expect(popup.getByRole("alert")).toHaveCount(0);
+    await expect(popup.getByText("Unread browser example")).toBeVisible();
+    await expect(popup.getByText("Already read browser example")).toBeVisible();
+    expect(rows[0].isRead).toBe(false);
+    await popup
+      .getByRole("link", { name: "View all notifications", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Mark as read", exact: true }),
+    ).toHaveCount(1);
+    await page
+      .getByRole("button", { name: "Mark as read", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Mark as read", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Mark all as read", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Notifications (0)", exact: true }),
     ).toBeVisible();
   });
 
