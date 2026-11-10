@@ -18,6 +18,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { TwoFactorPurpose } from '@prisma/client';
 import { TwoFactorService } from './two-factor.service';
 import { VerifyTwoFactorCodeDto } from './dto/verify-two-factor-code.dto';
+import type { OAuthProfile } from './oauth/oauth-profile.interface';
 
 interface AuthenticatedUserRecord {
   id: string;
@@ -694,5 +695,137 @@ export class AuthService {
       message: 'Two-factor authentication disabled',
       twofa_enabled: false,
     };
+  }
+  //oauth
+  async loginWithOAuth(profile: OAuthProfile) {
+    const email = profile.email.trim().toLowerCase();
+
+    const user = await this.prisma.$transaction(async (tx) => {
+      const linkedAccount = await tx.account.findUnique({
+        where: {
+          provider_providerAccountId: {
+            provider: profile.provider,
+            providerAccountId: profile.providerAccountId,
+          },
+        },
+        select: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              fullName: true,
+              avatarUrl: true,
+              locale: true,
+              twofaEnabled: true,
+              createdAt: true,
+              userRoles: {
+                select: {
+                  role: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (linkedAccount) {
+        return linkedAccount.user;
+      }
+
+      const existingUser = await tx.user.findUnique({
+        where: {
+          email,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (existingUser) {
+        await tx.account.create({
+          data: {
+            userId: existingUser.id,
+            provider: profile.provider,
+            providerAccountId: profile.providerAccountId,
+          },
+        });
+
+        return tx.user.findUniqueOrThrow({
+          where: {
+            id: existingUser.id,
+          },
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            avatarUrl: true,
+            locale: true,
+            twofaEnabled: true,
+            createdAt: true,
+            userRoles: {
+              select: {
+                role: {
+                  select: {
+                    name: true,
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      const patientRole = await tx.role.upsert({
+        where: {
+          name: 'patient',
+        },
+        update: {},
+        create: {
+          name: 'patient',
+        },
+      });
+
+      return tx.user.create({
+        data: {
+          email,
+          fullName: profile.fullName,
+          avatarUrl: profile.avatarUrl,
+          accounts: {
+            create: {
+              provider: profile.provider,
+              providerAccountId: profile.providerAccountId,
+            },
+          },
+          userRoles: {
+            create: {
+              roleId: patientRole.id,
+            },
+          },
+        },
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          avatarUrl: true,
+          locale: true,
+          twofaEnabled: true,
+          createdAt: true,
+          userRoles: {
+            select: {
+              role: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    });
+    return this.createAuthenticatedSessionResponse(user);
   }
 }
