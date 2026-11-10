@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback, useId } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ApiError } from "../../auth/auth-api";
+import { ApiError, startOAuthLogin } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import { Sun, Moon, ChevronDown, Check } from "lucide-react";
-import type { TwoFactorRequiredResponse } from "../../auth/types";
+import type {
+  OAuthProvider,
+  TwoFactorRequiredResponse,
+} from "../../auth/types";
 import { Button } from "../components/ui/Button";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -72,6 +75,9 @@ const STRINGS = {
       credentials: "Incorrect email or password.",
       rateLimited: "Too many attempts. Try again in",
       twoFactor: "Incorrect code. Please try again.",
+      oauthDenied: "Google or 42 sign-in was cancelled.",
+      oauthFailed:
+        "We couldn't complete Google or 42 sign-in. Please try again.",
     },
     strength: {
       weak: "Add a number or symbol to make this stronger.",
@@ -131,6 +137,9 @@ const STRINGS = {
       credentials: "E-mail ou mot de passe incorrect.",
       rateLimited: "Trop de tentatives. Réessayez dans",
       twoFactor: "Code incorrect. Veuillez réessayer.",
+      oauthDenied: "La connexion avec Google ou 42 a été annulée.",
+      oauthFailed:
+        "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
     },
     strength: {
       weak: "Ajoutez un chiffre ou un symbole pour le renforcer.",
@@ -190,6 +199,9 @@ const STRINGS = {
       credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       rateLimited: "محاولات كثيرة. أعد المحاولة خلال",
       twoFactor: "الرمز غير صحيح. يرجى المحاولة مرة أخرى.",
+      oauthDenied: "تم إلغاء تسجيل الدخول باستخدام Google أو 42.",
+      oauthFailed:
+        "تعذر إكمال تسجيل الدخول باستخدام Google أو 42. يرجى المحاولة مرة أخرى.",
     },
     strength: {
       weak: "أضف رقمًا أو رمزًا لتقوية كلمة المرور.",
@@ -798,9 +810,15 @@ interface ProviderButtonProps {
   label: string;
   mark: React.ReactNode;
   disabled?: boolean;
+  onClick: () => void;
 }
 
-function ProviderButton({ label, mark, disabled }: ProviderButtonProps) {
+function ProviderButton({
+  label,
+  mark,
+  disabled,
+  onClick,
+}: ProviderButtonProps) {
   return (
     <button
       type="button"
@@ -832,6 +850,7 @@ function ProviderButton({ label, mark, disabled }: ProviderButtonProps) {
         (e.currentTarget as HTMLButtonElement).style.background =
           "var(--surface)";
       }}
+      onClick={onClick}
     >
       <span
         style={{
@@ -1272,21 +1291,69 @@ interface CredFormProps {
 
 function CredentialsForm({ s, onTwoFactorRequired }: CredFormProps) {
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
-
   const [isLoading, setIsLoading] = useState(false);
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
+  const [oauthProvider, setOAuthProvider] = useState<OAuthProvider | null>(
+    null,
+  );
+  const [oauthErrorMessage, setOAuthErrorMessage] = useState<string | null>(
+    null,
+  );
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    const parameters = new URLSearchParams(location.search);
+    const oauthError = parameters.get("oauth_error");
+
+    if (!oauthError) {
+      return;
+    }
+    setOAuthErrorMessage(
+      oauthError === "access_denied"
+        ? s.errors.oauthDenied
+        : s.errors.oauthFailed,
+    );
+    parameters.delete("oauth_error");
+
+    const remainingSearch = parameters.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: remainingSearch ? `?${remainingSearch}` : "",
+        hash: location.hash,
+      },
+      {
+        replace: true,
+        state: location.state,
+      },
+    );
+  }, [
+    location.hash,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+    s.errors.oauthDenied,
+    s.errors.oauthFailed,
+  ]);
 
   function clearError() {
     if (errorMessage) {
       setErrorMessage(null);
     }
+  }
+
+  function beginOAuth(provider: OAuthProvider): void {
+    if (isLoading || oauthProvider) {
+      return;
+    }
+    setOAuthProvider(provider);
+    setErrorMessage(null);
+    startOAuthLogin(provider);
+    setOAuthErrorMessage(null);
   }
 
   async function submit(event: React.FormEvent) {
@@ -1433,16 +1500,33 @@ function CredentialsForm({ s, onTwoFactorRequired }: CredFormProps) {
             gap: "10px",
           }}
         >
+          {oauthErrorMessage && (
+            <p
+              role="alert"
+              style={{
+                fontFamily: F.plex,
+                fontSize: "15px",
+                lineHeight: "22px",
+                color: "var(--coral-ink)",
+                textAlign: "center",
+                margin: 0,
+              }}
+            >
+              {oauthErrorMessage}
+            </p>
+          )}
+
           <ProviderButton
             label={s.login.google}
             mark={<GoogleMark />}
-            disabled={isLoading}
+            disabled={isLoading || oauthProvider !== null}
+            onClick={() => beginOAuth("google")}
           />
-
           <ProviderButton
             label={s.login.fortytwo}
             mark={<FortytwoMark />}
-            disabled={isLoading}
+            disabled={isLoading || oauthProvider !== null}
+            onClick={() => beginOAuth("42")}
           />
         </div>
       </div>
