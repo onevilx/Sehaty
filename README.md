@@ -61,6 +61,8 @@ The backend receives these variables through Compose's existing `env_file: .env`
 
 The minimal seed initializes RBAC, `clinic-main`, and the configured Admin's application role and clinic membership. Reruns preserve existing Admin passwords, clinic settings, other users, resources, schedules, slots, and bookings. After changing `.env`, recreate the backend with `docker compose up -d --force-recreate --no-deps backend` so it receives the new values.
 
+Default RBAC grants are assigned only when a role is first created. Existing roles retain their configured permissions, including an empty set, so startup does not undo changes made in Roles & Permissions. Missing permission definitions are registered without automatically granting them to existing roles; assign any additional permissions explicitly through the Admin UI. The standalone `npm run seed:rbac` command follows the same policy.
+
 MinIO is built locally from the pinned official source release in `minio/Dockerfile`. The first build downloads Go dependencies and can take several minutes; subsequent builds use the Docker cache. No local Go installation is needed.
 
 The backend uses `http://minio:9000` inside Docker. Set `MINIO_PUBLIC_URL` to the browser-reachable MinIO origin for signed document links (`http://localhost:9000` for local use); both endpoints must refer to the same storage service.
