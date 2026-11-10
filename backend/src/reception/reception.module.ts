@@ -10,10 +10,17 @@ import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
 import { QueueService } from './queue.service';
 import { QueueController } from './queue.controller';
+import { ResourcesModule } from '../resources/resources.module';
 import { PatientQueueController } from './patient-queue.controller';
 
 @Module({
-  imports: [AuthModule, PrismaModule, BookingModule, BookingAccessModule],
+  imports: [
+    AuthModule,
+    PrismaModule,
+    ResourcesModule,
+    BookingModule,
+    BookingAccessModule,
+  ],
   providers: [
     ReceptionService,
     BookingFsmService,
@@ -22,5 +29,6 @@ import { PatientQueueController } from './patient-queue.controller';
     QueueService,
   ],
   controllers: [ReceptionController, QueueController, PatientQueueController],
+  exports: [QueueService],
 })
 export class ReceptionModule {}

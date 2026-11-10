@@ -370,6 +370,12 @@ git push origin dev1/auth-module
 
 **Happy coding! 🚀**
 
+## Dev5 workspace and verification
+
+See [the Dev5 implementation runbook](docs/DEV5_IMPLEMENTATION.md) for doctor,
+consultation, notification and analytics contracts, migration instructions,
+measurement coverage and the automated verification commands.
+
 ## Dev3 Booking integration notes
 
 Patient booking list/detail include `slot: { startAt, endAt }` in UTC, or `slot: null` before final submission. Resource IDs are existing catalog strings; the server validates existence and doctor/machine booking-type consistency.

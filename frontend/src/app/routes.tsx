@@ -20,6 +20,14 @@ import ClinicSettingsPage from "./admin/ClinicSettingsPage";
 import { InlineState } from "../components/ui/InlineState";
 
 import SettingsPage from "./settings/SettingsPage";
+import DoctorBoard from './doctor/DoctorBoard';
+import ConsultationPage from './doctor/ConsultationPage';
+import ConsultationsPage from './doctor/ConsultationsPage';
+import PatientsPage from './doctor/PatientsPage';
+import PatientPage from './doctor/PatientPage';
+import VisitSummaryPage, { VisitSummariesPage } from './doctor/VisitSummaryPage';
+import AdminUsersPage from "./admin/AdminUsersPage";
+import AdminRolesPage from "./admin/AdminRolesPage";
 
 function NotFound() {
   return (
@@ -77,6 +85,23 @@ export const router = createBrowserRouter([
 
     children: [
       // Dev 3 — Patient
+      {
+        element: <RequireRole role="doctor" redirectTo="/dashboard" />,
+        children: [
+          { path: '/doctor', Component: DoctorBoard },
+          { path: '/doctor/consultations', Component: ConsultationsPage },
+          { path: '/doctor/consultations/:bookingId', Component: ConsultationPage },
+          { path: '/doctor/patients', Component: PatientsPage },
+          { path: '/doctor/patients/:patientId', Component: PatientPage },
+        ],
+      },
+      {
+        element: <RequireRole role="patient" redirectTo="/doctor" />,
+        children: [
+          { path: '/visits', Component: VisitSummariesPage },
+          { path: '/visits/:bookingId', Component: VisitSummaryPage },
+        ],
+      },
       {
         path: "/dashboard",
         element: (
@@ -177,25 +202,11 @@ export const router = createBrowserRouter([
           },
           {
             path: "/admin/users",
-            element: (
-              <DevStub
-                dev={1}
-                page="User Management"
-                specId="ad2"
-                description="User table with search, role badges, status, and create/edit/suspend actions."
-              />
-            ),
+            Component: AdminUsersPage,
           },
           {
             path: "/admin/roles",
-            element: (
-              <DevStub
-                dev={1}
-                page="Roles & Permissions"
-                specId="ad3"
-                description="RBAC matrix: roles × permissions grid with toggle switches."
-              />
-            ),
+            Component: AdminRolesPage,
           },
           {
             path: "/admin/organizations",
