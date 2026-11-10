@@ -153,68 +153,206 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(panel.locator(".workspace-reason")).toHaveText(fixture.reason);
     await panel.getByRole("link", { name: "Open consultation" }).click();
     await expect(
-      page.getByRole("heading", {
-        name: "Consultation",
-        exact: true,
-        level: 1,
-      }),
+      page.getByRole("heading", { name: "Consultation Studio", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".workspace-reason")).toHaveText(fixture.reason);
-    await expect(page.locator(".workspace-visit-details")).toContainText(
-      fixture.clinic.name,
-    );
-    await expect(page.locator(".workspace-visit-details")).toContainText(
-      new Date(fixture.scheduledAt).toLocaleString("en", {
-        timeZone: fixture.clinic.timezone,
-        dateStyle: "medium",
-        timeStyle: "short",
-      }),
-    );
-    await page
-      .getByLabel("Consultation note")
-      .fill("Dev5 browser consultation note");
-    await page
-      .getByLabel("Instructions / treatment")
-      .fill("Dev5 browser instructions");
-    await expect(page.getByTestId("visit-summary-preview")).toContainText(
-      "Dev5 browser consultation note",
-    );
-    await expect(page.getByTestId("visit-summary-preview")).toContainText(
-      "Dev5 browser instructions",
-    );
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const field = async (label: string, value: string) => {
+      await page
+        .getByRole("button", { name: `Edit ${label}`, exact: true })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("textbox").fill(value);
+      await dialog
+        .getByRole("button", { name: "Apply Changes", exact: true })
+        .click();
+    };
     await expect(
-      page.getByText("Consultation saved.", { exact: true }),
-    ).toBeVisible();
-    await page.reload();
-    await expect(page.getByLabel("Consultation note")).toHaveValue(
-      "Dev5 browser consultation note",
+      page.getByRole("button", { name: "Edit Reason for Visit", exact: true }),
+    ).toContainText(fixture.reason);
+    await field(
+      "Symptoms & Relevant History",
+      "Private browser clinical history",
+    );
+    await field("Assessment", "Private browser assessment");
+    await field("Consultation Summary", "Dev5 browser consultation note");
+    await field("Doctor’s Recommendations", "Dev5 browser instructions");
+    await field("Next Steps", "Return to the clinic in a week");
+    await expect(page.getByTestId("visit-summary-preview")).not.toContainText(
+      "Private browser",
+    );
+    await expect(page.getByTestId("visit-summary-preview")).not.toContainText(
+      fixture.reason,
     );
     await page
-      .getByRole("button", { name: "Save and complete consultation" })
+      .getByRole("button", { name: "Review reason for sharing", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/doctor$/);
+    await page
+      .getByRole("button", { name: "Include in Patient Report", exact: true })
+      .click();
+    await field("Reason for Visit", "Private edited wording");
+    await expect(page.getByTestId("visit-summary-preview")).toContainText(
+      fixture.reason,
+    );
+    await expect(page.getByTestId("visit-summary-preview")).not.toContainText(
+      "Private edited wording",
+    );
+    await page
+      .getByRole("button", { name: "Save Progress", exact: true })
+      .click();
+    await expect(page.getByRole("status")).toHaveText("Progress saved.");
+    await page.reload();
+    await expect(page.getByTestId("visit-summary-preview")).toContainText(
+      "Dev5 browser consultation note",
+    );
     await expect(
-      page
-        .getByTestId(`booking-${fixture.bookingId}`)
-        .getByText("Done", { exact: true }),
+      page.getByRole("button", { name: "Edit Assessment", exact: true }),
+    ).toContainText("Private browser assessment");
+    await page.screenshot({
+      path: "/tmp/sehaty-studio-desktop.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("button", { name: "Review & Complete", exact: true })
+      .click();
+    const review = page.getByRole("dialog", {
+      name: "Review Patient Summary",
+      exact: true,
+    });
+    await expect(review).toContainText("Dev5 browser consultation note");
+    await expect(review).not.toContainText("Private browser");
+    await review
+      .getByRole("button", { name: "Finalize & Complete", exact: true })
+      .click();
+    const success = page.getByRole("dialog", {
+      name: "Consultation Completed",
+      exact: true,
+    });
+    await expect(success).toBeVisible();
+    await success
+      .getByRole("link", { name: "View in My Consultations", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Consultation Details", exact: true }),
     ).toBeVisible();
+    await page
+      .getByRole("button", { name: "View Summary", exact: true })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText(
+      "Dev5 browser consultation note",
+    );
+    await expect(page.getByRole("dialog")).not.toContainText("Private browser");
   });
 
-  test("doctor sees the scoped patient history and their saved note", async ({
+  test("doctor consults scoped history with working search, filters, sorting and report viewer", async ({
     page,
   }) => {
     await login(page, "doctor");
-    await page.getByRole("link", { name: "My patients", exact: true }).click();
     await page
-      .getByRole("link", { name: "Dev5 browser patient", exact: true })
+      .getByRole("link", { name: "My Consultations", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Dev5 browser patient" }),
+      page.getByRole("heading", { name: "My Consultations", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("textbox", {
+        name: "Search by patient or booking reference",
+        exact: true,
+      })
+      .fill("no matching consultation");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(
+      page.getByText("No consultations match these filters."),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Clear Filters", exact: true })
+      .click();
+    await page
+      .getByRole("combobox", {
+        name: "Filter by report availability",
+        exact: true,
+      })
+      .selectOption("finalized");
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await page.getByRole("button", { name: /Consultation date/ }).click();
+    await expect(
+      page.getByRole("columnheader", { name: /Consultation date/ }),
+    ).toHaveAttribute("aria-sort", "ascending");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({
+      path: "/tmp/sehaty-consultations-desktop.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("button", { name: "View Details", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "View Summary", exact: true })
+      .click();
+    const viewer = page.getByRole("dialog");
+    await expect(viewer).toContainText("Dev5 browser consultation note");
+    await expect(viewer).not.toContainText("Private browser");
+    await viewer
+      .getByRole("button", { name: "Back to Details", exact: true })
+      .click();
+    await expect(viewer).toContainText("Visit Timeline");
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("button", { name: "View Details", exact: true }),
+    ).toBeFocused();
+  });
+
+  test("doctor history, report viewer and read-only Studio support Arabic on desktop and mobile", async ({
+    page,
+  }) => {
+    await login(page, "doctor");
+    await page.getByRole("button", { name: "Language", exact: true }).click();
+    await page.getByRole("radio", { name: "العربية AR" }).click();
+    await page.keyboard.press("Escape");
+    await page.goto("/doctor/consultations");
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect(
+        page.getByRole("heading", { name: "استشاراتي", exact: true }),
+      ).toBeVisible();
+      await page
+        .getByRole("button", { name: "عرض التفاصيل", exact: true })
+        .click();
+      const details = page.getByRole("dialog");
+      await expect(details).toHaveAttribute("dir", "rtl");
+      const box = (await details.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+      await details
+        .getByRole("button", { name: "عرض الملخص", exact: true })
+        .click();
+      await expect(details).toContainText("Dev5 browser consultation note");
+      await expect(details).not.toContainText("Private browser");
+      await page.keyboard.press("Escape");
+      await page.screenshot({
+        path: `/tmp/sehaty-history-ar-${viewport.width}.png`,
+        fullPage: true,
+      });
+    }
+    await page.goto(`/doctor/consultations/${fixture.bookingId}`);
+    await expect(
+      page.getByRole("heading", { name: "مساحة الاستشارة", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Dev5 browser consultation note", { exact: true }),
-    ).toBeVisible();
+      page.getByRole("button", { name: "حفظ التقدم", exact: true }),
+    ).toBeDisabled();
+    await page.screenshot({
+      path: "/tmp/sehaty-studio-ar-mobile.png",
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+
   });
 
   test("patient sees their completed visit summary and can mark notifications read", async ({
@@ -231,7 +369,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "Visit summary", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".workspace-visit-details")).toContainText(
+    await expect(page.locator(".visit-document")).toContainText(
       fixture.clinic.name,
     );
     await expect(
@@ -265,7 +403,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
       page.getByRole("button", { name: "Notifications (0)", exact: true }),
     ).toBeVisible();
     const completedVisit = page.locator("li").filter({
-      has: page.getByText("Your consultation is complete", { exact: true }),
+      has: page.getByText("Your visit summary is ready", { exact: true }),
     });
     const summaryLink = completedVisit.getByRole("link");
     await expect(summaryLink).toHaveAttribute(

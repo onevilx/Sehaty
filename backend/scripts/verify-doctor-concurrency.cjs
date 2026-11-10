@@ -78,6 +78,9 @@ async function verify() {
         status: 'IN_PROGRESS',
       },
     });
+    await tx.queueEntry.create({
+      data: { bookingId, resourceId, status: 'IN_PROGRESS', position: 1 },
+    });
   });
 
   // Both independent serializable transactions must read before either writes.
@@ -186,9 +189,79 @@ async function verify() {
     resume.resolve();
     await staleResult;
   }
+  await prisma.resource.update({
+    where: { id: resourceId },
+    data: { userId: firstDoctor },
+  });
+  const draftRead = deferred(),
+    releaseSave = deferred();
+  const racingPrisma = new Proxy(prisma, {
+    get(target, key) {
+      if (key !== '$transaction') return Reflect.get(target, key);
+      return (operation, options) =>
+        target.$transaction(
+          async (tx) =>
+            operation(
+              new Proxy(tx, {
+                get(client, field) {
+                  if (field !== 'booking') return Reflect.get(client, field);
+                  return new Proxy(client.booking, {
+                    get(model, method) {
+                      if (method !== 'findFirst')
+                        return Reflect.get(model, method);
+                      return async (args) => {
+                        const result = await model.findFirst(args);
+                        draftRead.resolve();
+                        await releaseSave.promise;
+                        return result;
+                      };
+                    },
+                  });
+                },
+              }),
+            ),
+          options,
+        );
+    },
+  });
+  const racingService = new DoctorService(racingPrisma, resources);
+  const racingSave = Promise.allSettled([
+    racingService.save(firstDoctor, bookingId, {
+      note: 'Late overwrite',
+      instructions: '',
+      version: original.version,
+    }),
+  ]);
+  await draftRead.promise;
+  try {
+    const finalizer = new DoctorService(prisma, resources, {
+      completeQueueEntry: async () => {
+        throw new Error('Owner temporarily unavailable');
+      },
+    });
+    await assert.rejects(
+      () => finalizer.finalize(firstDoctor, bookingId, original.version),
+      /Owner temporarily unavailable/,
+    );
+    releaseSave.resolve();
+    denied((await racingSave)[0], 409);
+    const frozen = await prisma.consultation.findUniqueOrThrow({
+      where: { bookingId },
+    });
+    assert.equal(frozen.state, 'FINALIZING');
+    assert.equal(frozen.note, original.note);
+    assert.equal(frozen.version, original.version);
+    console.log(
+      'PASS a save racing finalization cannot overwrite the frozen report version',
+    );
+  } finally {
+    releaseSave.resolve();
+    await racingSave;
+  }
 }
 async function cleanup() {
   await prisma.$transaction(async (tx) => {
+    await tx.queueEntry.deleteMany({ where: { bookingId } });
     await tx.booking.deleteMany({ where: { id: bookingId, patientId } });
     await tx.slot.deleteMany({ where: { id: slotId, resourceId } });
     await tx.resource.deleteMany({

@@ -1,5 +1,34 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Current scope update — 2026-11-10
+
+The project owner requested the official Figma doctor experience. This update
+supersedes the older two-field consultation layout and My Patients primary
+navigation described below. The ownership map and excluded infrastructure remain.
+
+- **My Workspace**: schedule, slots, booking details, documents and Dev4 Call/Start.
+- **Consultation Studio**: five private clinical fields; a separate public summary,
+  recommendations and next steps; explicitly reviewed reason-sharing; Save Progress;
+  public-only review; version-checked finalization through Dev4's QueueService.
+- **My Consultations**: doctor-scoped history, patient/reference search, month/report
+  filters, scheduled-date sorting, details drawer and finalized public report viewer.
+- Patient summaries are published only after both queue completion and explicit
+  report finalization. Private clinical fields remain visible only to their author.
+- A scalar version prevents stale saves; frozen finalization can be retried after
+  failure. This does not add a note revision-history system or autosave.
+- Existing `/doctor/patients` routes remain secondary patient-history links.
+  `/doctor/consultations` is the primary history destination.
+- Platform scope also includes the requested official Figma landing and shared
+  EN/FR/AR shell. Authentication screens and other owners' domain mutations remain
+  with their owners. Contact stays inactive at the owner's request.
+
+Figma sources: [Workspace](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=3271-446),
+[Studio](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=3366-35709),
+[My Consultations](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=3394-2401).
+Current contracts and verification are recorded at the top of
+`docs/DEV5_IMPLEMENTATION.md`. The remaining sections preserve the earlier working map.
+
+
 ## Mission
 
 Dev 5 owns:

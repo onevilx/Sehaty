@@ -235,7 +235,7 @@ export class DoctorService {
         slot: { select: visitSlotFields },
         documents: { select: documentFields },
         consultation: true,
-        queueEntries: { select: { id: true, status: true } },
+        queueEntries: { select: { id: true, status: true, enqueuedAt: true } },
       },
     });
     if (!booking) throw new NotFoundException('Visit not found');
@@ -247,8 +247,16 @@ export class DoctorService {
       where: { id: booking.consultation?.doctorUserId || userId },
       select: patientFields,
     });
+    const measurement = await this.prisma.analyticsVisit.findUnique({
+      where: { bookingId },
+      select: { completedAt: true },
+    });
     return {
       ...visitContext(booking.slot),
+      timeline: {
+        startedAt: null,
+        completedAt: measurement?.completedAt ?? null,
+      },
       booking: {
         id: booking.id,
         status: booking.status,
@@ -258,7 +266,9 @@ export class DoctorService {
       },
       patient,
       doctor,
-      resource,
+      resource: booking.slot?.resource
+        ? { id: booking.slot.resource.id, name: booking.slot.resource.name }
+        : resource,
       documents: booking.documents,
       queueEntry: booking.queueEntries[0] ?? null,
       consultation:
@@ -441,26 +451,24 @@ export class DoctorService {
       doctor,
       page,
       hasMore: rows.length > 50,
-      items: rows
-        .slice(0, 50)
-        .map((row) => ({
-          id: row.id,
-          type: row.type,
-          status: row.status,
-          ...visitContext(row.slot),
-          resource: row.slot?.resource
-            ? { id: row.slot.resource.id, name: row.slot.resource.name }
-            : resource,
-          patient:
-            patients.find((patient) => patient.id === row.patientId) ?? null,
-          report:
-            row.status === 'DONE' && row.consultation?.state === 'FINALIZED'
-              ? {
-                  id: row.consultation.id,
-                  finalizedAt: row.consultation.finalizedAt,
-                }
-              : null,
-        })),
+      items: rows.slice(0, 50).map((row) => ({
+        id: row.id,
+        type: row.type,
+        status: row.status,
+        ...visitContext(row.slot),
+        resource: row.slot?.resource
+          ? { id: row.slot.resource.id, name: row.slot.resource.name }
+          : resource,
+        patient:
+          patients.find((patient) => patient.id === row.patientId) ?? null,
+        report:
+          row.status === 'DONE' && row.consultation?.state === 'FINALIZED'
+            ? {
+                id: row.consultation.id,
+                finalizedAt: row.consultation.finalizedAt,
+              }
+            : null,
+      })),
     };
   }
 
@@ -526,7 +534,9 @@ export class DoctorService {
         where: { id: bookingId, resourceId: resource.id },
         include: {
           consultation: true,
-          queueEntries: { select: { id: true, status: true } },
+          queueEntries: {
+            select: { id: true, status: true, enqueuedAt: true },
+          },
         },
       });
       if (

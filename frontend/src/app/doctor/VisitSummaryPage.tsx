@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
 import { InlineState } from "../../components/ui/InlineState";
 import { VisitDocument } from "./VisitDocument";
-import type { VisitContext } from "./types";
+import type { VisitContext, FinalizedReport } from "./types";
 
 interface Summary extends VisitContext {
   bookingId: string;
@@ -55,7 +55,7 @@ export function VisitSummariesPage() {
 export default function VisitSummaryPage() {
   const { bookingId = "" } = useParams();
   const { t } = useTranslation();
-  const { data, loading, error, reload } = useLoad<Summary>(
+  const { data, loading, error, reload } = useLoad<FinalizedReport>(
     `/visits/${encodeURIComponent(bookingId)}`,
   );
   if (loading)
@@ -80,6 +80,10 @@ export default function VisitSummaryPage() {
         scheduledAt={data.scheduledAt}
         scheduledLocal={data.scheduledLocal}
         doctor={data.doctor.fullName}
+        bookingId={data.bookingId}
+        patient={data.patient?.fullName}
+        nextSteps={data.nextSteps}
+        sharedReason={data.sharedReason}
         note={data.note}
         instructions={data.instructions}
       />

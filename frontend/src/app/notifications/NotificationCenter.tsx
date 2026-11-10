@@ -102,12 +102,16 @@ export default function NotificationCenter() {
                     <SButtonLink
                       variant="secondary"
                       to={
-                        notification.type === "consultation.completed"
+                        notification.type === "consultation.report.ready"
                           ? `/visits/${encodeURIComponent(notification.payload.bookingId)}`
                           : `/appointments?booking=${encodeURIComponent(notification.payload.bookingId)}`
                       }
                     >
-                      {t("notifications.appointment")}
+                      {t(
+                        notification.type === "consultation.report.ready"
+                          ? "notifications.summary"
+                          : "notifications.appointment",
+                      )}
                     </SButtonLink>
                   )}
               </div>
