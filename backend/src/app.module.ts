@@ -18,6 +18,7 @@ import { ResourcesModule } from './resources/resources.module';
 import { SchedulesModule } from './schedules/schedules.module';
 import { SlotsModule } from './slots/slots.module';
 import { SlotGenerationModule } from './slot-generation/slot-generation.module';
+import { RbacModule } from './rbac/rbac.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { SlotGenerationModule } from './slot-generation/slot-generation.module';
     SchedulesModule,
     SlotsModule,
     SlotGenerationModule,
+    RbacModule,
   ],
   controllers: [AppController],
   providers: [AppService],
