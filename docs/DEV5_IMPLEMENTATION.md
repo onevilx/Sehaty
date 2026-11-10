@@ -398,3 +398,22 @@ cover the illustrated landing. All 22 shell SVG roots were checked against their
 manifest; all 31 landing assets retain their previously verified dimensions.
 The existing non-failing Vite bundle warning remains. Unchanged backend evidence
 from the earlier checkpoint is retained, rather than claimed as rerun here.
+
+## In-progress slot details regression — 2026-11-10
+
+An active booking can appear in its original scheduled slot and today's arrivals.
+The board selected popovers by booking ID alone, opening both occurrences at once;
+the competing Radix layers immediately dismissed the details. A browser regression
+reproduced the failure against the previous served build (zero visible dialogs).
+
+Selection now includes the day, slot/arrival and booking ID. A dismissal from an
+older occurrence cannot clear a newer selection. Authorized detail requests still
+use the booking ID, and no queue or booking state is changed by opening a card.
+
+Verification: 76 frontend unit tests, Docker production build, nginx validation and
+all seven authenticated HTTPS browser flows passed. The new regression models the
+carry-over read response and opens both occurrences on desktop and 390px mobile,
+checking one dialog, real authorized details and Escape/focus return. The existing
+real lifecycle flow now also closes and reopens an IN_PROGRESS visit before opening
+its consultation. Disposable fixtures were cleaned up; user preview data remains.
+The four unchanged landing checks retain their previous passing result.
