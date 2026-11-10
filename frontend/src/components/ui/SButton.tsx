@@ -14,11 +14,11 @@ interface SButtonProps
 const variants: Record<ButtonVariant, React.CSSProperties> = {
   primary: {
     background: "var(--color-accent)",
-    color: "var(--color-bg)",
+    color: "var(--button-primary-text, var(--color-bg))",
     borderColor: "var(--color-accent)",
   },
   secondary: {
-    background: "transparent",
+    background: "var(--button-secondary-bg, transparent)",
     borderColor: "var(--color-text)",
     color: "var(--color-text)",
   },
@@ -46,7 +46,7 @@ function appearance(
     alignItems: "center",
     justifyContent: "center",
     gap: "6px",
-    font: "600 13px var(--font-body)",
+    font: "var(--button-font, 600 13px var(--font-body))",
     letterSpacing: "0.01em",
     padding: "9px 16px",
     border: "1px solid transparent",
@@ -54,7 +54,7 @@ function appearance(
     whiteSpace: "nowrap",
     textDecoration: "none",
     borderRadius: "var(--button-radius, 0px)",
-    minHeight: 40,
+    minHeight: "var(--button-height, 40px)",
     opacity: disabled ? 0.45 : 1,
     width: block ? "100%" : undefined,
     ...variants[variant],

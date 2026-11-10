@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useLoad } from "../doctor/useLoad";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton } from "../../components/ui/SButton";
+import { AppCard } from "../../components/ui/AppCard";
 
 interface Summary {
   date: string;
@@ -12,7 +13,7 @@ interface Summary {
   doctorLoad: { resourceId: string; name: string; patientsSeen: number }[];
 }
 export default function AnalyticsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, loading, error, reload } =
     useLoad<Summary>("/analytics/summary");
   if (loading && !data)
@@ -31,7 +32,7 @@ export default function AnalyticsPage() {
     ...data.doctorLoad.map((doctor) => doctor.patientsSeen),
   );
   return (
-    <section>
+    <section className="analytics-page">
       <div className="workspace-heading">
         <h1>{t("analytics.title")}</h1>
         <SButton
@@ -56,31 +57,37 @@ export default function AnalyticsPage() {
           ],
           [t("analytics.seen"), data.patientsSeenToday],
         ].map(([label, value]) => (
-          <article className="workspace-card" key={label}>
-            <h2>{label}</h2>
-            <strong className="workspace-value">{value}</strong>
-          </article>
+          <AppCard key={label}>
+            <h2 className="analytics-metric-label">{label}</h2>
+            <strong className="workspace-value">
+              {typeof value === "number"
+                ? new Intl.NumberFormat(i18n.language).format(value)
+                : value}
+            </strong>
+          </AppCard>
         ))}
       </div>
-      <h2>{t("analytics.doctorLoad")}</h2>
-      {!data.doctorLoad.length && <p>{t("common.noData")}</p>}
-      {data.doctorLoad.map((doctor) => (
-        <div className="workspace-card" key={doctor.resourceId}>
-          <span>
-            {doctor.name} · {doctor.patientsSeen}
-          </span>
-          <div
-            className="workspace-bar"
-            role="img"
-            aria-label={`${doctor.name}: ${doctor.patientsSeen}`}
-          >
-            <span
-              style={{ width: `${(doctor.patientsSeen / maximum) * 100}%` }}
-            />
+      <AppCard>
+        <h2 className="analytics-chart-title">{t("analytics.doctorLoad")}</h2>
+        {!data.doctorLoad.length && <p>{t("common.noData")}</p>}
+        {data.doctorLoad.map((doctor) => (
+          <div className="analytics-doctor-row" key={doctor.resourceId}>
+            <span>
+              {doctor.name} · {doctor.patientsSeen}
+            </span>
+            <div
+              className="workspace-bar"
+              role="img"
+              aria-label={`${doctor.name}: ${doctor.patientsSeen}`}
+            >
+              <span
+                style={{ width: `${(doctor.patientsSeen / maximum) * 100}%` }}
+              />
+            </div>
           </div>
-        </div>
-      ))}
-      <p className="mut">{t("analytics.coverage")}</p>
+        ))}
+        <p className="mut">{t("analytics.coverage")}</p>
+      </AppCard>
     </section>
   );
 }

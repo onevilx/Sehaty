@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { VisitDocument } from "./VisitDocument";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -73,89 +74,128 @@ export default function ConsultationPage() {
       />
     );
   return (
-    <section className="doctor-page">
-      <Link className="workspace-back-link" to="/doctor">
-        <ArrowLeft size={16} aria-hidden="true" />
-        {t("doctor.back")}
-      </Link>
-      <h1>{t("doctor.consultation")}</h1>
-      <div className="workspace-card">
-        <h2>{data.patient?.fullName}</h2>
-        <p>
-          {data.doctor?.fullName} · {data.resource.name}
-        </p>
-        <StatusBadge status={data.booking.status} />
+    <section className="doctor-page consultation-studio">
+      <header className="doctor-page-heading">
+        <h1>{t("doctor.consultation")}</h1>
+        <p>{t("shell.summaryHelp")}</p>
+      </header>
+      <div className="consultation-context workspace-card">
+        <div>
+          <small>{t("doctor.patient")}</small>
+          <h2>{data.patient?.fullName}</h2>
+        </div>
         <VisitDetails
           clinic={data.clinic}
           scheduledAt={data.scheduledAt}
           scheduledLocal={data.scheduledLocal}
         />
-        <p>
-          {t("doctor.visitType")}:{" "}
-          {t(`doctor.visitTypes.${data.booking.type}`, {
-            defaultValue: data.booking.type,
-          })}
-        </p>
+        <div>
+          <small>{t("doctor.role")}</small>
+          <strong>{data.doctor?.fullName || data.resource.name}</strong>
+        </div>
+        <StatusBadge status={data.queueEntry?.status || data.booking.status} />
       </div>
-      <BookingReason reason={data.booking.reason} />
-      <DocumentList bookingId={bookingId} documents={data.documents} />
-      <p>{t("doctor.sharedNoteHelp")}</p>
       <form
-        className="workspace-form"
+        className="consultation-form"
         onSubmit={(event) => {
           event.preventDefault();
           void save(false);
         }}
       >
-        <label>
-          {t("doctor.note")}
-          <textarea
-            rows={8}
-            maxLength={10000}
-            value={note}
-            readOnly={!data.canEdit}
-            disabled={busy}
-            onChange={(event) => {
-              setNote(event.target.value);
-              setDirty(true);
-              setFeedback(null);
-            }}
-          />
-        </label>
-        <label>
-          {t("doctor.instructions")}
-          <textarea
-            rows={5}
-            maxLength={10000}
-            value={instructions}
-            readOnly={!data.canEdit}
-            disabled={busy}
-            onChange={(event) => {
-              setInstructions(event.target.value);
-              setDirty(true);
-              setFeedback(null);
-            }}
-          />
-        </label>
-        {feedback && (
-          <p role="status">
-            {t(feedback === "saved" ? "doctor.saved" : "common.actionFailed")}
-          </p>
-        )}
-        <div className="workspace-actions">
-          <SButton type="submit" loading={busy} disabled={!data.canEdit}>
-            {t("common.save")}
-          </SButton>
-          <SButton
-            type="button"
-            variant="secondary"
-            disabled={busy || !data.canEdit || !data.queueEntry}
-            onClick={() => void save(true)}
-          >
-            {t("doctor.complete")}
-          </SButton>
+        <div className="consultation-columns">
+          <section className="consultation-panel">
+            <header>
+              <h2>{t("doctor.consultation")}</h2>
+              <p>{t("doctor.sharedNoteHelp")}</p>
+            </header>
+            <div className="consultation-panel-body workspace-form">
+              <BookingReason reason={data.booking.reason} />
+              <DocumentList bookingId={bookingId} documents={data.documents} />
+              <label>
+                {t("doctor.note")}
+                <textarea
+                  rows={8}
+                  maxLength={10000}
+                  value={note}
+                  readOnly={!data.canEdit}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setNote(event.target.value);
+                    setDirty(true);
+                    setFeedback(null);
+                  }}
+                />
+              </label>
+              <label>
+                {t("doctor.instructions")}
+                <textarea
+                  rows={5}
+                  maxLength={10000}
+                  value={instructions}
+                  readOnly={!data.canEdit}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setInstructions(event.target.value);
+                    setDirty(true);
+                    setFeedback(null);
+                  }}
+                />
+              </label>
+              {!data.canEdit && <p>{t("doctor.readOnly")}</p>}
+            </div>
+          </section>
+          <section className="consultation-panel consultation-preview">
+            <header>
+              <h2>{t("doctor.summary")}</h2>
+              <p>{t("shell.summaryHelp")}</p>
+            </header>
+            <div className="consultation-panel-body">
+              {dirty && (
+                <p className="consultation-preview-badge">
+                  {t("shell.preview")}
+                </p>
+              )}
+              <VisitDocument
+                clinic={data.clinic}
+                scheduledAt={data.scheduledAt}
+                scheduledLocal={data.scheduledLocal}
+                doctor={data.doctor?.fullName}
+                patient={data.patient?.fullName}
+                note={note}
+                instructions={instructions}
+                preview
+              />
+            </div>
+          </section>
         </div>
-        {!data.canEdit && <p>{t("doctor.readOnly")}</p>}
+        <footer className="consultation-actions">
+          <Link className="workspace-back-link" to="/doctor">
+            <ArrowLeft size={16} aria-hidden="true" />
+            {t("doctor.back")}
+          </Link>
+          {feedback && (
+            <p role="status">
+              {t(feedback === "saved" ? "doctor.saved" : "common.actionFailed")}
+            </p>
+          )}
+          <div className="workspace-actions">
+            <SButton
+              type="submit"
+              variant="secondary"
+              loading={busy}
+              disabled={!data.canEdit}
+            >
+              {t("common.save")}
+            </SButton>
+            <SButton
+              type="button"
+              disabled={busy || !data.canEdit || !data.queueEntry}
+              onClick={() => void save(true)}
+            >
+              {t("doctor.complete")}
+            </SButton>
+          </div>
+        </footer>
       </form>
     </section>
   );
