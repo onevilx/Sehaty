@@ -7,18 +7,37 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class SaveConsultationDto {
   @IsString() @MaxLength(10000) note!: string;
   @IsString() @MaxLength(10000) instructions!: string;
-  @IsOptional() @IsString() @MaxLength(10000) clinicalReason?: string;
-  @IsOptional() @IsString() @MaxLength(10000) clinicalHistory?: string;
-  @IsOptional() @IsString() @MaxLength(10000) clinicalExamination?: string;
-  @IsOptional() @IsString() @MaxLength(10000) clinicalAssessment?: string;
-  @IsOptional() @IsString() @MaxLength(10000) clinicalPlan?: string;
-  @IsOptional() @IsString() @MaxLength(10000) nextSteps?: string;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(10000)
+  clinicalReason?: string;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(10000)
+  clinicalHistory?: string;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(10000)
+  clinicalExamination?: string;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(10000)
+  clinicalAssessment?: string;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(10000)
+  clinicalPlan?: string;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(10000)
+  nextSteps?: string;
   @IsOptional() @IsString() @MaxLength(10000) sharedReason?: string | null;
   @IsOptional() @IsInt() @Min(0) version?: number;
 }

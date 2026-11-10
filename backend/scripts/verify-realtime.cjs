@@ -770,10 +770,177 @@ async function verify(tx) {
       1,
     );
     assert.equal((await api(a, `/visits/${bookingA.id}`)).status, 404);
-    await queue.completeQueueEntry(queueActor, enqueued.queueEntry.id);
+    const savedReport = await tx.consultation.findUniqueOrThrow({
+      where: { bookingId: bookingA.id },
+    });
+    const privateValues = {
+      clinicalReason: 'PRIVATE reason',
+      clinicalHistory: 'PRIVATE history',
+      clinicalExamination: 'PRIVATE findings',
+      clinicalAssessment: 'PRIVATE assessment',
+      clinicalPlan: 'PRIVATE plan',
+    };
+    const edited = await api(doctor, reasonPath, {
+      method: 'PUT',
+      body: JSON.stringify({
+        note: 'Visit note',
+        instructions: 'Public instructions',
+        nextSteps: 'Public follow-up',
+        sharedReason: 'Reviewed patient reason',
+        ...privateValues,
+        version: savedReport.version,
+      }),
+    });
+    assert.equal(edited.status, 200);
+    const version = edited.body.version;
+    assert.equal(
+      (
+        await api(doctor, reasonPath, {
+          method: 'PUT',
+          body: JSON.stringify({
+            note: 'Stale overwrite',
+            instructions: '',
+            version: version - 1,
+          }),
+        })
+      ).status,
+      409,
+    );
+    assert.equal(
+      (
+        await api(doctor, `${reasonPath}/finalize`, {
+          method: 'POST',
+          body: JSON.stringify({ version: version - 1 }),
+        })
+      ).status,
+      409,
+    );
+    const originalComplete = queue.completeQueueEntry.bind(queue);
+    queue.completeQueueEntry = async () => {
+      throw new Error('Injected owner failure before commit');
+    };
+    const finalizeRequest = {
+      method: 'POST',
+      body: JSON.stringify({ version }),
+    };
+    assert.equal(
+      (await api(doctor, `${reasonPath}/finalize`, finalizeRequest)).status,
+      500,
+    );
+    assert.equal(
+      (
+        await tx.consultation.findUniqueOrThrow({
+          where: { bookingId: bookingA.id },
+        })
+      ).state,
+      'FINALIZING',
+    );
+    assert.equal((await api(a, `/visits/${bookingA.id}`)).status, 404);
+    assert.equal((await api(doctor, reasonPath, write)).status, 409);
+    pass(
+      'stale versions fail, owner failure preserves a frozen draft, and unpublished/private content stays unavailable',
+    );
+    const doctorService = app.get(DoctorService);
+    const originalPrisma = doctorService.prisma;
+    doctorService.prisma = new Proxy(originalPrisma, {
+      get(target, key) {
+        if (key !== '$transaction') return Reflect.get(target, key);
+        return async (operation) =>
+          operation(
+            new Proxy(scoped, {
+              get(client, field) {
+                if (field !== 'consultation') return Reflect.get(client, field);
+                return new Proxy(client.consultation, {
+                  get(model, method) {
+                    if (method === 'updateMany')
+                      return async () => {
+                        throw new Error('Injected publication failure');
+                      };
+                    return Reflect.get(model, method);
+                  },
+                });
+              },
+            }),
+          );
+      },
+    });
+    let completions = 0;
+    queue.completeQueueEntry = async (...args) => {
+      completions++;
+      await originalComplete(...args);
+      throw new Error('Injected failure after owner commit');
+    };
+    assert.equal(
+      (await api(doctor, `${reasonPath}/finalize`, finalizeRequest)).status,
+      500,
+    );
+    doctorService.prisma = originalPrisma;
+    assert.equal(
+      (await tx.booking.findUniqueOrThrow({ where: { id: bookingA.id } }))
+        .status,
+      'DONE',
+    );
+    assert.equal((await api(a, `/visits/${bookingA.id}`)).status, 404);
+    const finalized = await api(
+      doctor,
+      `${reasonPath}/finalize`,
+      finalizeRequest,
+    );
+    assert.equal(finalized.status, 201);
+    const repeated = await api(
+      doctor,
+      `${reasonPath}/finalize`,
+      finalizeRequest,
+    );
+    assert.equal(repeated.status, 201);
+    assert.deepEqual(repeated.body, finalized.body);
+    assert.equal(completions, 1);
+    queue.completeQueueEntry = originalComplete;
+    assert.equal(
+      await tx.notification.count({
+        where: {
+          userId: a.id,
+          type: 'consultation.report.ready',
+          payload: { path: ['bookingId'], equals: bookingA.id },
+        },
+      }),
+      1,
+    );
+    const doctorReport = await api(doctor, `${reasonPath}/report`);
+    assert.deepEqual(doctorReport.body, finalized.body);
+    for (const key of Object.keys(privateValues))
+      assert.equal(Object.hasOwn(doctorReport.body, key), false);
+    const historyList = await api(
+      doctor,
+      '/doctor/consultations?report=finalized',
+    );
+    assert.equal(historyList.status, 200);
+    assert.ok(historyList.body.items.some((item) => item.id === bookingA.id));
+    assert.ok(!JSON.stringify(historyList.body).includes('PRIVATE'));
+    assert.equal(
+      (
+        await api(
+          doctor,
+          `/doctor/consultations?q=${foreignBooking.id}&scope=all`,
+        )
+      ).body.items.length,
+      0,
+    );
+    assert.equal(
+      (await api(doctor, '/doctor/consultations?q=no-match-record')).body.items
+        .length,
+      0,
+    );
+    pass(
+      'completion/publication failures recover without duplicate owner action or notification; history and doctor reports exclude private fields',
+    );
     const shared = await api(a, `/visits/${bookingA.id}`);
     assert.equal(shared.status, 200);
     assert.equal(shared.body.note, 'Visit note');
+    assert.deepEqual(shared.body, doctorReport.body);
+    assert.equal(shared.body.nextSteps, 'Public follow-up');
+    assert.equal(shared.body.sharedReason, 'Reviewed patient reason');
+    assert.ok(!JSON.stringify(shared.body).includes('PRIVATE'));
     const clinic = await tx.clinic.findUniqueOrThrow({
       where: { id: resource.clinicId },
     });

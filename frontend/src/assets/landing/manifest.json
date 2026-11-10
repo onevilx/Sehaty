@@ -269,5 +269,68 @@
     "width": "112",
     "height": "176",
     "bytes": 557
+  },
+  {
+    "name": "queue",
+    "nodeId": "I2455:116532;2345:93685",
+    "file": "queue.svg",
+    "bytes": 383,
+    "width": "18",
+    "height": "18",
+    "viewBox": "0 0 18 18"
+  },
+  {
+    "name": "patient-window-base",
+    "nodeId": "I2455:109562;2235:37426",
+    "file": "patient-window-base.svg",
+    "bytes": 2663,
+    "width": "288",
+    "height": "200",
+    "viewBox": "0 0 288 200"
+  },
+  {
+    "name": "patient-window-detail",
+    "nodeId": "I2455:109562;2235:37426",
+    "file": "patient-window-detail.svg",
+    "bytes": 721,
+    "width": "288",
+    "height": "200",
+    "viewBox": "0 0 288 200"
+  },
+  {
+    "name": "review",
+    "nodeId": "I2455:109562;2338:74491",
+    "file": "review.svg",
+    "bytes": 387,
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "name": "phone-reply",
+    "nodeId": "I2455:109562;2373:118101",
+    "file": "phone-reply.svg",
+    "bytes": 803,
+    "width": "29.6",
+    "height": "29.8",
+    "viewBox": "0 0 29.6 29.8"
+  },
+  {
+    "name": "reception-review-base",
+    "nodeId": "I2455:109562;2235:37422",
+    "file": "reception-review-base.svg",
+    "bytes": 6855,
+    "width": "430",
+    "height": "309.6",
+    "viewBox": "0 0 430 309.6"
+  },
+  {
+    "name": "reception-review-detail",
+    "nodeId": "I2455:109562;2235:37422",
+    "file": "reception-review-detail.svg",
+    "bytes": 1190,
+    "width": "430",
+    "height": "309.6",
+    "viewBox": "0 0 430 309.6"
   }
 ]

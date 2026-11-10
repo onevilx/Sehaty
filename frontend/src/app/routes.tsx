@@ -22,6 +22,7 @@ import { InlineState } from "../components/ui/InlineState";
 import SettingsPage from "./settings/SettingsPage";
 import DoctorBoard from './doctor/DoctorBoard';
 import ConsultationPage from './doctor/ConsultationPage';
+import ConsultationsPage from './doctor/ConsultationsPage';
 import PatientsPage from './doctor/PatientsPage';
 import PatientPage from './doctor/PatientPage';
 import VisitSummaryPage, { VisitSummariesPage } from './doctor/VisitSummaryPage';
@@ -86,6 +87,7 @@ export const router = createBrowserRouter([
         element: <RequireRole role="doctor" redirectTo="/dashboard" />,
         children: [
           { path: '/doctor', Component: DoctorBoard },
+          { path: '/doctor/consultations', Component: ConsultationsPage },
           { path: '/doctor/consultations/:bookingId', Component: ConsultationPage },
           { path: '/doctor/patients', Component: PatientsPage },
           { path: '/doctor/patients/:patientId', Component: PatientPage },

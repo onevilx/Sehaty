@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { SButtonLink } from "../../components/ui/SButton";
+import reviewIcon from "../../assets/landing/review.svg";
+import queueIcon from "../../assets/landing/queue.svg";
 import check from "../../assets/landing/check.svg";
 import clock from "../../assets/landing/clock.svg";
 import documentIcon from "../../assets/landing/document.svg";
@@ -42,7 +44,13 @@ function visibility(a: boolean, b: boolean, mix: number) {
   return a ? Math.max(0, 1 - mix * 2) : Math.max(0, mix * 2 - 1);
 }
 
-function DemoVisitCard({ state }: { state: Moment[1] }) {
+function DemoVisitCard({
+  state,
+  arabicMobile = false,
+}: {
+  state: Moment[1];
+  arabicMobile?: boolean;
+}) {
   const { t } = useTranslation();
   const reception = state.startsWith("PlayD");
   const after = ["F", "GCalled", "G", "H"].includes(state);
@@ -65,6 +73,61 @@ function DemoVisitCard({ state }: { state: Moment[1] }) {
                 : state === "PlayBTime"
                   ? "availableTime"
                   : "timeSelected";
+  if (arabicMobile && ["PlayDChat", "PlayDPress"].includes(state))
+    return (
+      <div className="landing-visit-card landing-ar-review" aria-hidden="true">
+        <div className="landing-visit-identity">
+          <span dir="ltr">SH-0930</span>
+          <span>{t("landing.demo.patient")}</span>
+        </div>
+        <div className="landing-ar-review-time">
+          <strong>{t("landing.demo.consultation")}</strong>
+          <b dir="ltr">09:30</b>
+        </div>
+        <div className="landing-visit-status">
+          <img src={reviewIcon} width={16} height={16} alt="" />
+          {t("landing.demo.reviewing")}
+        </div>
+        <p className="landing-visit-document">
+          <img src={documentIcon} width={16} height={16} alt="" />
+          {t("landing.demo.identity")}
+        </p>
+        <div className="landing-ar-review-chat">
+          <small>{t("landing.demo.chatTitle")}</small>
+          <p>{t("landing.demo.chatReception")}</p>
+          <p>{t("landing.demo.chatPatient")}</p>
+          <p>{t("landing.demo.chatThanks")}</p>
+        </div>
+        <span
+          className={`landing-demo-send${state === "PlayDPress" ? " is-pressed" : ""}`}
+        >
+          {t("landing.demo.approve")}
+        </span>
+      </div>
+    );
+  if (arabicMobile && state === "GCalled")
+    return (
+      <div
+        className="landing-visit-card landing-called-card"
+        aria-hidden="true"
+      >
+        <div className="landing-visit-identity">
+          <span dir="ltr">SH-0930</span>
+          <span>{t("landing.demo.patient")}</span>
+        </div>
+        <p className="landing-called-label">{t("landing.demo.queueUpdate")}</p>
+        <strong className="landing-called-title">
+          {t("landing.demo.yourTurn")}
+        </strong>
+        <p>
+          {t("landing.demo.consultation")} · <span dir="ltr">09:30</span>
+        </p>
+        <p>{t("landing.demo.doctorWaiting")}</p>
+        <small className="landing-visit-status">
+          {t("landing.demo.called")}
+        </small>
+      </div>
+    );
   return (
     <div
       className={`landing-visit-card${reception ? " landing-review-card" : ""}`}
@@ -107,6 +170,7 @@ function DemoVisitCard({ state }: { state: Moment[1] }) {
               <small>{t("landing.demo.chatTitle")}</small>
               <p>{t("landing.demo.chatReception")}</p>
               <p>{t("landing.demo.chatPatient")}</p>
+              <p>{t("landing.demo.chatThanks")}</p>
             </div>
           )}
         </>
@@ -142,6 +206,9 @@ function DemoVisitCard({ state }: { state: Moment[1] }) {
         </div>
       )}
       <p className="landing-visit-hint">
+        {arabicMobile && state === "F" && (
+          <img src={queueIcon} width={18} height={18} alt="" />
+        )}
         {t(
           `landing.demo.${state === "H" ? "thanks" : state === "F" ? "waitingHint" : state === "GCalled" ? "calledHint" : state === "G" ? "documents" : approved ? (reception ? "notified" : "approvedHint") : submitted ? "submitted" : reception ? "reviewHint" : "notSent"}`,
         )}
@@ -197,9 +264,11 @@ export function VisitStory({
   // In particular, mobile A is 252×403.2 inside a 206px instance wrapper.
   const actingWidth = (s: string, fallback: number) =>
     mobile
-      ? s === "PlayA"
-        ? 252
-        : fallback
+      ? s.startsWith("PlayD") && arabic
+        ? 112
+        : s === "PlayA"
+          ? 252
+          : fallback
       : s.startsWith("PlayD")
         ? 240
         : s === "PlayA"
@@ -216,10 +285,13 @@ export function VisitStory({
     mobile ? [24, 108, 342, 170] : [96, 154, 660, 220],
   );
   const showCard = state !== "PlayA";
-  const card = namedBox(
-    state === "G" ? "workstation/monitor" : "request/ui",
-    mobile ? [24, 500, 342, 240] : [594, 510, 344, 260],
-  );
+  const card =
+    arabic && mobile && state === "GCalled"
+      ? ([24, 500, 342, 214] as Box)
+      : namedBox(
+          state === "G" ? "workstation/monitor" : "request/ui",
+          mobile ? [24, 500, 342, 240] : [594, 510, 344, 260],
+        );
   const stageStyle: CSSProperties = {
     width: designWidth,
     height: designHeight,
@@ -242,7 +314,11 @@ export function VisitStory({
                 [0, 0, 1440, 1000],
               )}
               flip={arabic && !mobile && room === "patient"}
-              opacity={crossfade((s) => roomFor(s) === room)}
+              opacity={crossfade(
+                (s) =>
+                  !(arabic && mobile && ["F", "GCalled"].includes(s)) &&
+                  roomFor(s) === room,
+              )}
             />
           ),
         )}
@@ -262,12 +338,24 @@ export function VisitStory({
             pointerEvents: "none",
           }}
         >
-          <Artwork name="room-patient" box={[-236, -25, 604.8, 420]} />
-          <Artwork name="plants" box={[-37, 319, 118.8, 172.8]} />
-          <div>
-            <strong>{t("landing.demo.withPatient")}</strong>
-            <p>{t("landing.demo.atHome")}</p>
-          </div>
+          {arabic && mobile ? (
+            <>
+              <Artwork name="patient-window-base" box={[-105, -1, 288, 200]} />
+              <Artwork
+                name="patient-window-detail"
+                box={[-105, -1, 288, 200]}
+              />
+            </>
+          ) : (
+            <>
+              <Artwork name="room-patient" box={[-236, -25, 604.8, 420]} />
+              <Artwork name="plants" box={[-37, 319, 118.8, 172.8]} />
+              <div>
+                <strong>{t("landing.demo.withPatient")}</strong>
+                <p>{t("landing.demo.atHome")}</p>
+              </div>
+            </>
+          )}
         </div>
         <div
           className="landing-seated-patient"
@@ -283,22 +371,49 @@ export function VisitStory({
             <Artwork name={secondPose} box={patient} opacity={mix} />
           )}
         </div>
-        <Artwork
-          name={mobile ? "receptionist-mobile" : "receptionist"}
-          box={
-            mobile && ["F", "GCalled"].includes(state)
-              ? [arabic ? 240 : 150, 275, 360, 259.2]
-              : namedBox(
-                  "character/reception-workstation",
-                  mobile ? [30, 270, 420, 302.4] : [20, 270, 1000, 720],
-                )
-          }
-          flip={arabic}
-          opacity={opacity(
-            (s) => s.startsWith("PlayD") || s === "F" || s === "GCalled",
-          )}
-          style={{ zIndex: 20 }}
-        />
+        {arabic && mobile && state.startsWith("PlayD") ? (
+          <div
+            className="landing-reception-crop"
+            aria-hidden="true"
+            style={{
+              left: 196,
+              top: 285,
+              width: 194,
+              height: 195,
+              opacity: opacity((s) => s.startsWith("PlayD")),
+            }}
+          >
+            <Artwork
+              name="reception-review-base"
+              box={[272, 0, 430, 309.6]}
+              flip
+            />
+            <Artwork
+              name="reception-review-detail"
+              box={[272, 0, 430, 309.6]}
+              flip
+            />
+          </div>
+        ) : (
+          <>
+            <Artwork
+              name={mobile ? "receptionist-mobile" : "receptionist"}
+              box={
+                mobile && ["F", "GCalled"].includes(state)
+                  ? [arabic ? 240 : 150, 275, 360, 259.2]
+                  : namedBox(
+                      "character/reception-workstation",
+                      mobile ? [30, 270, 420, 302.4] : [20, 270, 1000, 720],
+                    )
+              }
+              flip={arabic}
+              opacity={opacity(
+                (s) => s.startsWith("PlayD") || s === "F" || s === "GCalled",
+              )}
+              style={{ zIndex: 20 }}
+            />
+          </>
+        )}
         {(["arrival", "listening", "completed"] as const).map((pose) => (
           <Artwork
             key={pose}
@@ -377,12 +492,21 @@ export function VisitStory({
             <p>{t(`landing.story.${currentCopy}.body`)}</p>
           </div>
         )}
+        {arabic && mobile && ["PlayDChat", "PlayDPress"].includes(state) && (
+          <>
+            <div className="landing-reception-display" aria-hidden="true" />
+            <div className="landing-patient-reply" aria-hidden="true">
+              {t("landing.demo.replyShort")}
+            </div>
+            <Artwork name="phone-reply" box={[126, 403.2, 29.6, 29.8]} />
+          </>
+        )}
         {showCard && (
           <div
             className={`landing-card-plane${state === "G" ? " landing-card-monitor" : ""}`}
             style={boxStyle(card)}
           >
-            <DemoVisitCard state={state} />
+            <DemoVisitCard state={state} arabicMobile={arabic && mobile} />
           </div>
         )}
         {header}

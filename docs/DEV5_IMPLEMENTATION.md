@@ -1,4 +1,122 @@
-# Dev5 MVP implementation
+# Dev5 implementation
+
+## Current delivery — 2026-11-10
+
+This section supersedes the historical MVP-only notes below. The owner requested
+Workspace, the full Consultation Studio and My Consultations from the official
+Figma file, including the private/public report workflow. `Dev5.md` records this
+scope amendment. Main is integrated through `85b4660` (OAuth and booking cleanup);
+Dev1 authentication behavior is retained.
+
+### Delivered flows
+
+| Backlog | Implementation and verification |
+| --- | --- |
+| #49 | JWT handshake, personal-room isolation, live doctor-resource authorization, legacy room events removed, refreshed-token reconnect and REST recovery; chat and queue contracts retained. |
+| #67 | Owned notifications, real unread count and bell, read/read-all, clinic-scoped staff recipients, live updates and a distinct public-report-ready notification. |
+| #68 | Admin-only clinic-day metrics, recorded wait/completion measurements, doctor load and idempotent event handling. |
+| #69 | Clinic-time weekly Workspace, scoped schedules/slots/arrivals, occurrence-specific booking popovers, signed Dev3 document previews and Dev4 Call/Start. |
+| #70 | Five author-private clinical fields, three public report fields, reviewed reason snapshot, versioned Save Progress, public-only review, recoverable Finalize & Complete and patient-owned read-only reports. |
+| #71 | My Consultations primary history, patient/reference search, month/report filters, scheduled-date sorting, pagination, details/timeline and finalized report viewer. The scoped patient-history routes remain available from booking details. |
+| #72 | Shared Figma shell/controls, official illustrated landing, EN/FR/AR and RTL, responsive dialogs, focus restoration, local native SVG assets, Docker startup/migrations and nginx/MinIO integration. |
+
+### Consultation contract
+
+- Dev5 writes only Consultation, Notification and AnalyticsVisit. Booking and queue
+  mutations go through Dev4 QueueService; documents stay with Dev3.
+- Private: `clinicalReason`, `clinicalHistory`, `clinicalExamination`,
+  `clinicalAssessment`, `clinicalPlan`. Only the record author receives these.
+- Public: `note` (summary), `instructions` (recommendations), `nextSteps`, optional
+  `sharedReason`. Sharing a reason captures the reviewed wording; editing the
+  private reason later does not change the public copy.
+- Save requires the current linked resource/membership, an active IN_PROGRESS
+  booking and queue entry, and an author-owned DRAFT. The Studio sends its version;
+  stale versions produce 409 and preserve the local draft until explicit reload.
+  Legacy callers may still omit the draft-save version.
+- `POST /doctor/consultations/:bookingId/finalize {version}` freezes DRAFT into
+  FINALIZING, invokes the owner completion service, then publishes FINALIZED.
+  A failure leaves the saved version available for retry. Patients require both
+  DONE and FINALIZED; completing a queue entry alone does not publish a draft.
+- Retrying after owner commit or publication failure does not complete the visit
+  twice. Already finalized retries return the same report. The report-ready
+  notification is emitted once by the successful state transition, with no
+  clinical text. Notification delivery failure does not undo a committed report.
+- Doctor report viewing and patient `/visits/:bookingId` use the same explicit
+  public projection. History rows contain metadata, never clinical notes.
+- Existing public note/instructions retain their meaning. The additive report
+  migration preserves previously shared DONE summaries. Their legacy report stamp
+  comes from the stored update timestamp; it is not a reconstructed queue time.
+- Display dates use the scheduled slot and clinic timezone. References use actual
+  booking IDs. Details show recorded check-in/completion times; missing start
+  times are explicitly unavailable rather than estimated.
+
+New reads: `GET /doctor/consultations` (`q`, `scope`, `month`, `report`, `order`,
+`page`) and `GET /doctor/consultations/:bookingId/report`. New primary UI route:
+`/doctor/consultations`. Existing doctor and patient routes remain supported.
+
+### Source and limits
+
+Figma Workspace `3271:446`, Studio `3366:35709` (AR `3366:36318`), My Consultations
+`3394:2401` (AR `3394:3912`), plus the field editor, share-reason, review, completed,
+filter, details and report-viewer contexts. Generated prototype choices were
+replaced with real editing, authorization and persistence. Fixture badges, sample
+SH references, fake failure keys and simulated controls are not application data.
+Mobile layouts adapt the source to the narrower viewport.
+
+The five formerly unavailable Arabic mobile landing selections were retrieved
+with full contexts and screenshots. Their source positions, responsive receptionist
+crop, patient window, called card and original SVG layers now replace those earlier
+approximations. There are 38 recorded local landing assets; their non-empty files,
+byte counts and native root geometry are checked. French remains supported with
+translated EN compositions. No claim of pixel equality across every Figma variant
+or native exported animation timeline is made.
+
+Out of scope remain schedule editing, queue reordering, prescriptions, full EHR,
+autosave/revision-history UI, advanced analytics, Redis and notification retries.
+The landing Contact action stays inactive at the owner's request. Other developers'
+unfinished screens remain their responsibility; importing main also brings Dev1's
+OAuth implementation. External provider setup remains deployment configuration.
+
+### Current validation
+
+- Backend: 228 tests in 28 suites; Docker/Nest production build.
+- Frontend: 83 tests in 16 files; Docker/Vite production build.
+- Forty Nest/JWT/Socket.IO/PostgreSQL integration checks, including report privacy,
+  stale versions, failures before/after queue commit, publication recovery,
+  idempotent finalization/notification, chat, room isolation and analytics.
+- Three independent PostgreSQL concurrency scenarios: overlapping first saves,
+  resource reassignment/ownership takeover attempts, and save racing finalization.
+- HTTPS browser evidence includes the full doctor lifecycle, save/reload, reviewed
+  reason snapshots, patient-only report viewing, real history filters/sort, dialog
+  focus return, notifications, analytics, Arabic/mobile bounds and original landing
+  artwork/reversible story/reduced motion. All 13 HTTPS browser flows passed
+  against the final rebuilt app (8 authenticated flows and 5 public landing flows).
+- All 14 local migrations are applied; nginx configuration validates. Existing
+  preview data is preserved. Verification uses disposable database/MinIO fixtures
+  and cleans them up; no reset was run.
+
+Commands (from the repository root):
+
+```sh
+npm --prefix backend test -- --runInBand
+npm --prefix frontend test
+docker compose build backend frontend
+docker compose up -d backend frontend
+docker compose exec -T backend npm run verify:realtime
+docker compose exec -T backend npm run verify:doctor-concurrency
+npm --prefix frontend run test:e2e
+docker compose exec -T backend npx prisma migrate status
+docker compose exec -T nginx nginx -t
+```
+
+The implementation is submitted through PR #74. Issues remain open for team
+review; a passing local check does not mean the PR has been merged.
+
+---
+
+The following sections are dated historical checkpoints; current behavior and
+scope are defined above.
+
 
 Dev5 owns notifications, analytics, shared realtime, the doctor workspace,
 consultation notes, scoped patient history, shared UI/i18n and platform wiring.

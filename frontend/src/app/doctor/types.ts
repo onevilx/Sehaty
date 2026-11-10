@@ -14,10 +14,21 @@ export interface Note {
   note: string;
   instructions: string;
   updatedAt: string;
+  clinicalReason?: string;
+  clinicalHistory?: string;
+  clinicalExamination?: string;
+  clinicalAssessment?: string;
+  clinicalPlan?: string;
+  nextSteps?: string;
+  sharedReason?: string | null;
+  state?: "DRAFT" | "FINALIZING" | "FINALIZED";
+  version?: number;
+  finalizedAt?: string | null;
 }
 export interface VisitContext {
   scheduledAt: string | null;
   scheduledLocal: string | null;
+  scheduledEndLocal?: string | null;
   clinic: { id: string; name: string; timezone: string } | null;
 }
 export interface VisitView extends VisitContext {
@@ -32,9 +43,41 @@ export interface VisitView extends VisitContext {
   doctor: Patient | null;
   documents: Document[];
   resource: { id: string; name: string };
-  queueEntry: { id: string; status: string } | null;
+  queueEntry: { id: string; status: string; enqueuedAt?: string } | null;
   consultation: Note | null;
+  timeline?: { startedAt: string | null; completedAt: string | null };
   canEdit: boolean;
+  canFinalize?: boolean;
+  report?: { id: string; finalizedAt: string | null; version: number } | null;
+}
+
+export interface FinalizedReport extends VisitContext {
+  id: string;
+  bookingId: string;
+  note: string;
+  instructions: string;
+  nextSteps: string;
+  sharedReason: string | null;
+  finalizedAt: string;
+  version: number;
+  patient: Patient | null;
+  doctor: { fullName: string };
+}
+export interface ConsultationHistoryRow extends VisitContext {
+  id: string;
+  type: string;
+  status: string;
+  patient: Patient | null;
+  resource: { id: string; name: string };
+  report: { id: string; finalizedAt: string | null } | null;
+}
+export interface ConsultationHistory {
+  items: ConsultationHistoryRow[];
+  resource: { id: string; name: string };
+  clinic: { id: string; name: string; timezone: string };
+  doctor: Patient | null;
+  page: number;
+  hasMore: boolean;
 }
 export interface DayBoard {
   date: string;
