@@ -76,7 +76,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "My Workspace" }),
     ).toBeVisible();
-    const logo = page.locator(".doctor-logo-full");
+    const logo = page.locator(".shell-desktop-sidebar .doctor-logo-full");
     await expect(logo).toHaveJSProperty("naturalWidth", 159);
     await expect(logo).toHaveJSProperty("naturalHeight", 54);
     expect((await logo.boundingBox())!.width).toBe(159);
@@ -145,7 +145,11 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await panel.getByRole("button", { name: "Start", exact: true }).click();
     await panel.getByRole("link", { name: "Open consultation" }).click();
     await expect(
-      page.getByRole("heading", { name: "Consultation", exact: true }),
+      page.getByRole("heading", {
+        name: "Consultation",
+        exact: true,
+        level: 1,
+      }),
     ).toBeVisible();
     await expect(page.locator(".workspace-reason")).toHaveText(fixture.reason);
     await expect(page.locator(".workspace-visit-details")).toContainText(
@@ -164,6 +168,12 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await page
       .getByLabel("Instructions / treatment")
       .fill("Dev5 browser instructions");
+    await expect(page.getByTestId("visit-summary-preview")).toContainText(
+      "Dev5 browser consultation note",
+    );
+    await expect(page.getByTestId("visit-summary-preview")).toContainText(
+      "Dev5 browser instructions",
+    );
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(
       page.getByText("Consultation saved.", { exact: true }),
@@ -219,9 +229,23 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByText("Dev5 browser consultation note", { exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("link", { name: "Notifications", exact: true })
-      .click();
+    const notificationTrigger = page.getByRole("button", {
+      name: /^Notifications \(/,
+    });
+    await notificationTrigger.click();
+    const preview = page.getByRole("dialog", {
+      name: "Notifications",
+      exact: true,
+    });
+    await expect(preview).toContainText("Your consultation is complete");
+    await expect(
+      preview.getByRole("button", { name: "Close", exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(preview).toBeHidden();
+    await expect(notificationTrigger).toBeFocused();
+    await notificationTrigger.click();
+    await preview.getByRole("link", { name: "View all notifications" }).click();
     await expect(
       page.getByText("Your consultation is complete", { exact: true }),
     ).toBeVisible();
@@ -230,7 +254,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
       page.getByRole("button", { name: "Mark all as read" }),
     ).toBeDisabled();
     await expect(
-      page.getByRole("link", { name: "Notifications (0)", exact: true }),
+      page.getByRole("button", { name: "Notifications (0)", exact: true }),
     ).toBeVisible();
     const completedVisit = page.locator("li").filter({
       has: page.getByText("Your consultation is complete", { exact: true }),
@@ -265,15 +289,19 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, "doctor");
-    await page.locator('input[name="lang"][value="ar"]').check();
+    await page
+      .getByRole("button", { name: "Open navigation menu", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Language", exact: true }).click();
+    await page.getByRole("radio", { name: "العربية AR" }).click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(
       page.getByRole("heading", { name: "مساحة عملي" }),
     ).toBeVisible();
-    await expect(page.locator(".doctor-logo-full")).toHaveJSProperty(
-      "naturalWidth",
-      131,
-    );
+    await expect(
+      page.locator(".shell-mobile-bar .doctor-logo-full"),
+    ).toHaveJSProperty("naturalWidth", 131);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth + 2,
@@ -306,5 +334,70 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
     await expect(booking).toBeFocused();
+  });
+
+  test("shared shell supports compact utilities and a keyboard-safe RTL drawer", async ({
+    page,
+  }) => {
+    await login(page, "doctor");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    const language = page.getByRole("button", {
+      name: "Language",
+      exact: true,
+    });
+    await language.click();
+    await page.getByRole("radio", { name: "English EN" }).focus();
+    // Radix moves focus on the next task; keep the physical key down until
+    // that focus change selects the next radio, then release it.
+    await page.keyboard.down("ArrowDown");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await page.keyboard.up("ArrowDown");
+    await expect(page.locator(".shell-desktop-sidebar")).toHaveCSS(
+      "width",
+      "72px",
+    );
+    await page.setViewportSize({ width: 320, height: 700 });
+    const menu = page.getByRole("button", {
+      name: "Ouvrir le menu de navigation",
+    });
+    await menu.click();
+    const drawer = page.locator(".shell-drawer");
+    await drawer.getByRole("button", { name: "Langue", exact: true }).click();
+    await page.getByRole("radio", { name: "العربية AR" }).click();
+    await expect(drawer).toHaveAttribute("dir", "rtl");
+    const box = await drawer.boundingBox();
+    expect(box!.x).toBe(76);
+    expect(box!.width).toBe(244);
+    await drawer.getByRole("button", { name: "الحساب", exact: true }).click();
+    const account = page.locator(".shell-popup");
+    await expect
+      .poll(async () => {
+        const popup = await account.boundingBox();
+        return Boolean(
+          popup &&
+          popup.width >= 280 &&
+          popup.x >= 0 &&
+          popup.y >= 0 &&
+          popup.x + popup.width <= 320 &&
+          popup.y + popup.height <= 700,
+        );
+      })
+      .toBe(true);
+    await expect(
+      account.getByRole("link", { name: "الملف الشخصي" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      drawer.getByRole("button", { name: "الحساب", exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("button", { name: "فتح قائمة التنقل" }),
+    ).toBeFocused();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
   });
 });

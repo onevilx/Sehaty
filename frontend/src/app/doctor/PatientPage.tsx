@@ -38,7 +38,7 @@ export default function PatientPage() {
       />
     );
   return (
-    <section className="doctor-page">
+    <section className="doctor-page patient-history">
       <Link className="workspace-back-link" to="/doctor/patients">
         <ArrowLeft size={16} aria-hidden="true" />
         {t("doctor.myPatients")}
@@ -46,16 +46,23 @@ export default function PatientPage() {
       <h1>{data.patient?.fullName}</h1>
       <h2>{t("doctor.visits")}</h2>
       {data.visits.map((visit) => (
-        <article className="workspace-card" key={visit.id}>
-          <h3>
-            {t(`doctor.visitTypes.${visit.type}`, { defaultValue: visit.type })}
-          </h3>
-          <VisitDetails
-            clinic={visit.clinic}
-            scheduledAt={visit.scheduledAt}
-            scheduledLocal={visit.scheduledLocal}
-          />
-          <StatusBadge status={visit.status} />
+        <article
+          className="workspace-card patient-history-visit"
+          key={visit.id}
+        >
+          <header>
+            <h3>
+              {t(`doctor.visitTypes.${visit.type}`, {
+                defaultValue: visit.type,
+              })}
+            </h3>
+            <VisitDetails
+              clinic={visit.clinic}
+              scheduledAt={visit.scheduledAt}
+              scheduledLocal={visit.scheduledLocal}
+            />
+            <StatusBadge status={visit.status} />
+          </header>
           <DocumentList bookingId={visit.id} documents={visit.documents} />
           {visit.consultation && (
             <div className="workspace-note">

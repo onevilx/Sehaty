@@ -14,60 +14,142 @@
     "settings": "Settings"
   },
   "landing": {
-    "hero": "Your visit, with less waiting.",
-    "subtitle": "Keep your appointment, documents and clinic updates connected. Prepare before you arrive, and follow your visit from your own account.",
     "skip": "Skip to content",
     "navigation": "Main navigation",
-    "how": "How it works",
-    "connected": "Stay connected",
-    "login": "Log in",
-    "eyebrow": "A clearer path to your appointment",
-    "create": "Create an account",
-    "discover": "Discover Sehaty",
-    "accountNote": "Already registered? Log in to continue your visit.",
-    "journeyLabel": "Before. During. After.",
-    "journeyTitle": "Your visit, connected.",
-    "journeyNote": "One account to follow each stage of your visit.",
-    "howTitle": "A little preparation. A simpler visit.",
-    "howIntro": "From arranging an appointment to finding your visit summary, keep the next step in sight.",
-    "steps": {
-      "book": {
-        "title": "Plan your appointment",
-        "short": "Start with your clinic and appointment.",
-        "body": "Arrange a visit with a doctor or for an examination, and keep your appointment details together."
+    "journey": "The Journey",
+    "who": "Who it’s for",
+    "login": "Sign in",
+    "language": "Choose language",
+    "menu": "Open navigation menu",
+    "eyebrow": "A CLEARER WAY TO VISIT",
+    "heroLines": [
+      "One visit.",
+      "The right people,",
+      "connected."
+    ],
+    "subtitle": "From choosing a time to meeting your doctor, Sehaty brings your visit together.",
+    "heroCta": "Sign in to Sehaty",
+    "discover": "See how it works",
+    "rolesTitle": [
+      "Different roles.",
+      "One shared purpose."
+    ],
+    "rolesIntro": "A visit feels clearer when the people behind it stay connected.",
+    "roles": {
+      "patient": {
+        "label": "For patients",
+        "title": "Know what comes next.",
+        "body": "Find care, prepare for your visit and follow each update with clarity."
       },
-      "prepare": {
-        "title": "Prepare your documents",
-        "short": "Get ready before you arrive.",
-        "body": "Provide the documents needed for your appointment so reception can review them before your visit."
+      "reception": {
+        "label": "For reception",
+        "title": "Make every welcome easier.",
+        "body": "Review requests, answer questions and help each visit move forward."
       },
-      "visit": {
-        "title": "Follow your visit",
-        "short": "Stay informed when your turn comes.",
-        "body": "After reception checks you in, follow clinic updates and receive a notification when you are called."
+      "doctor": {
+        "label": "For doctors",
+        "title": "More focus on the person.",
+        "body": "Keep your schedule and available visit details close, so the conversation comes first."
       }
     },
-    "connectedTitle": "The details you need, in one place.",
-    "connectedBody": "Your account keeps appointment updates and completed consultation summaries within reach.",
-    "features": {
-      "notifications": {
-        "title": "Updates for you",
-        "body": "See appointment approvals, reception decisions and notifications when you are called."
-      },
-      "documents": {
-        "title": "Documents for your visit",
-        "body": "Keep the documents for your appointment available to the staff handling your visit."
-      },
-      "summary": {
-        "title": "After the consultation",
-        "body": "Read your consultation note and instructions once your visit is completed."
-      }
-    },
-    "startTitle": "Ready for your next visit?",
-    "startBody": "Create your Sehaty account, or sign in with the account you already use.",
+    "invitationTitle": [
+      "A little more clarity",
+      "in every visit."
+    ],
+    "invitationBody": "Bring your next visit into focus with Sehaty.",
+    "footerTitle": "Care has a human side.",
+    "footerBody": "Connecting patients with the people who care for them.",
+    "footerSignoff": "Made for everyday care.",
+    "forVisit": "For your visit",
+    "patients": "Patients",
+    "doctors": "Doctors",
+    "reception": "Reception",
+    "explore": "Explore Sehaty",
+    "contact": "Contact",
+    "copyright": "© {{year}} Sehaty. All rights reserved.",
     "legal": "Legal information",
-    "privacy": "Privacy policy",
-    "terms": "Terms of service"
+    "privacy": "Privacy Policy",
+    "terms": "Terms",
+    "story": {
+      "prepare": {
+        "label": "BEFORE YOUR VISIT",
+        "title": "A little preparation.\nA smoother visit.",
+        "body": "Choose a time that suits you. Add any documents your visit needs."
+      },
+      "request": {
+        "label": "YOUR NEXT STEP",
+        "title": "One request.\nOne clearer step.",
+        "body": "Send your time and document to reception."
+      },
+      "sent": {
+        "label": "YOUR REQUEST",
+        "title": "Your request is on its way.",
+        "body": "Reception will review it before your visit is confirmed."
+      },
+      "reception": {
+        "label": "BEHIND THE WELCOME",
+        "title": "A warm welcome starts early.",
+        "body": "Reception reviews your request and gets in touch if anything needs a closer look."
+      },
+      "confirmed": {
+        "label": "YOUR VISIT, APPROVED",
+        "title": "One less thing to think about.",
+        "body": "Your visit is approved. The details are here whenever you need them."
+      },
+      "arrival": {
+        "label": "AT THE CLINIC",
+        "title": "You’re here.\nWe’re ready.",
+        "body": "A warm welcome, then a clear next step."
+      },
+      "called": {
+        "label": "YOUR TURN",
+        "title": "Your moment of care.",
+        "body": "When it’s your turn, your doctor is ready to focus on you."
+      },
+      "consultation": {
+        "label": "WITH YOUR DOCTOR",
+        "title": "Time for what matters.",
+        "body": "When your turn comes, settle in for a conversation with your doctor."
+      },
+      "completed": {
+        "label": "AFTER YOUR VISIT",
+        "title": "The visit ends.\nClarity stays.",
+        "body": "Your visit is complete. The details stay within reach."
+      }
+    },
+    "demo": {
+      "patient": "Lina A.",
+      "consultation": "General consultation",
+      "date": "Tue, 10 Nov",
+      "timeSelected": "Time selected",
+      "awaiting": "Awaiting review",
+      "reviewing": "In review",
+      "approved": "Approved",
+      "checkedIn": "Checked in",
+      "called": "Called",
+      "inConsultation": "In consultation",
+      "completed": "Completed",
+      "identity": "Identity document · Attached",
+      "report": "Previous medical report · Added · optional",
+      "send": "Send request",
+      "notSent": "Your request hasn’t been sent yet.",
+      "submitted": "Request submitted",
+      "reviewHint": "Reception is reviewing this request.",
+      "notified": "Lina has been notified.",
+      "approvedHint": "Reception has approved your visit.",
+      "waitingHint": "Waiting · we’ll call you when it’s your turn.",
+      "calledHint": "Please come to reception.",
+      "documents": "Available documents",
+      "thanks": "Thank you for visiting, Lina.",
+      "chatTitle": "A quick clarification · when needed",
+      "chatReception": "Reception: Hi Lina, could you send a clearer photo of your ID?",
+      "chatPatient": "Lina: Of course. I’ve added a clearer photo.",
+      "withPatient": "WITH LINA",
+      "atHome": "On her phone · at home",
+      "availableTime": "Available time",
+      "approve": "Approve visit",
+      "attach": "Attach documents"
+    }
   },
   "status": {
     "DRAFT": "Draft",
@@ -238,5 +320,35 @@
     "live": "Live",
     "reconnecting": "Reconnecting…",
     "offline": "Offline"
+  },
+  "shell": {
+    "roles": {
+      "doctor": "Doctor",
+      "admin": "Administrator",
+      "patient": "Patient"
+    },
+    "workspaces": {
+      "doctor": "Doctor workspace",
+      "admin": "Administration",
+      "patient": "My health space"
+    },
+    "operations": "Operations",
+    "resources": "Resources",
+    "schedules": "Scheduling",
+    "users": "Users & access",
+    "audit": "Audit log",
+    "clinicSettings": "Clinic settings",
+    "findCare": "Find care",
+    "read": "Read",
+    "unread": "Unread",
+    "viewNotifications": "View all notifications",
+    "account": "Account",
+    "signOut": "Sign out",
+    "openMenu": "Open navigation menu",
+    "navigation": "Workspace navigation",
+    "breadcrumb": "Breadcrumb",
+    "preview": "Preview — not yet saved",
+    "summaryHelp": "The patient can see the saved note and instructions once this visit is complete.",
+    "notificationsHelp": "Updates about your account and care will appear here."
   }
 }
