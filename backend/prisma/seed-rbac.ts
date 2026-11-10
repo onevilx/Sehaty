@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { Prisma, PrismaClient } from '@prisma/client';
 
 const roles = ['patient', 'receptionist', 'doctor', 'admin'] as const;
 
@@ -112,9 +110,7 @@ const grants: Record<RoleName, PermissionSeed[]> = {
   admin: adminPermissions,
 };
 
-async function main() {
-  console.log('Seeding RBAC roles and permissions...');
-
+export async function seedRbac(prisma: Prisma.TransactionClient) {
   for (const roleName of roles) {
     const role = await prisma.role.upsert({
       where: { name: roleName },
@@ -153,15 +149,18 @@ async function main() {
       });
     }
   }
-
-  console.log('RBAC seed completed successfully');
 }
 
-main()
-  .catch((error) => {
-    console.error('RBAC seed failed:', error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (require.main === module) {
+  const prisma = new PrismaClient();
+  console.log('Seeding RBAC roles and permissions...');
+  seedRbac(prisma)
+    .then(() => console.log('RBAC seed completed successfully'))
+    .catch((error) => {
+      console.error('RBAC seed failed:', error);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
