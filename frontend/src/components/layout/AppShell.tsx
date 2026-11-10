@@ -24,7 +24,12 @@ const destinations: Record<Role, Destination[]> = {
       label: "doctor.workspaceTitle",
       end: true,
     },
-    { to: "/doctor/patients", icon: "users", label: "doctor.myPatients" },
+    {
+      to: "/doctor/consultations",
+      icon: "history",
+      label: "studio.myConsultations",
+      end: true,
+    },
   ],
   admin: [
     { to: "/admin", icon: "dashboard", label: "shell.operations", end: true },
@@ -209,7 +214,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
         : pathname === "/notifications"
           ? "notifications.title"
           : pathname.startsWith("/doctor/consultations/")
-            ? "doctor.consultation"
+            ? "studio.title"
             : pathname.startsWith("/doctor/patients/")
               ? "doctor.patientHistory"
               : nav.find(
@@ -290,7 +295,9 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             to={item.to}
             end={item.end}
             title={t(item.label)}
-            className="shell-nav-item"
+            className={({ isActive }) =>
+              `shell-nav-item${isActive || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
+            }
           >
             <ShellIcon name={item.icon} />
             <span className="doctor-nav-label">{t(item.label)}</span>

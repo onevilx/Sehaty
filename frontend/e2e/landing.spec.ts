@@ -145,3 +145,32 @@ test("reduced motion uses readable static moments and preserves French", async (
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
+
+test("Arabic mobile intermediate frames use the retrieved source geometry", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", {name:"Choose language"}).click();
+  await page.getByRole("menuitemradio",{name:"العربية"}).click();
+  await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+  for (const [progress, scene] of [
+    [0.34, "PlayDChat"],
+    [0.4, "PlayDPress"],
+    [0.59, "F"],
+    [0.62, "GCalled"],
+    [0.79, "H"],
+  ] as const) {
+    await jump(page, progress + 0.00005);
+    await expect(page.locator(".landing-story-viewport")).toHaveAttribute(
+      "data-scene",
+      scene,
+    );
+    await page.screenshot({ path: `/tmp/sehaty-landing-ar-${scene}.png` });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});

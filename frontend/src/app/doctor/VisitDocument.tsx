@@ -1,26 +1,39 @@
 import { useTranslation } from "react-i18next";
-import { VisitDetails } from "./VisitDetails";
 import type { VisitContext } from "./types";
 import symbol from "../../assets/brand/sehaty-symbol-dark.svg";
 
-/** The MVP shares these two fields after completion; it has no private-note model. */
+/** This component accepts only the explicitly patient-facing report fields. */
 export function VisitDocument({
   clinic,
-  scheduledAt,
   scheduledLocal,
   doctor,
   patient,
   note,
   instructions,
+  nextSteps = "",
+  sharedReason,
+  bookingId,
   preview = false,
 }: VisitContext & {
   doctor?: string;
   patient?: string;
   note: string;
   instructions: string;
+  nextSteps?: string;
+  sharedReason?: string | null;
+  bookingId?: string;
   preview?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const date = scheduledLocal
+    ? new Date(`${scheduledLocal}Z`).toLocaleDateString(i18n.language, {
+        timeZone: "UTC",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "—";
   return (
     <article
       className="visit-document workspace-note"
@@ -30,7 +43,10 @@ export function VisitDocument({
         <span className="visit-document-symbol">
           <img src={symbol} alt="" />
         </span>
-        <strong>{clinic?.name || t("app.name")}</strong>
+        <div>
+          <strong>{clinic?.name || t("app.name")}</strong>
+          <small>{t("studio.clinicalCare")}</small>
+        </div>
       </div>
       {preview ? (
         <h3 className="visit-document-title">{t("doctor.summary")}</h3>
@@ -49,22 +65,40 @@ export function VisitDocument({
           <dd>{doctor || "—"}</dd>
         </div>
       </dl>
-      <VisitDetails
-        clinic={clinic}
-        scheduledAt={scheduledAt}
-        scheduledLocal={scheduledLocal}
-        className={
-          preview ? "visit-document-details" : "workspace-visit-details"
-        }
-      />
+      <dl className="visit-document-details">
+        <div>
+          <dt>{t("studio.consultationDate")}</dt>
+          <dd>{date}</dd>
+        </div>
+        {bookingId && (
+          <div>
+            <dt>{t("studio.reference")}</dt>
+            <dd title={bookingId}>{bookingId.slice(0, 8).toUpperCase()}</dd>
+          </div>
+        )}
+      </dl>
+      {sharedReason?.trim() && (
+        <section>
+          <h3>{t("studio.fields.clinicalReason.label")}</h3>
+          <p>{sharedReason}</p>
+        </section>
+      )}
       <section>
-        <h3>{t("doctor.note")}</h3>
+        <h3>{t("studio.fields.note.label")}</h3>
         <p>{note || "—"}</p>
       </section>
-      <section>
-        <h3>{t("doctor.instructions")}</h3>
-        <p>{instructions || "—"}</p>
-      </section>
+      {instructions.trim() && (
+        <section>
+          <h3>{t("studio.fields.instructions.label")}</h3>
+          <p>{instructions}</p>
+        </section>
+      )}
+      {nextSteps.trim() && (
+        <section>
+          <h3>{t("studio.fields.nextSteps.label")}</h3>
+          <p>{nextSteps}</p>
+        </section>
+      )}
     </article>
   );
 }

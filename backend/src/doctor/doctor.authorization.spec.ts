@@ -22,6 +22,9 @@ describe('Dev5 HTTP authorization and input validation', () => {
     patient: jest.fn(),
     consultation: jest.fn(),
     save: jest.fn(),
+    history: jest.fn(),
+    report: jest.fn(),
+    finalize: jest.fn(),
     summaries: jest.fn(),
     summary: jest.fn(),
   };
@@ -136,6 +139,86 @@ describe('Dev5 HTTP authorization and input validation', () => {
       'booking-1',
       { note: 'Note', instructions: 'Instructions' },
     );
+  });
+  it('uses verified doctor identity for filtered consultation history and reports', async () => {
+    doctor.history.mockResolvedValue({ items: [] });
+    await request(app.getHttpServer())
+      .get(
+        '/doctor/consultations?scope=all&month=2026-11&report=finalized&page=1',
+      )
+      .set('Authorization', 'Bearer doctor')
+      .expect(200);
+    expect(doctor.history).toHaveBeenCalledWith(
+      'doctor-verified-id',
+      expect.objectContaining({
+        scope: 'all',
+        month: '2026-11',
+        report: 'finalized',
+        page: 1,
+      }),
+    );
+    await request(app.getHttpServer())
+      .get('/doctor/consultations/booking-1/report')
+      .set('Authorization', 'Bearer patient')
+      .expect(403);
+    await request(app.getHttpServer())
+      .get('/doctor/consultations?doctorUserId=foreign')
+      .set('Authorization', 'Bearer doctor')
+      .expect(400);
+    await request(app.getHttpServer())
+      .get('/doctor/consultations?month=2026-99')
+      .set('Authorization', 'Bearer doctor')
+      .expect(400);
+    await request(app.getHttpServer())
+      .get('/doctor/consultations?page=-1')
+      .set('Authorization', 'Bearer doctor')
+      .expect(400);
+  });
+  it('requires an explicit version and verified identity for finalization', async () => {
+    for (const body of [
+      {},
+      { version: -1 },
+      { version: '1' },
+      { version: 1, doctorUserId: 'forged' },
+    ]) {
+      await request(app.getHttpServer())
+        .post('/doctor/consultations/booking-1/finalize')
+        .set('Authorization', 'Bearer doctor')
+        .send(body)
+        .expect(400);
+    }
+    await request(app.getHttpServer())
+      .post('/doctor/consultations/booking-1/finalize')
+      .set('Authorization', 'Bearer patient')
+      .send({ version: 1 })
+      .expect(403);
+    expect(doctor.finalize).not.toHaveBeenCalled();
+    await request(app.getHttpServer())
+      .post('/doctor/consultations/booking-1/finalize')
+      .set('Authorization', 'Bearer doctor')
+      .send({ version: 2 })
+      .expect(201);
+    expect(doctor.finalize).toHaveBeenCalledWith(
+      'doctor-verified-id',
+      'booking-1',
+      2,
+    );
+  });
+  it('rejects invalid private fields and client-selected publication state', async () => {
+    for (const fields of [
+      { clinicalReason: null },
+      { clinicalPlan: 123 },
+      { clinicalHistory: 'x'.repeat(10001) },
+      { state: 'FINALIZED' },
+      { finalizedAt: new Date().toISOString() },
+    ]) {
+      await request(app.getHttpServer())
+        .put('/doctor/consultations/booking-1')
+        .set('Authorization', 'Bearer doctor')
+        .send({ note: 'Public', instructions: '', ...fields })
+        .expect(400);
+    }
+    expect(doctor.save).not.toHaveBeenCalled();
   });
   it('uses the verified patient identity for visit summaries', async () => {
     doctor.summary.mockResolvedValue({ note: 'Shared note' });

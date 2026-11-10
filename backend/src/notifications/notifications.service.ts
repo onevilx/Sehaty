@@ -179,4 +179,15 @@ export class NotificationsService {
       message: 'Your consultation has been completed.',
     });
   }
+
+  @OnEvent('consultation.report.ready')
+  async onConsultationReportReady(data: {
+    user_id: string;
+    booking_id: string;
+  }) {
+    await this.create(data.user_id, 'consultation.report.ready', {
+      bookingId: data.booking_id,
+      message: 'Your visit summary is ready.',
+    });
+  }
 }

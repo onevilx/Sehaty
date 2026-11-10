@@ -148,7 +148,12 @@
       "atHome": "On her phone · at home",
       "availableTime": "Available time",
       "approve": "Approve visit",
-      "attach": "Attach documents"
+      "attach": "Attach documents",
+      "queueUpdate": "Queue update",
+      "yourTurn": "It is your turn.",
+      "doctorWaiting": "The doctor is waiting for you in the consultation room.",
+      "chatThanks": "Reception: Thank you, Lina. We will continue reviewing your request.",
+      "replyShort": "I attached a clearer photo."
     }
   },
   "status": {
@@ -191,7 +196,8 @@
     "search": "Search",
     "actionFailed": "The action could not be completed. Reload and try again.",
     "close": "Close",
-    "featureUnavailable": "This feature is not available yet."
+    "featureUnavailable": "This feature is not available yet.",
+    "cancel": "Cancel"
   },
   "notifications": {
     "title": "Notifications",
@@ -199,7 +205,8 @@
     "markRead": "Mark as read",
     "empty": "You are all caught up.",
     "update": "New update",
-    "appointment": "View appointments"
+    "appointment": "View appointments",
+    "summary": "View visit summary"
   },
   "analytics": {
     "title": "Analytics",
@@ -314,7 +321,8 @@
     "queue.moved": "Your queue position changed",
     "document.correction_requested": "A document needs correction",
     "document.replaced": "Your replacement is awaiting review",
-    "document.accepted": "Your document was accepted"
+    "document.accepted": "Your document was accepted",
+    "consultation.report.ready": "Your visit summary is ready"
   },
   "connection": {
     "live": "Live",
@@ -350,5 +358,119 @@
     "preview": "Preview — not yet saved",
     "summaryHelp": "The patient can see the saved note and instructions once this visit is complete.",
     "notificationsHelp": "Updates about your account and care will appear here."
+  },
+  "studio": {
+    "title": "Consultation Studio",
+    "subtitle": "Document the visit. Review what the patient will receive.",
+    "myConsultations": "My Consultations",
+    "historySubtitle": "Review your consultation history and visit summaries.",
+    "scheduled": "Scheduled consultation",
+    "privateTitle": "Private Clinical Notes",
+    "privateSubtitle": "Care-team notes. Scroll below to write the Patient Summary.",
+    "jump": "Patient summary ↓",
+    "privateNotice": "PART 1 · PRIVATE CLINICAL NOTES",
+    "privateHelp": "These notes stay private to you. Scroll down to Part 2: Patient Summary.",
+    "edit": "Edit",
+    "emptyField": "Not documented yet.",
+    "readOnly": "Read only",
+    "sharingTitle": "PART 2 · PATIENT SUMMARY",
+    "sharingHelp": "Only the content below is included in the patient report. Private notes are never copied automatically.",
+    "reviewReason": "Review reason for sharing",
+    "removeReason": "Remove shared reason",
+    "previewTitle": "Patient Report Preview",
+    "previewHelp": "Only doctor-approved content will be shared.",
+    "previewBadge": "Preview — Not shared with patient",
+    "finalized": "Finalized",
+    "finalizedHelp": "This finalized summary is read-only and available to the patient.",
+    "backSchedule": "Back to Schedule",
+    "draftHelp": "Changes are private until you finalize.",
+    "save": "Save Progress",
+    "saved": "Progress saved.",
+    "saveFailed": "Could not save. Your draft is still here; try again.",
+    "summaryRequired": "Write the patient summary before completing the consultation.",
+    "finalizeFailed": "Could not finalize. Your saved draft is preserved. Retry to finish publishing the report.",
+    "retryFinalize": "Retry Finalization",
+    "reviewComplete": "Review & Complete",
+    "apply": "Apply Changes",
+    "clear": "Clear Field",
+    "shareReasonTitle": "Review reason for sharing",
+    "shareReasonHelp": "This exact wording will appear in the patient report. Later changes to your private reason will not change this reviewed copy.",
+    "includeReason": "Include in Patient Report",
+    "confirmTitle": "Review Patient Summary",
+    "confirmHelp": "Review exactly what the patient will receive. Finalizing completes the visit and makes this report read-only.",
+    "backEditing": "Back to Editing",
+    "finalizeComplete": "Finalize & Complete",
+    "completedTitle": "Consultation Completed",
+    "completedHelp": "The patient summary has been finalized and is now read-only.",
+    "reference": "Booking reference",
+    "viewHistory": "View in My Consultations",
+    "backWorkspace": "Back to My Workspace",
+    "clinicalCare": "Sehaty · Clinical care",
+    "details": "Consultation Details",
+    "backDetails": "Back to Details",
+    "notRecorded": "Not recorded",
+    "resource": "Resource",
+    "timeline": "Visit Timeline",
+    "checkedIn": "Patient checked in",
+    "report": "Report",
+    "reportAvailable": "The finalized patient report is available.",
+    "reportMissing": "No finalized report is available for this visit.",
+    "viewSummary": "View Summary",
+    "search": "Search by patient or booking reference",
+    "dateFilter": "Filter by month",
+    "reportFilter": "Filter by report availability",
+    "anyDate": "Any date",
+    "anyReport": "Any report",
+    "notAvailable": "Not available",
+    "clearFilters": "Clear Filters",
+    "history": "Consultation History",
+    "completed": "Completed",
+    "allConsultations": "All Consultations",
+    "scheduledTimes": "Scheduled visit times",
+    "consultationDate": "Consultation date",
+    "noResults": "No consultations match these filters.",
+    "viewDetails": "View Details",
+    "selectVisit": "Select a visit to see its details and report availability.",
+    "previous": "Previous",
+    "next": "Next",
+    "conflict": "This consultation changed elsewhere. Your draft is kept here. Reload the saved version before editing again.",
+    "reloadSaved": "Reload Saved Version",
+    "reloadConfirm": "Replace your local changes with the saved version?",
+    "fields": {
+      "clinicalReason": {
+        "label": "Reason for Visit",
+        "help": "Why did the patient attend?"
+      },
+      "clinicalHistory": {
+        "label": "Symptoms & Relevant History",
+        "help": "Record symptoms and relevant context."
+      },
+      "clinicalExamination": {
+        "label": "Examination & Findings",
+        "help": "Record observations actually made during the visit."
+      },
+      "clinicalAssessment": {
+        "label": "Assessment",
+        "help": "Record your assessment or need for further evaluation."
+      },
+      "clinicalPlan": {
+        "label": "Plan & Follow-up",
+        "help": "Record the care plan and follow-up."
+      },
+      "note": {
+        "label": "Consultation Summary",
+        "help": "Explain the visit in clear language for the patient. Required to finalize."
+      },
+      "instructions": {
+        "label": "Doctor’s Recommendations",
+        "help": "Add recommendations the patient can follow. Optional."
+      },
+      "nextSteps": {
+        "label": "Next Steps",
+        "help": "Explain any follow-up or next action. Optional."
+      }
+    },
+    "started": "Consultation started",
+    "visitCompleted": "Consultation completed"
   }
 }
