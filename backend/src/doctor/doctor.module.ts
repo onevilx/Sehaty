@@ -6,9 +6,10 @@ import {
   PatientSummaryController,
 } from './doctor.controller';
 import { DoctorService } from './doctor.service';
+import { ReceptionModule } from '../reception/reception.module';
 
 @Module({
-  imports: [AuthModule, ResourcesModule],
+  imports: [AuthModule, ResourcesModule, ReceptionModule],
   controllers: [DoctorController, PatientSummaryController],
   providers: [DoctorService],
 })
