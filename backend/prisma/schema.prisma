@@ -386,12 +386,28 @@ model AnalyticsDaily {
 }
 
 // DEV 5 — consultation notes and event-based analytics measurements.
+enum ConsultationState {
+  DRAFT
+  FINALIZING
+  FINALIZED
+}
+
 model Consultation {
   id           String   @id @default(uuid())
   bookingId    String   @unique @map("booking_id")
   doctorUserId String   @map("doctor_user_id")
   note         String   @default("")
   instructions String   @default("")
+  clinicalReason String @default("") @map("clinical_reason")
+  clinicalHistory String @default("") @map("clinical_history")
+  clinicalExamination String @default("") @map("clinical_examination")
+  clinicalAssessment String @default("") @map("clinical_assessment")
+  clinicalPlan String @default("") @map("clinical_plan")
+  nextSteps String @default("") @map("next_steps")
+  sharedReason String? @map("shared_reason")
+  state ConsultationState @default(DRAFT)
+  version Int @default(0)
+  finalizedAt DateTime? @map("finalized_at")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
