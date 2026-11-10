@@ -26,6 +26,8 @@ import ConsultationsPage from './doctor/ConsultationsPage';
 import PatientsPage from './doctor/PatientsPage';
 import PatientPage from './doctor/PatientPage';
 import VisitSummaryPage, { VisitSummariesPage } from './doctor/VisitSummaryPage';
+import AdminUsersPage from "./admin/AdminUsersPage";
+import AdminRolesPage from "./admin/AdminRolesPage";
 
 function NotFound() {
   return (
@@ -200,25 +202,11 @@ export const router = createBrowserRouter([
           },
           {
             path: "/admin/users",
-            element: (
-              <DevStub
-                dev={1}
-                page="User Management"
-                specId="ad2"
-                description="User table with search, role badges, status, and create/edit/suspend actions."
-              />
-            ),
+            Component: AdminUsersPage,
           },
           {
             path: "/admin/roles",
-            element: (
-              <DevStub
-                dev={1}
-                page="Roles & Permissions"
-                specId="ad3"
-                description="RBAC matrix: roles × permissions grid with toggle switches."
-              />
-            ),
+            Component: AdminRolesPage,
           },
           {
             path: "/admin/organizations",
