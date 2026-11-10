@@ -5,7 +5,7 @@
 This section supersedes the historical MVP-only notes below. The owner requested
 Workspace, the full Consultation Studio and My Consultations from the official
 Figma file, including the private/public report workflow. `Dev5.md` records this
-scope amendment. Main is integrated through `85b4660` (OAuth and booking cleanup);
+scope amendment. Main is integrated through `ed6ba9c` (OAuth, booking cleanup and admin/RBAC);
 Dev1 authentication behavior is retained.
 
 ### Delivered flows
@@ -97,8 +97,8 @@ OAuth implementation. External provider setup remains deployment configuration.
 
 ### Current validation
 
-- Backend: 228 tests in 28 suites; Docker/Nest production build.
-- Frontend: 95 tests in 17 files; Docker/Vite production build.
+- Backend: 247 tests in 32 suites; Docker/Nest production build.
+- Frontend: 107 tests in 20 files; Docker/Vite production build.
 - Forty Nest/JWT/Socket.IO/PostgreSQL integration checks, including report privacy,
   stale versions, failures before/after queue commit, publication recovery,
   idempotent finalization/notification, chat, room isolation and analytics.
@@ -107,9 +107,8 @@ OAuth implementation. External provider setup remains deployment configuration.
 - HTTPS browser evidence includes the full doctor lifecycle, save/reload, reviewed
   reason snapshots, patient-only report viewing, real history filters/sort, dialog
   focus return, notifications, analytics, Arabic/mobile bounds and original landing
-  artwork/reversible story/reduced motion. The notification-state follow-up passes
-  all 9 authenticated browser flows; the 5 unchanged public landing flows retain
-  their previous passing result (14 distinct flows covered).
+  artwork/reversible story/reduced motion. All 14 HTTPS browser flows passed
+  against the final combined branch (9 authenticated and 5 public landing flows).
 - All 14 local migrations are applied; nginx configuration validates. Existing
   preview data is preserved. Verification uses disposable database/MinIO fixtures
   and cleans them up; no reset was run.
@@ -128,8 +127,10 @@ docker compose exec -T backend npx prisma migrate status
 docker compose exec -T nginx nginx -t
 ```
 
-The implementation is submitted through PR #74. Issues remain open for team
-review; a passing local check does not mean the PR has been merged.
+Final integration review resolved the two shared-registration conflicts by
+preserving both DoctorModule/RbacModule and both doctor/admin frontend routes.
+All seven Dev5 acceptance checklists are complete. Delivery is through PR #74;
+GitHub records the actual merge and linked issue closure status.
 
 ---
 
