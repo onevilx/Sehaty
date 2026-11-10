@@ -3,22 +3,24 @@ import {
   Controller,
   Get,
   Param,
+  Post,
   Put,
   Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { IsString, MaxLength } from 'class-validator';
+import {
+  SaveConsultationDto,
+  FinalizeConsultationDto,
+  ConsultationHistoryQuery,
+} from './consultation.dto';
+export { SaveConsultationDto } from './consultation.dto';
 import { DoctorService } from './doctor.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
-export class SaveConsultationDto {
-  @IsString() @MaxLength(10000) note!: string;
-  @IsString() @MaxLength(10000) instructions!: string;
-}
 type AuthRequest = { user: JwtPayload };
 
 @Controller('doctor')
@@ -41,6 +43,22 @@ export class DoctorController {
   @Get('patients/:id')
   patient(@Req() req: AuthRequest, @Param('id') id: string) {
     return this.service.patient(req.user.sub, id);
+  }
+  @Get('consultations')
+  history(@Req() req: AuthRequest, @Query() query: ConsultationHistoryQuery) {
+    return this.service.history(req.user.sub, query);
+  }
+  @Get('consultations/:bookingId/report')
+  report(@Req() req: AuthRequest, @Param('bookingId') id: string) {
+    return this.service.report(req.user.sub, id);
+  }
+  @Post('consultations/:bookingId/finalize')
+  finalize(
+    @Req() req: AuthRequest,
+    @Param('bookingId') id: string,
+    @Body() dto: FinalizeConsultationDto,
+  ) {
+    return this.service.finalize(req.user.sub, id, dto.version);
   }
   @Get('consultations/:bookingId')
   consultation(@Req() req: AuthRequest, @Param('bookingId') id: string) {
