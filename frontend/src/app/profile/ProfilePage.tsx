@@ -1,46 +1,32 @@
-import {
-  useEffect,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
 import ProfileAvatarSection from "./ProfileAvatarSection";
+import { FormField, SInput } from "../../components/ui/FormField";
+import { SButton } from "../../components/ui/SButton";
+import "../../styles/account.css";
 
-import type {
-  AppLocale,
-  AuthUser,
-  UpdateProfileInput,
-} from "../../auth/types";
+import type { AppLocale, AuthUser, UpdateProfileInput } from "../../auth/types";
 
 export default function ProfilePage() {
-  const {
-    user,
-    replaceUser,
-  } = useAuth();
+  const { user, replaceUser } = useAuth();
 
-  const authenticatedRequest =
-    useAuthenticatedRequest();
+  const authenticatedRequest = useAuthenticatedRequest();
 
   const { i18n } = useTranslation();
 
-  const [fullName, setFullName] =
-    useState("");
+  const [fullName, setFullName] = useState("");
 
-  const [locale, setLocale] =
-    useState<AppLocale>("en");
+  const [locale, setLocale] = useState<AppLocale>("en");
 
-  const [isSaving, setIsSaving] =
-    useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const [errorMessage, setErrorMessage] =
-    useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [successMessage, setSuccessMessage] =
-    useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -55,28 +41,20 @@ export default function ProfilePage() {
     return null;
   }
 
-  const normalizedFullName =
-    fullName.trim();
+  const normalizedFullName = fullName.trim();
 
   const hasChanges =
-    normalizedFullName !== user.full_name ||
-    locale !== user.locale;
+    normalizedFullName !== user.full_name || locale !== user.locale;
 
   function clearMessages() {
     setErrorMessage(null);
     setSuccessMessage(null);
   }
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (
-      isSaving ||
-      !hasChanges ||
-      normalizedFullName.length < 2
-    ) {
+    if (isSaving || !hasChanges || normalizedFullName.length < 2) {
       return;
     }
 
@@ -90,36 +68,26 @@ export default function ProfilePage() {
     };
 
     try {
-      const updatedUser =
-        await authenticatedRequest<AuthUser>(
-          "/users/me",
-          {
-            method: "PATCH",
-            body: JSON.stringify(input),
-          },
-        );
+      const updatedUser = await authenticatedRequest<AuthUser>("/users/me", {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      });
 
       replaceUser(updatedUser);
 
       setFullName(updatedUser.full_name);
       setLocale(updatedUser.locale);
 
-      await i18n.changeLanguage(
-        updatedUser.locale,
-      );
+      await i18n.changeLanguage(updatedUser.locale);
 
-      setSuccessMessage(
-        "Profile updated successfully.",
-      );
+      setSuccessMessage("Profile updated successfully.");
     } catch (error) {
       if (error instanceof ApiError) {
         setErrorMessage(error.message);
       } else if (error instanceof Error) {
         setErrorMessage(error.message);
       } else {
-        setErrorMessage(
-          "Unable to update your profile.",
-        );
+        setErrorMessage("Unable to update your profile.");
       }
     } finally {
       setIsSaving(false);
@@ -127,20 +95,19 @@ export default function ProfilePage() {
   }
 
   return (
-    <main>
-      <h1>Profile</h1>
+    <section className="account-page">
+      <header className="account-page-heading">
+        <h1>Profile</h1>
+      </header>
       <ProfileAvatarSection />
 
       <form
+        className="account-card account-form"
         onSubmit={handleSubmit}
         aria-busy={isSaving}
       >
-        <div>
-          <label htmlFor="profile-full-name">
-            Full name
-          </label>
-
-          <input
+        <FormField label="Full name" htmlFor="profile-full-name">
+          <SInput
             id="profile-full-name"
             name="full_name"
             type="text"
@@ -155,83 +122,53 @@ export default function ProfilePage() {
               clearMessages();
             }}
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label htmlFor="profile-email">
-            Email
-          </label>
+        <FormField label="Email" htmlFor="profile-email">
+          <SInput id="profile-email" type="email" value={user.email} readOnly />
+        </FormField>
 
-          <input
-            id="profile-email"
-            type="email"
-            value={user.email}
-            readOnly
-          />
-        </div>
-
-        <div>
+        <div className="account-role-field">
           <span>Roles</span>
-          <p>{user.roles.join(", ")}</p>
+          <p className="account-roles">
+            {user.roles.map((role) => (
+              <span key={role}>{role}</span>
+            ))}
+          </p>
         </div>
 
-        <div>
-          <label htmlFor="profile-locale">
-            Preferred language
-          </label>
-
+        <FormField label="Preferred language" htmlFor="profile-locale">
           <select
+            className="account-input"
             id="profile-locale"
             name="locale"
             value={locale}
             disabled={isSaving}
             onChange={(event) => {
-              setLocale(
-                event.target.value as AppLocale,
-              );
+              setLocale(event.target.value as AppLocale);
 
               clearMessages();
             }}
           >
-            <option value="en">
-              English
-            </option>
+            <option value="en">English</option>
 
-            <option value="fr">
-              Français
-            </option>
+            <option value="fr">Français</option>
 
-            <option value="ar">
-              العربية
-            </option>
+            <option value="ar">العربية</option>
           </select>
-        </div>
+        </FormField>
 
-        {errorMessage && (
-          <p role="alert">
-            {errorMessage}
-          </p>
-        )}
+        {errorMessage && <p role="alert">{errorMessage}</p>}
 
-        {successMessage && (
-          <p role="status">
-            {successMessage}
-          </p>
-        )}
+        {successMessage && <p role="status">{successMessage}</p>}
 
-        <button
+        <SButton
           type="submit"
-          disabled={
-            isSaving ||
-            !hasChanges ||
-            normalizedFullName.length < 2
-          }
+          disabled={isSaving || !hasChanges || normalizedFullName.length < 2}
         >
-          {isSaving
-            ? "Saving..."
-            : "Save changes"}
-        </button>
+          {isSaving ? "Saving..." : "Save changes"}
+        </SButton>
       </form>
-    </main>
+    </section>
   );
 }

@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { AvatarStorageService } from '../storage/avatar-storage.service';
+import { ListUsersQueryDto } from './dto/list-users-query.dto';
 
 @Injectable()
 export class UsersService {
@@ -221,5 +222,140 @@ export class UsersService {
 
       this.logger.warn(`Unable to delete avatar object: ${message}`);
     }
+  }
+  async listUsers(query: ListUsersQueryDto) {
+    const search = query.q?.trim();
+
+    const where: Prisma.UserWhereInput = search
+      ? {
+          OR: [
+            {
+              fullName: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+            {
+              email: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          ],
+        }
+      : {};
+
+    const [users, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          avatarUrl: true,
+          locale: true,
+          twofaEnabled: true,
+          createdAt: true,
+          userRoles: {
+            select: {
+              role: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+
+      this.prisma.user.count({
+        where,
+      }),
+    ]);
+
+    return {
+      items: users.map((user) => ({
+        id: user.id,
+        email: user.email,
+        full_name: user.fullName,
+        avatar_url: user.avatarUrl,
+        locale: user.locale,
+        twofa_enabled: user.twofaEnabled,
+        roles: user.userRoles.map(({ role }) => role.name),
+        created_at: user.createdAt,
+      })),
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
+  }
+  async findUserById(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        avatarUrl: true,
+        locale: true,
+        twofaEnabled: true,
+        createdAt: true,
+
+        userRoles: {
+          select: {
+            role: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+
+        accounts: {
+          select: {
+            provider: true,
+          },
+        },
+
+        clinicMemberships: {
+          select: {
+            id: true,
+            staffRole: true,
+            clinic: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      full_name: user.fullName,
+      avatar_url: user.avatarUrl,
+      locale: user.locale,
+      twofa_enabled: user.twofaEnabled,
+      roles: user.userRoles.map(({ role }) => role.name),
+      connected_accounts: user.accounts.map(({ provider }) => provider),
+      clinic_memberships: user.clinicMemberships.map((membership) => ({
+        id: membership.id,
+        staff_role: membership.staffRole,
+        clinic: membership.clinic,
+      })),
+      created_at: user.createdAt,
+    };
   }
 }

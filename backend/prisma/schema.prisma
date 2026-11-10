@@ -1,5 +1,5 @@
 // ============================================================
-// SIHATY — Prisma Schema
+// Sehaty — Prisma Schema
 // Shared by all 5 devs. Each dev adds their own models below.
 // ============================================================
 
@@ -16,16 +16,17 @@ datasource db {
 // DEV 1 — Identity & Access
 // ============================================================
 model User {
-  id             String    @id @default(uuid())
-  email          String    @unique
-  passwordHash   String?   @map("password_hash")
-  fullName       String    @map("full_name")
-  avatarUrl      String?   @map("avatar_url")
-  locale         String    @default("en")
-  twofaEnabled   Boolean   @default(false) @map("twofa_enabled")
-  twofaSecret    String?   @map("twofa_secret")
-  createdAt      DateTime  @default(now()) @map("created_at")
+  id             String         @id @default(uuid())
+  email          String         @unique
+  passwordHash   String?        @map("password_hash")
+  fullName       String         @map("full_name")
+  avatarUrl      String?        @map("avatar_url")
+  locale         String         @default("en")
+  twofaEnabled   Boolean        @default(false) @map("twofa_enabled")
+  twofaSecret    String?        @map("twofa_secret")
+  createdAt      DateTime       @default(now()) @map("created_at")
   doctorResource Resource?
+  consultations  Consultation[]
 
   accounts           Account[]
   refreshSessions    RefreshSession[]
@@ -276,11 +277,10 @@ model Booking {
   type       String // 'consultation' | 'machine'
   reason     String?
   status     String   @default("DRAFT") // DRAFT → SUBMITTED → IN_REVIEW → APPROVED → IN_QUEUE → IN_PROGRESS → DONE | REJECTED | CANCELLED
-  period     String? // MORNING | AFTERNOON | EVENING | null
-  qrToken    String?  @map("qr_token")
   createdAt  DateTime @default(now()) @map("created_at")
 
   slot         Slot?         @relation(fields: [slotId], references: [id])
+  consultation Consultation?
   documents    Document[]
   hold         BookingHold?
   chatSessions ChatSession[]
@@ -381,6 +381,52 @@ model AnalyticsDaily {
 
   @@unique([date, metric, key])
   @@map("analytics_daily")
+}
+
+// DEV 5 — consultation notes and event-based analytics measurements.
+enum ConsultationState {
+  DRAFT
+  FINALIZING
+  FINALIZED
+}
+
+model Consultation {
+  id           String   @id @default(uuid())
+  bookingId    String   @unique @map("booking_id")
+  doctorUserId String   @map("doctor_user_id")
+  note         String   @default("")
+  instructions String   @default("")
+  clinicalReason String @default("") @map("clinical_reason")
+  clinicalHistory String @default("") @map("clinical_history")
+  clinicalExamination String @default("") @map("clinical_examination")
+  clinicalAssessment String @default("") @map("clinical_assessment")
+  clinicalPlan String @default("") @map("clinical_plan")
+  nextSteps String @default("") @map("next_steps")
+  sharedReason String? @map("shared_reason")
+  state ConsultationState @default(DRAFT)
+  version Int @default(0)
+  finalizedAt DateTime? @map("finalized_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  doctor  User    @relation(fields: [doctorUserId], references: [id])
+
+  @@index([doctorUserId])
+  @@map("consultations")
+}
+
+// Measurements are captured from Dev 4 events; Dev 5 never updates QueueEntry.
+model AnalyticsVisit {
+  bookingId   String    @id @map("booking_id")
+  resourceId  String    @map("resource_id")
+  calledAt    DateTime? @map("called_at")
+  completedAt DateTime? @map("completed_at")
+  waitMin     Float?    @map("wait_min")
+
+  @@index([calledAt])
+  @@index([completedAt, resourceId])
+  @@map("analytics_visits")
 }
 
 
