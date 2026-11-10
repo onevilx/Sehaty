@@ -1,0 +1,922 @@
+.shared-shell {
+  --button-primary-text: #fff;
+  --button-secondary-bg: #fff;
+  --button-font: 500 16px/26px var(--font-body);
+  --button-height: 44px;
+  --input-font: 400 16px/26px var(--font-body);
+  --input-height: 48px;
+  --input-bg: white;
+  --input-border: #486255;
+  --input-radius: 8px;
+  --field-label-size: 16px;
+  --field-label-case: none;
+  --field-label-spacing: 0;
+  --badge-font-size: 12px;
+  --badge-case: none;
+  --badge-spacing: 0;
+  --badge-radius: 6px;
+  --card-radius: 16px;
+  --card-border: 1px solid #d3ded4;
+  --card-padding: 24px;
+}
+/* Figma: Global App Shell 2003:253, Sidebar 3271:447/2045,
+   UtilityHeader 3271:644, mobile drawer 2009:4848. */
+.shared-shell {
+  grid-template-columns: 244px minmax(0, 1fr);
+}
+.shared-shell.doctor-shell-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+.shell-desktop-sidebar {
+  min-width: 0;
+}
+.shell-sidebar {
+  padding: 16px;
+  gap: 16px;
+}
+.shell-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  background: currentColor;
+  mask: var(--shell-icon) center / 20px 20px no-repeat;
+}
+.shell-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.shell-sidebar .shell-brand {
+  height: 54px;
+  flex-shrink: 0;
+  gap: 0;
+}
+.shell-sidebar .shell-brand > a {
+  flex: 1;
+  min-width: 0;
+}
+.shell-sidebar .shell-brand button {
+  display: flex;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+}
+.shell-brand img {
+  max-width: none;
+}
+.shell-sidebar .doctor-sidebar-caption {
+  margin: 0;
+  padding: 8px;
+  font-size: 14px;
+  line-height: 22px;
+}
+.shell-sidebar .shell-navigation {
+  display: grid;
+  gap: 4px;
+}
+.shell-sidebar .shell-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: 500 16px/26px var(--font-body);
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: white;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: start;
+}
+.shell-sidebar .shell-nav-item.active {
+  background: var(--doctor-lime);
+  color: var(--doctor-forest);
+}
+.shell-sidebar .shell-nav-item:hover:not(.active),
+.shell-sidebar .shell-nav-item[data-state="open"] {
+  background: #ffffff12;
+  color: white;
+}
+.shell-sidebar .shell-nav-item:focus-visible,
+.shell-sidebar .shell-icon-button:focus-visible {
+  outline: 2px solid var(--doctor-lime);
+  outline-offset: 2px;
+}
+.shell-sidebar .shell-sidebar-footer {
+  display: grid;
+  gap: 8px;
+  margin-block-start: auto;
+  border-color: #197b61;
+  padding-block-start: 8px;
+}
+.shell-sidebar .doctor-bell-count {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.shell-language-code {
+  margin-inline-start: auto;
+  font-size: 14px;
+}
+.shell-sidebar .shell-account {
+  min-height: 72px;
+}
+.shell-sidebar .shell-account strong {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 26px;
+}
+.shell-sidebar .shell-account small {
+  font-size: 14px;
+  line-height: 22px;
+  margin: 0;
+  opacity: 1;
+}
+.shared-shell.doctor-shell-collapsed .shell-sidebar {
+  padding: 16px 12px;
+}
+.shared-shell.doctor-shell-collapsed .shell-brand {
+  height: 112px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.shared-shell.doctor-shell-collapsed .shell-brand > a {
+  flex: 0 0 44px;
+}
+.shared-shell.doctor-shell-collapsed .shell-nav-item {
+  padding: 9px 0;
+  justify-content: center;
+  position: relative;
+}
+.shared-shell.doctor-shell-collapsed .doctor-bell-count {
+  position: absolute;
+  inset-inline-end: -4px;
+  top: 0;
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+.shared-shell.doctor-shell-collapsed .shell-toggle .shell-icon {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .shell-toggle .shell-icon,
+[dir="rtl"] .doctor-breadcrumb .shell-icon {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .shared-shell.doctor-shell-collapsed .shell-toggle .shell-icon {
+  transform: none;
+}
+.shared-shell .shell-header {
+  height: 72px;
+  padding-inline: 32px;
+  border: 0;
+  gap: 24px;
+}
+.shared-shell .doctor-clinic {
+  gap: 12px;
+  padding-inline-end: 24px;
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.shared-shell .doctor-breadcrumb {
+  font-size: 14px;
+  gap: 12px;
+  min-width: 0;
+  line-height: 22px;
+}
+.shared-shell .doctor-breadcrumb span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-mobile-bar {
+  display: none;
+}
+.shell-skip {
+  position: fixed;
+  top: 8px;
+  inset-inline-start: 8px;
+  padding: 12px 20px;
+  background: #fff;
+  border: 2px solid var(--doctor-forest);
+  border-radius: 8px;
+  z-index: 100;
+  transform: translateY(-180%);
+}
+.shell-skip:focus {
+  transform: translateY(0);
+}
+.shell-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.shell-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #104f4633;
+}
+.shell-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 244px;
+  max-width: calc(100vw - 44px);
+  z-index: 61;
+  outline: none;
+}
+.shell-sidebar.shell-sidebar-drawer {
+  position: static;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 16px;
+  gap: 16px;
+}
+.shell-sidebar-drawer .doctor-brand > a {
+  display: flex !important;
+}
+.shell-sidebar-drawer .doctor-brand button {
+  display: flex !important;
+}
+.shell-sidebar-drawer .doctor-sidebar-caption {
+  display: flex !important;
+}
+.shell-sidebar-drawer .doctor-nav-label {
+  display: inline !important;
+}
+.shell-sidebar-drawer .shell-account {
+  display: flex !important;
+}
+.shell-popup {
+  width: 304px;
+  max-width: calc(100vw - 24px);
+  max-height: min(650px, calc(100dvh - 24px));
+  overflow: auto;
+  padding: 20px;
+  background: white;
+  color: #19372e;
+  border-radius: 16px;
+  box-shadow: 0 12px 16px #104f4629;
+  z-index: 80;
+  outline: none;
+}
+.shell-popup-wide {
+  width: 384px;
+}
+.shell-popup-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 16px;
+}
+.shell-popup-heading h2 {
+  flex: 1;
+  margin: 0;
+  font: 500 24px/32px var(--font-heading);
+  overflow-wrap: anywhere;
+}
+.shell-popup .shell-icon-button {
+  color: #486255;
+}
+.shell-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #19372e;
+  font: 500 16px/26px var(--font-body);
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+}
+.shell-menu-action:hover,
+.shell-menu-action[aria-checked="true"],
+.shell-menu-primary {
+  background: #f5f5ee;
+  color: #104f46;
+}
+.shell-menu-action:focus-visible,
+.shell-popup .shell-icon-button:focus-visible {
+  outline: 2px solid #197b61;
+  outline-offset: 2px;
+}
+.shell-menu-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.shell-language-options {
+  display: grid;
+  gap: 12px;
+}
+.shell-language-options .shell-menu-action > span:first-child {
+  flex: 1;
+}
+.shell-language-options small {
+  font-size: 14px;
+  color: #486255;
+}
+.shell-language-check {
+  width: 16px;
+}
+.shell-account-role {
+  margin-block: -8px 16px;
+  color: #486255;
+  padding-block-end: 16px;
+  border-block-end: 1px solid #d3ded4;
+}
+.shell-notification-preview {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  gap: 8px;
+}
+.shell-notification-preview li {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.shell-notification-preview li.is-unread {
+  background: #f5f5ee;
+}
+.shell-notification-preview li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell-notification-preview strong {
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 500;
+}
+.shell-notification-preview p {
+  margin: 4px 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: #486255;
+}
+.shell-notification-preview small {
+  display: block;
+  color: #104f46;
+  font-size: 14px;
+  line-height: 22px;
+  margin-block-start: 4px;
+}
+.shell-notification-symbol {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 8px;
+  background: white;
+  color: #104f46;
+}
+.shared-shell .workspace-card {
+  border-radius: 12px;
+}
+.shared-shell .workspace-value {
+  display: block;
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 500;
+  margin-block-start: 16px;
+}
+.shared-shell .workspace-kpis .workspace-card h2 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #486255;
+}
+.shared-shell .workspace-bar {
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e8f0e3;
+}
+.shared-shell .workspace-bar > span {
+  border-radius: inherit;
+  background: #197b61;
+}
+.shared-shell .workspace-list {
+  display: grid;
+  gap: 12px;
+}
+.shared-shell .workspace-list > li {
+  background: white;
+  border: 1px solid #d3ded4;
+  border-radius: 12px;
+}
+.shared-shell .workspace-list > li.notification-unread {
+  background: #e8f0e3;
+  border-inline-start: 3px solid #197b61;
+}
+.shared-shell .workspace-list strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.shared-shell .workspace-list small {
+  color: #486255;
+}
+.consultation-studio .doctor-page-heading {
+  margin-block-end: 16px;
+}
+.consultation-studio .doctor-page-heading > p {
+  margin: 4px 0 0;
+  color: #486255;
+}
+.consultation-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  padding: 16px;
+}
+.consultation-context > div:first-child {
+  min-width: 160px;
+  flex: 1;
+}
+.consultation-context > div > small {
+  display: block;
+  color: #197b61;
+  font-size: 12px;
+  line-height: 20px;
+}
+.consultation-context h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+.consultation-context > div > strong {
+  display: block;
+  font-weight: 500;
+}
+.consultation-context .workspace-visit-details {
+  margin: 0;
+  flex: 2;
+}
+.consultation-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 14px;
+  align-items: start;
+}
+.consultation-panel {
+  border: 1px solid #d3ded4;
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+  overflow: hidden;
+}
+.consultation-panel > header {
+  padding: 16px;
+  border-block-end: 1px solid #d3ded4;
+}
+.consultation-panel > header > h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+.consultation-panel > header > p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: #486255;
+}
+.consultation-panel-body {
+  padding: 16px;
+}
+.consultation-panel-body h2 {
+  margin-block: 0 8px;
+  font-size: 16px;
+}
+.consultation-panel-body .workspace-form {
+  gap: 16px;
+}
+.consultation-panel-body label {
+  font-weight: 500;
+  font-size: 16px;
+}
+.consultation-panel-body textarea {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 24px;
+  min-height: 140px;
+  background: #f5f5ee;
+  border-radius: 8px;
+  padding: 12px;
+}
+.consultation-panel-body textarea:focus {
+  outline: 2px solid #197b61;
+  outline-offset: 2px;
+}
+.consultation-panel-body .workspace-list > li {
+  padding: 10px;
+}
+.consultation-preview {
+  position: sticky;
+  top: 16px;
+}
+.consultation-preview > .consultation-panel-body {
+  background: #f5f5ee;
+}
+.consultation-preview-badge {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 20px;
+  background: #ddec94;
+  color: #104f46;
+  border-radius: 6px;
+}
+.visit-document {
+  padding: 24px;
+  border: 1px solid #d3ded4;
+  border-radius: 12px;
+  background: white;
+}
+.visit-document-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #104f46;
+}
+.visit-document-symbol {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #104f46;
+  flex: 0 0 40px;
+}
+.visit-document-symbol img {
+  max-width: none;
+}
+.doctor-content .visit-document .visit-document-title {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  margin: 20px 0 12px;
+  color: #104f46;
+}
+.visit-document-people,
+.visit-document-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 12px 0;
+}
+.visit-document-people > div,
+.visit-document-details > div {
+  flex: 1;
+  min-width: 100px;
+}
+.visit-document dt {
+  color: #486255;
+  font-size: 12px;
+  line-height: 20px;
+}
+.visit-document dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.visit-document > section {
+  border-block-start: 1px solid #d3ded4;
+  padding-block-start: 14px;
+  margin-block-start: 14px;
+}
+.doctor-content .visit-document h3:not(.visit-document-title) {
+  color: #197b61;
+  font-size: 16px;
+  line-height: 24px;
+  margin: 0 0 4px;
+}
+.visit-document p {
+  font-size: 15px;
+  line-height: 25px;
+  margin: 0;
+}
+.consultation-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 16px -24px -22px;
+  background: white;
+  border-block-start: 1px solid #d3ded4;
+  z-index: 2;
+}
+.consultation-actions > .workspace-actions {
+  margin-inline-start: auto;
+}
+.consultation-actions > p {
+  margin: 0;
+  font-size: 13px;
+}
+.patient-visit-summary {
+  max-width: 800px;
+  margin-inline: auto;
+}
+.patient-visit-summary > .workspace-back-link {
+  margin-block-end: 16px;
+}
+@media (max-width: 1000px) {
+  .consultation-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .consultation-preview {
+    position: static;
+  }
+}
+@media (max-width: 700px) {
+  .shared-shell,
+  .shared-shell.doctor-shell-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell-desktop-sidebar {
+    display: none;
+  }
+  .shell-mobile-bar {
+    display: flex;
+    height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 16px;
+    background: #104f46;
+    color: white;
+  }
+  .shell-mobile-bar img {
+    max-width: none;
+  }
+  .shared-shell .shell-header {
+    height: 72px;
+    padding-inline: 16px;
+    gap: 12px;
+  }
+  .shared-shell .doctor-clinic {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .shared-shell .doctor-clinic > span {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shared-shell .doctor-breadcrumb {
+    display: flex;
+    margin-inline-start: auto;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .shared-shell .doctor-breadcrumb > a,
+  .shared-shell .doctor-breadcrumb > .shell-icon {
+    display: none;
+  }
+  .shell-sidebar.shell-sidebar-drawer .shell-navigation {
+    display: grid !important;
+    gap: 4px;
+  }
+  .shell-sidebar-drawer .shell-sidebar-footer {
+    display: grid;
+    gap: 8px;
+    margin-block-start: auto;
+  }
+  /* Position the popper container as a sheet. A fixed child inside its
+     transformed desktop wrapper otherwise inherits that narrow containing block. */
+  [data-radix-popper-content-wrapper]:has(> .shell-popup) {
+    position: fixed !important;
+    inset: auto 12px 12px 12px !important;
+    transform: none !important;
+    width: calc(100vw - 24px) !important;
+    min-width: 0 !important;
+    z-index: 80 !important;
+  }
+  .shell-popup {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+  }
+  .consultation-context {
+    gap: 16px;
+  }
+  .consultation-context .workspace-visit-details {
+    flex: 1 0 100%;
+  }
+  .consultation-actions {
+    margin-inline: -12px;
+    margin-block-end: -18px;
+    padding: 12px;
+  }
+  .consultation-actions > .workspace-actions {
+    width: 100%;
+  }
+  .consultation-actions .s-button {
+    white-space: normal;
+    flex: 1;
+  }
+  .visit-document {
+    padding: 18px;
+  }
+}
+
+.shell-surface-count {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #f5f5ee;
+  color: #104f46;
+  font-size: 14px;
+}
+.shell-notifications-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 12px;
+  margin-block-end: 16px;
+  text-align: center;
+}
+.shell-notifications-empty > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: #f5f5ee;
+  color: #104f46;
+  border-radius: 16px;
+}
+.shell-notifications-empty > strong {
+  font-weight: 500;
+  font-size: 16px;
+}
+.shell-notifications-empty > p {
+  color: #486255;
+  font-size: 16px;
+  line-height: 26px;
+  margin: 0;
+}
+.shared-shell input:focus-visible {
+  outline: 2px solid #197b61;
+  outline-offset: 2px;
+}
+
+.analytics-page {
+  display: grid;
+  gap: 24px;
+}
+.analytics-page .workspace-heading {
+  margin: 0;
+}
+.analytics-page > p {
+  color: #486255;
+  margin: -12px 0 0;
+}
+.analytics-page .analytics-metric-label {
+  margin: 0;
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 500;
+  color: #486255;
+}
+.analytics-page .analytics-chart-title {
+  margin: 0 0 24px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+}
+.analytics-doctor-row {
+  margin-block: 20px;
+}
+.analytics-page .workspace-bar {
+  height: 12px;
+}
+.analytics-page .workspace-value {
+  color: #104f46;
+}
+.patient-history-visit {
+  padding: 0;
+  overflow: hidden;
+}
+.patient-history-visit > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 20px 24px;
+  border-block-end: 1px solid #d3ded4;
+  background: #f5f5ee;
+}
+.patient-history-visit > header > h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+.patient-history-visit .workspace-visit-details {
+  margin: 0;
+  flex: 1;
+}
+.patient-history-visit > section,
+.patient-history-visit > .workspace-note {
+  padding: 20px 24px;
+}
+.patient-history-visit > section h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.patient-history-visit > .doctor-visit-actions {
+  padding: 16px 24px;
+  margin: 0;
+  border-block-start: 1px solid #d3ded4;
+}
+.notification-content {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.notification-content > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shared-shell .workspace-list > li.notification-unread {
+  background: #f5f5ee;
+}
+.notification-center .workspace-heading {
+  margin-block-end: 24px;
+}
+/* Workspace frame 3271:446 keeps the schedule bounded within the desktop. */
+@media (min-width: 701px) {
+  .shared-shell .doctor-heading {
+    min-height: 78px;
+    gap: 13px;
+    margin-block-end: 10px;
+  }
+  .shared-shell .doctor-heading h1 {
+    font-size: 29px;
+    line-height: 35px;
+    font-weight: 700;
+  }
+  .shared-shell .doctor-heading .doctor-eyebrow {
+    font-size: 11px;
+    line-height: 17px;
+    font-weight: 700;
+  }
+  .shared-shell .doctor-assignment {
+    width: 228px;
+    min-width: 0;
+    padding: 9px;
+  }
+  .shared-shell .doctor-assignment > div:last-child {
+    min-width: 0;
+  }
+  .shared-shell .doctor-assignment strong {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .shared-shell .doctor-day-scroll {
+    height: clamp(260px, calc(100dvh - 450px), 700px);
+  }
+  .shared-shell .doctor-calendar-grid {
+    grid-template-columns: repeat(7, minmax(245px, 1fr));
+  }
+}
