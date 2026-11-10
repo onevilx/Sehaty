@@ -282,7 +282,8 @@ function useTheme() {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     typeof document !== "undefined"
       ? ((document.documentElement.getAttribute("data-theme") ?? "light") as
-          "light" | "dark")
+          | "light"
+          | "dark")
       : "light",
   );
   const toggle = useCallback(() => {
@@ -1391,7 +1392,9 @@ function CredentialsForm({ s, onTwoFactorRequired }: CredFormProps) {
 
       const defaultPath = user.roles.includes("admin")
         ? "/admin"
-        : "/dashboard";
+        : user.roles.includes("receptionist")
+          ? "/reception/reviews"
+          : "/dashboard";
 
       navigate(requestedPath ?? defaultPath, { replace: true });
     } catch (error) {
@@ -1579,7 +1582,9 @@ function TwoFAForm({ s, challengeId, onBack }: TwoFAFormProps) {
 
       const defaultPath = user.roles.includes("admin")
         ? "/admin"
-        : "/dashboard";
+        : user.roles.includes("receptionist")
+          ? "/reception/reviews"
+          : "/dashboard";
 
       navigate(requestedPath ?? defaultPath, { replace: true });
     } catch (error) {
