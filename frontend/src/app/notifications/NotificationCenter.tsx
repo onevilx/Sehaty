@@ -31,22 +31,35 @@ export default function NotificationCenter() {
         <SButton
           variant="secondary"
           loading={busy}
-          disabled={busy || !unreadCount}
+          disabled={busy || loading || !unreadCount}
           onClick={() => void action(markAllRead)}
         >
           {t("notifications.markAll")}
         </SButton>
       </div>
       {(error || failed) && (
-        <InlineState
-          type="error"
-          title={t("common.error")}
-          message={t("common.requestFailed")}
-          action={{ label: t("common.retry"), onClick: () => void reload() }}
-        />
+        <div role="alert">
+          <InlineState
+            type="error"
+            title={t("common.error")}
+            message={t("common.requestFailed")}
+            action={{
+              label: t("common.retry"),
+              onClick: () => {
+                setFailed(false);
+                void reload();
+              },
+            }}
+          />
+        </div>
+      )}
+      {loading && items.length > 0 && (
+        <p role="status">{t("common.loading")}</p>
       )}
       {loading && !items.length ? (
-        <InlineState type="loading" title={t("common.loading")} />
+        <div role="status">
+          <InlineState type="loading" title={t("common.loading")} />
+        </div>
       ) : !items.length ? (
         !(error || failed) && (
           <InlineState
@@ -89,7 +102,7 @@ export default function NotificationCenter() {
               <div className="workspace-actions">
                 {!notification.isRead && (
                   <SButton
-                    disabled={busy}
+                    disabled={busy || loading}
                     variant="secondary"
                     onClick={() => void action(() => markRead(notification.id))}
                   >
