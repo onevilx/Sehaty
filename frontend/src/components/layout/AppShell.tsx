@@ -133,21 +133,33 @@ function NotificationsPreview() {
       {(error || failed) && (
         <p role="alert">
           {t("common.requestFailed")}{" "}
-          <button className="shell-menu-action" onClick={() => void reload()}>
+          <button
+            className="shell-menu-action"
+            onClick={() => {
+              setFailed(false);
+              void reload();
+            }}
+            disabled={loading || busy}
+          >
             {t("common.retry")}
           </button>
         </p>
       )}
+      {loading && items.length > 0 && (
+        <p role="status">{t("common.loading")}</p>
+      )}
       {loading && !items.length ? (
         <p role="status">{t("common.loading")}</p>
       ) : !items.length ? (
-        <div className="shell-notifications-empty">
-          <span>
-            <ShellIcon name="bell" />
-          </span>
-          <strong>{t("notifications.empty")}</strong>
-          <p>{t("shell.notificationsHelp")}</p>
-        </div>
+        !(error || failed) && (
+          <div className="shell-notifications-empty">
+            <span>
+              <ShellIcon name="bell" />
+            </span>
+            <strong>{t("notifications.empty")}</strong>
+            <p>{t("shell.notificationsHelp")}</p>
+          </div>
+        )
       ) : (
         <ul className="shell-notification-preview">
           {items.slice(0, 3).map((item) => (
@@ -174,8 +186,8 @@ function NotificationsPreview() {
       {items.length > 0 && (
         <button
           className="shell-menu-action shell-menu-primary"
-          disabled={busy || !unreadCount}
-          aria-busy={busy}
+          disabled={busy || loading || !unreadCount}
+          aria-busy={busy || loading}
           onClick={() => void markAll()}
         >
           {t("notifications.markAll")}
