@@ -14,60 +14,142 @@
     "settings": "Paramètres"
   },
   "landing": {
-    "hero": "Votre visite, avec moins d’attente.",
-    "subtitle": "Retrouvez votre rendez-vous, vos documents et les informations de la clinique. Préparez votre venue et suivez votre visite depuis votre compte.",
     "skip": "Aller au contenu",
     "navigation": "Navigation principale",
-    "how": "Comment ça marche",
-    "connected": "Restez informé",
+    "journey": "Le parcours",
+    "who": "Pour qui",
     "login": "Se connecter",
-    "eyebrow": "Un parcours plus clair pour votre rendez-vous",
-    "create": "Créer un compte",
-    "discover": "Découvrir Sehaty",
-    "accountNote": "Déjà inscrit ? Connectez-vous pour suivre votre visite.",
-    "journeyLabel": "Avant. Pendant. Après.",
-    "journeyTitle": "Votre visite, connectée.",
-    "journeyNote": "Un compte pour suivre chaque étape de votre visite.",
-    "howTitle": "Un peu de préparation. Une visite plus simple.",
-    "howIntro": "Du rendez-vous au compte rendu, gardez la prochaine étape en vue.",
-    "steps": {
-      "book": {
-        "title": "Planifiez votre rendez-vous",
-        "short": "Commencez par votre clinique et votre rendez-vous.",
-        "body": "Organisez une consultation ou un examen et retrouvez les détails de votre rendez-vous au même endroit."
+    "language": "Choisir la langue",
+    "menu": "Ouvrir le menu de navigation",
+    "eyebrow": "UN PARCOURS PLUS CLAIR",
+    "heroLines": [
+      "Une visite.",
+      "Les bonnes personnes,",
+      "connectées."
+    ],
+    "subtitle": "Du choix du créneau à la rencontre avec votre médecin, Sehaty relie chaque étape de votre visite.",
+    "heroCta": "Se connecter à Sehaty",
+    "discover": "Découvrir le parcours",
+    "rolesTitle": [
+      "Des rôles différents.",
+      "Un même objectif."
+    ],
+    "rolesIntro": "Une visite devient plus claire quand les personnes qui vous accompagnent restent connectées.",
+    "roles": {
+      "patient": {
+        "label": "Pour les patients",
+        "title": "Sachez ce qui vous attend.",
+        "body": "Trouvez des soins, préparez votre visite et suivez chaque étape en toute clarté."
       },
-      "prepare": {
-        "title": "Préparez vos documents",
-        "short": "Préparez votre venue.",
-        "body": "Fournissez les documents nécessaires pour que l’accueil puisse les vérifier avant votre visite."
+      "reception": {
+        "label": "Pour l’accueil",
+        "title": "Un accueil plus simple.",
+        "body": "Vérifiez les demandes, répondez aux questions et accompagnez chaque visite."
       },
-      "visit": {
-        "title": "Suivez votre visite",
-        "short": "Restez informé lorsque votre tour approche.",
-        "body": "Après votre enregistrement à l’accueil, suivez les informations de la clinique et recevez une notification lorsque vous êtes appelé."
+      "doctor": {
+        "label": "Pour les médecins",
+        "title": "Plus d’attention à la personne.",
+        "body": "Gardez votre planning et les informations utiles à portée de main pour privilégier la consultation."
       }
     },
-    "connectedTitle": "Les informations utiles, au même endroit.",
-    "connectedBody": "Votre compte vous permet de retrouver les mises à jour et les comptes rendus de vos consultations terminées.",
-    "features": {
-      "notifications": {
-        "title": "Vos notifications",
-        "body": "Retrouvez les validations de rendez-vous, les décisions de l’accueil et les notifications d’appel."
-      },
-      "documents": {
-        "title": "Les documents de votre visite",
-        "body": "Les documents de votre rendez-vous restent accessibles au personnel chargé de votre visite."
-      },
-      "summary": {
-        "title": "Après la consultation",
-        "body": "Consultez la note et les instructions de votre médecin une fois votre visite terminée."
-      }
-    },
-    "startTitle": "Prêt pour votre prochaine visite ?",
-    "startBody": "Créez votre compte Sehaty ou connectez-vous à votre compte habituel.",
+    "invitationTitle": [
+      "Un peu plus de clarté",
+      "à chaque visite."
+    ],
+    "invitationBody": "Préparez votre prochaine visite avec Sehaty.",
+    "footerTitle": "La santé a un visage humain.",
+    "footerBody": "Relier les patients aux personnes qui prennent soin d’eux.",
+    "footerSignoff": "Pensé pour les soins du quotidien.",
+    "forVisit": "Pour votre visite",
+    "patients": "Patients",
+    "doctors": "Médecins",
+    "reception": "Accueil",
+    "explore": "Découvrir Sehaty",
+    "contact": "Contact",
+    "copyright": "© {{year}} Sehaty. Tous droits réservés.",
     "legal": "Informations légales",
     "privacy": "Confidentialité",
-    "terms": "Conditions d’utilisation"
+    "terms": "Conditions",
+    "story": {
+      "prepare": {
+        "label": "AVANT VOTRE VISITE",
+        "title": "Un peu de préparation.\nUne visite plus simple.",
+        "body": "Choisissez un créneau qui vous convient et ajoutez les documents nécessaires."
+      },
+      "request": {
+        "label": "LA PROCHAINE ÉTAPE",
+        "title": "Une demande.\nUne étape plus claire.",
+        "body": "Envoyez votre créneau et votre document à l’accueil."
+      },
+      "sent": {
+        "label": "VOTRE DEMANDE",
+        "title": "Votre demande est en route.",
+        "body": "L’accueil la vérifiera avant de confirmer votre visite."
+      },
+      "reception": {
+        "label": "AVANT VOTRE ARRIVÉE",
+        "title": "Un bon accueil se prépare.",
+        "body": "L’accueil vérifie votre demande et vous contacte si une précision est nécessaire."
+      },
+      "confirmed": {
+        "label": "VISITE VALIDÉE",
+        "title": "Une chose de moins à prévoir.",
+        "body": "Votre visite est validée. Les informations restent accessibles à tout moment."
+      },
+      "arrival": {
+        "label": "À LA CLINIQUE",
+        "title": "Vous êtes là.\nNous sommes prêts.",
+        "body": "Un accueil chaleureux, puis une prochaine étape claire."
+      },
+      "called": {
+        "label": "À VOTRE TOUR",
+        "title": "Votre moment de soin.",
+        "body": "À votre tour, votre médecin est prêt à vous accueillir."
+      },
+      "consultation": {
+        "label": "AVEC VOTRE MÉDECIN",
+        "title": "Du temps pour l’essentiel.",
+        "body": "Lorsque vient votre tour, installez-vous pour échanger avec votre médecin."
+      },
+      "completed": {
+        "label": "APRÈS VOTRE VISITE",
+        "title": "La visite se termine.\nLes informations restent.",
+        "body": "Votre visite est terminée. Retrouvez les informations quand vous en avez besoin."
+      }
+    },
+    "demo": {
+      "patient": "Lina A.",
+      "consultation": "Consultation générale",
+      "date": "Mar. 10 nov.",
+      "timeSelected": "Créneau choisi",
+      "awaiting": "En attente de vérification",
+      "reviewing": "En cours de vérification",
+      "approved": "Validée",
+      "checkedIn": "Arrivée enregistrée",
+      "called": "Appelée",
+      "inConsultation": "En consultation",
+      "completed": "Terminée",
+      "identity": "Pièce d’identité · Jointe",
+      "report": "Ancien compte rendu · Ajouté · Facultatif",
+      "send": "Envoyer la demande",
+      "notSent": "Votre demande n’a pas encore été envoyée.",
+      "submitted": "Demande envoyée",
+      "reviewHint": "L’accueil vérifie cette demande.",
+      "notified": "Lina a été informée.",
+      "approvedHint": "L’accueil a validé votre visite.",
+      "waitingHint": "Patientez · nous vous appellerons à votre tour.",
+      "calledHint": "Veuillez vous présenter à l’accueil.",
+      "documents": "Documents disponibles",
+      "thanks": "Merci de votre visite, Lina.",
+      "chatTitle": "Une précision · si nécessaire",
+      "chatReception": "Accueil : Bonjour Lina, pouvez-vous envoyer une photo plus nette de votre pièce d’identité ?",
+      "chatPatient": "Lina : Bien sûr. J’ai ajouté une photo plus nette.",
+      "withPatient": "AVEC LINA",
+      "atHome": "Sur son téléphone · à la maison",
+      "availableTime": "Créneau disponible",
+      "approve": "Valider la visite",
+      "attach": "Joindre les documents"
+    }
   },
   "status": {
     "DRAFT": "Brouillon",
@@ -238,5 +320,35 @@
     "live": "En direct",
     "reconnecting": "Reconnexion…",
     "offline": "Hors ligne"
+  },
+  "shell": {
+    "roles": {
+      "doctor": "Médecin",
+      "admin": "Administrateur",
+      "patient": "Patient"
+    },
+    "workspaces": {
+      "doctor": "Espace médecin",
+      "admin": "Administration",
+      "patient": "Mon espace santé"
+    },
+    "operations": "Opérations",
+    "resources": "Ressources",
+    "schedules": "Planning",
+    "users": "Utilisateurs et accès",
+    "audit": "Journal d’audit",
+    "clinicSettings": "Paramètres de la clinique",
+    "findCare": "Trouver un soin",
+    "read": "Lu",
+    "unread": "Non lu",
+    "viewNotifications": "Voir toutes les notifications",
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "openMenu": "Ouvrir le menu de navigation",
+    "navigation": "Navigation de l’espace",
+    "breadcrumb": "Fil d’Ariane",
+    "preview": "Aperçu — pas encore enregistré",
+    "summaryHelp": "Le patient pourra consulter la note et les instructions enregistrées une fois la visite terminée.",
+    "notificationsHelp": "Les actualités de votre compte et de vos soins apparaîtront ici."
   }
 }

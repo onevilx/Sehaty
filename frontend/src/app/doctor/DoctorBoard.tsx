@@ -20,6 +20,8 @@ import { DocumentList } from "./DocumentList";
 import { VisitDetails } from "./VisitDetails";
 import { BookingReason } from "./BookingReason";
 import { useIsMobile } from "../components/ui/use-mobile";
+import { useAuth } from "../../auth/AuthContext";
+import { SAvatar } from "../../components/ui/SAvatar";
 
 function dateOffset(date: string, days: number) {
   const result = new Date(`${date}T12:00:00Z`);
@@ -114,6 +116,7 @@ function PatientPanel({
 
 export default function DoctorBoard() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const isMobile = useIsMobile();
   const [date, setDate] = useState("");
   const { data, loading, error, reload } = useLoad<WeekBoard>(
@@ -305,11 +308,20 @@ export default function DoctorBoard() {
           <p>{t("doctor.weekSubtitle")}</p>
         </div>
         <div className="doctor-assignment">
-          <span className="doctor-initials">
-            {data.resource.name.trim().slice(0, 2).toUpperCase()}
-          </span>
+          <SAvatar
+            initials={(user?.full_name || data.resource.name)
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join("")}
+            src={user?.avatar_url}
+            alt={user?.full_name}
+          />
           <div>
-            <strong>{data.resource.name}</strong>
+            <strong title={data.resource.name}>
+              {user?.full_name || data.resource.name}
+            </strong>
             <small>{t("doctor.assignedResource")}</small>
           </div>
         </div>

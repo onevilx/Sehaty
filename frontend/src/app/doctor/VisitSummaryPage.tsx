@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
 import { InlineState } from "../../components/ui/InlineState";
-import { VisitDetails } from "./VisitDetails";
+import { VisitDocument } from "./VisitDocument";
 import type { VisitContext } from "./types";
 
 interface Summary extends VisitContext {
@@ -70,23 +70,19 @@ export default function VisitSummaryPage() {
       />
     );
   return (
-    <article className="workspace-card workspace-note">
+    <section className="patient-visit-summary">
       <Link className="workspace-back-link" to="/visits">
         <ArrowLeft size={16} aria-hidden="true" />
         {t("doctor.summaries")}
       </Link>
-      <h1>{t("doctor.summary")}</h1>
-      <h2>{data.clinic?.name || "Sehaty"}</h2>
-      <p>{data.doctor.fullName}</p>
-      <VisitDetails
+      <VisitDocument
         clinic={data.clinic}
         scheduledAt={data.scheduledAt}
         scheduledLocal={data.scheduledLocal}
+        doctor={data.doctor.fullName}
+        note={data.note}
+        instructions={data.instructions}
       />
-      <h3>{t("doctor.note")}</h3>
-      <p>{data.note}</p>
-      <h3>{t("doctor.instructions")}</h3>
-      <p>{data.instructions}</p>
-    </article>
+    </section>
   );
 }
