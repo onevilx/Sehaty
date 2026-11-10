@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import type { WeekBoard } from "../src/app/doctor/types";
 
 const root = path.resolve(import.meta.dirname, "../..");
 interface Account {
@@ -143,6 +144,13 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await panel.getByRole("button", { name: "Call", exact: true }).click();
     await expect(panel.getByText("Called", { exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "Start", exact: true }).click();
+    // Reopening an already-started visit must still show its details.
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(row).toHaveClass(/doctor-slot-in_progress/);
+    await row.getByRole("button").click();
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(".workspace-reason")).toHaveText(fixture.reason);
     await panel.getByRole("link", { name: "Open consultation" }).click();
     await expect(
       page.getByRole("heading", {
@@ -399,5 +407,64 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+  });
+  test("a carried-over visit opens details only beside the clicked occurrence", async ({
+    page,
+  }) => {
+    // One booking may appear at its scheduled slot and in today's arrivals.
+    // Model that read response without changing the user's or fixture's queue.
+    await page.route("**/api/doctor/week*", async (route) => {
+      const response = await route.fetch();
+      const week: WeekBoard = await response.json();
+      const scheduledDay = week.days.find((day) =>
+        day.bookings.some((booking) => booking.id === fixture.bookingId),
+      )!;
+      const booking = scheduledDay.bookings.find(
+        (booking) => booking.id === fixture.bookingId,
+      )!;
+      const arrivalDay = week.days.find(
+        (day) => day.date !== scheduledDay.date,
+      )!;
+      const activeBooking = { ...booking, status: "IN_PROGRESS" };
+      const queue = [
+        {
+          id: "carried-over-entry",
+          bookingId: booking.id,
+          status: "IN_PROGRESS",
+          position: 1,
+        },
+      ];
+      scheduledDay.bookings = [activeBooking];
+      scheduledDay.queue = queue;
+      arrivalDay.bookings = [activeBooking];
+      arrivalDay.queue = queue;
+      await route.fulfill({ response, json: week });
+    });
+    await login(page, "doctor");
+    const occurrences = page.getByTestId(`booking-${fixture.bookingId}`);
+    await expect(occurrences).toHaveCount(2);
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const occurrence of [occurrences.first(), occurrences.last()]) {
+        await occurrence.getByRole("button").click();
+        const panel = page.getByRole("dialog", {
+          name: "Booking details",
+          exact: true,
+        });
+        await expect(panel).toHaveCount(1);
+        await expect(panel.locator(".workspace-reason")).toHaveText(
+          fixture.reason,
+        );
+        await expect(
+          panel.getByRole("heading", { name: "Dev5 browser patient" }),
+        ).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(panel).toHaveCount(0);
+        await expect(occurrence.getByRole("button")).toBeFocused();
+      }
+    }
   });
 });

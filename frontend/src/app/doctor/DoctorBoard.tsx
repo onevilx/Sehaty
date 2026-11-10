@@ -213,6 +213,9 @@ export default function DoctorBoard() {
     slot: DayBoard["slots"][number] | null,
   ) => {
     const entry = booking && queue.get(booking.id);
+    // An active visit may appear in its scheduled slot and today's arrivals.
+    // Select the rendered occurrence, while API requests still use booking.id.
+    const occurrenceKey = `${day.date}:${slot?.id || "arrival"}:${booking?.id || ""}`;
     const status =
       entry?.status || booking?.status || slot?.status || "AVAILABLE";
     const past =
@@ -227,8 +230,16 @@ export default function DoctorBoard() {
       >
         {booking ? (
           <Popover.Root
-            open={selected === booking.id}
-            onOpenChange={(open) => setSelected(open ? booking.id : null)}
+            open={selected === occurrenceKey}
+            onOpenChange={(open) =>
+              setSelected((current) =>
+                open
+                  ? occurrenceKey
+                  : current === occurrenceKey
+                    ? null
+                    : current,
+              )
+            }
           >
             <Popover.Trigger asChild>
               <button type="button" className="doctor-booking">
@@ -251,7 +262,7 @@ export default function DoctorBoard() {
                 </span>
               </button>
             </Popover.Trigger>
-            {selected === booking.id && (
+            {selected === occurrenceKey && (
               <Popover.Portal>
                 <Popover.Content
                   className="doctor-theme doctor-booking-popover"
