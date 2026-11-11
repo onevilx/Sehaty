@@ -27,6 +27,6 @@ async function bootstrap() {
 
   const port = process.env.BACKEND_PORT || 3000;
   await app.listen(port);
-  console.log(`🚀 Sihaty backend running on port ${port}`);
+  console.log(`🚀 Sehaty backend running on port ${port}`);
 }
 bootstrap();

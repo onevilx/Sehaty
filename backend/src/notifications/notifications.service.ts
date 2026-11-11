@@ -11,6 +11,14 @@ export class NotificationsService {
     private readonly gateway: AppGateway,
   ) {}
 
+  async unreadCount(userId: string) {
+    return {
+      count: await this.prisma.notification.count({
+        where: { userId, isRead: false },
+      }),
+    };
+  }
+
   /** Get all notifications for a user (newest first) */
   async findAllForUser(userId: string) {
     return this.prisma.notification.findMany({
@@ -68,10 +76,42 @@ export class NotificationsService {
 
   @OnEvent('booking.submitted')
   async onBookingSubmitted(data: { user_id: string; booking_id: string }) {
-    await this.create(data.user_id, 'booking.submitted', {
-      bookingId: data.booking_id,
-      message: 'Your booking has been submitted for review.',
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: data.booking_id },
+      select: { resourceId: true },
     });
+    if (!booking) return;
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: { clinicId: true },
+    });
+    if (!resource) return;
+    const clinicId = resource.clinicId;
+    const staff = await this.prisma.user.findMany({
+      where: {
+        OR: [
+          {
+            userRoles: { some: { role: { name: 'admin' } } },
+            clinicMemberships: { some: { clinicId, staffRole: 'ADMIN' } },
+          },
+          {
+            userRoles: { some: { role: { name: 'receptionist' } } },
+            clinicMemberships: {
+              some: { clinicId, staffRole: 'RECEPTIONIST' },
+            },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    await Promise.all(
+      staff.map((user) =>
+        this.create(user.id, 'booking.submitted', {
+          bookingId: data.booking_id,
+          message: 'A booking has been submitted for review.',
+        }),
+      ),
+    );
   }
 
   @OnEvent('booking.approved')
@@ -137,6 +177,17 @@ export class NotificationsService {
     await this.create(data.user_id, 'consultation.completed', {
       bookingId: data.booking_id,
       message: 'Your consultation has been completed.',
+    });
+  }
+
+  @OnEvent('consultation.report.ready')
+  async onConsultationReportReady(data: {
+    user_id: string;
+    booking_id: string;
+  }) {
+    await this.create(data.user_id, 'consultation.report.ready', {
+      bookingId: data.booking_id,
+      message: 'Your visit summary is ready.',
     });
   }
 }

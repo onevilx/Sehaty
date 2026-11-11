@@ -12,8 +12,9 @@ export function AppCard({ children, style, onClick }: AppCardProps) {
       onClick={onClick}
       style={{
         background: "var(--color-surface)",
-        borderRadius: "0",
-        padding: "13px 15px",
+        borderRadius: "var(--card-radius, 0px)",
+        border: "var(--card-border, none)",
+        padding: "var(--card-padding, 13px 15px)",
         cursor: onClick ? "pointer" : undefined,
         ...style,
       }}
