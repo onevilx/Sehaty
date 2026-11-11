@@ -11,6 +11,7 @@ import ProfilePage from "./profile/ProfilePage";
 //dev4-dazai-front
 import { ReceptionLayout } from "./reception/ReceptionLayout";
 import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
+import BookingReviewPage from "./reception/BookingReviewPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -71,10 +72,7 @@ export const router = createBrowserRouter([
   // ── Reception routes ──
   {
     element: (
-      <RequireRole
-        role={["receptionist", "admin"]}
-        redirectTo="/dashboard"
-      />
+      <RequireRole role={["receptionist", "admin"]} redirectTo="/dashboard" />
     ),
     children: [
       {
@@ -82,16 +80,15 @@ export const router = createBrowserRouter([
         children: [
           {
             path: "/reception",
-            element: (
-              <Navigate
-                to="/reception/reviews"
-                replace
-              />
-            ),
+            element: <Navigate to="/reception/reviews" replace />,
           },
           {
             path: "/reception/reviews",
             Component: ReceptionReviewsPage,
+          },
+          {
+            path: "/reception/reviews/:bookingId",
+            Component: BookingReviewPage,
           },
         ],
       },
