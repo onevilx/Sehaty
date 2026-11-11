@@ -1,5 +1,5 @@
 # ============================================================
-# Sihaty — Docker Compose
+# Sehaty — Docker Compose
 # Run: docker compose up --build
 # ============================================================
 
@@ -78,6 +78,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_WS_URL: ${VITE_WS_URL:-}
     restart: unless-stopped
     ports:
       - "5173:80"

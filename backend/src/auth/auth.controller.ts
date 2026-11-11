@@ -9,6 +9,9 @@ import {
   Res,
   UnauthorizedException,
   UseGuards,
+  Param,
+  ParseEnumPipe,
+  Query,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -20,12 +23,15 @@ import { Roles } from './decorators/roles.decorator';
 import { RolesGuard } from './guards/roles.guard';
 import { ConfigService } from '@nestjs/config';
 import { VerifyTwoFactorCodeDto } from './dto/verify-two-factor-code.dto';
+import { OAuthService } from './oauth/oauth.service';
+import { OAuthProvider } from './oauth/oauth-provider.enum';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly configService: ConfigService,
+    private readonly oauthService: OAuthService,
   ) {}
   private setRefreshCookie(
     response: Response,
@@ -47,6 +53,104 @@ export class AuthController {
       sameSite: 'lax',
       path: '/auth',
     });
+  }
+  private setOAuthStateCookie(
+    response: Response,
+    provider: OAuthProvider,
+    state: string,
+  ): void {
+    response.cookie(`oauth_state_${provider}`, state, {
+      httpOnly: true,
+      secure: this.configService.get<string>('NODE_ENV') === 'production',
+      sameSite: 'lax',
+      path: `/auth/oauth/${provider}/callback`,
+      maxAge: 10 * 60 * 1000,
+    });
+  }
+  private clearOAuthStateCookie(
+    response: Response,
+    provider: OAuthProvider,
+  ): void {
+    response.clearCookie(`oauth_state_${provider}`, {
+      httpOnly: true,
+      secure: this.configService.get<string>('NODE_ENV') === 'production',
+      sameSite: 'lax',
+      path: `/auth/oauth/${provider}/callback`,
+    });
+  }
+  private getFrontendUrl(path: string): string {
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
+
+    return new URL(path, frontendUrl).toString();
+  }
+
+  private redirectOAuthFailure(response: Response, reason: string): void {
+    const loginUrl = new URL(this.getFrontendUrl('/login'));
+
+    loginUrl.searchParams.set('oauth_error', reason);
+
+    response.redirect(HttpStatus.FOUND, loginUrl.toString());
+  }
+
+  @Get('oauth/:provider')
+  startOAuth(
+    @Param('provider', new ParseEnumPipe(OAuthProvider))
+    provider: OAuthProvider,
+    @Res() response: Response,
+  ): void {
+    const { state, authorizationUrl } =
+      this.oauthService.createAuthorizationRequest(provider);
+    this.setOAuthStateCookie(response, provider, state);
+    response.redirect(HttpStatus.FOUND, authorizationUrl);
+  }
+  @Get('oauth/:provider/callback')
+  async completeOAuth(
+    @Param('provider', new ParseEnumPipe(OAuthProvider))
+    provider: OAuthProvider,
+
+    @Query('code')
+    code: unknown,
+
+    @Query('state')
+    returnedState: unknown,
+
+    @Query('error')
+    providerError: unknown,
+
+    @Req()
+    request: Request,
+
+    @Res()
+    response: Response,
+  ): Promise<void> {
+    const cookieName = `oauth_state_${provider}`;
+
+    const expectedState = request.cookies?.[cookieName] as unknown;
+
+    this.clearOAuthStateCookie(response, provider);
+
+    try {
+      this.oauthService.validateState(expectedState, returnedState);
+
+      if (typeof providerError === 'string' && providerError) {
+        this.redirectOAuthFailure(response, 'access_denied');
+        return;
+      }
+
+      if (typeof code !== 'string' || !code.trim()) {
+        this.redirectOAuthFailure(response, 'missing_code');
+        return;
+      }
+      const profile = await this.oauthService.getProfileFromAuthorizationCode(
+        provider,
+        code,
+      );
+      const result = await this.authService.loginWithOAuth(profile);
+      this.setRefreshCookie(response, result.refreshToken, result.expiresAt);
+      response.redirect(HttpStatus.FOUND, this.getFrontendUrl('/dashboard'));
+    } catch {
+      this.redirectOAuthFailure(response, 'oauth_failed');
+    }
   }
 
   @Post('register')
