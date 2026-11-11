@@ -71,3 +71,5 @@ export interface TwoFactorStatusResponse {
   message: string;
   twofa_enabled: boolean;
 }
+
+export type OAuthProvider = "google" | "42";

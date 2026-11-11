@@ -50,9 +50,18 @@ cd Trans
 # 2. Create your local .env file (only do this once)
 cp .env.example .env
 
-# 3. Build & start everything
+# 3. Set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD in .env
+#    Password must contain at least 12 characters. BOOTSTRAP_ADMIN_NAME is optional.
+
+# 4. Build & start everything
 docker compose up --build
 ```
+
+The backend receives these variables through Compose's existing `env_file: .env`. On each backend container start, its entrypoint applies pending migrations with `prisma migrate deploy`, runs `npm run seed`, then starts NestJS. Migrations and the seed remain separate commands. If credentials are missing, or either command fails, the backend does not start; check `docker compose logs backend` for the failure.
+
+The minimal seed initializes RBAC, `clinic-main`, and the configured Admin's application role and clinic membership. Reruns preserve existing Admin passwords, clinic settings, other users, resources, schedules, slots, and bookings. After changing `.env`, recreate the backend with `docker compose up -d --force-recreate --no-deps backend` so it receives the new values.
+
+Default RBAC grants are assigned only when a role is first created. Existing roles retain their configured permissions, including an empty set, so startup does not undo changes made in Roles & Permissions. Missing permission definitions are registered without automatically granting them to existing roles; assign any additional permissions explicitly through the Admin UI. The standalone `npm run seed:rbac` command follows the same policy.
 
 MinIO is built locally from the pinned official source release in `minio/Dockerfile`. The first build downloads Go dependencies and can take several minutes; subsequent builds use the Docker cache. No local Go installation is needed.
 
@@ -193,6 +202,8 @@ npm run start:dev     # starts at http://localhost:3000 with hot reload
 ```
 
 > Note: When running outside Docker, make sure PostgreSQL is running (via Docker or locally) and update `DATABASE_URL` in your `.env` if needed.
+
+These hot reload commands are unchanged. Automatic migration and seeding run in the Docker entrypoint, not on each source edit. Initialize the database with the Docker backend first, then stop it with `docker compose stop backend` before running the local backend on the same port. For a fresh database without starting the Docker backend, export `DATABASE_URL`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD`, then run `npx --no-install prisma migrate deploy` and `npm run seed` from `backend` before `npm run start:dev`.
 
 ---
 
@@ -360,6 +371,12 @@ git push origin dev1/auth-module
 ---
 
 **Happy coding! 🚀**
+
+## Dev5 workspace and verification
+
+See [the Dev5 implementation runbook](docs/DEV5_IMPLEMENTATION.md) for doctor,
+consultation, notification and analytics contracts, migration instructions,
+measurement coverage and the automated verification commands.
 
 ## Dev3 Booking integration notes
 
