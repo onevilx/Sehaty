@@ -11,7 +11,6 @@ import ProfilePage from "./profile/ProfilePage";
 //dev4-dazai-front
 import { ReceptionLayout } from "./reception/ReceptionLayout";
 import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
-import BookingReviewPage from "./reception/BookingReviewPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -88,7 +87,13 @@ export const router = createBrowserRouter([
           },
           {
             path: "/reception/reviews/:bookingId",
-            Component: BookingReviewPage,
+            lazy: async () => {
+              const { default: Component } = await import(
+                "./reception/BookingReviewPage"
+              );
+
+              return { Component };
+            },
           },
         ],
       },
