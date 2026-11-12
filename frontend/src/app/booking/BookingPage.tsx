@@ -1,0 +1,142 @@
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../../auth/AuthContext";
+import { InlineState } from "../../components/ui/InlineState";
+import { SButton } from "../../components/ui/SButton";
+import { useBookingWorkspace } from "./useBookingWorkspace";
+import BookingCalendar from "./BookingCalendar";
+import BookingInspector from "./BookingInspector";
+import BookingPanelSurface from "./BookingPanelSurface";
+import ResourcePicker from "./ResourcePicker";
+import "../appointments/appointments.css";
+import "./booking.css";
+
+export default function BookingPage() {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const entry =
+    params.get("resourceId") || params.get("bookingId") || "choose-resource";
+  return <BookingWorkspace key={`${user?.id}:${entry}`} />;
+}
+
+function BookingWorkspace() {
+  const [params, setParams] = useSearchParams();
+  const { i18n } = useTranslation();
+  const workspace = useBookingWorkspace(
+    params.get("resourceId"),
+    params.get("bookingId"),
+    (booking) => {
+      setParams(
+        { resourceId: booking.resourceId, bookingId: booking.id },
+        { replace: true },
+      );
+    },
+  );
+  const [narrow, setNarrow] = useState(
+    () => window.matchMedia("(max-width: 1100px)").matches,
+  );
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 1100px)");
+    const change = () => setNarrow(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  return (
+    <section
+      className="patient-appointments booking-workspace"
+      dir={i18n.dir()}
+      aria-labelledby="booking-title"
+    >
+      <Link className="booking-back" to="/search">
+        ← Back to Find Care
+      </Link>
+      <header className="booking-page-heading">
+        <div>
+          <h1 id="booking-title">
+            {narrow
+              ? "Choose your time."
+              : "A time for you. A clearer next step."}
+          </h1>
+          <p>
+            {narrow
+              ? "Once held, prepare and send your request."
+              : "Choose a time, then add documents and send your request during the hold."}
+          </p>
+        </div>
+        {workspace.resource && (
+          <div className="booking-resource">
+            <strong>{workspace.resource.name}</strong>
+            <span>
+              {workspace.resource.type === "DOCTOR"
+                ? "Doctor"
+                : "Medical machine"}
+            </span>
+          </div>
+        )}
+      </header>
+      {workspace.error && (
+        <div role="alert" className="booking-message booking-error">
+          <p>{workspace.error}</p>
+          {!workspace.resource && (
+            <SButton
+              className="patient-button"
+              variant="secondary"
+              onClick={workspace.retry}
+            >
+              Try again
+            </SButton>
+          )}
+        </div>
+      )}
+      {workspace.notice && (
+        <p role="status" className="booking-message">
+          {workspace.notice}
+        </p>
+      )}
+      {workspace.busy && (
+        <p role="status" className="booking-message">
+          {workspace.busy}
+        </p>
+      )}
+      {workspace.loading ? (
+        <InlineState type="loading" title="Loading your booking workspace…" />
+      ) : !workspace.resource ? (
+        <ResourcePicker onSelect={(id) => setParams({ resourceId: id })} />
+      ) : (
+        <>
+          {workspace.resource.status !== "ONLINE" && (
+            <p className="booking-message" role="status">
+              This resource is not accepting booking requests right now.
+            </p>
+          )}
+          <div className="booking-columns">
+            <BookingCalendar
+              workspace={workspace}
+              locale={i18n.language}
+              narrow={narrow}
+              onSelectSlot={(slot) => {
+                workspace.choose(slot);
+                if (narrow) setInspectorOpen(true);
+              }}
+            />
+            <BookingPanelSurface
+              narrow={narrow}
+              open={inspectorOpen}
+              onOpenChange={setInspectorOpen}
+              direction={i18n.dir()}
+            >
+              <BookingInspector
+                workspace={workspace}
+                locale={i18n.language}
+                narrow={narrow}
+                onChooseAnotherTime={() => setInspectorOpen(false)}
+              />
+            </BookingPanelSurface>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
