@@ -1,31 +1,148 @@
-import { useState } from "react";
 import { Search } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
+
+import { REVIEW_FILTERS, type ReviewFilter } from "./review-data";
 import {
-  REVIEW_FILTERS,
-  REVIEW_REQUESTS,
-  type ReviewFilter,
-} from "./review-data";
+  useReceptionReviews,
+  type StaffReviewBooking,
+} from "./useReceptionReviews";
+
+type ReviewSort = "oldest" | "newest";
+
+function getInitials(name: string | null) {
+  if (!name) return "?";
+
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function formatAppointment(startAt: string | null) {
+  if (!startAt) return "Visit time not provided";
+
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(startAt));
+}
+
+function formatSubmittedAge(createdAt: string) {
+  const elapsedMinutes = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(createdAt).getTime()) / 60_000),
+  );
+
+  if (elapsedMinutes < 1) return "Sent just now";
+  if (elapsedMinutes < 60) return `Sent ${elapsedMinutes} min`;
+
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  return `Sent ${elapsedHours} h`;
+}
+
+function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> {
+  if (booking.status === "APPROVED" || booking.status === "REJECTED") {
+    return "completed";
+  }
+
+  if (booking.status === "SUBMITTED") return "needs-review";
+
+  if (
+    booking.documents.some(
+      (document) => document.status === "CORRECTION_REQUIRED",
+    )
+  ) {
+    return "waiting";
+  }
+
+  if (
+    booking.documents.length > 0 &&
+    booking.documents.every((document) => document.status === "APPROVED")
+  ) {
+    return "ready";
+  }
+
+  return "in-review";
+}
+
+function getDocumentNote(booking: StaffReviewBooking) {
+  const workflow = getWorkflow(booking);
+
+  if (workflow === "completed") return "Decision recorded · Read-only";
+
+  const correction = booking.documents.find(
+    (document) => document.status === "CORRECTION_REQUIRED",
+  );
+
+  if (correction) {
+    return correction.correctionReason ?? "Waiting for a replacement document";
+  }
+
+  if (workflow === "ready") return "All required documents checked";
+  if (booking.status === "SUBMITTED") return "Required documents need review";
+
+  return "Document review in progress";
+}
+
+function getStatusLabel(status: StaffReviewBooking["status"]) {
+  if (status === "IN_REVIEW") return "In review";
+  if (status === "SUBMITTED") return "Submitted";
+  if (status === "APPROVED") return "Approved";
+  return "Rejected";
+}
+
+function formatVisitType(type: string) {
+  return type === "machine" ? "Machine booking" : "Consultation";
+}
 
 export default function ReceptionReviewsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
-
+  const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
+  const { bookings, isLoading, errorMessage } = useReceptionReviews();
   const navigate = useNavigate();
+
   const normalizedSearch = searchQuery.trim().toLowerCase();
+  const awaitingAction = bookings.filter(
+    (booking) => getWorkflow(booking) !== "completed",
+  ).length;
 
-  const visibleRequests = REVIEW_REQUESTS.filter((request) => {
-    const matchesSearch =
-      normalizedSearch === "" ||
-      request.patientName.toLowerCase().includes(normalizedSearch) ||
-      request.reference.toLowerCase().includes(normalizedSearch) ||
-      request.resourceName.toLowerCase().includes(normalizedSearch);
+  const visibleRequests = bookings
+    .filter((request) => {
+      const matchesSearch =
+        normalizedSearch === "" ||
+        request.patientName?.toLowerCase().includes(normalizedSearch) ||
+        request.id.toLowerCase().includes(normalizedSearch) ||
+        request.resourceName?.toLowerCase().includes(normalizedSearch);
 
-    const matchesFilter =
-      activeFilter === "all" || request.workflow === activeFilter;
+      const matchesFilter =
+        activeFilter === "all" || getWorkflow(request) === activeFilter;
 
-    return matchesSearch && matchesFilter;
-  });
+      return matchesSearch && matchesFilter;
+    })
+    .sort((left, right) => {
+      const leftCompleted = getWorkflow(left) === "completed";
+      const rightCompleted = getWorkflow(right) === "completed";
+
+      if (leftCompleted !== rightCompleted) return leftCompleted ? 1 : -1;
+
+      const difference =
+        new Date(left.createdAt).getTime() -
+        new Date(right.createdAt).getTime();
+
+      return sortOrder === "oldest" ? difference : -difference;
+    });
+
+  function clearSearchAndFilters() {
+    setSearchQuery("");
+    setActiveFilter("all");
+  }
+
   return (
     <section className="review-inbox">
       <header className="review-inbox-heading">
@@ -34,85 +151,119 @@ export default function ReceptionReviewsPage() {
           <p>Review booking requests and verify required documents.</p>
         </div>
 
-        <div className="review-connection-status">
-          <span aria-hidden="true" />
-          Connected
-        </div>
+        <div className="review-connection-status">✓ Connected</div>
       </header>
 
       <div className="review-work-summary">
-        <span>{REVIEW_REQUESTS.length} awaiting action</span>
+        <span>{awaitingAction} awaiting action</span>
         <span>Document follow-ups</span>
         <span>Booking decisions</span>
       </div>
-      <div className="review-toolbar">
-        <label className="review-search">
-          <Search size={20} aria-hidden="true" />
 
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search by patient or booking reference"
-            aria-label="Search review requests"
-          />
+      <div className="review-search-and-order">
+        <label className="review-search-field">
+          <span>Find a request</span>
+
+          <span className="review-search">
+            <Search size={20} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Patient name or booking reference"
+            />
+          </span>
         </label>
 
-        <div
-          className="review-filters"
-          role="group"
-          aria-label="Filter review requests"
-        >
-          {REVIEW_FILTERS.map((filter) => {
-            const isActive = activeFilter === filter.value;
+        <div className="review-order-controls">
+          <label>
+            <span>Sort requests</span>
+            <select
+              value={sortOrder}
+              onChange={(event) =>
+                setSortOrder(event.target.value as ReviewSort)
+              }
+            >
+              <option value="oldest">Oldest pending first</option>
+              <option value="newest">Newest pending first</option>
+            </select>
+          </label>
 
-            return (
-              <button
-                key={filter.value}
-                type="button"
-                className={isActive ? "review-filter active" : "review-filter"}
-                aria-pressed={isActive}
-                onClick={() => setActiveFilter(filter.value)}
-              >
-                {filter.label}
-              </button>
-            );
-          })}
+          <button type="button" onClick={clearSearchAndFilters}>
+            Clear search &amp; filters
+          </button>
         </div>
       </div>
+
+      <div
+        className="review-filters"
+        role="group"
+        aria-label="Filter review requests"
+      >
+        {REVIEW_FILTERS.map((filter) => {
+          const isActive = activeFilter === filter.value;
+
+          return (
+            <button
+              key={filter.value}
+              type="button"
+              className={isActive ? "review-filter active" : "review-filter"}
+              aria-pressed={isActive}
+              onClick={() => setActiveFilter(filter.value)}
+            >
+              {filter.label}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="review-request-list">
-        {visibleRequests.length === 0 ? (
+        {isLoading ? (
+          <div className="review-empty-state">
+            <strong>Loading review requests</strong>
+            <span>Please wait while the review inbox is updated.</span>
+          </div>
+        ) : errorMessage ? (
+          <div className="review-empty-state" role="alert">
+            <strong>Unable to load review requests</strong>
+            <span>{errorMessage}</span>
+          </div>
+        ) : visibleRequests.length === 0 ? (
           <div className="review-empty-state">
             <strong>No review requests found</strong>
             <span>Try changing your search or selected filter.</span>
           </div>
         ) : (
           visibleRequests.map((request) => {
+            const workflow = getWorkflow(request);
+            const checkedDocuments = request.documents.filter(
+              (document) => document.status === "APPROVED",
+            ).length;
+            const completed = workflow === "completed";
+
             return (
-              <article
-                key={request.id}
-                className="review-request-row"
-              >
+              <article key={request.id} className="review-request-row">
                 <div className="review-request-primary">
                   <span className="review-patient-avatar">
-                    {request.initials}
+                    {getInitials(request.patientName)}
                   </span>
 
                   <div className="review-patient-identity">
-                    <strong>{request.patientName}</strong>
-                    <span>
-                      {request.reference} · {request.resourceName}
-                    </span>
+                    <strong>{request.patientName ?? "Unknown patient"}</strong>
+                    <span>{request.id.slice(0, 8).toUpperCase()}</span>
+                  </div>
+
+                  <div className="review-resource-identity">
+                    <strong>{request.resourceName ?? "Unknown resource"}</strong>
+                    <span>{formatVisitType(request.type)}</span>
                   </div>
 
                   <span
-                    className={
-                      request.status === "In review"
-                        ? "review-status in-review"
-                        : "review-status submitted"
-                    }
+                    className={`review-status ${request.status
+                      .toLowerCase()
+                      .replace("_", "-")}`}
                   >
-                    {request.status}
+                    {getStatusLabel(request.status)}
                   </span>
 
                   <button
@@ -120,20 +271,23 @@ export default function ReceptionReviewsPage() {
                     className="review-request-action"
                     onClick={() => navigate(`/reception/reviews/${request.id}`)}
                   >
-                    Review
+                    {completed ? "View review" : "Review"}
                   </button>
                 </div>
 
                 <div className="review-request-secondary">
-                  <span>{request.documentNote}</span>
+                  <span className={workflow === "waiting" ? "attention" : ""}>
+                    {getDocumentNote(request)}
+                  </span>
 
                   <strong>
-                    {request.checkedDocuments} of {request.totalDocuments}{" "}
-                    documents checked
+                    {checkedDocuments} of {request.documents.length}{" "}
+                    {request.documents.length === 1 ? "document" : "documents"}{" "}
+                    checked
                   </strong>
 
-                  <span>{request.appointmentTime}</span>
-                  <span>{request.submittedAgo}</span>
+                  <span>{formatAppointment(request.slotStartAt)}</span>
+                  <span>{formatSubmittedAge(request.createdAt)}</span>
                 </div>
               </article>
             );
