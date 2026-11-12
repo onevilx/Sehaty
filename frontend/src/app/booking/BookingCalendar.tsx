@@ -1,0 +1,224 @@
+import { useEffect, useRef, useState } from "react";
+import { SButton } from "../../components/ui/SButton";
+import { addDays, todayInZone, weekStart } from "./booking-time";
+import type { Slot } from "./booking-types";
+import previousIcon from "../../assets/booking/previous.svg";
+import nextIcon from "../../assets/booking/next.svg";
+import type { BookingWorkspaceState } from "./useBookingWorkspace";
+
+interface BookingCalendarProps {
+  workspace: BookingWorkspaceState;
+  locale: string;
+  narrow: boolean;
+  onSelectSlot: (slot: Slot) => void;
+}
+
+export default function BookingCalendar({
+  workspace,
+  locale,
+  narrow,
+  onSelectSlot,
+}: BookingCalendarProps) {
+  const [mobileDay, setMobileDay] = useState("");
+  const dayStrip = useRef<HTMLDivElement>(null);
+  const time = (value: string) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone: workspace.clinic?.timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(value));
+  const dateLabel = (value: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, {
+      ...options,
+      timeZone: "UTC",
+    }).format(new Date(`${value}T12:00:00Z`));
+  const submitted = workspace.booking && workspace.booking.status !== "DRAFT";
+  const ownHold = workspace.active && Boolean(workspace.token);
+  const pendingAssociation = Boolean(
+    workspace.token && !workspace.hold && !submitted,
+  );
+  const dates = workspace.week
+    ? Array.from({ length: 7 }, (_, index) => addDays(workspace.week, index))
+    : [];
+  const unavailable = Boolean(
+    workspace.busy ||
+    workspace.active ||
+    pendingAssociation ||
+    submitted ||
+    workspace.resource?.status !== "ONLINE",
+  );
+  useEffect(() => {
+    const today = workspace.clinic
+      ? todayInZone(workspace.clinic.timezone)
+      : "";
+    setMobileDay(
+      today >= workspace.week &&
+        today <= addDays(workspace.week || "2000-01-01", 6)
+        ? today
+        : workspace.week,
+    );
+  }, [workspace.week, workspace.clinic]);
+  useEffect(() => {
+    if (!narrow) return;
+    const button = Array.from(
+      dayStrip.current?.querySelectorAll("button") ?? [],
+    ).find((item) => item.dataset.date === mobileDay);
+    button?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [mobileDay, narrow]);
+  if (!workspace.resource || !workspace.clinic) return null;
+  return (
+    <section className="booking-calendar" aria-label="Weekly availability">
+      <div className="booking-week-heading">
+        <h2>
+          {dateLabel(workspace.week, { day: "numeric", month: "short" })} –{" "}
+          {dateLabel(addDays(workspace.week, 6), {
+            day: "numeric",
+            month: "short",
+            ...(narrow ? {} : { year: "numeric" }),
+          })}
+        </h2>
+        <div className="booking-week-actions">
+          <button
+            aria-label="Previous week"
+            onClick={() => workspace.setWeek(addDays(workspace.week, -7))}
+          >
+            <img src={previousIcon} alt="" />
+          </button>
+          <button
+            onClick={() =>
+              workspace.setWeek(
+                weekStart(todayInZone(workspace.clinic!.timezone)),
+              )
+            }
+          >
+            Today
+          </button>
+          <button
+            aria-label="Next week"
+            onClick={() => workspace.setWeek(addDays(workspace.week, 7))}
+          >
+            <img src={nextIcon} alt="" />
+          </button>
+        </div>
+      </div>
+      <p className="patient-secondary booking-small">
+        Clinic time · {workspace.clinic?.timezone}
+      </p>
+      <div
+        className="booking-day-pickers"
+        role="group"
+        aria-label="Choose a day"
+        ref={dayStrip}
+      >
+        {dates.map((date) => (
+          <button
+            key={date}
+            data-date={date}
+            aria-pressed={mobileDay === date}
+            onClick={() => setMobileDay(date)}
+          >
+            <span>{dateLabel(date, { weekday: "short" })}</span>
+            <strong>{dateLabel(date, { day: "numeric" })}</strong>
+          </button>
+        ))}
+      </div>
+      {mobileDay && (
+        <div className="booking-mobile-date">
+          <h3>
+            {dateLabel(mobileDay, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </h3>
+          <p className="booking-small patient-secondary">
+            {workspace.days[mobileDay]?.slots.length ?? 0} time options
+          </p>
+        </div>
+      )}
+      <div className="booking-week-grid">
+        {dates.map((date) => {
+          const day = workspace.days[date];
+          return (
+            <div
+              className={`booking-day ${mobileDay === date ? "booking-day-visible" : ""}`}
+              key={date}
+              aria-label={date}
+            >
+              {!day || day.loading ? (
+                <p className="booking-small">Loading…</p>
+              ) : day.error ? (
+                <div>
+                  <p className="booking-small">Times unavailable.</p>
+                  <button
+                    className="booking-text-button"
+                    onClick={workspace.refreshCalendar}
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : day.slots.length === 0 ? (
+                <p className="booking-no-times">
+                  No times.
+                  <br />
+                  Try another day.
+                </p>
+              ) : (
+                day.slots.map((slot) => {
+                  const past = Date.parse(slot.startAt) <= Date.now();
+                  const heldHere =
+                    ownHold && workspace.hold?.slotId === slot.id;
+                  const label = heldHere
+                    ? "Held for you"
+                    : past
+                      ? "Past"
+                      : {
+                          AVAILABLE: "Available",
+                          HELD: "On hold",
+                          BOOKED: "Booked",
+                          BLOCKED: "Blocked",
+                        }[slot.status];
+                  return (
+                    <button
+                      key={slot.id}
+                      className={`booking-slot booking-slot-${slot.status.toLowerCase()} ${heldHere ? "booking-slot-own" : ""}`}
+                      aria-pressed={workspace.selected?.id === slot.id}
+                      aria-label={`${date} ${time(slot.startAt)} ${label}`}
+                      disabled={
+                        unavailable || past || slot.status !== "AVAILABLE"
+                      }
+                      onClick={() => {
+                        onSelectSlot(slot);
+                      }}
+                    >
+                      <strong>{time(slot.startAt)}</strong>
+                      <span>{label}</span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="booking-legend">
+        <span>Available</span>
+        <span>On hold</span>
+        <span>Booked</span>
+        <span>Blocked</span>
+      </div>
+      <SButton
+        className="patient-button"
+        variant="ghost"
+        onClick={workspace.refreshCalendar}
+      >
+        Refresh availability
+      </SButton>
+      <p className="booking-small patient-secondary">
+        Your five-minute countdown begins only after the hold is confirmed.
+      </p>
+    </section>
+  );
+}
