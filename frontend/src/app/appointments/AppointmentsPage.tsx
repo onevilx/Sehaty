@@ -1,105 +1,195 @@
 import { useEffect, useState } from "react";
-
-import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
-import { AppCard } from "../../components/ui/AppCard";
+import { useTranslation } from "react-i18next";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton } from "../../components/ui/SButton";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import { usePatientBookings } from "./usePatientBookings";
+import { APPOINTMENT_GROUPS } from "./appointment-presentation";
+import AppointmentCard from "./AppointmentCard";
+import AppointmentDetails from "./AppointmentDetails";
+import MyDocuments from "./MyDocuments";
+import "./appointments.css";
 
-interface PatientBooking {
-  id: string;
-  resourceId: string;
-  type: string;
-  reason: string | null;
-  status: string;
-  createdAt: string;
-  slot: { startAt: string; endAt: string } | null;
+interface AppointmentsPageProps {
+  initialTab?: "appointments" | "documents";
 }
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
-export default function AppointmentsPage() {
-  const request = useAuthenticatedRequest();
-  const [bookings, setBookings] = useState<PatientBooking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reload, setReload] = useState(0);
-
+export default function AppointmentsPage({
+  initialTab = "appointments",
+}: AppointmentsPageProps) {
+  const { bookings, resourceNames, loading, error, refresh } =
+    usePatientBookings();
+  const [group, setGroup] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get("bookingId"),
+  );
+  const [mobileDetail, setMobileDetail] = useState(() =>
+    new URLSearchParams(window.location.search).has("bookingId"),
+  );
+  const [tab, setTab] = useState(initialTab);
+  const { i18n } = useTranslation();
+  const visible = bookings.filter(
+    (booking) =>
+      !APPOINTMENT_GROUPS[group].statuses ||
+      APPOINTMENT_GROUPS[group].statuses?.includes(booking.status),
+  );
+  const selected =
+    visible.find((booking) => booking.id === selectedId) ?? visible[0];
   useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
-
-    async function loadBookings() {
-      try {
-        const result = await request<PatientBooking[]>("/booking/mine", {
-          signal: controller.signal,
-        });
-        if (active) setBookings(result);
-      } catch (cause) {
-        if (active) {
-          setError(cause instanceof Error ? cause.message : "Unable to load appointments.");
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    void loadBookings();
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [request, reload]);
-
+    setTab(initialTab);
+  }, [initialTab]);
+  function renderContent() {
+    if (loading)
+      return (
+        <div role="status">
+          <InlineState type="loading" title="Loading appointments…" />
+        </div>
+      );
+    if (error)
+      return (
+        <div role="alert">
+          <InlineState
+            type="error"
+            title="Could not load appointments"
+            message={error}
+            action={{
+              label: "Try again",
+              onClick: refresh,
+            }}
+          />
+        </div>
+      );
+    if (tab === "documents")
+      return (
+        <MyDocuments
+          bookings={bookings}
+          resourceNames={resourceNames}
+          onOpenBooking={(id) => {
+            setTab("appointments");
+            setGroup(0);
+            setSelectedId(id);
+            setMobileDetail(true);
+          }}
+        />
+      );
+    if (bookings.length === 0)
+      return (
+        <InlineState
+          type="empty"
+          title="No appointments yet"
+          message="Your bookings and saved drafts will appear here."
+        />
+      );
+    return (
+      <>
+        <div
+          className="patient-filters"
+          role="group"
+          aria-label="Filter appointments"
+        >
+          {APPOINTMENT_GROUPS.map((category, index) => (
+            <button
+              key={category.label}
+              aria-pressed={group === index}
+              onClick={() => {
+                setGroup(index);
+                setMobileDetail(false);
+              }}
+            >
+              {category.label} ·{" "}
+              {
+                bookings.filter(
+                  (booking) =>
+                    !category.statuses ||
+                    category.statuses.includes(booking.status),
+                ).length
+              }
+            </button>
+          ))}
+        </div>
+        {visible.length === 0 ? (
+          <InlineState
+            type="empty"
+            title="No appointments in this category"
+            message="Choose another category to see your other requests."
+          />
+        ) : (
+          <div
+            className={`patient-workspace ${mobileDetail ? "patient-show-detail" : ""}`}
+          >
+            <ul
+              className="patient-appointment-list"
+              aria-label="Your appointments"
+            >
+              {visible.map((booking) => (
+                <li key={booking.id}>
+                  <AppointmentCard
+                    booking={booking}
+                    resourceName={resourceNames[booking.resourceId]}
+                    isSelected={selected?.id === booking.id}
+                    onSelect={(id) => {
+                      setSelectedId(id);
+                      setMobileDetail(true);
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+            {selected && (
+              <AppointmentDetails
+                key={selected.id}
+                booking={selected}
+                resourceName={resourceNames[selected.resourceId]}
+                onBack={() => setMobileDetail(false)}
+              />
+            )}
+          </div>
+        )}
+      </>
+    );
+  }
   return (
-    <section aria-labelledby="appointments-heading" style={{ maxWidth: "900px", margin: "0 auto" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
+    <section
+      className="patient-appointments"
+      aria-labelledby="appointments-heading"
+      dir={i18n.dir()}
+    >
+      <header className="patient-page-heading">
         <div>
           <h1 id="appointments-heading">My appointments</h1>
-          <p className="mut">Your saved drafts and appointments. Times use your device’s timezone ({Intl.DateTimeFormat().resolvedOptions().timeZone}).</p>
+          <p>Your requests, visits and documents, together.</p>
         </div>
-        <SButton variant="secondary" disabled={loading} onClick={() => setReload((value) => value + 1)}>
-          Refresh
-        </SButton>
-      </div>
-
-      {loading ? (
-        <div role="status"><InlineState type="loading" title="Loading appointments…" /></div>
-      ) : error ? (
-        <div role="alert">
-          <InlineState type="error" title="Could not load appointments" message={error}
-            action={{ label: "Try again", onClick: () => setReload((value) => value + 1) }} />
+        <div className="patient-file-actions">
+          <a className="patient-book-appointment" href="/book">
+            Book appointment
+          </a>
+          <SButton
+            className="patient-button"
+            variant="secondary"
+            disabled={loading}
+            onClick={refresh}
+          >
+            Refresh
+          </SButton>
         </div>
-      ) : bookings.length === 0 ? (
-        <InlineState type="empty" title="No appointments yet" message="Your bookings and saved drafts will appear here." />
-      ) : (
-        <ul aria-label="Your appointments" style={{ listStyle: "none", padding: 0, display: "grid", gap: "12px" }}>
-          {bookings.map((booking) => (
-            <li key={booking.id}>
-              <AppCard>
-                <article>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                    <h2 style={{ fontSize: "18px" }}>{booking.type === "consultation" ? "Doctor consultation" : booking.type === "machine" ? "Medical machine appointment" : booking.type}</h2>
-                    <StatusBadge status={booking.status} />
-                  </div>
-                  {booking.slot ? (
-                    <p><time dateTime={booking.slot.startAt}>{formatDate(booking.slot.startAt)}</time> – <time dateTime={booking.slot.endAt}>{formatDate(booking.slot.endAt)}</time></p>
-                  ) : <p>No appointment time selected.</p>}
-                  <p>{booking.reason || "No booking reason provided."}</p>
-                  <p className="mut" style={{ fontSize: "12px", overflowWrap: "anywhere" }}>Booking reference: {booking.id}</p>
-                </article>
-              </AppCard>
-            </li>
-          ))}
-        </ul>
-      )}
+      </header>
+      <p className="patient-timezone">
+        Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+      </p>
+      <nav className="patient-main-tabs" aria-label="Appointment pages">
+        <button
+          aria-pressed={tab === "appointments"}
+          onClick={() => setTab("appointments")}
+        >
+          My Appointments
+        </button>
+        <button
+          aria-pressed={tab === "documents"}
+          onClick={() => setTab("documents")}
+        >
+          My Documents
+        </button>
+      </nav>
+      {renderContent()}
     </section>
   );
 }

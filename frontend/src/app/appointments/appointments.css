@@ -1,0 +1,455 @@
+/* Theme and page layout */
+
+.patient-appointments {
+  --patient-brand: var(--doctor-forest, #104f46);
+  --patient-canvas: var(--color-bg, #f5f5ee);
+  --patient-surface: var(--color-surface, #fff);
+  --patient-border: var(--doctor-border, #d3ded4);
+  --patient-secondary: var(--doctor-muted, #486255);
+  --patient-calm: var(--doctor-soft, #e8f1e4);
+  --patient-highlight: var(--doctor-lime, #ddec94);
+  font-family: var(--font-body), sans-serif;
+  color: var(--color-text);
+  background: var(--patient-canvas);
+  padding: 8px;
+  min-height: 80vh;
+  box-sizing: border-box;
+}
+.patient-appointments * {
+  box-sizing: border-box;
+}
+.patient-appointments p {
+  margin: 0;
+  line-height: 1.6;
+}
+.patient-appointments h1,
+.patient-appointments h2,
+.patient-appointments h3,
+.patient-appointments h4 {
+  font-family: inherit;
+  color: var(--patient-brand);
+  font-weight: 500;
+  margin: 0;
+}
+/* Page heading */
+
+.patient-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.patient-page-heading h1 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+.patient-page-heading p,
+.patient-secondary,
+.patient-timezone {
+  color: var(--patient-secondary);
+}
+.patient-timezone {
+  font-size: 12px;
+  margin-top: 8px !important;
+}
+/* Appointments and Documents tabs */
+
+.patient-main-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 24px 0;
+}
+.patient-main-tabs > * {
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 1px solid var(--patient-border);
+  border-radius: 12px;
+  background: white;
+  color: var(--patient-brand);
+  text-decoration: none;
+  text-align: center;
+}
+.patient-main-tabs button {
+  font: inherit;
+  cursor: pointer;
+}
+.patient-main-tabs [aria-pressed="true"] {
+  background: var(--patient-brand);
+  color: white;
+}
+.patient-book-appointment {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--patient-brand);
+  color: white;
+  text-decoration: none;
+}
+/* Appointment status filters */
+
+.patient-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  margin-bottom: 8px;
+}
+.patient-filters button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--patient-brand);
+  font: inherit;
+  font-size: 14px;
+  padding: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.patient-filters [aria-pressed="true"] {
+  background: var(--patient-brand);
+  color: white;
+}
+/* Appointment cards and selected details */
+
+.patient-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.patient-appointment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.patient-appointment-card {
+  display: grid;
+  gap: 10px;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  background: white;
+  border: 1px solid var(--patient-border);
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+}
+.patient-appointment-card[aria-pressed="true"] {
+  background: var(--patient-calm);
+  border-color: var(--patient-brand);
+  box-shadow: inset 0 0 0 1px var(--patient-brand);
+}
+.patient-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.patient-card-heading h2 {
+  font-size: 20px;
+}
+.patient-card-heading p {
+  font-size: 14px;
+  color: var(--patient-secondary);
+}
+.patient-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  min-height: 44px;
+  color: var(--patient-brand);
+}
+.patient-card-footer > :first-child {
+  color: var(--patient-secondary);
+}
+.patient-detail {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 14px;
+}
+.patient-detail h2 {
+  font-size: 24px;
+  line-height: 1.4;
+}
+.patient-detail h3 {
+  font-size: 20px;
+}
+.patient-info-box {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--patient-canvas);
+  border: 1px solid var(--patient-border);
+  border-radius: 16px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.patient-reference {
+  font-size: 12px;
+  color: var(--patient-secondary);
+  overflow-wrap: anywhere;
+}
+/* Documents inside an appointment */
+
+.patient-documents {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  border-top: 1px solid var(--patient-border);
+  padding-top: 18px;
+}
+.patient-document-label {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+}
+.patient-document-label img {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.patient-document-label p {
+  font-size: 14px;
+}
+.patient-document-link {
+  color: var(--patient-brand);
+  padding: 12px;
+  text-align: center;
+  min-height: 44px;
+}
+.patient-mobile-back {
+  display: none;
+}
+.patient-appointments .patient-button {
+  color: var(--patient-brand) !important;
+  border-radius: 12px !important;
+  min-height: 44px;
+  font-family: inherit !important;
+}
+.patient-appointments :focus-visible {
+  outline: 3px solid #197b61;
+  outline-offset: 3px;
+}
+/* My Documents heading and search controls */
+
+.patient-all-documents {
+  display: grid;
+  gap: 20px;
+}
+.patient-document-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.patient-document-heading h2 {
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+.patient-document-heading > span {
+  white-space: nowrap;
+  color: var(--patient-secondary);
+}
+.patient-document-controls {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--patient-border);
+  border-radius: 16px;
+  background: white;
+}
+.patient-search-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 12px;
+  border: 1px solid var(--patient-border);
+  border-radius: 10px;
+  background: var(--patient-canvas);
+}
+.patient-search-field input {
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.patient-search-field img {
+  flex-shrink: 0;
+}
+.patient-search-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.patient-document-controls label[for="patient-document-search"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.patient-document-filters,
+.patient-file-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.patient-document-filters > button {
+  min-width: 144px;
+}
+.patient-document-filters [aria-pressed="true"] {
+  background: var(--patient-calm) !important;
+  border-color: var(--patient-brand) !important;
+}
+.patient-document-filter-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--patient-secondary);
+}
+/* Booking-linked file cards and actions */
+
+.patient-file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.patient-file-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--patient-border);
+  border-radius: 16px;
+}
+.patient-file-overview {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 300px) minmax(0, 1fr) minmax(0, 180px);
+  gap: 20px;
+  align-items: center;
+}
+.patient-file-overview h3 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.patient-file-overview p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.patient-file-format {
+  width: 64px;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  background: var(--patient-calm);
+  border-radius: 12px;
+}
+.patient-file-format small {
+  font-size: 12px;
+}
+.patient-private-link {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.patient-file-actions > button {
+  min-width: 264px;
+}
+.patient-file-actions .patient-private-link button {
+  min-width: 136px;
+}
+.patient-file-actions .patient-private-link button:first-child {
+  min-width: 168px;
+}
+.patient-private-link [role="alert"],
+.patient-partial-error {
+  color: #75551d;
+}
+.patient-partial-error {
+  padding: 16px;
+  background: #fff5dc;
+  border: 1px solid #ead49b;
+  border-radius: 12px;
+}
+/* Responsive layout: mobile and narrow screens */
+
+@media (max-width: 900px) {
+  .patient-appointments {
+    padding: 0;
+  }
+  .patient-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .patient-workspace > :last-child {
+    display: none;
+  }
+  .patient-show-detail > .patient-appointment-list {
+    display: none;
+  }
+  .patient-show-detail > :last-child {
+    display: block;
+  }
+  .patient-mobile-back {
+    display: block;
+    color: var(--patient-brand);
+    background: transparent;
+    border: 0;
+    padding: 12px 0;
+    font: inherit;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .patient-page-heading h1 {
+    font-size: 26px;
+  }
+  .patient-main-tabs > * {
+    flex: 1;
+    padding: 12px;
+  }
+  .patient-document-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .patient-file-overview {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .patient-file-format {
+    width: 48px;
+  }
+  .patient-file-overview > div:nth-child(n + 3) {
+    grid-column: 2;
+  }
+  .patient-file-actions > *,
+  .patient-file-actions button {
+    width: 100%;
+  }
+  .patient-file-actions button,
+  .patient-file-actions .patient-private-link button:first-child {
+    min-width: 0;
+  }
+  .patient-document-filters > button {
+    min-width: 0;
+    flex: 1;
+  }
+}
