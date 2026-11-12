@@ -1,14 +1,21 @@
-import { NavLink, Outlet } from "react-router";
-import "./reception.css";
-
 import {
-  Sun,
+  Bell,
+  Building2,
+  ChevronRight,
   ClipboardCheck,
+  Languages,
   ListOrdered,
   MessageSquare,
+  Settings,
+  Sun,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { NavLink, Outlet } from "react-router";
+
+import sehatyLogo from "../../assets/reception/sehaty-logo.png";
+import { useAuth } from "../../auth/AuthContext";
+import "./reception.css";
 
 interface ReceptionNavItem {
   label: string;
@@ -40,34 +47,24 @@ const RECEPTION_NAV: ReceptionNavItem[] = [
   },
 ];
 
-<aside>
-  {/* Sidebar */}
-  <nav>
-    {RECEPTION_NAV.map((item) => {
-      const Icon = item.icon;
+function getInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
 
-      return (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          end={item.path === "/reception"}
-          className={({ isActive }) =>
-            isActive ? "reception-nav-link active" : "reception-nav-link"
-          }
-        >
-          <Icon size={20} />
-          <span>{item.label}</span>
-        </NavLink>
-      );
-    })}
-  </nav>
-</aside>;
 export function ReceptionLayout() {
+  const { user } = useAuth();
+  const displayName = user?.full_name ?? "Reception";
+
   return (
     <div className="reception-shell">
       <aside className="reception-sidebar">
         <div className="reception-brand">
-          <span className="reception-brand-word">sehaty</span>
+          <img src={sehatyLogo} alt="Sehaty" />
         </div>
 
         <div className="reception-role-context">
@@ -94,30 +91,53 @@ export function ReceptionLayout() {
             );
           })}
         </nav>
+
+        <div className="reception-sidebar-spacer" />
+
+        <div className="reception-sidebar-utilities">
+          <div className="reception-utility-divider" />
+
+          <NavLink to="/notifications" className="reception-utility-link">
+            <Bell size={20} aria-hidden="true" />
+            <span>Notifications</span>
+            <strong>2</strong>
+          </NavLink>
+
+          <button type="button" className="reception-utility-link">
+            <Languages size={20} aria-hidden="true" />
+            <span>Language</span>
+            <small>EN</small>
+          </button>
+
+          <NavLink to="/settings" className="reception-utility-link">
+            <Settings size={20} aria-hidden="true" />
+            <span>Settings</span>
+          </NavLink>
+
+          <div className="reception-account">
+            <span>{getInitials(displayName)}</span>
+            <div>
+              <strong>{displayName}</strong>
+              <small>Reception</small>
+            </div>
+          </div>
+        </div>
       </aside>
 
       <main className="reception-main">
         <header className="reception-header">
-          <header className="reception-header">
-            <div className="reception-clinic">
-              <span className="reception-clinic-mark" aria-hidden="true">
-                M
-              </span>
+          <div className="reception-clinic">
+            <Building2 size={20} aria-hidden="true" />
+            <span className="reception-clinic-name">Maârif Medical</span>
+          </div>
 
-              <span className="reception-clinic-name">Maârif Medical</span>
-            </div>
+          <span className="reception-header-divider" aria-hidden="true" />
 
-            <div className="reception-breadcrumb" aria-label="Breadcrumb">
-              <span>Reception</span>
-              <span
-                className="reception-breadcrumb-separator"
-                aria-hidden="true"
-              >
-                /
-              </span>
-              <strong>Review Inbox</strong>
-            </div>
-          </header>
+          <div className="reception-breadcrumb" aria-label="Breadcrumb">
+            <span>Reception</span>
+            <ChevronRight size={20} aria-hidden="true" />
+            <span>Review Inbox</span>
+          </div>
         </header>
 
         <div className="reception-content">
