@@ -3,7 +3,8 @@ export type ReviewFilter =
   | "needs-review"
   | "in-review"
   | "waiting"
-  | "ready";
+  | "ready"
+  | "completed";
 
 export const REVIEW_FILTERS: Array<{
   label: string;
@@ -13,7 +14,8 @@ export const REVIEW_FILTERS: Array<{
   { label: "Needs review", value: "needs-review" },
   { label: "In review", value: "in-review" },
   { label: "Waiting on patient", value: "waiting" },
-  { label: "Ready", value: "ready" },
+  { label: "Ready for decision", value: "ready" },
+  { label: "Completed", value: "completed" },
 ];
 
 export interface ReviewRequest {
