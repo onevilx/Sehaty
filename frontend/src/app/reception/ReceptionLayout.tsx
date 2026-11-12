@@ -11,7 +11,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 
 import sehatyLogo from "../../assets/reception/sehaty-logo.png";
 import { useAuth } from "../../auth/AuthContext";
@@ -47,6 +47,26 @@ const RECEPTION_NAV: ReceptionNavItem[] = [
   },
 ];
 
+function getReceptionPageLabel(pathname: string) {
+  if (pathname.startsWith("/reception/queue")) {
+    return "Live Queue";
+  }
+
+  if (pathname.startsWith("/reception/reviews")) {
+    return "Review Inbox";
+  }
+
+  if (pathname.startsWith("/reception/messages")) {
+    return "Messages";
+  }
+
+  if (pathname.startsWith("/reception/visits")) {
+    return "Visits & Patients";
+  }
+
+  return "Today";
+}
+
 function getInitials(name: string) {
   return name
     .split(/\s+/)
@@ -58,6 +78,8 @@ function getInitials(name: string) {
 
 export function ReceptionLayout() {
   const { user } = useAuth();
+  const location = useLocation();
+  const pageLabel = getReceptionPageLabel(location.pathname);
   const displayName = user?.full_name ?? "Reception";
 
   return (
@@ -136,11 +158,17 @@ export function ReceptionLayout() {
           <div className="reception-breadcrumb" aria-label="Breadcrumb">
             <span>Reception</span>
             <ChevronRight size={20} aria-hidden="true" />
-            <span>Review Inbox</span>
+            <span>{pageLabel}</span>
           </div>
         </header>
 
-        <div className="reception-content">
+        <div
+          className={
+            pageLabel === "Live Queue"
+              ? "reception-content reception-content-queue"
+              : "reception-content"
+          }
+        >
           <Outlet />
         </div>
       </main>
