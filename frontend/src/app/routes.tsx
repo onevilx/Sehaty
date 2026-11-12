@@ -8,6 +8,7 @@ import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 
 import ProfilePage from "./profile/ProfilePage";
 import AppointmentsPage from "./appointments/AppointmentsPage";
+import BookingPage from "./booking/BookingPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -116,14 +117,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/book",
-        element: (
-          <DevStub
-            dev={3}
-            page="Booking Wizard"
-            specId="pt4a"
-            description="5-step wizard: reason → resource → time → documents → review."
-          />
-        ),
+        Component: BookingPage,
       },
       {
         path: "/appointments",
@@ -131,14 +125,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/documents",
-        element: (
-          <DevStub
-            dev={3}
-            page="Document Locker"
-            specId="pt5"
-            description="Uploaded documents with status (valid, illegible, expired), upload button, and per-booking grouping."
-          />
-        ),
+        element: <AppointmentsPage initialTab="documents" />,
       },
       // Dev 2 — Search & Resources
       {
