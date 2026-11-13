@@ -16,6 +16,7 @@ export interface PatientDocument {
   status: string;
   createdAt?: string;
   correctionReason?: string | null;
+  reviewVersion?: number;
   deleting?: boolean;
 }
 

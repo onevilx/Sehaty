@@ -9,6 +9,7 @@ import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 import ProfilePage from "./profile/ProfilePage";
 import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";
+import DashboardPage from "./dashboard/DashboardPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -107,12 +108,9 @@ export const router = createBrowserRouter([
       {
         path: "/dashboard",
         element: (
-          <DevStub
-            dev={3}
-            page="Patient Dashboard"
-            specId="pt1"
-            description="Next appointment card, document status, upcoming appointments list, and booking shortcut."
-          />
+          <RequireRole role="patient" redirectTo="/">
+            <DashboardPage />
+          </RequireRole>
         ),
       },
       {
