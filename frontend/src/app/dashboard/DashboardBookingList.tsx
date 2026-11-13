@@ -1,0 +1,85 @@
+import { Link } from "react-router";
+import AppointmentStatusBadge from "../appointments/AppointmentStatusBadge";
+import {
+  formatAppointmentDate,
+  getBookingTypeLabel,
+} from "../appointments/appointment-presentation";
+import type { PatientBooking } from "../appointments/types";
+import {
+  appointmentDetailsPath,
+  continueDraftPath,
+} from "./dashboard-bookings";
+
+interface DashboardBookingListProps {
+  title: string;
+  bookings: PatientBooking[];
+  resourceNames: Record<string, string>;
+  emptyMessage: string;
+}
+
+export default function DashboardBookingList({
+  title,
+  bookings,
+  resourceNames,
+  emptyMessage,
+}: DashboardBookingListProps) {
+  return (
+    <section className="patient-home-section" aria-label={title}>
+      <header className="patient-home-section-heading">
+        <h2>{title}</h2>
+        <Link to="/appointments">View all appointments</Link>
+      </header>
+      {bookings.length === 0 ? (
+        <p className="patient-secondary">{emptyMessage}</p>
+      ) : (
+        <ul className="patient-home-list">
+          {bookings.slice(0, 3).map((booking) => (
+            <li className="patient-home-row" key={booking.id}>
+              {booking.slot && (
+                <time
+                  className="patient-home-date-marker"
+                  dateTime={booking.slot.startAt}
+                >
+                  <strong>
+                    {new Intl.DateTimeFormat(undefined, {
+                      day: "numeric",
+                    }).format(new Date(booking.slot.startAt))}
+                  </strong>
+                  <span>
+                    {new Intl.DateTimeFormat(undefined, {
+                      month: "short",
+                    }).format(new Date(booking.slot.startAt))}
+                  </span>
+                </time>
+              )}
+              <div className="patient-home-row-details">
+                <h3>
+                  {resourceNames[booking.resourceId] ||
+                    getBookingTypeLabel(booking)}
+                </h3>
+                <p className="patient-secondary">
+                  {getBookingTypeLabel(booking)}
+                </p>
+                <p>
+                  {booking.slot
+                    ? formatAppointmentDate(booking.slot.startAt)
+                    : "No appointment time selected."}
+                </p>
+              </div>
+              <AppointmentStatusBadge status={booking.status} />
+              <Link
+                to={
+                  booking.status === "DRAFT"
+                    ? continueDraftPath(booking)
+                    : appointmentDetailsPath(booking.id)
+                }
+              >
+                {booking.status === "DRAFT" ? "Continue draft" : "View details"}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

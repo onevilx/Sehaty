@@ -8,20 +8,23 @@ interface AppointmentStatusBadgeProps {
 export default function AppointmentStatusBadge({
   status,
 }: AppointmentStatusBadgeProps) {
+  const awaitingReview = status === "SUBMITTED" || status === "IN_REVIEW";
   return (
     <StatusBadge
       status={status}
       label={getBookingStatusInfo(status).label}
       style={{
-        background:
-          status === "APPROVED"
-            ? "var(--patient-highlight)"
-            : "var(--patient-calm)",
-        color: "var(--patient-brand)",
+        background: awaitingReview
+          ? "var(--patient-attention-surface)"
+          : "var(--patient-calm)",
+        color: awaitingReview
+          ? "var(--patient-attention-text)"
+          : "var(--patient-brand)",
         borderRadius: "8px",
-        padding: "6px 10px",
+        padding: "8px 12px",
         textTransform: "none",
-        fontSize: "14px",
+        fontSize: "15px",
+        lineHeight: "22px",
         fontWeight: 500,
         letterSpacing: 0,
       }}
