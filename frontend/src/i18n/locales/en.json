@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Sehaty" },
+  "app": {
+    "name": "Sehaty"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "appointments": "Appointments",
@@ -12,10 +14,147 @@
     "settings": "Settings"
   },
   "landing": {
-    "hero": "Arrive when it is actually your turn.",
-    "subtitle": "Book a doctor or a machine, get your documents checked before you leave home.",
-    "cta": "Book an appointment",
-    "queue": "See today's queue"
+    "skip": "Skip to content",
+    "navigation": "Main navigation",
+    "journey": "The Journey",
+    "who": "Who it’s for",
+    "login": "Sign in",
+    "language": "Choose language",
+    "menu": "Open navigation menu",
+    "eyebrow": "A CLEARER WAY TO VISIT",
+    "heroLines": [
+      "One visit.",
+      "The right people,",
+      "connected."
+    ],
+    "subtitle": "From choosing a time to meeting your doctor, Sehaty brings your visit together.",
+    "heroCta": "Sign in to Sehaty",
+    "discover": "See how it works",
+    "rolesTitle": [
+      "Different roles.",
+      "One shared purpose."
+    ],
+    "rolesIntro": "A visit feels clearer when the people behind it stay connected.",
+    "roles": {
+      "patient": {
+        "label": "For patients",
+        "title": "Know what comes next.",
+        "body": "Find care, prepare for your visit and follow each update with clarity."
+      },
+      "reception": {
+        "label": "For reception",
+        "title": "Make every welcome easier.",
+        "body": "Review requests, answer questions and help each visit move forward."
+      },
+      "doctor": {
+        "label": "For doctors",
+        "title": "More focus on the person.",
+        "body": "Keep your schedule and available visit details close, so the conversation comes first."
+      }
+    },
+    "invitationTitle": [
+      "A little more clarity",
+      "in every visit."
+    ],
+    "invitationBody": "Bring your next visit into focus with Sehaty.",
+    "footerTitle": "Care has a human side.",
+    "footerBody": "Connecting patients with the people who care for them.",
+    "footerSignoff": "Made for everyday care.",
+    "forVisit": "For your visit",
+    "patients": "Patients",
+    "doctors": "Doctors",
+    "reception": "Reception",
+    "explore": "Explore Sehaty",
+    "contact": "Contact",
+    "copyright": "© {{year}} Sehaty. All rights reserved.",
+    "legal": "Legal information",
+    "privacy": "Privacy Policy",
+    "terms": "Terms",
+    "story": {
+      "prepare": {
+        "label": "BEFORE YOUR VISIT",
+        "title": "A little preparation.\nA smoother visit.",
+        "body": "Choose a time that suits you. Add any documents your visit needs."
+      },
+      "request": {
+        "label": "YOUR NEXT STEP",
+        "title": "One request.\nOne clearer step.",
+        "body": "Send your time and document to reception."
+      },
+      "sent": {
+        "label": "YOUR REQUEST",
+        "title": "Your request is on its way.",
+        "body": "Reception will review it before your visit is confirmed."
+      },
+      "reception": {
+        "label": "BEHIND THE WELCOME",
+        "title": "A warm welcome starts early.",
+        "body": "Reception reviews your request and gets in touch if anything needs a closer look."
+      },
+      "confirmed": {
+        "label": "YOUR VISIT, APPROVED",
+        "title": "One less thing to think about.",
+        "body": "Your visit is approved. The details are here whenever you need them."
+      },
+      "arrival": {
+        "label": "AT THE CLINIC",
+        "title": "You’re here.\nWe’re ready.",
+        "body": "A warm welcome, then a clear next step."
+      },
+      "called": {
+        "label": "YOUR TURN",
+        "title": "Your moment of care.",
+        "body": "When it’s your turn, your doctor is ready to focus on you."
+      },
+      "consultation": {
+        "label": "WITH YOUR DOCTOR",
+        "title": "Time for what matters.",
+        "body": "When your turn comes, settle in for a conversation with your doctor."
+      },
+      "completed": {
+        "label": "AFTER YOUR VISIT",
+        "title": "The visit ends.\nClarity stays.",
+        "body": "Your visit is complete. The details stay within reach."
+      }
+    },
+    "demo": {
+      "patient": "Lina A.",
+      "consultation": "General consultation",
+      "date": "Tue, 10 Nov",
+      "timeSelected": "Time selected",
+      "awaiting": "Awaiting review",
+      "reviewing": "In review",
+      "approved": "Approved",
+      "checkedIn": "Checked in",
+      "called": "Called",
+      "inConsultation": "In consultation",
+      "completed": "Completed",
+      "identity": "Identity document · Attached",
+      "report": "Previous medical report · Added · optional",
+      "send": "Send request",
+      "notSent": "Your request hasn’t been sent yet.",
+      "submitted": "Request submitted",
+      "reviewHint": "Reception is reviewing this request.",
+      "notified": "Lina has been notified.",
+      "approvedHint": "Reception has approved your visit.",
+      "waitingHint": "Waiting · we’ll call you when it’s your turn.",
+      "calledHint": "Please come to reception.",
+      "documents": "Available documents",
+      "thanks": "Thank you for visiting, Lina.",
+      "chatTitle": "A quick clarification · when needed",
+      "chatReception": "Reception: Hi Lina, could you send a clearer photo of your ID?",
+      "chatPatient": "Lina: Of course. I’ve added a clearer photo.",
+      "withPatient": "WITH LINA",
+      "atHome": "On her phone · at home",
+      "availableTime": "Available time",
+      "approve": "Approve visit",
+      "attach": "Attach documents",
+      "queueUpdate": "Queue update",
+      "yourTurn": "It is your turn.",
+      "doctorWaiting": "The doctor is waiting for you in the consultation room.",
+      "chatThanks": "Reception: Thank you, Lina. We will continue reviewing your request.",
+      "replyShort": "I attached a clearer photo."
+    }
   },
   "status": {
     "DRAFT": "Draft",
@@ -31,6 +170,307 @@
     "REJECTED": "Rejected",
     "NO_SHOW": "No show",
     "CANCELLED": "Cancelled",
-    "EXPIRED": "Expired"
+    "EXPIRED": "Expired",
+    "IN_QUEUE": "In queue",
+    "WAITING": "Waiting",
+    "CALLED": "Called",
+    "IN_PROGRESS": "In progress",
+    "DONE": "Done",
+    "AVAILABLE": "Available",
+    "BOOKED": "Booked",
+    "HELD": "Held",
+    "BLOCKED": "Blocked",
+    "UPLOADED": "Uploaded",
+    "CORRECTION_REQUIRED": "Correction required",
+    "PENDING_REVIEW": "Pending review"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Unable to load this page",
+    "requestFailed": "Please try again.",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "minutes": "min",
+    "noData": "No recorded data yet.",
+    "save": "Save",
+    "search": "Search",
+    "actionFailed": "The action could not be completed. Reload and try again.",
+    "close": "Close",
+    "featureUnavailable": "This feature is not available yet.",
+    "cancel": "Cancel"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "empty": "You are all caught up.",
+    "update": "New update",
+    "appointment": "View appointments",
+    "summary": "View visit summary"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "bookings": "Bookings today",
+    "wait": "Average wait today",
+    "seen": "Recorded patients seen today",
+    "doctorLoad": "Patients seen per doctor",
+    "coverage": "Wait times and completed visits are recorded from this deployment onwards. Older queue rows do not contain these measurements."
+  },
+  "doctor": {
+    "board": "Doctor day board",
+    "myPatients": "My patients",
+    "date": "Date",
+    "schedule": "Schedule",
+    "noSchedule": "No schedule for this day",
+    "noAppointments": "No appointments for this day",
+    "time": "Time",
+    "patient": "Patient",
+    "status": "Status",
+    "actions": "Actions",
+    "walkIn": "Unscheduled",
+    "call": "Call",
+    "start": "Start",
+    "openConsultation": "Open consultation",
+    "back": "Back to day board",
+    "consultation": "Consultation",
+    "note": "Consultation note",
+    "instructions": "Instructions / treatment",
+    "complete": "Save and complete consultation",
+    "saved": "Consultation saved.",
+    "readOnly": "This visit is read-only. Notes can be edited only during your active consultation.",
+    "documents": "Documents",
+    "noDocuments": "No documents supplied.",
+    "visitType": "Visit type",
+    "resourceRequired": "A linked doctor resource and current clinic membership are required.",
+    "searchName": "Search by name",
+    "noPatients": "No patients found.",
+    "lastActivity": "Last booking activity",
+    "visits": "Visits",
+    "bookedOn": "Booked on",
+    "summaries": "Visit summaries",
+    "summary": "Visit summary",
+    "workspace": "Doctor workspace",
+    "workspaceTitle": "My Workspace",
+    "weekSubtitle": "Your weekly schedule and live patient queue.",
+    "assignedResource": "Assigned resource",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "clinicTime": "Clinic time",
+    "queueOrder": "Queue order comes from the live resource queue.",
+    "weekSchedule": "Weekly schedule",
+    "slotCount_one": "{{count}} slot",
+    "slotCount_other": "{{count}} slots",
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions",
+    "availability": "Availability",
+    "noGeneratedSlots": "No generated slots in this window.",
+    "otherSlots": "Other slots",
+    "arrivals": "Additional arrivals",
+    "arrival": "Arrived patient",
+    "pastSlot": "Past slot",
+    "queueRank": "Queue rank {{rank}}",
+    "scrollHint": "Scroll sideways for days. Scroll within a day for more slots.",
+    "bookingDetails": "Booking details",
+    "patientHistory": "Patient history",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "language": "Language",
+    "settings": "Settings",
+    "role": "Doctor",
+    "clinic": "Clinic",
+    "previewDocument": "Preview document",
+    "sharedNoteHelp": "The note and instructions below appear in the patient’s visit summary after completion.",
+    "lastVisit": "Last visit",
+    "visitTypes": {
+      "consultation": "Consultation",
+      "machine": "Machine appointment"
+    },
+    "reason": "Appointment reason",
+    "reasonNotProvided": "No reason provided",
+    "patientsHelp": "Patients assigned to you or previously seen by you.",
+    "noCompletedVisit": "No completed visit",
+    "checkInRequired": "Waiting for reception check-in."
+  },
+  "navigation": {
+    "Dashboard": "Dashboard",
+    "Appointments": "Appointments",
+    "Documents": "Documents",
+    "Live queue": "Live queue",
+    "Chat": "Chat",
+    "Notifications": "Notifications",
+    "Visit summaries": "Visit summaries",
+    "Doctor day board": "Doctor day board",
+    "My patients": "My patients",
+    "Operations": "Operations",
+    "Users": "Users",
+    "Resources": "Resources",
+    "Schedules": "Schedules",
+    "Analytics": "Analytics",
+    "Audit log": "Audit log",
+    "Settings": "Settings"
+  },
+  "notificationTypes": {
+    "booking.submitted": "A booking is ready for review",
+    "booking.approved": "Your booking was approved",
+    "booking.rejected": "Your booking was rejected",
+    "patient.checked_in": "You have been checked in",
+    "patient.called": "It is your turn",
+    "consultation.started": "Your consultation has started",
+    "consultation.completed": "Your consultation is complete",
+    "queue.moved": "Your queue position changed",
+    "document.correction_requested": "A document needs correction",
+    "document.replaced": "Your replacement is awaiting review",
+    "document.accepted": "Your document was accepted",
+    "consultation.report.ready": "Your visit summary is ready"
+  },
+  "connection": {
+    "live": "Live",
+    "reconnecting": "Reconnecting…",
+    "offline": "Offline"
+  },
+  "shell": {
+    "roles": {
+      "doctor": "Doctor",
+      "admin": "Administrator",
+      "patient": "Patient"
+    },
+    "workspaces": {
+      "doctor": "Doctor workspace",
+      "admin": "Administration",
+      "patient": "My health space"
+    },
+    "operations": "Operations",
+    "resources": "Resources",
+    "schedules": "Scheduling",
+    "users": "Users & access",
+    "audit": "Audit log",
+    "clinicSettings": "Clinic settings",
+    "findCare": "Find care",
+    "read": "Read",
+    "unread": "Unread",
+    "viewNotifications": "View all notifications",
+    "account": "Account",
+    "signOut": "Sign out",
+    "openMenu": "Open navigation menu",
+    "navigation": "Workspace navigation",
+    "breadcrumb": "Breadcrumb",
+    "preview": "Preview — not yet saved",
+    "summaryHelp": "The patient can see the saved note and instructions once this visit is complete.",
+    "notificationsHelp": "Updates about your account and care will appear here."
+  },
+  "studio": {
+    "title": "Consultation Studio",
+    "subtitle": "Document the visit. Review what the patient will receive.",
+    "myConsultations": "My Consultations",
+    "historySubtitle": "Review your consultation history and visit summaries.",
+    "scheduled": "Scheduled consultation",
+    "privateTitle": "Private Clinical Notes",
+    "privateSubtitle": "Care-team notes. Scroll below to write the Patient Summary.",
+    "jump": "Patient summary ↓",
+    "privateNotice": "PART 1 · PRIVATE CLINICAL NOTES",
+    "privateHelp": "These notes stay private to you. Scroll down to Part 2: Patient Summary.",
+    "edit": "Edit",
+    "emptyField": "Not documented yet.",
+    "readOnly": "Read only",
+    "sharingTitle": "PART 2 · PATIENT SUMMARY",
+    "sharingHelp": "Only the content below is included in the patient report. Private notes are never copied automatically.",
+    "reviewReason": "Review reason for sharing",
+    "removeReason": "Remove shared reason",
+    "previewTitle": "Patient Report Preview",
+    "previewHelp": "Only doctor-approved content will be shared.",
+    "previewBadge": "Preview — Not shared with patient",
+    "finalized": "Finalized",
+    "finalizedHelp": "This finalized summary is read-only and available to the patient.",
+    "backSchedule": "Back to Schedule",
+    "draftHelp": "Changes are private until you finalize.",
+    "save": "Save Progress",
+    "saved": "Progress saved.",
+    "saveFailed": "Could not save. Your draft is still here; try again.",
+    "summaryRequired": "Write the patient summary before completing the consultation.",
+    "finalizeFailed": "Could not finalize. Your saved draft is preserved. Retry to finish publishing the report.",
+    "retryFinalize": "Retry Finalization",
+    "reviewComplete": "Review & Complete",
+    "apply": "Apply Changes",
+    "clear": "Clear Field",
+    "shareReasonTitle": "Review reason for sharing",
+    "shareReasonHelp": "This exact wording will appear in the patient report. Later changes to your private reason will not change this reviewed copy.",
+    "includeReason": "Include in Patient Report",
+    "confirmTitle": "Review Patient Summary",
+    "confirmHelp": "Review exactly what the patient will receive. Finalizing completes the visit and makes this report read-only.",
+    "backEditing": "Back to Editing",
+    "finalizeComplete": "Finalize & Complete",
+    "completedTitle": "Consultation Completed",
+    "completedHelp": "The patient summary has been finalized and is now read-only.",
+    "reference": "Booking reference",
+    "viewHistory": "View in My Consultations",
+    "backWorkspace": "Back to My Workspace",
+    "clinicalCare": "Sehaty · Clinical care",
+    "details": "Consultation Details",
+    "backDetails": "Back to Details",
+    "notRecorded": "Not recorded",
+    "resource": "Resource",
+    "timeline": "Visit Timeline",
+    "checkedIn": "Patient checked in",
+    "report": "Report",
+    "reportAvailable": "The finalized patient report is available.",
+    "reportMissing": "No finalized report is available for this visit.",
+    "viewSummary": "View Summary",
+    "search": "Search by patient or booking reference",
+    "dateFilter": "Filter by month",
+    "reportFilter": "Filter by report availability",
+    "anyDate": "Any date",
+    "anyReport": "Any report",
+    "notAvailable": "Not available",
+    "clearFilters": "Clear Filters",
+    "history": "Consultation History",
+    "completed": "Completed",
+    "allConsultations": "All Consultations",
+    "scheduledTimes": "Scheduled visit times",
+    "consultationDate": "Consultation date",
+    "noResults": "No consultations match these filters.",
+    "viewDetails": "View Details",
+    "selectVisit": "Select a visit to see its details and report availability.",
+    "previous": "Previous",
+    "next": "Next",
+    "conflict": "This consultation changed elsewhere. Your draft is kept here. Reload the saved version before editing again.",
+    "reloadSaved": "Reload Saved Version",
+    "reloadConfirm": "Replace your local changes with the saved version?",
+    "fields": {
+      "clinicalReason": {
+        "label": "Reason for Visit",
+        "help": "Why did the patient attend?"
+      },
+      "clinicalHistory": {
+        "label": "Symptoms & Relevant History",
+        "help": "Record symptoms and relevant context."
+      },
+      "clinicalExamination": {
+        "label": "Examination & Findings",
+        "help": "Record observations actually made during the visit."
+      },
+      "clinicalAssessment": {
+        "label": "Assessment",
+        "help": "Record your assessment or need for further evaluation."
+      },
+      "clinicalPlan": {
+        "label": "Plan & Follow-up",
+        "help": "Record the care plan and follow-up."
+      },
+      "note": {
+        "label": "Consultation Summary",
+        "help": "Explain the visit in clear language for the patient. Required to finalize."
+      },
+      "instructions": {
+        "label": "Doctor’s Recommendations",
+        "help": "Add recommendations the patient can follow. Optional."
+      },
+      "nextSteps": {
+        "label": "Next Steps",
+        "help": "Explain any follow-up or next action. Optional."
+      }
+    },
+    "started": "Consultation started",
+    "visitCompleted": "Consultation completed"
   }
 }

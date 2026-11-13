@@ -219,8 +219,15 @@ Direction: client to server.
 }
 ```
 
-Only `receptionist`, `doctor`, and `admin` sockets may request a queue. Doctor
-resource assignment is checked before the socket joins `resource:<resourceId>`.
+Only `receptionist`, `doctor`, and `admin` sockets may request a queue.
+Following the Dev3 booking integration, administrators and receptionists require
+a matching live ADMIN or RECEPTIONIST membership in the resource's clinic.
+That staff grant still applies when the account also has the doctor role; a JWT
+role alone does not grant access to another clinic. Other doctors must have a linked
+DOCTOR resource and current DOCTOR clinic membership, resolved through
+`ResourcesService.findDoctorResourceByUserId(jwt.sub)`. The requested resource ID
+must match that resource before fetching the queue or joining
+`resource:<resourceId>`. Failed lookups and mismatched IDs are denied.
 Patients cannot use this event.
 
 ### `queue-snapshot`
@@ -306,4 +313,3 @@ and notifications are persisted and recoverable through HTTP.
 - Patient-specific `WAITING -> CALLED -> IN_PROGRESS -> DONE` realtime updates.
 - Realtime and persisted lifecycle notifications with booking context.
 - HTTP recovery after Socket.IO disconnection.
-

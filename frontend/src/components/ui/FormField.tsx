@@ -22,14 +22,17 @@ export function FormField({
   style,
 }: FormFieldProps) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}>
+    <div
+      style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}
+    >
       <label
         htmlFor={htmlFor}
         style={{
-          fontSize: "11.5px",
+          fontSize: "var(--field-label-size, 11.5px)",
           fontWeight: 600,
-          textTransform: "uppercase",
-          letterSpacing: "0.06em",
+          textTransform:
+            "var(--field-label-case, uppercase)" as React.CSSProperties["textTransform"],
+          letterSpacing: "var(--field-label-spacing, 0.06em)",
           color: "color-mix(in srgb, var(--color-text) 65%, transparent)",
         }}
       >
@@ -81,12 +84,13 @@ export function SInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       style={{
-        font: "400 13.5px var(--font-body)",
+        font: "var(--input-font, 400 13.5px var(--font-body))",
         color: "var(--color-text)",
-        background: "var(--color-bg)",
-        border: "1px solid var(--color-divider)",
+        background: "var(--input-bg, var(--color-bg))",
+        border: "1px solid var(--input-border, var(--color-divider))",
         padding: "8px 11px",
-        borderRadius: "0",
+        borderRadius: "var(--input-radius, 0px)",
+        minHeight: "var(--input-height, auto)",
         width: "100%",
         boxSizing: "border-box",
         ...style,

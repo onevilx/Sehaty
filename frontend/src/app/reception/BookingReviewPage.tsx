@@ -12,7 +12,6 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
-import { useAuth } from "../../auth/AuthContext";
 import { useSocket } from "../../hooks/useSocket";
 import { useReceptionReviews } from "./useReceptionReviews";
 
@@ -119,8 +118,7 @@ export default function BookingReviewPage() {
   const { review, isLoading, errorMessage, refreshReview } =
     useBookingReview(bookingId);
   const { bookings } = useReceptionReviews();
-  const { accessToken } = useAuth();
-  const socket = useSocket(accessToken);
+  const socket = useSocket();
   const [selectedDocumentId, setSelectedDocumentId] = useState("");
   const [documentReviews, setDocumentReviews] = useState<
     Record<string, DocumentReviewState>
