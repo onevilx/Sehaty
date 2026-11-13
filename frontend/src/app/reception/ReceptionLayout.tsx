@@ -166,6 +166,10 @@ export function ReceptionLayout() {
           className={
             pageLabel === "Live Queue"
               ? "reception-content reception-content-queue"
+              : pageLabel === "Visits & Patients"
+                ? "reception-content reception-content-visits"
+                : pageLabel === "Today"
+                  ? "reception-content reception-content-today"
               : "reception-content"
           }
         >

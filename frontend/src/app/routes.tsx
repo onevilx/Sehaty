@@ -10,8 +10,10 @@ import ProfilePage from "./profile/ProfilePage";
 
 //dev4-dazai-front
 import { ReceptionLayout } from "./reception/ReceptionLayout";
+import ReceptionTodayPage from "./reception/ReceptionTodayPage";
 import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
 import ReceptionQueuePage from "./reception/ReceptionQueuePage";
+import ReceptionVisitsPage from "./reception/ReceptionVisitsPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -80,7 +82,7 @@ export const router = createBrowserRouter([
         children: [
           {
             path: "/reception",
-            element: <Navigate to="/reception/reviews" replace />,
+            Component: ReceptionTodayPage,
           },
           {
             path: "/reception/reviews",
@@ -89,6 +91,10 @@ export const router = createBrowserRouter([
           {
             path: "/reception/queue",
             Component: ReceptionQueuePage,
+          },
+          {
+            path: "/reception/visits",
+            Component: ReceptionVisitsPage,
           },
           {
             path: "/reception/reviews/:bookingId",
