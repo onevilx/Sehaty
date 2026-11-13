@@ -9,6 +9,11 @@ import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}
 
+  @Get('unread-count')
+  unreadCount(@Req() req: Request & { user: JwtPayload }) {
+    return this.service.unreadCount(req.user.sub);
+  }
+
   /** GET /notifications — list current user's notifications */
   @Get()
   async findAll(@Req() req: Request & { user: JwtPayload }) {
