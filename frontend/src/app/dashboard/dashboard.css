@@ -1,0 +1,307 @@
+/* Patient home: reuse the appointment theme and the shared application shell. */
+.patient-home {
+  display: grid;
+  gap: 28px;
+  max-width: 1120px;
+  margin-inline: auto;
+  align-content: start;
+  font-size: 16px;
+  line-height: 1.625;
+}
+
+.patient-home-heading,
+.patient-home-toolbar,
+.patient-home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.patient-home-heading h1 {
+  font-size: 34px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.patient-home h2 {
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.patient-home h3 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.patient-home a {
+  color: var(--patient-brand);
+  text-underline-offset: 4px;
+}
+
+.patient-home-search,
+.patient-home-location,
+.patient-home-review-progress,
+.patient-home-review-progress span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.patient-home-search {
+  width: min(472px, 44%);
+  background: var(--patient-surface);
+  border: 1px solid var(--patient-border);
+  padding: 16px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.patient-home-visit {
+  gap: 24px;
+}
+
+.patient-home-visit h2 {
+  font-size: 32px;
+  line-height: 42px;
+  letter-spacing: -0.02em;
+}
+
+.patient-home-visit-link {
+  justify-self: start;
+  width: 224px;
+  max-width: 100%;
+}
+
+.patient-home-progress h3 {
+  font-size: 24px;
+  line-height: 34px;
+}
+
+.patient-home-resource {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.patient-home-resource-initials {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--patient-calm);
+  color: var(--patient-brand);
+}
+
+.patient-home-primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 16px;
+  background: var(--patient-brand);
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.patient-home a.patient-home-primary {
+  color: var(--color-text-inverse, #fff);
+}
+
+.patient-home-document-alerts,
+.patient-home-section,
+.patient-home-visit,
+.patient-home-empty {
+  display: grid;
+  gap: 16px;
+}
+
+.patient-home-document-alerts:empty {
+  display: none;
+}
+
+.patient-home-attention {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--patient-attention-surface, #fff4dc);
+  border: 1px solid var(--patient-attention-border, #e5d3a5);
+  color: var(--patient-attention-text, #75551d);
+}
+
+.patient-home-attention h2 {
+  font-size: 20px;
+  color: inherit;
+}
+
+.patient-home-visit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+}
+
+.patient-home-time {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--patient-canvas);
+}
+
+.patient-home-time strong {
+  font-size: 36px;
+  font-weight: 500;
+  color: var(--patient-brand);
+}
+
+.patient-home-progress {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 24px;
+  background: var(--patient-calm);
+  border-radius: 16px;
+}
+
+.patient-home-divider {
+  height: 1px;
+  background: var(--patient-border);
+}
+
+.patient-home-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.patient-home-row,
+.patient-home-document {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.patient-home-row {
+  padding: 24px;
+  background: var(--patient-surface);
+  border: 1px solid var(--patient-border);
+  border-radius: 16px;
+}
+
+.patient-home-row-details,
+.patient-home-document > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.patient-home-date-marker {
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  min-height: 64px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--patient-brand);
+  background: var(--patient-calm);
+  line-height: 20px;
+}
+
+.patient-home-date-marker strong {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.patient-home-date-marker span {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.patient-home-document {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--patient-border);
+  flex-wrap: wrap;
+}
+
+.patient-home img {
+  flex-shrink: 0;
+}
+
+.patient-home :is(p, h1, h2, h3, h4, a) {
+  overflow-wrap: anywhere;
+}
+
+.patient-home a:focus-visible {
+  outline: 3px solid var(--patient-brand);
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .patient-home {
+    --home-card-padding: 18px;
+    gap: 20px;
+  }
+
+  .patient-home-heading,
+  .patient-home-attention {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .patient-home-heading h1 {
+    font-size: 28px;
+  }
+
+  .patient-home-visit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .patient-home-search {
+    width: 100%;
+  }
+
+  .patient-home-visit h2 {
+    font-size: 24px;
+    line-height: 34px;
+  }
+
+  .patient-home-visit-link {
+    width: 100%;
+  }
+
+  .patient-home-progress {
+    padding: 0;
+    background: transparent;
+  }
+
+  .patient-home-progress h3 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .patient-home-row {
+    padding: 18px;
+  }
+
+  .patient-home-row,
+  .patient-home-toolbar,
+  .patient-home-section-heading,
+  .patient-home-review-progress {
+    flex-wrap: wrap;
+  }
+
+  .patient-home-row-details {
+    flex-basis: calc(100% - 80px);
+  }
+
+  .patient-home-time {
+    flex-wrap: wrap;
+  }
+}

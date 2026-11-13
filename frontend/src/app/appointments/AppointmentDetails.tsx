@@ -2,6 +2,7 @@ import type { PatientBooking } from "./types";
 import { AppCard } from "../../components/ui/AppCard";
 import AppointmentStatusBadge from "./AppointmentStatusBadge";
 import AppointmentDocuments from "./AppointmentDocuments";
+import AppointmentCancellation from "./AppointmentCancellation";
 import {
   getBookingTypeLabel,
   getBookingStatusInfo,
@@ -11,12 +12,14 @@ interface AppointmentDetailsProps {
   booking: PatientBooking;
   resourceName?: string;
   onBack: () => void;
+  onRefresh: () => void;
 }
 
 export default function AppointmentDetails({
   booking,
   resourceName,
   onBack,
+  onRefresh,
 }: AppointmentDetailsProps) {
   return (
     <AppCard
@@ -72,7 +75,11 @@ export default function AppointmentDetails({
             Continue this draft
           </a>
         )}
-        <AppointmentDocuments bookingId={booking.id} />
+        <AppointmentDocuments
+          bookingId={booking.id}
+          bookingStatus={booking.status}
+        />
+        <AppointmentCancellation booking={booking} onRefresh={onRefresh} />
       </aside>
     </AppCard>
   );

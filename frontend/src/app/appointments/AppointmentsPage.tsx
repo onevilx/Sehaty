@@ -140,6 +140,7 @@ export default function AppointmentsPage({
                 booking={selected}
                 resourceName={resourceNames[selected.resourceId]}
                 onBack={() => setMobileDetail(false)}
+                onRefresh={refresh}
               />
             )}
           </div>
