@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="288" height="200" viewBox="0 0 288 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="architecture/window-depth">
+<path id="Vector" d="M207.2 55.6C226.8 55.6 242.8 71.6 242.8 91.2V149.4H171.6V91.2C171.6 71.6 187.6 55.6 207.2 55.6Z" fill="url(#paint0_linear_0_22736)"/>
+<path id="Vector_2" opacity="0.16" d="M242.8 149.4L288 184.2H167.6L171.6 149.4H242.8Z" fill="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_22736" x1="180" y1="60" x2="240" y2="180" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#F5F5EE" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

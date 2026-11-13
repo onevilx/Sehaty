@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useTranslation } from 'react-i18next';
+import { useSocket } from '../../hooks/useSocket';
 
 type ConnectionState = "live" | "reconnecting" | "offline";
 
@@ -6,7 +8,16 @@ interface LiveIndicatorProps {
   state?: ConnectionState;
 }
 
-export function LiveIndicator({ state = "live" }: LiveIndicatorProps) {
+export function LiveIndicator({ state: supplied }: LiveIndicatorProps) {
+  const socket = useSocket();
+  const { t } = useTranslation();
+  const [connected, setConnected] = useState(socket.connected);
+  useEffect(() => {
+    const update = () => setConnected(socket.connected);
+    socket.on('connect', update); socket.on('disconnect', update);
+    return () => { socket.off('connect', update); socket.off('disconnect', update); };
+  }, [socket]);
+  const state = supplied ?? (connected ? 'live' : 'offline');
   const colors: Record<ConnectionState, string> = {
     live: "var(--color-accent)",
     reconnecting: "var(--color-accent-2-600)",
@@ -38,7 +49,7 @@ export function LiveIndicator({ state = "live" }: LiveIndicatorProps) {
           flexShrink: 0,
         }}
       />
-      {labels[state]}
+      {t(`connection.${state}`, { defaultValue: labels[state] })}
     </div>
   );
 }

@@ -1,134 +1,136 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient, StaffRole } from '@prisma/client';
+import * as argon2 from 'argon2';
+import { isEmail } from 'class-validator';
+import { seedRbac } from './seed-rbac';
 
-const prisma = new PrismaClient();
+class BootstrapSeedError extends Error {}
 
-async function main() {
-  console.log("🌱 Seeding database...");
+export async function seedBootstrapAdmin(
+  prisma: PrismaClient,
+  environment: NodeJS.ProcessEnv = process.env,
+) {
+  const email = environment.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = environment.BOOTSTRAP_ADMIN_PASSWORD;
+  const fullName =
+    environment.BOOTSTRAP_ADMIN_NAME?.trim() || 'System Administrator';
 
-  // ── Roles ──
-  const roles = ["patient", "receptionist", "doctor", "admin"];
-  for (const name of roles) {
-    await prisma.role.upsert({
-      where: { name },
-      update: {},
-      create: { name },
-    });
+  if (!email || !isEmail(email)) {
+    throw new BootstrapSeedError(
+      'BOOTSTRAP_ADMIN_EMAIL must contain a valid email address.',
+    );
   }
-  console.log("  ✓ Roles created");
-
-  // ── Admin user ──
-  const adminRole = await prisma.role.findUnique({ where: { name: "admin" } });
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@sehaty.care" },
-    update: {},
-    create: {
-      email: "admin@sehaty.care",
-      passwordHash: "$2b$10$placeholder_hash_replace_with_real",
-      fullName: "System Administrator",
-      locale: "en",
-    },
-  });
-  if (adminRole) {
-    await prisma.userRole.upsert({
-      where: { userId_roleId: { userId: admin.id, roleId: adminRole.id } },
-      update: {},
-      create: { userId: admin.id, roleId: adminRole.id },
-    });
+  if (!password || password.length < 12) {
+    throw new BootstrapSeedError(
+      'BOOTSTRAP_ADMIN_PASSWORD must contain at least 12 characters.',
+    );
   }
-  console.log("  ✓ Admin user created (admin@sehaty.care)");
 
-  // ── Clinic ──
-  const clinic = await prisma.clinic.upsert({
-    where: { id: "clinic-main" },
-    update: {},
-    create: {
-      id: "clinic-main",
-      name: "Sehaty — Maârif, Casablanca",
-    },
-  });
-  console.log("  ✓ Clinic created");
+  await prisma.$transaction(
+    async (tx) => {
+      await seedRbac(tx);
 
-  // ── Doctors ──
-  const doctors = [
-    { name: "Dr Leila Benomar", avg: 20 },
-    { name: "Dr Youssef Naciri", avg: 18 },
-    { name: "Dr Amina Fassi", avg: 22 },
-  ];
-  for (const doc of doctors) {
-    await prisma.resource.upsert({
-      where: { id: `doc-${doc.name.toLowerCase().replace(/\s+/g, "-")}` },
-      update: {},
-      create: {
-        id: `doc-${doc.name.toLowerCase().replace(/\s+/g, "-")}`,
-        clinicId: clinic.id,
-        type: "DOCTOR",
-        name: doc.name,
-        avgServiceMin: doc.avg,
-      },
-    });
-  }
-  console.log("  ✓ 3 doctors created");
-
-  // ── Machines ──
-  const machines = [
-    { name: "X-Ray", avg: 12 },
-    { name: "ECG", avg: 15 },
-    { name: "Ultrasound", avg: 20 },
-  ];
-  for (const m of machines) {
-    await prisma.resource.upsert({
-      where: { id: `machine-${m.name.toLowerCase()}` },
-      update: {},
-      create: {
-        id: `machine-${m.name.toLowerCase()}`,
-        clinicId: clinic.id,
-        type: "MACHINE",
-        name: m.name,
-        avgServiceMin: m.avg,
-      },
-    });
-  }
-  console.log("  ✓ 3 machines created");
-
-  // ── Sample slots (next 7 days, 09:00-17:00, 30-min slots) ──
-  const resources = await prisma.resource.findMany();
-  let slotCount = 0;
-  for (const resource of resources) {
-    for (let day = 0; day < 7; day++) {
-      const date = new Date();
-      date.setDate(date.getDate() + day);
-      date.setHours(9, 0, 0, 0);
-
-      for (let hour = 9; hour < 17; hour++) {
-        for (let half = 0; half < 2; half++) {
-          const start = new Date(date);
-          start.setHours(hour, half * 30, 0, 0);
-          const end = new Date(start);
-          end.setMinutes(start.getMinutes() + 30);
-
-          await prisma.slot.create({
-            data: {
-              resourceId: resource.id,
-              startAt: start,
-              endAt: end,
-              status: "AVAILABLE",
-            },
-          });
-          slotCount++;
+      const existingAdmin = await tx.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          passwordHash: true,
+          userRoles: { select: { role: { select: { name: true } } } },
+        },
+      });
+      if (existingAdmin) {
+        if (
+          !existingAdmin.userRoles.some(({ role }) => role.name === 'admin')
+        ) {
+          throw new BootstrapSeedError(
+            'BOOTSTRAP_ADMIN_EMAIL belongs to an existing non-admin user. ' +
+              'Choose a different bootstrap email; existing users are not promoted by the seed.',
+          );
+        }
+        try {
+          if (
+            !existingAdmin.passwordHash ||
+            !/^\$argon2(?:id|i|d)\$/.test(existingAdmin.passwordHash)
+          ) {
+            throw new Error('Missing Argon2 password');
+          }
+          // Validate the stored hash without changing or resetting the password.
+          await argon2.verify(existingAdmin.passwordHash, '');
+        } catch {
+          throw new BootstrapSeedError(
+            'The existing bootstrap Admin has no valid Argon2 password. ' +
+              'Use the account password-management process; the seed never resets passwords.',
+          );
         }
       }
-    }
-  }
-  console.log(`  ✓ ${slotCount} slots created (7 days × 6 resources)`);
 
-  console.log("✅ Seed complete!");
+      const clinic = await tx.clinic.upsert({
+        where: { id: 'clinic-main' },
+        update: {},
+        create: { id: 'clinic-main', name: 'Sehaty — Maârif, Casablanca' },
+      });
+      const admin =
+        existingAdmin ??
+        (await tx.user.create({
+          data: {
+            email,
+            fullName,
+            passwordHash: await argon2.hash(password),
+            locale: 'en',
+          },
+        }));
+      const adminRole = await tx.role.findUniqueOrThrow({
+        where: { name: 'admin' },
+      });
+      await tx.userRole.upsert({
+        where: {
+          userId_roleId: { userId: admin.id, roleId: adminRole.id },
+        },
+        update: {},
+        create: { userId: admin.id, roleId: adminRole.id },
+      });
+      await tx.clinicMember.upsert({
+        where: {
+          clinicId_userId: { clinicId: clinic.id, userId: admin.id },
+        },
+        update: { staffRole: StaffRole.ADMIN },
+        create: {
+          clinicId: clinic.id,
+          userId: admin.id,
+          staffRole: StaffRole.ADMIN,
+        },
+      });
+    },
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      timeout: 30_000,
+    },
+  );
 }
 
-main()
-  .catch((e) => {
-    console.error("Seed failed:", e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (require.main === module) {
+  const prisma = new PrismaClient();
+  seedBootstrapAdmin(prisma)
+    .then(() =>
+      console.log('Bootstrap seed complete: RBAC, clinic, and Admin.'),
+    )
+    .catch((error: unknown) => {
+      if (error instanceof BootstrapSeedError) {
+        console.error(`Seed failed: ${error.message}`);
+      } else {
+        const code =
+          error instanceof Prisma.PrismaClientKnownRequestError
+            ? error.code
+            : error instanceof Prisma.PrismaClientInitializationError
+              ? error.errorCode
+              : undefined;
+        console.error(
+          `Seed failed${code ? ` (${code})` : ''}. ` +
+            'Check database access and applied migrations, then retry. No bootstrap changes were committed.',
+        );
+      }
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

@@ -14,6 +14,7 @@ import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
 import { HttpException, ForbiddenException } from '@nestjs/common';
 import { QueueService } from './queue.service';
+import { ResourcesService } from '../resources/resources.service';
 
 type AuthenticatedSocket = Socket & {
   data: {
@@ -44,6 +45,7 @@ export class ChatGateway implements OnGatewayConnection {
     private readonly chatService: ChatService,
     private readonly jwtService: JwtService,
     private readonly queueService: QueueService,
+    private readonly resourcesService: ResourcesService,
   ) {}
 
   private throwSocketError(error: unknown): never {
@@ -64,13 +66,28 @@ export class ChatGateway implements OnGatewayConnection {
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
 
-      if (!payload.sub || !payload.email || !Array.isArray(payload.roles)) {
+      if (
+        typeof payload.sub !== 'string' ||
+        !payload.sub ||
+        typeof payload.email !== 'string' ||
+        !payload.email ||
+        !Array.isArray(payload.roles) ||
+        !payload.roles.every((role) => typeof role === 'string')
+      ) {
         client.disconnect();
         return;
       }
 
       client.data.user = payload;
-      client.join(`user:${payload.sub}`);
+      await client.join(`user:${payload.sub}`);
+      if (typeof payload.exp === 'number') {
+        const timer = setTimeout(
+          () => client.disconnect(),
+          Math.min(Math.max(0, payload.exp * 1000 - Date.now()), 2147483647),
+        );
+        timer.unref();
+        client.once('disconnect', () => clearTimeout(timer));
+      }
     } catch {
       client.disconnect();
     }
@@ -118,12 +135,20 @@ export class ChatGateway implements OnGatewayConnection {
         client.disconnect();
         return;
       }
-      const canViewQueue = user.roles.some((role: string) =>
-        ['admin', 'receptionist', 'doctor'].includes(role),
+      const hasStaffAccess = user.roles.some(
+        (role: string) => role === 'admin' || role === 'receptionist',
       );
+      if (!hasStaffAccess) {
+        if (!user.roles.includes('doctor')) {
+          throw new ForbiddenException('you cannot view this queue');
+        }
+        const resource = await this.resourcesService.findDoctorResourceByUserId(
+          user.sub,
+        );
 
-      if (!canViewQueue) {
-        throw new ForbiddenException('you cannot view this queue');
+        if (resource.id !== payload.resourceId) {
+          throw new ForbiddenException('you cannot view this queue');
+        }
       }
       const snapshot = await this.queueService.getQueueSnapshot(
         {
@@ -132,7 +157,6 @@ export class ChatGateway implements OnGatewayConnection {
         },
         payload.resourceId,
       );
-
       await client.join(`resource:${payload.resourceId}`);
 
       client.emit('queue-snapshot', snapshot);

@@ -2,6 +2,9 @@ import { useState, type FormEvent } from "react";
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
+import { FormField, SInput } from "../../components/ui/FormField";
+import { SButton } from "../../components/ui/SButton";
+import "../../styles/account.css";
 
 import type {
   TwoFactorChallengeResponse,
@@ -114,72 +117,86 @@ export default function SettingsPage() {
   }
 
   return (
-    <main>
-      <h1>Settings & Security</h1>
+    <section className="account-page">
+      <header className="account-page-heading">
+        <h1>Settings & Security</h1>
+      </header>
 
-      <section>
+      <section className="account-card account-security">
         <h2>Two-factor authentication</h2>
 
-        <p>
+        <p className="account-security-status">
           Status: <strong>{user.twofa_enabled ? "Enabled" : "Disabled"}</strong>
         </p>
 
         <p>Protect your account with a six-digit code sent to your email.</p>
 
         {!challenge && (
-          <button type="button" onClick={requestCode} disabled={isRequesting}>
+          <SButton type="button" onClick={requestCode} disabled={isRequesting}>
             {isRequesting
               ? "Sending code..."
               : user.twofa_enabled
                 ? "Disable 2FA"
                 : "Enable 2FA"}
-          </button>
+          </SButton>
         )}
 
         {challenge && (
-          <form onSubmit={verifyCode} aria-busy={isVerifying}>
+          <form
+            className="account-form"
+            onSubmit={verifyCode}
+            aria-busy={isVerifying}
+          >
             <p role="status">A verification code was sent to your email.</p>
 
-            <label htmlFor="two-factor-code">Six-digit verification code</label>
-
-            <input
-              id="two-factor-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              value={code}
-              disabled={isVerifying}
-              onChange={(event) => {
-                const digits = event.target.value
-                  .replace(/\D/g, "")
-                  .slice(0, 6);
-
-                setCode(digits);
-                setErrorMessage(null);
-              }}
-            />
-
-            <button type="submit" disabled={isVerifying || code.length !== 6}>
-              {isVerifying
-                ? "Verifying..."
-                : user.twofa_enabled
-                  ? "Confirm disabling 2FA"
-                  : "Confirm enabling 2FA"}
-            </button>
-
-            <button
-              type="button"
-              disabled={isVerifying}
-              onClick={() => {
-                setChallenge(null);
-                setCode("");
-                setErrorMessage(null);
-              }}
+            <FormField
+              label="Six-digit verification code"
+              htmlFor="two-factor-code"
             >
-              Cancel
-            </button>
+              <SInput
+                id="two-factor-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                value={code}
+                disabled={isVerifying}
+                onChange={(event) => {
+                  const digits = event.target.value
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
+
+                  setCode(digits);
+                  setErrorMessage(null);
+                }}
+              />
+            </FormField>
+            <div className="account-actions">
+              <SButton
+                type="submit"
+                disabled={isVerifying || code.length !== 6}
+              >
+                {isVerifying
+                  ? "Verifying..."
+                  : user.twofa_enabled
+                    ? "Confirm disabling 2FA"
+                    : "Confirm enabling 2FA"}
+              </SButton>
+
+              <SButton
+                variant="secondary"
+                type="button"
+                disabled={isVerifying}
+                onClick={() => {
+                  setChallenge(null);
+                  setCode("");
+                  setErrorMessage(null);
+                }}
+              >
+                Cancel
+              </SButton>
+            </div>
           </form>
         )}
 
@@ -187,6 +204,6 @@ export default function SettingsPage() {
 
         {successMessage && <p role="status">{successMessage}</p>}
       </section>
-    </main>
+    </section>
   );
 }

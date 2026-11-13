@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
-import { useAuth } from "../../auth/AuthContext";
 import { useSocket } from "../../hooks/useSocket";
 import type {
   ApprovedArrival,
@@ -79,8 +78,7 @@ function normalizeResourceStatus(
 
 export function useReceptionQueue() {
   const authenticatedRequest = useAuthenticatedRequest();
-  const { accessToken } = useAuth();
-  const socket = useSocket(accessToken);
+  const socket = useSocket();
   const [resourceCatalog, setResourceCatalog] = useState<ResourceRecord[]>([]);
   const [snapshots, setSnapshots] = useState<Record<string, QueueSnapshot>>({});
   const [bookings, setBookings] = useState<StaffBooking[]>([]);

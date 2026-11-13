@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { Prisma, PrismaClient } from '@prisma/client';
 
 const roles = ['patient', 'receptionist', 'doctor', 'admin'] as const;
 
@@ -112,17 +110,10 @@ const grants: Record<RoleName, PermissionSeed[]> = {
   admin: adminPermissions,
 };
 
-async function main() {
-  console.log('Seeding RBAC roles and permissions...');
-
+export async function seedRbac(prisma: Prisma.TransactionClient) {
   for (const roleName of roles) {
-    const role = await prisma.role.upsert({
-      where: { name: roleName },
-      update: {},
-      create: { name: roleName },
-    });
-
     const uniquePermissions = new Map<string, PermissionSeed>();
+    const permissionIds: string[] = [];
 
     for (const permission of grants[roleName]) {
       const key = `${permission.resource}:${permission.action}`;
@@ -138,30 +129,36 @@ async function main() {
         create: permissionData,
       });
 
-      await prisma.rolePermission.upsert({
-        where: {
-          roleId_permissionId: {
-            roleId: role.id,
-            permissionId: permission.id,
-          },
-        },
-        update: {},
-        create: {
-          roleId: role.id,
-          permissionId: permission.id,
-        },
-      });
+      permissionIds.push(permission.id);
     }
-  }
 
-  console.log('RBAC seed completed successfully');
+    // Existing grants, including an empty set, are administrator configuration.
+    // Create the role and its default grants together only when it is missing.
+    await prisma.role.upsert({
+      where: { name: roleName },
+      update: {},
+      create: {
+        name: roleName,
+        rolePermissions: {
+          create: permissionIds.map((permissionId) => ({
+            permission: { connect: { id: permissionId } },
+          })),
+        },
+      },
+    });
+  }
 }
 
-main()
-  .catch((error) => {
-    console.error('RBAC seed failed:', error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (require.main === module) {
+  const prisma = new PrismaClient();
+  console.log('Seeding RBAC roles and permissions...');
+  seedRbac(prisma)
+    .then(() => console.log('RBAC seed completed successfully'))
+    .catch((error) => {
+      console.error('RBAC seed failed:', error);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
