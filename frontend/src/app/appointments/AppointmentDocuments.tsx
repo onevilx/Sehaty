@@ -5,13 +5,16 @@ import documentIcon from "../../assets/patient/document.svg";
 
 import type { PatientDocument } from "./types";
 import PatientDocumentLink from "./PatientDocumentLink";
+import DocumentReplacement from "./DocumentReplacement";
 
 interface AppointmentDocumentsProps {
   bookingId: string;
+  bookingStatus?: string;
 }
 
 export default function AppointmentDocuments({
   bookingId,
+  bookingStatus,
 }: AppointmentDocumentsProps) {
   const request = useAuthenticatedRequest();
   const [documents, setDocuments] = useState<PatientDocument[]>([]);
@@ -102,6 +105,22 @@ export default function AppointmentDocuments({
                 documentId={doc.id}
                 fileName={doc.fileName}
               />
+              {bookingStatus === "IN_REVIEW" &&
+                doc.status === "CORRECTION_REQUIRED" &&
+                !doc.deleting && (
+                  <DocumentReplacement
+                    bookingId={bookingId}
+                    document={doc}
+                    onReplaced={(updated) =>
+                      setDocuments((current) =>
+                        current.map((item) =>
+                          item.id === updated.id ? updated : item,
+                        ),
+                      )
+                    }
+                    onRefresh={() => setReload((value) => value + 1)}
+                  />
+                )}
             </div>
           ))}
         </>
