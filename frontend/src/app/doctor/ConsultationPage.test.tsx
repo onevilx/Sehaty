@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   reload: vi.fn(),
 }));
-vi.mock("../../hooks/useLoad", () => ({ useLoad: mocks.load }));
+vi.mock("./useLoad", () => ({ useLoad: mocks.load }));
 vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
 }));

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useLoad } from "../../hooks/useLoad";
+import { useLoad } from "./useLoad";
 import type { VisitView, Note, FinalizedReport } from "./types";
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";

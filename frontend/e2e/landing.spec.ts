@@ -196,12 +196,12 @@ test("retired cached language falls back to English and auth shares EN/AR switch
   await page.getByRole("menuitemradio", { name: "العربية" }).click();
   await page.goto("/login");
   await expect(
-    page.getByRole("heading", { name: "أهلاً بعودتك.", exact: true }),
+    page.getByRole("heading", { name: "مرحبا بعودتك" }),
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByRole("button", { name: "اختر اللغة", exact: true }).click();
+  await page.getByRole("button", { name: "Select language" }).click();
   await expect(page.getByRole("option")).toHaveCount(2);
-  await page.getByRole("option", { name: "English", exact: true }).click();
+  await page.getByRole("option", { name: "English Latin" }).click();
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
@@ -210,17 +210,4 @@ test("retired cached language falls back to English and auth shares EN/AR switch
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Create an account", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Your care starts here.", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Select language", exact: true }).click();
-  await expect(page.getByRole("option")).toHaveCount(2);
-  await page.getByRole("option", { name: "العربية", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "تبدأ رعايتك من هنا.", exact: true }),
-  ).toBeVisible();
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });

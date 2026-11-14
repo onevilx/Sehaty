@@ -1,7 +1,7 @@
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { useTranslation } from "react-i18next";
 import { SAvatar } from "../../../components/ui/SAvatar";
-import { UsersIcon, UsersSelect } from "../users/UsersVisuals";
+import { AdminIcon, AdminSelect } from "../shared/AdminControls";
 import type { StaffRole } from "../shared/clinic.types";
 import type { ClinicMember } from "../shared/clinic.types";
 import person from "../../../assets/admin-staff/person.svg";
@@ -30,7 +30,7 @@ export function StaffIcon({
       alt=""
     />
   ) : (
-    <UsersIcon
+    <AdminIcon
       name={name as "more" | "search" | "close" | "chevron" | "next" | "edit"}
     />
   );
@@ -68,9 +68,9 @@ export function StaffIdentity({
     </div>
   );
 }
-export function StaffSelect(props: React.ComponentProps<typeof UsersSelect>) {
+export function StaffSelect(props: React.ComponentProps<typeof AdminSelect>) {
   return (
-    <UsersSelect
+    <AdminSelect
       {...props}
       className="staff-select"
       menuClassName="staff-controls staff-select-menu"
