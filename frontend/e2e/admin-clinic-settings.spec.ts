@@ -198,7 +198,14 @@ test("Clinic Settings matches desktop, Arabic and mobile workflows with draft pr
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await select(page, "اللغة الافتراضية", "الفرنسية");
+  const currentLanguage = await page
+    .getByRole("combobox", { name: "اللغة الافتراضية", exact: true })
+    .textContent();
+  await select(
+    page,
+    "اللغة الافتراضية",
+    currentLanguage?.includes("العربية") ? "الإنجليزية" : "العربية",
+  );
   await expect(
     page.getByRole("heading", { name: "إعدادات العيادة", exact: true }),
   ).toBeVisible();
