@@ -44,7 +44,7 @@ Resource workload links preserve `resourceId` and `date` for Schedule & Slots;
 attention/chart/table links preserve `resourceId` for Catalog. Those destination
 pages remain the existing Dev2 stubs and are not claimed as delivered here.
 Shared admin navigation preserves Users, RBAC, Clinic Staff, Clinic Settings,
-account and audit access. Doctor/patient navigation is retained.
+and account access. Doctor/patient navigation is retained.
 
 Source screens: [Operations](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4168-22828),
 [Analytics](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4169-27524),

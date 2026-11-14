@@ -309,7 +309,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <a href="#ad5">ad5</a> Doctors &amp; machines<br>
 <a href="#adx6">adx6</a> Schedule management<br>
 <a href="#ad7">ad7</a> Analytics<br>
-<a href="#ad8">ad8</a> Audit log<br>
 <a href="#ad9">ad9</a> Clinic settings<br>
 <b>States, responsive, i18n</b>
 <a href="#st1">st1</a> Loading &amp; skeletons<br>
@@ -612,7 +611,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <span style="font-size:11.5px;display:flex;gap:5px;align-items:center;color:var(--color-accent-2-700)"><i class="ph-duotone ph-wifi-slash"></i>Reconnecting&hellip; messages will send when you are back</span>
 </div>
 </div>
-<p class="note">The chat is scoped to a booking, not to two people &mdash; whoever is on the reception desk sees the thread, and the patient always talks to &ldquo;Reception&rdquo; with the current agent named. Messages queue locally while offline and flush on reconnect, in order, with a &ldquo;sending&rdquo; clock icon. Receipts: one check sent, two cyan checks read. System events (approval, rejection, routing) are centred grey lines so the audit trail lives in the conversation.</p>
+<p class="note">The chat is scoped to a booking, not to two people &mdash; whoever is on the reception desk sees the thread, and the patient always talks to &ldquo;Reception&rdquo; with the current agent named. Messages queue locally while offline and flush on reconnect, in order, with a &ldquo;sending&rdquo; clock icon. Receipts: one check sent, two cyan checks read. System events (approval, rejection, routing) are centred grey lines so the conversation preserves its context.</p>
 </div>
 
 <div class="scr" id="ds10" style="width:600px">
@@ -657,7 +656,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 </div>
 </div>
-<p class="note">The position figure is set as Broadsheet's misregistered plate numeral &mdash; the one decorative flourish in the product, and it earns its place: it is the number a waiting patient stares at. ETA is never presented as precision (&ldquo;about 18 minutes&rdquo;), and a rising ETA is announced politely so a screen-reader user hears the change without losing focus. Staff rows are drag-reorderable with keyboard equivalents (<kbd>Alt</kbd> + arrows) and every reorder is written to the audit log (<a href="#ad8">ad8</a>).</p>
+<p class="note">The position figure is set as Broadsheet's misregistered plate numeral &mdash; the one decorative flourish in the product, and it earns its place: it is the number a waiting patient stares at. ETA is never presented as precision (&ldquo;about 18 minutes&rdquo;), and a rising ETA is announced politely so a screen-reader user hears the change without losing focus. Staff rows are drag-reorderable with keyboard equivalents (<kbd>Alt</kbd> + arrows) with an explicit reason for each reorder.</p>
 </div>
 
 <div class="scr" id="ds11" style="width:600px">
@@ -772,7 +771,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="scr-lb"><a class="scr-id" href="#ds16">ds16</a><span class="scr-nm">Tabs &amp; breadcrumbs</span></div>
 <div class="paper" style="padding:20px;display:grid;gap:14px">
 <div style="font-size:12px;display:flex;gap:6px;align-items:center" class="mut"><a href="#ad1">Admin</a><i class="ph-duotone ph-caret-right" style="font-size:11px"></i><a href="#ad5">Resources</a><i class="ph-duotone ph-caret-right" style="font-size:11px"></i><span style="color:var(--color-text)">Dr Benomar</span></div>
-<div class="tabs" role="tablist"><a href="#ds16" role="tab" aria-selected="true">Profile</a><a href="#ds16" role="tab" aria-selected="false">Schedule</a><a href="#ds16" role="tab" aria-selected="false">Bookings</a><a href="#ds16" role="tab" aria-selected="false">Audit</a></div>
+<div class="tabs" role="tablist"><a href="#ds16" role="tab" aria-selected="true">Profile</a><a href="#ds16" role="tab" aria-selected="false">Schedule</a><a href="#ds16" role="tab" aria-selected="false">Bookings</a></div>
 <div class="note" style="margin:0">Tabs are a real tablist: arrow keys move, tab enters the panel. Selected state is weight + a 2px cyan underline, never colour alone. Breadcrumb separators flip in RTL.</div>
 </div>
 </div>
@@ -1121,7 +1120,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="display:flex;gap:8px"><button class="btn btn-secondary" type="button" style="font-size:12.5px"><i class="ph-duotone ph-copy"></i>Copy</button><button class="btn btn-secondary" type="button" style="font-size:12.5px"><i class="ph-duotone ph-download-simple"></i>Download</button><label class="radio" style="font-size:12.5px;margin-inline-start:auto"><input type="checkbox" style="position:absolute;opacity:0"><span class="dot" style="border-radius:0"></span>I have saved them</label></div>
 </div>
 </div>
-<p class="note">Enabling 2FA writes a notification and an audit entry. Disabling it requires the current password <i>and</i> a valid code. Admin can require 2FA per role from <a href="#ad3">ad3</a>; a staff member without it is walked through this screen on next login and cannot skip.</p>
+<p class="note">Enabling 2FA writes a notification. Disabling it requires the current password <i>and</i> a valid code. Admin can require 2FA per role from <a href="#ad3">ad3</a>; a staff member without it is walked through this screen on next login and cannot skip.</p>
 </div>
 
 <div class="scr" id="pb8" style="width:610px">
@@ -1885,7 +1884,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </main>
 </div>
 </div>
-<p class="note">List plus detail panel on desktop; on mobile the panel becomes its own route. The <b>history</b> block is the patient-facing audit trail &mdash; the same events the staff audit log holds (<a href="#ad8">ad8</a>), phrased for a patient. The no-show row shows &ldquo;1 of 3&rdquo; so the consequence in the Terms is visible before it bites. Export my history writes the CSV/JSON the data-portability requirement asks for.</p>
+<p class="note">List plus detail panel on desktop; on mobile the panel becomes its own route. The <b>history</b> block presents booking events in language intended for a patient. The no-show row shows &ldquo;1 of 3&rdquo; so the consequence in the Terms is visible before it bites. Export my history writes the CSV/JSON the data-portability requirement asks for.</p>
 </div>
 
 <div class="scr" id="pt7" style="width:1240px">
@@ -2553,7 +2552,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </main>
 </div>
 </div>
-<p class="note">Three columns: <b>who</b>, <b>what they sent</b>, <b>talk to them</b>. The document viewer is the largest region because reading the document is the work. Per-document verdicts roll up: approving the booking is disabled until every required document is marked valid, and the button's tooltip says which one is outstanding. Rejecting requires a reason from a fixed list plus optional free text, both delivered in the patient's language. Approving advances to the next inbox item without a page change, and writes the transition, the actor and the timestamp to the audit log.</p>
+<p class="note">Three columns: <b>who</b>, <b>what they sent</b>, <b>talk to them</b>. The document viewer is the largest region because reading the document is the work. Per-document verdicts roll up: approving the booking is disabled until every required document is marked valid, and the button's tooltip says which one is outstanding. Rejecting requires a reason from a fixed list plus optional free text, both delivered in the patient's language. Approving advances to the next inbox item without a page change.</p>
 </div>
 
 <div class="scr" id="rc3" style="width:1240px">
@@ -3009,7 +3008,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 
 <section class="sec" id="s6" data-screen-label="06 Admin">
 <div class="sec-hd"><a class="sec-n" href="#s6">06</a><h2 class="sec-t">Administration</h2></div>
-<p class="sec-d">The admin surface carries three core capabilities on its own: the advanced permissions system, the organization system, and the analytics dashboard. It is also where every destructive action in the product lives, so it is the only area with confirmation typing, an audit log, and a permanent record of who changed what.</p>
+<p class="sec-d">The admin surface carries three core capabilities on its own: the advanced permissions system, the organization system, and the analytics dashboard. It is also where every destructive action in the product lives, so it is the only area with confirmation typing.</p>
 <div class="grid">
 
 <div class="scr" id="ad1" style="width:1240px">
@@ -3028,7 +3027,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 <div style="margin-top:auto;display:flex;align-items:center;gap:9px;padding:6px"><div class="av on" style="background:var(--color-accent-2-200);color:var(--color-accent-2-900)">RM</div><div><div style="font-size:12.5px;font-weight:600">Rachid M.</div><div style="font-size:10.5px" class="mut">Administrator</div></div></div>
@@ -3100,7 +3098,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 </div>
 <div class="panel">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><div class="k">Latest changes</div><a href="#ad8" style="font-size:11.5px;margin-inline-start:auto">Audit log</a></div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><div class="k">Latest changes</div></div>
 <div style="display:grid;gap:8px;font-size:12px">
 <div><b>Fatima B.</b> approved booking #4821 <span class="mut">&middot; 09:33</span></div>
 <div><b>You</b> gave Rachid B. the reception role <span class="mut">&middot; 08:58</span></div>
@@ -3132,7 +3130,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3232,7 +3229,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3270,13 +3266,12 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <tr><td>Manage resources and schedules</td><td style="text-align:center"><input type="checkbox" aria-label="Guest"></td><td style="text-align:center"><input type="checkbox" aria-label="Patient"></td><td style="text-align:center"><input type="checkbox" aria-label="Reception"></td><td style="text-align:center"><input type="checkbox" aria-label="Doctor"></td><td style="text-align:center"><input type="checkbox" checked disabled aria-label="Admin"></td></tr>
 <tr><td>Manage organizations and members</td><td style="text-align:center"><input type="checkbox" aria-label="Guest"></td><td style="text-align:center"><input type="checkbox" aria-label="Patient"></td><td style="text-align:center"><input type="checkbox" aria-label="Reception"></td><td style="text-align:center"><input type="checkbox" aria-label="Doctor"></td><td style="text-align:center"><input type="checkbox" checked disabled aria-label="Admin"></td></tr>
 <tr><td>Read the analytics dashboard</td><td style="text-align:center"><input type="checkbox" aria-label="Guest"></td><td style="text-align:center"><input type="checkbox" aria-label="Patient"></td><td style="text-align:center"><input type="checkbox" checked aria-label="Reception"></td><td style="text-align:center"><input type="checkbox" aria-label="Doctor"></td><td style="text-align:center"><input type="checkbox" checked disabled aria-label="Admin"></td></tr>
-<tr><td>Read the audit log</td><td style="text-align:center"><input type="checkbox" aria-label="Guest"></td><td style="text-align:center"><input type="checkbox" aria-label="Patient"></td><td style="text-align:center"><input type="checkbox" aria-label="Reception"></td><td style="text-align:center"><input type="checkbox" aria-label="Doctor"></td><td style="text-align:center"><input type="checkbox" checked disabled aria-label="Admin"></td></tr>
 </tbody>
 </table>
 </div>
 <div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--color-surface);border-radius:0">
 <i class="ph-duotone ph-shield-check" style="font-size:20px"></i>
-<div style="font-size:12.5px"><b>Two rules the interface will not let you break.</b> Administrator permissions marked with a locked tick cannot be revoked, and the clinic must always have at least one administrator. Everything else is editable, and every change is written to the <a href="#ad8">audit log</a> with your name against it.</div>
+<div style="font-size:12.5px"><b>Two rules the interface will not let you break.</b> Administrator permissions marked with a locked tick cannot be revoked, and the clinic must always have at least one administrator. Everything else is editable.</div>
 </div>
 </main>
 </div>
@@ -3300,7 +3295,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3376,7 +3370,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5" aria-current="page"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3441,7 +3434,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6" aria-current="page"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3546,7 +3538,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3653,37 +3644,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <p class="note">Every chart answers a question the clinic would actually ask, and each carries a one-line reading below it &mdash; a dashboard nobody can interpret is a dashboard nobody opens. All four visualisations are hand-written accessible SVG with <code>role="img"</code> and a full text alternative, so they need no chart library, work in every supported browser, and export to PDF unchanged. Ranges and filters are query params; &ldquo;refreshes every 60 seconds&rdquo; is a poll, not a socket, because nothing here needs sub-second truth.</p>
 </div>
 
-<div class="scr" id="ad8" style="width:820px">
-<div class="scr-lb"><a class="scr-id" href="#ad8">ad8</a><span class="scr-nm">Audit log</span></div>
-<div class="paper" style="padding:20px 22px;display:grid;gap:13px">
-<div style="display:flex;align-items:flex-end;gap:10px">
-<div><div class="k">Every state change, permission change and document decision</div><h3 style="margin:3px 0 0;font-size:20px">Audit log</h3></div>
-<button class="btn btn-secondary" type="button" style="margin-inline-start:auto;font-size:12.5px"><i class="ph-duotone ph-download-simple"></i>Export range</button>
-</div>
-<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-<input class="input" placeholder="Search actor, object or booking" style="flex:1;min-width:180px">
-<span class="chip sel">All actors</span><span class="chip">Bookings</span><span class="chip">Documents</span><span class="chip">Permissions</span><span class="chip">Queue</span>
-</div>
-<table class="table" style="font-size:12.5px">
-<thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Object</th><th>Detail</th></tr></thead>
-<tbody>
-<tr><td class="num mut">09:33:12</td><td>Fatima B. <span class="tag tag-neutral" style="font-size:9.5px">Reception</span></td><td>booking.approve</td><td>#4821</td><td class="mut">in_review &rarr; approved</td></tr>
-<tr><td class="num mut">09:32:58</td><td>Fatima B.</td><td>document.validate</td><td>doc_8812</td><td class="mut">referral-letter-v2.pdf marked valid</td></tr>
-<tr><td class="num mut">09:26:04</td><td>Dr Naciri <span class="tag tag-neutral" style="font-size:9.5px">Doctor</span></td><td>appointment.route</td><td>#4802</td><td class="mut">to X-Ray, keeps position</td></tr>
-<tr><td class="num mut">09:20:00</td><td>System</td><td>slot.release</td><td>4 holds</td><td class="mut">expired after 5 minutes</td></tr>
-<tr><td class="num mut">09:14:41</td><td>Fatima B.</td><td>queue.reorder</td><td>Dr Benomar</td><td class="mut">A&ndash;46 moved 5&rarr;2, reason: clinical urgency</td></tr>
-<tr><td class="num mut">08:58:19</td><td>Rachid M. <span class="tag tag-accent-2" style="font-size:9.5px">Admin</span></td><td>role.grant</td><td>Rachid B.</td><td class="mut">+reception</td></tr>
-<tr><td class="num mut">08:41:03</td><td>Rachid M.</td><td>permission.update</td><td>role:reception</td><td class="mut">+analytics.read</td></tr>
-<tr><td class="num mut">08:12:55</td><td>Omar Tazi <span class="tag tag-neutral" style="font-size:9.5px">Patient</span></td><td>document.delete</td><td>doc_8790</td><td class="mut">own document, booking not yet in review</td></tr>
-</tbody>
-</table>
-<div style="display:flex;gap:9px;align-items:flex-start;padding:11px 13px;background:var(--color-surface);border-radius:0">
-<i class="ph-duotone ph-lock" style="font-size:18px"></i>
-<div style="font-size:12px">Append-only and readable by administrators only. Entries carry actor, role, action, object, before-and-after state, IP and timestamp. Kept 90 days, matching the retention promise in the <a href="#pb8">Privacy Policy</a>.</div>
-</div>
-</div>
-<p class="note">Not a headline feature, but the thing that makes the others defensible: reordering a queue, approving a booking, and changing a permission are all consequential, and any operator will ask who can do them and how you would know afterwards.</p>
-</div>
 
 <div class="scr" id="ad9" style="width:1240px">
 <div class="scr-lb"><a class="scr-id" href="#ad9">ad9</a><span class="scr-nm">Clinic settings</span></div>
@@ -3701,7 +3661,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-sub" style="margin-top:12px">Clinic</div>
 <a href="#ad5"><i class="ph-duotone ph-stethoscope"></i>Doctors &amp; machines</a>
 <a href="#adx6"><i class="ph-duotone ph-calendar-dots"></i>Schedules</a>
-<a href="#ad8"><i class="ph-duotone ph-list-magnifying-glass"></i>Audit log</a>
 <a href="#ad9" aria-current="page"><i class="ph-duotone ph-gear-six"></i>Clinic settings</a>
 </nav>
 </aside>
@@ -3733,14 +3692,14 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div class="panel" style="display:grid;gap:11px">
 <div class="k">Danger zone</div>
-<p class="mut" style="font-size:12px;margin:0">Exporting or deleting clinic-wide data is logged to the <a href="#ad8">audit log</a> and requires the owner role.</p>
+<p class="mut" style="font-size:12px;margin:0">Exporting or deleting clinic-wide data requires the owner role.</p>
 <button class="btn btn-secondary" type="button" style="justify-self:start">Export all clinic data</button>
 </div>
 </div>
 </main>
 </div>
 </div>
-<p class="note">The screen the &ldquo;Clinic settings&rdquo; nav item actually leads to: identity, hours and holidays, defaults, and the export/delete path every audit trail eventually needs. Doctor, machine and schedule specifics stay on <a href="#ad5">ad5</a>/<a href="#adx6">adx6</a> so ownership of each fact stays with one screen.</p>
+<p class="note">The screen the &ldquo;Clinic settings&rdquo; nav item actually leads to: identity, hours and holidays, defaults, and the clinic data export/delete path. Doctor, machine and schedule specifics stay on <a href="#ad5">ad5</a>/<a href="#adx6">adx6</a> so ownership of each fact stays with one screen.</p>
 </div>
 
 </div>
@@ -3868,7 +3827,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="display:flex;gap:8px;justify-content:center"><a href="#dr1" class="btn btn-primary">Go to my queue</a><button class="btn btn-secondary" type="button">Request access</button></div>
 <div class="mut" style="font-size:11px;margin-top:18px">Reference 403-QUEUE-REVIEW &middot; logged at 09:44</div>
 </div>
-<p class="note">A 403 names the role that would grant access and the role the user actually has &mdash; the single most useful thing during an evaluation of a permissions system. Guarded routes render this rather than redirecting, so the URL stays honest and shareable. Attempts are logged (<a href="#ad8">ad8</a>).</p>
+<p class="note">A 403 names the role that would grant access and the role the user actually has &mdash; the single most useful thing during an evaluation of a permissions system. Guarded routes render this rather than redirecting, so the URL stays honest and shareable.</p>
 </div>
 
 <div class="scr" id="st6" style="width:600px">
@@ -4341,7 +4300,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <tr><td>ORM</td><td><span class="tag tag-neutral">Backend</span></td><td>No UI surface; ownership documented separately</td></tr>
 <tr><td>Complete notification system for all create, update and delete actions</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pt10">pt10</a> (create / update / delete examples), <a href="#ds7">ds7</a>, preferences in <a href="#pt12">pt12</a></td></tr>
 <tr><td>Custom design system, minimum 10 reusable components, palette, type, icons</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#s1">01</a> &mdash; 18 components on Sehaty's tokens, Phosphor duotone icons</td></tr>
-<tr><td>Advanced search &mdash; filters, sorting, pagination</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pt2">pt2</a>, <a href="#ds13">ds13</a>; also in <a href="#ad2">ad2</a> and <a href="#ad8">ad8</a></td></tr>
+<tr><td>Advanced search &mdash; filters, sorting, pagination</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pt2">pt2</a>, <a href="#ds13">ds13</a>; also in <a href="#ad2">ad2</a></td></tr>
 <tr><td>File upload &mdash; multiple types, client and server validation, secure storage, preview, progress, delete</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#ds8">ds8</a>, <a href="#pt4d">pt4d</a>, <a href="#pt5">pt5</a>, viewer in <a href="#rc2">rc2</a></td></tr>
 <tr><td>OAuth 2.0</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pb2">pb2</a>, <a href="#pb5">pb5</a> (handoff, profile completion, collision, unlink)</td></tr>
 <tr><td>Complete 2FA</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pb6">pb6</a>, <a href="#pb7">pb7</a>, management in <a href="#pt12">pt12</a>, enforcement in <a href="#ad3">ad3</a></td></tr>
@@ -4424,7 +4383,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <tr><td><b>Dev 2</b></td><td>Clinic, resources &amp; search</td><td><a href="#pt2">pt2</a>, <a href="#pt3">pt3</a>, <a href="#ad4">ad4</a>, <a href="#ad5">ad5</a>, <a href="#adx6">adx6</a>, <a href="#ds14">ds14</a></td><td class="mut">Care search &amp; discovery, resource detail, organizations &amp; clinic members, doctors/machines CRUD, schedule &amp; exception management, and the shared slot/period picker. Owns slot generation and hold-lock concurrency.</td></tr>
 <tr><td><b>Dev 3</b></td><td>Booking &amp; documents</td><td><a href="#pt1">pt1</a>, <a href="#pt4a">pt4a</a>, <a href="#pt4b">pt4b</a>, <a href="#pt4c">pt4c</a>, <a href="#pt4d">pt4d</a>, <a href="#pt4e">pt4e</a>, <a href="#pt4f">pt4f</a>, <a href="#pt5">pt5</a>, <a href="#pt6">pt6</a></td><td class="mut">Patient dashboard, the five-step booking wizard, document locker and upload rules, and the appointments list/detail. Owns the booking state machine and the document-rules engine.</td></tr>
 <tr><td><b>Dev 4</b></td><td>Reception, chat &amp; live queue</td><td><a href="#pt7">pt7</a>, <a href="#pt8">pt8</a>, <a href="#pt9">pt9</a>, <a href="#rc1">rc1</a>, <a href="#rc2">rc2</a>, <a href="#rc3">rc3</a>, <a href="#rc4">rc4</a>, <a href="#rc5">rc5</a>, <a href="#dr1">dr1</a>, <a href="#dr2">dr2</a>, <a href="#dr3">dr3</a>, <a href="#rs4">rs4</a>, <a href="#rs5">rs5</a></td><td class="mut">Live queue &amp; ETA, check-in pass, patient&ndash;reception chat, the full reception desk (review, queue manager, kiosk, chat inbox) and the doctor suite (queue board, consultation, availability, tablet). Owns the WebSocket queue/ETA broadcast every live screen reads.</td></tr>
-<tr><td><b>Dev 5</b></td><td>Platform, notifications &amp; analytics</td><td><a href="#pb1">pb1</a>, <a href="#pb8">pb8</a>, <a href="#pb9">pb9</a>, <a href="#pt10">pt10</a>, <a href="#ad1">ad1</a>, <a href="#ad7">ad7</a>, <a href="#ad8">ad8</a>, <a href="#ad9">ad9</a>, <a href="#s1">ds0&ndash;ds18</a> (excl. <a href="#ds14">ds14</a>), <a href="#s7">system states</a>, <a href="#rs1">rs1</a>, <a href="#rs2">rs2</a>, <a href="#rs3">rs3</a></td><td class="mut">Landing page &amp; mega-footer, Privacy/Terms, notification centre, admin operations dashboard, analytics, audit log, clinic settings, the shared component library, i18n/RTL engine, system states, and the patient mobile shells.</td></tr>
+<tr><td><b>Dev 5</b></td><td>Platform, notifications &amp; analytics</td><td><a href="#pb1">pb1</a>, <a href="#pb8">pb8</a>, <a href="#pb9">pb9</a>, <a href="#pt10">pt10</a>, <a href="#ad1">ad1</a>, <a href="#ad7">ad7</a>, <a href="#ad9">ad9</a>, <a href="#s1">ds0&ndash;ds18</a> (excl. <a href="#ds14">ds14</a>), <a href="#s7">system states</a>, <a href="#rs1">rs1</a>, <a href="#rs2">rs2</a>, <a href="#rs3">rs3</a></td><td class="mut">Landing page &amp; mega-footer, Privacy/Terms, notification centre, admin operations dashboard, analytics, clinic settings, the shared component library, i18n/RTL engine, system states, and the patient mobile shells.</td></tr>
 </tbody>
 </table>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
