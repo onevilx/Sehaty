@@ -1,32 +1,31 @@
 import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
+import { RequireAuth, RequireRole } from "../auth/AuthGuards";
+import { InlineState } from "../components/ui/InlineState";
+import { adminRoutes } from "./admin/admin.routes";
 import { DevStub } from "./stubs/DevStub";
 
+// Public pages.
 import { LoginPage, RegisterPage } from "./auth/AuthPage";
-import { RequireAuth, RequireRole } from "../auth/AuthGuards";
-
-import ProfilePage from "./profile/ProfilePage";
-
-// Dev 5 pages
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
 import TermsOfService from "./legal/TermsOfService";
-import NotificationCenter from "./notifications/NotificationCenter";
-import AdminDashboard from "./admin/AdminDashboard";
-import AnalyticsPage from "./admin/AnalyticsPage";
-import ClinicSettingsPage from "./admin/ClinicSettingsPage";
-import { InlineState } from "../components/ui/InlineState";
 
+// Account pages.
+import NotificationCenter from "./notifications/NotificationCenter";
+import ProfilePage from "./profile/ProfilePage";
 import SettingsPage from "./settings/SettingsPage";
-import DoctorBoard from './doctor/DoctorBoard';
-import ConsultationPage from './doctor/ConsultationPage';
-import ConsultationsPage from './doctor/ConsultationsPage';
-import PatientsPage from './doctor/PatientsPage';
-import PatientPage from './doctor/PatientPage';
-import VisitSummaryPage, { VisitSummariesPage } from './doctor/VisitSummaryPage';
-import AdminUsersPage from "./admin/AdminUsersPage";
-import AdminRolesPage from "./admin/AdminRolesPage";
+
+// Doctor and visit-summary pages.
+import DoctorBoard from "./doctor/DoctorBoard";
+import ConsultationPage from "./doctor/ConsultationPage";
+import ConsultationsPage from "./doctor/ConsultationsPage";
+import PatientsPage from "./doctor/PatientsPage";
+import PatientPage from "./doctor/PatientPage";
+import VisitSummaryPage, {
+  VisitSummariesPage,
+} from "./doctor/VisitSummaryPage";
 
 function NotFound() {
   return (
@@ -72,10 +71,6 @@ export const router = createBrowserRouter([
   },
   // ── Authenticated routes ──
   {
-    /*every route in this group now require a valid authentication 
-    if ure in devolopment and u wanna skip that replace the "element" with a component:*/
-
-    //Component: AppLayout,
     element: (
       <RequireAuth>
         <AppLayout />
@@ -87,18 +82,21 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole role="doctor" redirectTo="/dashboard" />,
         children: [
-          { path: '/doctor', Component: DoctorBoard },
-          { path: '/doctor/consultations', Component: ConsultationsPage },
-          { path: '/doctor/consultations/:bookingId', Component: ConsultationPage },
-          { path: '/doctor/patients', Component: PatientsPage },
-          { path: '/doctor/patients/:patientId', Component: PatientPage },
+          { path: "/doctor", Component: DoctorBoard },
+          { path: "/doctor/consultations", Component: ConsultationsPage },
+          {
+            path: "/doctor/consultations/:bookingId",
+            Component: ConsultationPage,
+          },
+          { path: "/doctor/patients", Component: PatientsPage },
+          { path: "/doctor/patients/:patientId", Component: PatientPage },
         ],
       },
       {
         element: <RequireRole role="patient" redirectTo="/doctor" />,
         children: [
-          { path: '/visits', Component: VisitSummariesPage },
-          { path: '/visits/:bookingId', Component: VisitSummaryPage },
+          { path: "/visits", Component: VisitSummariesPage },
+          { path: "/visits/:bookingId", Component: VisitSummaryPage },
         ],
       },
       {
@@ -194,61 +192,7 @@ export const router = createBrowserRouter([
       // ── Admin routes ──
       {
         element: <RequireRole role="admin" redirectTo="/dashboard" />,
-        children: [
-          {
-            path: "/admin",
-            Component: AdminDashboard,
-          },
-          {
-            path: "/admin/users",
-            Component: AdminUsersPage,
-          },
-          {
-            path: "/admin/roles",
-            Component: AdminRolesPage,
-          },
-          {
-            path: "/admin/organizations",
-            element: (
-              <DevStub
-                dev={2}
-                page="Organizations"
-                specId="ad4"
-                description="Clinic and organization management — members, contact info, operating hours."
-              />
-            ),
-          },
-          {
-            path: "/admin/resources",
-            element: (
-              <DevStub
-                dev={2}
-                page="Doctors & Machines"
-                specId="ad5"
-                description="Resource CRUD — add/edit doctors and machines, set average service time, and status."
-              />
-            ),
-          },
-          {
-            path: "/admin/schedules",
-            element: (
-              <DevStub
-                dev={2}
-                page="Schedule Management"
-                specId="adx6"
-                description="Weekly schedule grid per resource, exception management, and collision resolution."
-              />
-            ),
-          },
-          {
-            path: "/admin/analytics",
-            Component: AnalyticsPage,
-          },
-          {
-            path: "/admin/settings",
-            Component: ClinicSettingsPage,
-          },
-        ],
+        children: adminRoutes,
       },
     ],
   },

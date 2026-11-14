@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useLoad } from "./useLoad";
+import { useLoad } from "../../hooks/useLoad";
 import { InlineState } from "../../components/ui/InlineState";
 import { VisitDocument } from "./VisitDocument";
 import type { VisitContext, FinalizedReport } from "./types";
