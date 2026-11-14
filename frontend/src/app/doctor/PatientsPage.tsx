@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import { ChevronRight, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useLoad } from "../../hooks/useLoad";
+import { useLoad } from "./useLoad";
 import type { Patient } from "./types";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton } from "../../components/ui/SButton";

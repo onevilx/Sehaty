@@ -39,7 +39,7 @@
 .staff-controls [data-disabled] {
   cursor: not-allowed;
 }
-.staff-controls :is(.staff-icon, .users-icon) {
+.staff-controls :is(.staff-icon, .admin-control-icon) {
   display: block;
   flex-shrink: 0;
   max-width: none;
@@ -155,7 +155,7 @@
   border-radius: 12px;
   box-shadow: 0 10px 28px rgb(18 58 48 / 17%);
 }
-.staff-select-menu .users-select-option {
+.staff-select-menu .admin-select-option {
   min-height: 44px;
   padding: 12px;
   border-radius: 6px;
@@ -164,7 +164,7 @@
   outline: none;
 }
 .staff-select-menu
-  .users-select-option:is([data-highlighted], [data-state="checked"]) {
+  .admin-select-option:is([data-highlighted], [data-state="checked"]) {
   background: #e8f1e4;
   color: #104f46;
 }
@@ -699,7 +699,7 @@
   border-color: #932c38 !important;
   color: #fff !important;
 }
-.staff-controls[dir="rtl"] .users-icon-next,
+.staff-controls[dir="rtl"] .admin-control-icon-next,
 .staff-controls[dir="rtl"] .staff-icon-account {
   transform: scaleX(-1);
 }

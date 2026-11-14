@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { ApiError } from "../../../../api/api-client";
-import { useAuthenticatedRequest } from "../../../../api/useAuthenticatedRequest";
-import { InlineState } from "../../../../components/ui/InlineState";
-import { SAvatar } from "../../../../components/ui/SAvatar";
-import { SButton } from "../../../../components/ui/SButton";
-import type { AdminUserDetail, ManagedUserRole } from "../users.types";
+import { ApiError } from "../../api/api-client";
+import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { InlineState } from "../../components/ui/InlineState";
+import { SAvatar } from "../../components/ui/SAvatar";
+import { SButton } from "../../components/ui/SButton";
+import type { AdminUserDetail, ManagedUserRole } from "./admin-users.types";
 
 interface AdminUserDetailPanelProps {
   userId: string;
@@ -86,7 +86,8 @@ export default function AdminUserDetailPanel({
 
     const membership = user.clinic_memberships[0];
 
-    const currentRole: ManagedUserRole = membership?.staff_role ?? "PATIENT";
+    const currentRole: ManagedUserRole =
+      membership?.staff_role ?? "PATIENT";
 
     if (selectedRole === currentRole) {
       return;
@@ -99,36 +100,49 @@ export default function AdminUserDetailPanel({
     try {
       if (selectedRole === "PATIENT") {
         if (membership) {
-          await authenticatedRequest(`/clinic/members/${membership.id}`, {
-            method: "DELETE",
-          });
+          await authenticatedRequest(
+            `/clinic/members/${membership.id}`,
+            {
+              method: "DELETE",
+            },
+          );
         }
       } else if (membership) {
-        await authenticatedRequest(`/clinic/members/${membership.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            staffRole: selectedRole,
-          }),
-        });
+        await authenticatedRequest(
+          `/clinic/members/${membership.id}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              staffRole: selectedRole,
+            }),
+          },
+        );
       } else {
-        await authenticatedRequest("/clinic/members", {
-          method: "POST",
-          body: JSON.stringify({
-            email: user.email,
-            staffRole: selectedRole,
-          }),
-        });
+        await authenticatedRequest(
+          "/clinic/members",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              email: user.email,
+              staffRole: selectedRole,
+            }),
+          },
+        );
       }
 
-      const updatedUser = await authenticatedRequest<AdminUserDetail>(
-        `/admin/users/${userId}`,
-      );
+      const updatedUser =
+        await authenticatedRequest<AdminUserDetail>(
+          `/admin/users/${userId}`,
+        );
 
       setUser(updatedUser);
       setSelectedRole(
-        updatedUser.clinic_memberships[0]?.staff_role ?? "PATIENT",
+        updatedUser.clinic_memberships[0]
+          ?.staff_role ?? "PATIENT",
       );
-      setSuccessMessage("User role updated successfully.");
+      setSuccessMessage(
+        "User role updated successfully.",
+      );
       onUserChanged();
     } catch (error) {
       if (error instanceof ApiError) {
@@ -136,7 +150,9 @@ export default function AdminUserDetailPanel({
       } else if (error instanceof Error) {
         setErrorMessage(error.message);
       } else {
-        setErrorMessage("Unable to update the user role.");
+        setErrorMessage(
+          "Unable to update the user role.",
+        );
       }
     } finally {
       setIsSavingRole(false);
@@ -251,10 +267,13 @@ export default function AdminUserDetailPanel({
             style={{
               marginTop: "20px",
               paddingTop: "16px",
-              borderTop: "1px solid var(--color-divider)",
+              borderTop:
+                "1px solid var(--color-divider)",
             }}
           >
-            <label htmlFor="admin-user-role">Staff role</label>
+            <label htmlFor="admin-user-role">
+              Staff role
+            </label>
 
             <div
               style={{
@@ -268,15 +287,26 @@ export default function AdminUserDetailPanel({
                 value={selectedRole}
                 disabled={isSavingRole}
                 onChange={(event) => {
-                  setSelectedRole(event.target.value as ManagedUserRole);
+                  setSelectedRole(
+                    event.target
+                      .value as ManagedUserRole,
+                  );
                   setErrorMessage(null);
                   setSuccessMessage(null);
                 }}
               >
-                <option value="PATIENT">Patient</option>
-                <option value="DOCTOR">Doctor</option>
-                <option value="RECEPTIONIST">Receptionist</option>
-                <option value="ADMIN">Admin</option>
+                <option value="PATIENT">
+                  Patient
+                </option>
+                <option value="DOCTOR">
+                  Doctor
+                </option>
+                <option value="RECEPTIONIST">
+                  Receptionist
+                </option>
+                <option value="ADMIN">
+                  Admin
+                </option>
               </select>
 
               <SButton
@@ -284,7 +314,8 @@ export default function AdminUserDetailPanel({
                 loading={isSavingRole}
                 disabled={
                   selectedRole ===
-                  (user.clinic_memberships[0]?.staff_role ?? "PATIENT")
+                  (user.clinic_memberships[0]
+                    ?.staff_role ?? "PATIENT")
                 }
                 onClick={saveRole}
               >
@@ -292,7 +323,11 @@ export default function AdminUserDetailPanel({
               </SButton>
             </div>
 
-            {successMessage && <p role="status">{successMessage}</p>}
+            {successMessage && (
+              <p role="status">
+                {successMessage}
+              </p>
+            )}
           </div>
         </div>
       )}

@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { ApiError } from "../../../api/api-client";
-import { useAuthenticatedRequest } from "../../../api/useAuthenticatedRequest";
-import { InlineState } from "../../../components/ui/InlineState";
-import type { AdminRole, AdminRolesResponse } from "./roles.types";
+import { ApiError } from "../../api/api-client";
+import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { InlineState } from "../../components/ui/InlineState";
+import type {
+  AdminRole,
+  AdminRolesResponse,
+} from "./admin-roles.types";
 
 function formatLabel(value: string): string {
   return value
@@ -11,7 +14,7 @@ function formatLabel(value: string): string {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export default function RolesPage() {
+export default function AdminRolesPage() {
   const authenticatedRequest = useAuthenticatedRequest();
 
   const [data, setData] = useState<AdminRolesResponse | null>(null);
@@ -28,8 +31,9 @@ export default function RolesPage() {
       setErrorMessage(null);
 
       try {
-        const response =
-          await authenticatedRequest<AdminRolesResponse>("/admin/roles");
+        const response = await authenticatedRequest<AdminRolesResponse>(
+          "/admin/roles",
+        );
 
         if (active) {
           setData(response);
@@ -84,7 +88,9 @@ export default function RolesPage() {
           ? {
               ...current,
               roles: current.roles.map((currentRole) =>
-                currentRole.id === updatedRole.id ? updatedRole : currentRole,
+                currentRole.id === updatedRole.id
+                  ? updatedRole
+                  : currentRole,
               ),
             }
           : current,
@@ -114,7 +120,9 @@ export default function RolesPage() {
       <div style={{ marginBottom: "20px" }}>
         <div className="k">Admin · Roles</div>
 
-        <h1 style={{ fontSize: "22px", margin: 0 }}>Roles and permissions</h1>
+        <h1 style={{ fontSize: "22px", margin: 0 }}>
+          Roles and permissions
+        </h1>
 
         <p className="mut" style={{ marginBottom: 0 }}>
           Enable or disable access for each application role.
