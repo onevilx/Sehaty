@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useLoad } from "./useLoad";
+import { useLoad } from "../../hooks/useLoad";
 import type { ConsultationHistory, FinalizedReport, VisitView } from "./types";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
