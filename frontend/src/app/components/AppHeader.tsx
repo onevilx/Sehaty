@@ -1,13 +1,14 @@
+import "../../i18n";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Bell, Sun, Moon, ChevronDown, Check } from "lucide-react";
 
 // ── Shared types & constants ──────────────────────────────────────────────────
 
-export type Lang = "en" | "fr" | "ar";
+export type Lang = "en" | "ar";
 
 export const LANG_OPTS: Array<{ code: Lang; native: string; label: string; script: string }> = [
   { code: "en", native: "EN", label: "English",  script: "Latin"  },
-  { code: "fr", native: "FR", label: "Français", script: "Latin"  },
   { code: "ar", native: "ع",  label: "العربية",  script: "Arabic" },
 ];
 
@@ -37,22 +38,11 @@ export function useTheme() {
 // ── useLang hook — persists to localStorage ───────────────────────────────────
 
 export function useLang() {
-  const [lang, setLangState] = useState<Lang>(() => {
-    if (typeof localStorage !== "undefined") {
-      const stored = localStorage.getItem("sehaty-lang") as Lang | null;
-      if (stored && ["en", "fr", "ar"].includes(stored)) return stored;
-    }
-    if (typeof navigator !== "undefined") {
-      const c = navigator.language.slice(0, 2).toLowerCase();
-      if (c === "fr") return "fr";
-      if (c === "ar") return "ar";
-    }
-    return "en";
-  });
-  const setLang = useCallback((l: Lang) => {
-    localStorage.setItem("sehaty-lang", l);
-    setLangState(l);
-  }, []);
+  const { i18n } = useTranslation();
+  const lang: Lang = (i18n.resolvedLanguage || i18n.language).split("-")[0] === "ar" ? "ar" : "en";
+  const setLang = useCallback((language: Lang) => {
+    void i18n.changeLanguage(language);
+  }, [i18n]);
   return { lang, setLang };
 }
 
@@ -177,7 +167,6 @@ interface AppHeaderProps {
 
 const QUEUE_LABEL: Record<Lang, (t: QueueTicket) => string> = {
   en: ({ id, position, waitMin }) => `${id} · position ${position} · ~${waitMin} min`,
-  fr: ({ id, position, waitMin }) => `${id} · position ${position} · ~${waitMin} min`,
   ar: ({ id, position, waitMin }) => `${id} · الموقع ${position} · ~${waitMin} د`,
 };
 

@@ -1,0 +1,131 @@
+{
+  "figmaFile": "yN3uJSb5p0rjjqnqKEu0bZ",
+  "assets": [
+    {
+      "file": "arrow.svg",
+      "sourceVariable": "imgNext",
+      "sourceNode": "4168:22828",
+      "bytes": 337,
+      "width": "13",
+      "height": "13",
+      "viewBox": "0 0 13 13"
+    },
+    {
+      "file": "broken.svg",
+      "sourceVariable": "imgFrame",
+      "sourceNode": "4168:22828",
+      "bytes": 323,
+      "width": "9",
+      "height": "10",
+      "viewBox": "0 0 9 10"
+    },
+    {
+      "file": "calendar.svg",
+      "sourceVariable": "imgCalendar",
+      "sourceNode": "4168:22828",
+      "bytes": 673,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "calendar20.svg",
+      "sourceVariable": "imgCalendar1",
+      "sourceNode": "4168:22828",
+      "bytes": 673,
+      "width": "20",
+      "height": "20",
+      "viewBox": "0 0 20 20"
+    },
+    {
+      "file": "called.svg",
+      "sourceVariable": "imgArrow",
+      "sourceNode": "4168:22828",
+      "bytes": 365,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "chevron.svg",
+      "sourceVariable": "imgChevron",
+      "sourceNode": "4169:27524",
+      "bytes": 321,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "completed.svg",
+      "sourceVariable": "imgCheck",
+      "sourceNode": "4168:22828",
+      "bytes": 335,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "destination.svg",
+      "sourceVariable": "imgDestinationChevron",
+      "sourceNode": "4168:22828",
+      "bytes": 329,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "machine.svg",
+      "sourceVariable": "imgMachine",
+      "sourceNode": "4168:22828",
+      "bytes": 628,
+      "width": "15",
+      "height": "15",
+      "viewBox": "0 0 15 15"
+    },
+    {
+      "file": "pulse.svg",
+      "sourceVariable": "imgStatus",
+      "sourceNode": "4168:22828",
+      "bytes": 341,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "waiting.svg",
+      "sourceVariable": "imgPerson",
+      "sourceNode": "4168:22828",
+      "bytes": 773,
+      "width": "16",
+      "height": "16",
+      "viewBox": "0 0 16 16"
+    },
+    {
+      "file": "date-input.svg",
+      "sourceVariable": "imgIconCalendar",
+      "sourceNode": "4172:30407",
+      "bytes": 546,
+      "width": "20",
+      "height": "20",
+      "viewBox": "0 0 20 20"
+    },
+    {
+      "file": "range-close.svg",
+      "sourceVariable": "imgClose",
+      "sourceNode": "4172:30407",
+      "bytes": 349,
+      "width": "20",
+      "height": "20",
+      "viewBox": "0 0 20 20"
+    },
+    {
+      "file": "values-close.svg",
+      "sourceVariable": "imgClose",
+      "sourceNode": "4172:29773",
+      "bytes": 349,
+      "width": "20",
+      "height": "20",
+      "viewBox": "0 0 20 20"
+    }
+  ]
+}
