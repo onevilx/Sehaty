@@ -634,7 +634,6 @@
     },
     "language": {
       "en": "English",
-      "fr": "French",
       "ar": "Arabic"
     }
   },
@@ -982,7 +981,7 @@
     "invalidEmail": "Enter a valid contact email.",
     "invalidPhone": "Enter a valid phone number, including the country code if needed.",
     "invalidTimezone": "Select a valid clinic timezone.",
-    "invalidLanguage": "Select English, French or Arabic.",
+    "invalidLanguage": "Select English or Arabic.",
     "validationTitle": "Review the highlighted fields",
     "save": "Save changes",
     "cancel": "Cancel",
@@ -1020,7 +1019,6 @@
     "busyTitle": "Save in progress",
     "busyHint": "Wait for the current save to finish before leaving.",
     "english": "English",
-    "french": "French",
     "arabic": "Arabic",
     "casablanca": "Casablanca",
     "paris": "Paris",

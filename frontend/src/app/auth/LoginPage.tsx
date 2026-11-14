@@ -6,6 +6,7 @@ import {
   type FormEvent,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
 import backArrowEn from "../../assets/auth/back-en.svg";
@@ -27,12 +28,13 @@ import compactSymbol from "../../assets/landing/symbol-compact.svg";
 import { ApiError, startOAuthLogin } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import type {
+  AppLocale,
   OAuthProvider,
   TwoFactorRequiredResponse,
 } from "../../auth/types";
 import "./auth-login.css";
 
-export type LoginLanguage = "en" | "fr" | "ar";
+export type LoginLanguage = AppLocale;
 
 interface RequestedLocation {
   pathname?: string;
@@ -78,39 +80,6 @@ const LOGIN_COPY = {
     twoFactorBack: "Use a different account",
     twoFactorError: "Incorrect code. Please try again.",
   },
-  fr: {
-    back: "Retour à Sehaty",
-    heading: "Bon retour.",
-    context: "Votre espace Sehaty vous attend.",
-    email: "E-mail",
-    emailPlaceholder: "you@example.com",
-    password: "Mot de passe",
-    showPassword: "Afficher le mot de passe",
-    hidePassword: "Masquer le mot de passe",
-    forgotPassword: "Mot de passe oublié ?",
-    signIn: "Se connecter",
-    or: "ou",
-    google: "Continuer avec Google",
-    fortytwo: "Continuer avec 42",
-    noAccount: "Nouveau sur Sehaty ?",
-    createAccount: "Créer un compte",
-    tagline: "Le soin a un côté humain.",
-    contact: "Contact",
-    privacy: "Confidentialité",
-    terms: "Conditions",
-    selectLanguage: "Choisir la langue",
-    credentialsError: "E-mail ou mot de passe incorrect.",
-    unknownError: "Connexion impossible. Veuillez réessayer.",
-    oauthDenied: "La connexion avec Google ou 42 a été annulée.",
-    oauthFailed:
-      "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
-    twoFactorHeading: "Authentification à deux facteurs",
-    twoFactorContext: "Entrez le code envoyé à votre adresse e-mail.",
-    twoFactorPrompt: "Entrez votre code à 6 chiffres",
-    twoFactorVerify: "Vérifier",
-    twoFactorBack: "Utiliser un autre compte",
-    twoFactorError: "Code incorrect. Veuillez réessayer.",
-  },
   ar: {
     back: "العودة إلى الرئيسية",
     heading: "أهلاً بعودتك.",
@@ -146,21 +115,17 @@ const LOGIN_COPY = {
   },
 } as const;
 
+type LoginCopy = {
+  [Key in keyof (typeof LOGIN_COPY)["en"]]: string;
+};
+
 const LANGUAGE_OPTIONS: Array<{
   code: LoginLanguage;
   label: string;
 }> = [
   { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
   { code: "ar", label: "العربية" },
 ];
-
-export function initialLanguage(): LoginLanguage {
-  if (typeof navigator === "undefined") return "en";
-  const language = navigator.language.slice(0, 2).toLowerCase();
-  if (language === "ar" || language === "fr") return language;
-  return "en";
-}
 
 function destinationFor(
   roles: string[],
@@ -380,7 +345,7 @@ function CredentialsForm({
   copy,
   onTwoFactorRequired,
 }: {
-  copy: (typeof LOGIN_COPY)["en"];
+  copy: LoginCopy;
   onTwoFactorRequired: (challenge: TwoFactorRequiredResponse) => void;
 }) {
   const [email, setEmail] = useState("");
@@ -536,7 +501,7 @@ function TwoFactorForm({
   challengeId,
   onBack,
 }: {
-  copy: (typeof LOGIN_COPY)["en"];
+  copy: LoginCopy;
   challengeId: string;
   onBack: () => void;
 }) {
@@ -628,7 +593,11 @@ function TwoFactorForm({
 }
 
 export default function LoginPage() {
-  const [language, setLanguage] = useState<LoginLanguage>(initialLanguage);
+  const { i18n } = useTranslation();
+  const language: LoginLanguage =
+    (i18n.resolvedLanguage || i18n.language).split("-")[0] === "ar"
+      ? "ar"
+      : "en";
   const [twoFactorChallenge, setTwoFactorChallenge] =
     useState<TwoFactorRequiredResponse | null>(null);
   const arabic = language === "ar";
@@ -658,7 +627,7 @@ export default function LoginPage() {
         <LanguageMenu
           language={language}
           onChange={(nextLanguage) => {
-            setLanguage(nextLanguage);
+            void i18n.changeLanguage(nextLanguage);
             setTwoFactorChallenge(null);
           }}
           label={copy.selectLanguage}
