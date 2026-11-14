@@ -13,8 +13,18 @@ afterEach(async () => {
   await i18n.changeLanguage("en");
 });
 describe("Dev5 language coverage and direction", () => {
-  it("keeps EN/AR dictionary keys aligned", () => {
-    expect(keys(ar).sort()).toEqual(keys(en).sort());
+  it("keeps EN/AR message keys aligned while allowing Arabic plural forms", () => {
+    const englishKeys = new Set(keys(en));
+    const arabicKeys = new Set(keys(ar));
+    for (const key of englishKeys) {
+      expect(arabicKeys.has(key), `Missing Arabic translation: ${key}`).toBe(true);
+    }
+    for (const key of arabicKeys) {
+      if (englishKeys.has(key)) continue;
+      const plural = key.match(/^(.*)_(zero|two|few|many)$/);
+      expect(plural, `Unexpected Arabic translation: ${key}`).not.toBeNull();
+      expect(englishKeys.has(`${plural![1]}_other`)).toBe(true);
+    }
   });
   it("applies Arabic direction and actual translated status labels", async () => {
     await i18n.changeLanguage("ar");

@@ -5,15 +5,15 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  RefreshCw,
   X,
 } from "lucide-react";
-import { useLoad } from "./useLoad";
+import { useLoad } from "../../hooks/useLoad";
 import type { DayBoard, VisitView, WeekBoard } from "./types";
 import { useSocket } from "../../hooks/useSocket";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { LiveIndicator } from "../../components/ui/LiveIndicator";
 import { DocumentList } from "./DocumentList";
@@ -388,14 +388,10 @@ export default function DoctorBoard() {
         </label>
         <div className="doctor-week-connection">
           <LiveIndicator />
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => void reload()}
-            aria-label={t("common.refresh")}
-            disabled={loading}
-          >
-            <RefreshCw size={15} className={loading ? "doctor-spinning" : ""} />
-          </button>
+            loading={loading}
+          />
         </div>
       </div>
       {failed && <p role="alert">{t("common.actionFailed")}</p>}

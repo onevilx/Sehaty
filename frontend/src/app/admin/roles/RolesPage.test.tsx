@@ -1,0 +1,167 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ApiError } from "../../../api/api-client";
+import RolesPage from "./RolesPage";
+import type { AdminRolesResponse } from "./roles.types";
+
+const mocks = vi.hoisted(() => ({
+  authenticatedRequest: vi.fn(),
+}));
+
+vi.mock("../../../api/useAuthenticatedRequest", () => ({
+  useAuthenticatedRequest: () => mocks.authenticatedRequest,
+}));
+
+const readProfile = {
+  id: "permission-read-profile",
+  action: "read",
+  resource: "profile",
+};
+
+const updateProfile = {
+  id: "permission-update-profile",
+  action: "update",
+  resource: "profile",
+};
+
+const response: AdminRolesResponse = {
+  roles: [
+    {
+      id: "role-patient",
+      name: "patient",
+      permissions: [readProfile],
+      permission_ids: [readProfile.id],
+    },
+    {
+      id: "role-admin",
+      name: "admin",
+      permissions: [readProfile, updateProfile],
+      permission_ids: [readProfile.id, updateProfile.id],
+    },
+  ],
+  permissions: [readProfile, updateProfile],
+};
+
+describe("RolesPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.authenticatedRequest.mockResolvedValue(response);
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("loads and displays the role-permission matrix", async () => {
+    render(<RolesPage />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Roles and permissions",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Patient")).toBeInTheDocument();
+    expect(screen.getByText("Admin")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("checkbox", {
+        name: "Patient: Read Profile",
+      }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", {
+        name: "Patient: Update Profile",
+      }),
+    ).not.toBeChecked();
+  });
+
+  it("enables a permission and uses the updated server response", async () => {
+    mocks.authenticatedRequest
+      .mockResolvedValueOnce(response)
+      .mockResolvedValueOnce({
+        ...response.roles[0],
+        permissions: [readProfile, updateProfile],
+        permission_ids: [readProfile.id, updateProfile.id],
+      });
+
+    render(<RolesPage />);
+
+    const checkbox = await screen.findByRole("checkbox", {
+      name: "Patient: Update Profile",
+    });
+
+    fireEvent.click(checkbox);
+
+    await waitFor(() => {
+      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
+        "/admin/roles/role-patient/permissions",
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            permission_ids: [readProfile.id, updateProfile.id],
+          }),
+        },
+      );
+    });
+
+    expect(
+      await screen.findByText(/permissions updated successfully/i),
+    ).toBeInTheDocument();
+    expect(checkbox).toBeChecked();
+  });
+
+  it("disables an assigned permission", async () => {
+    mocks.authenticatedRequest
+      .mockResolvedValueOnce(response)
+      .mockResolvedValueOnce({
+        ...response.roles[0],
+        permissions: [],
+        permission_ids: [],
+      });
+
+    render(<RolesPage />);
+
+    fireEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "Patient: Read Profile",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
+        "/admin/roles/role-patient/permissions",
+        expect.objectContaining({
+          body: JSON.stringify({
+            permission_ids: [],
+          }),
+        }),
+      );
+    });
+  });
+
+  it("keeps the matrix unchanged and displays backend errors", async () => {
+    mocks.authenticatedRequest
+      .mockResolvedValueOnce(response)
+      .mockRejectedValueOnce(new ApiError("Unknown permission IDs", 400));
+
+    render(<RolesPage />);
+
+    const checkbox = await screen.findByRole("checkbox", {
+      name: "Patient: Update Profile",
+    });
+
+    fireEvent.click(checkbox);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unknown permission IDs",
+    );
+    expect(checkbox).not.toBeChecked();
+  });
+});
