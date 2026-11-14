@@ -389,7 +389,6 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             >
               {[
                 ["en", "English"],
-                ["fr", "Français"],
                 ["ar", "العربية"],
               ].map(([code, label]) => (
                 <RadioGroup.Item

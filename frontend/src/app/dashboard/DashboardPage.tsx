@@ -79,50 +79,6 @@ const D = {
     demoLoading:  "Loading",
     demoEmpty:    "Empty",
   },
-  fr: {
-    greeting: (h: number) => h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir",
-    name: "Sara Benali",
-    resource: "Consultation",
-    ticketId: "A-014",
-    doctor: "Dr. Amina Benali",
-    clinic: "Clinique Al Amal",
-    pos: (n: number) => `Position ${n}`,
-    wait: (n: number) => `~${n} min`,
-    underReview:  "En cours d'examen",
-    inQueue:      "En file",
-    called:       "Appelé·e",
-    reviewMsg:    "Votre dossier est en cours d'examen par le médecin. Vous serez notifié·e.",
-    calledMsg:    "Le médecin est prêt à vous recevoir. Rendez-vous en salle de consultation.",
-    openChat:     "Ouvrir le chat",
-    viewTicket:   "Voir le ticket",
-    reconnect:    "Connexion perdue — appuyez pour reconnecter",
-    attnHeading:  "Attention requise",
-    attnItems:    ["Résultats de labo prêts — Clinique Al Amal", "Ordonnance expire dans 3 jours"],
-    upcomingHeading: "À venir",
-    confirmed:    "Confirmé",
-    pending:      "En attente",
-    upcoming: [
-      { date: "Lun 28 Jui", time: "10:30", doctor: "Dr. Karim Ouali", type: "Cardiologie",  status: "confirmed" },
-      { date: "Mer 30 Jui", time: "14:00", doctor: "Dr. Nadia Tazi",  type: "Pédiatrie",    status: "pending"   },
-    ],
-    pastHeading:  "Visites passées",
-    showAll:      "Voir tout",
-    bookAgain:    "Reprendre rdv",
-    past: [
-      { date: "12 Jui 2025", doctor: "Dr. Amina Benali", type: "Médecine générale", notes: "Suivi dans 3 semaines" },
-      { date: "3 Jui 2025",  doctor: "Dr. Karim Ouali",  type: "Cardiologie",       notes: "ECG demandé" },
-      { date: "14 Mai 2025", doctor: "Radiologie",        type: "Radio thoracique",  notes: "" },
-    ],
-    booking:   "Prendre rendez-vous",
-    empty:     "Aucun rendez-vous actif. Réservez-en un pour commencer.",
-    demoLabel: "Démo",
-    demoWaiting: "En examen",
-    demoQueue:   "En file",
-    demoCalled:  "Appelé·e",
-    demoDisconn: "Déconnecté",
-    demoLoading: "Chargement",
-    demoEmpty:   "Vide",
-  },
   ar: {
     greeting: (h: number) => h < 12 ? "صباح الخير" : h < 18 ? "مساء الخير" : "مساء النور",
     name: "سارة بنعلي",
@@ -691,7 +647,7 @@ export default function DashboardPage() {
                 {s.greeting(hour)}, {s.name.split(" ")[0]}
               </div>
               <div style={{ fontFamily: F.plex, fontSize: "13px", color: "var(--slate)", marginTop: "4px" }}>
-                {new Date().toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-MA" : "en-GB", {
+                {new Date().toLocaleDateString(lang === "ar" ? "ar-MA" : "en-GB", {
                   weekday: "long", day: "numeric", month: "long",
                 })}
               </div>
