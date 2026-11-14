@@ -307,7 +307,6 @@
     "Resources": "Resources",
     "Schedules": "Schedules",
     "Analytics": "Analytics",
-    "Audit log": "Audit log",
     "Settings": "Settings"
   },
   "notificationTypes": {
@@ -344,7 +343,6 @@
     "resources": "Resources",
     "schedules": "Scheduling",
     "users": "Users & access",
-    "audit": "Audit log",
     "clinicSettings": "Clinic settings",
     "findCare": "Find care",
     "read": "Read",
