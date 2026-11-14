@@ -73,21 +73,21 @@ describe('UsersService profile updates', () => {
   it('updates only the locale', async () => {
     prisma.user.update.mockResolvedValue({
       ...storedUser,
-      locale: 'fr',
+      locale: 'ar',
     });
 
     const result = await service.updateMe('user-1', {
-      locale: 'fr',
+      locale: 'ar',
     });
 
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'user-1' },
-        data: { locale: 'fr' },
+        data: { locale: 'ar' },
       }),
     );
     expect(result.full_name).toBe('Sara Benali');
-    expect(result.locale).toBe('fr');
+    expect(result.locale).toBe('ar');
   });
 
   it('updates the full name and locale together', async () => {
@@ -138,7 +138,7 @@ describe('UsersService profile updates', () => {
 
     await expect(
       service.updateMe('missing-user', {
-        locale: 'fr',
+        locale: 'ar',
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

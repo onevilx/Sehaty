@@ -10,6 +10,7 @@ import {
 import { DoctorService } from './doctor.service';
 import { AnalyticsController } from '../analytics/analytics.controller';
 import { AnalyticsService } from '../analytics/analytics.service';
+import { AdminOverviewService } from '../analytics/admin-overview.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 
@@ -29,6 +30,7 @@ describe('Dev5 HTTP authorization and input validation', () => {
     summary: jest.fn(),
   };
   const analytics = { getSummary: jest.fn(), getExport: jest.fn() };
+  const overview = { operations: jest.fn(), analytics: jest.fn() };
   beforeEach(async () => {
     jest.resetAllMocks();
     const module = await Test.createTestingModule({
@@ -42,6 +44,7 @@ describe('Dev5 HTTP authorization and input validation', () => {
         RolesGuard,
         { provide: DoctorService, useValue: doctor },
         { provide: AnalyticsService, useValue: analytics },
+        { provide: AdminOverviewService, useValue: overview },
         {
           provide: JwtService,
           useValue: {
