@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
 import { FormField, SInput } from "../../components/ui/FormField";
 import { SButton } from "../../components/ui/SButton";
+import AccountSettingsShell from "../account/AccountSettingsShell";
 import "../../styles/account.css";
 
 import type {
@@ -13,21 +16,16 @@ import type {
 
 export default function SettingsPage() {
   const { user, replaceUser } = useAuth();
-
   const authenticatedRequest = useAuthenticatedRequest();
+  const { t } = useTranslation();
 
   const [challenge, setChallenge] = useState<TwoFactorChallengeResponse | null>(
     null,
   );
-
   const [isRequesting, setIsRequesting] = useState(false);
-
   const [code, setCode] = useState("");
-
   const [isVerifying, setIsVerifying] = useState(false);
-
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!user) {
@@ -61,7 +59,7 @@ export default function SettingsPage() {
       } else if (error instanceof Error) {
         setErrorMessage(error.message);
       } else {
-        setErrorMessage("Unable to send the verification code.");
+        setErrorMessage(t("account.security.sendError"));
       }
     } finally {
       setIsRequesting(false);
@@ -109,7 +107,7 @@ export default function SettingsPage() {
       } else if (error instanceof Error) {
         setErrorMessage(error.message);
       } else {
-        setErrorMessage("Unable to verify the code.");
+        setErrorMessage(t("account.security.verifyError"));
       }
     } finally {
       setIsVerifying(false);
@@ -117,93 +115,105 @@ export default function SettingsPage() {
   }
 
   return (
-    <section className="account-page">
-      <header className="account-page-heading">
-        <h1>Settings & Security</h1>
-      </header>
+    <AccountSettingsShell activeSection="security">
+      <section className="account-card account-section">
+        <div className="account-section-heading">
+          <h2>{t("account.security.title")}</h2>
+          <p>{t("account.security.description")}</p>
+        </div>
 
-      <section className="account-card account-security">
-        <h2>Two-factor authentication</h2>
+        <div className="account-section-controls account-security">
+          <h3>{t("account.security.twoFactorTitle")}</h3>
 
-        <p className="account-security-status">
-          Status: <strong>{user.twofa_enabled ? "Enabled" : "Disabled"}</strong>
-        </p>
-
-        <p>Protect your account with a six-digit code sent to your email.</p>
-
-        {!challenge && (
-          <SButton type="button" onClick={requestCode} disabled={isRequesting}>
-            {isRequesting
-              ? "Sending code..."
-              : user.twofa_enabled
-                ? "Disable 2FA"
-                : "Enable 2FA"}
-          </SButton>
-        )}
-
-        {challenge && (
-          <form
-            className="account-form"
-            onSubmit={verifyCode}
-            aria-busy={isVerifying}
-          >
-            <p role="status">A verification code was sent to your email.</p>
-
-            <FormField
-              label="Six-digit verification code"
-              htmlFor="two-factor-code"
-            >
-              <SInput
-                id="two-factor-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                value={code}
-                disabled={isVerifying}
-                onChange={(event) => {
-                  const digits = event.target.value
-                    .replace(/\D/g, "")
-                    .slice(0, 6);
-
-                  setCode(digits);
-                  setErrorMessage(null);
-                }}
-              />
-            </FormField>
-            <div className="account-actions">
-              <SButton
-                type="submit"
-                disabled={isVerifying || code.length !== 6}
-              >
-                {isVerifying
-                  ? "Verifying..."
-                  : user.twofa_enabled
-                    ? "Confirm disabling 2FA"
-                    : "Confirm enabling 2FA"}
-              </SButton>
-
-              <SButton
-                variant="secondary"
-                type="button"
-                disabled={isVerifying}
-                onClick={() => {
-                  setChallenge(null);
-                  setCode("");
-                  setErrorMessage(null);
-                }}
-              >
-                Cancel
-              </SButton>
+          <div className="account-security-summary">
+            <div>
+              <strong>{t("account.security.emailCode")}</strong>
+              <p>{t("account.security.twoFactorHelp")}</p>
             </div>
-          </form>
-        )}
+            <span className={user.twofa_enabled ? "is-enabled" : undefined}>
+              {user.twofa_enabled
+                ? t("account.security.enabled")
+                : t("account.security.disabled")}
+            </span>
+          </div>
 
-        {errorMessage && <p role="alert">{errorMessage}</p>}
+          {!challenge && (
+            <SButton
+              type="button"
+              onClick={requestCode}
+              disabled={isRequesting}
+            >
+              {isRequesting
+                ? t("account.security.sendingCode")
+                : user.twofa_enabled
+                  ? t("account.security.disable")
+                  : t("account.security.enable")}
+            </SButton>
+          )}
 
-        {successMessage && <p role="status">{successMessage}</p>}
+          {challenge && (
+            <form
+              className="account-verification-form"
+              onSubmit={verifyCode}
+              aria-busy={isVerifying}
+            >
+              <p role="status">{t("account.security.codeSent")}</p>
+
+              <FormField
+                label={t("account.security.codeLabel")}
+                htmlFor="two-factor-code"
+              >
+                <SInput
+                  id="two-factor-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={code}
+                  disabled={isVerifying}
+                  onChange={(event) => {
+                    const digits = event.target.value
+                      .replace(/\D/g, "")
+                      .slice(0, 6);
+
+                    setCode(digits);
+                    setErrorMessage(null);
+                  }}
+                />
+              </FormField>
+              <div className="account-form-actions">
+                <SButton
+                  type="submit"
+                  disabled={isVerifying || code.length !== 6}
+                >
+                  {isVerifying
+                    ? t("account.security.verifying")
+                    : user.twofa_enabled
+                      ? t("account.security.confirmDisable")
+                      : t("account.security.confirmEnable")}
+                </SButton>
+
+                <SButton
+                  variant="secondary"
+                  type="button"
+                  disabled={isVerifying}
+                  onClick={() => {
+                    setChallenge(null);
+                    setCode("");
+                    setErrorMessage(null);
+                  }}
+                >
+                  {t("account.actions.cancel")}
+                </SButton>
+              </div>
+            </form>
+          )}
+
+          {errorMessage && <p role="alert">{errorMessage}</p>}
+          {successMessage && <p role="status">{successMessage}</p>}
+        </div>
       </section>
-    </section>
+    </AccountSettingsShell>
   );
 }
