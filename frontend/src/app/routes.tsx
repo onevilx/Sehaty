@@ -18,7 +18,6 @@ import TermsOfService from "./legal/TermsOfService";
 import NotificationCenter from "./notifications/NotificationCenter";
 import AdminDashboard from "./admin/AdminDashboard";
 import AnalyticsPage from "./admin/AnalyticsPage";
-import AuditLogPage from "./admin/AuditLogPage";
 import ClinicSettingsPage from "./admin/ClinicSettingsPage";
 import { InlineState } from "../components/ui/InlineState";
 
@@ -223,10 +222,6 @@ export const router = createBrowserRouter([
           {
             path: "/admin/analytics",
             Component: AnalyticsPage,
-          },
-          {
-            path: "/admin/audit",
-            Component: AuditLogPage,
           },
           {
             path: "/admin/settings",

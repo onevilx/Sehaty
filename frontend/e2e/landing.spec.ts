@@ -5,7 +5,9 @@ test.use({
   reducedMotion: "no-preference",
 });
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
+  });
 });
 async function jump(page: Page, progress: number) {
   await page.evaluate((progress) => {
@@ -130,20 +132,19 @@ test("scrolling tells a reversible illustrated visit story without submitting re
   expect(mutations).toEqual([]);
 });
 
-test("reduced motion uses readable static moments and preserves French", async ({
-  page,
-}) => {
+test("reduced motion supports only English and Arabic", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".landing-pinned-scene")).toHaveCount(0);
   await expect(page.locator(".landing-reduced-story > section")).toHaveCount(8);
   await page.getByRole("button", { name: "Choose language" }).click();
-  await page.getByRole("menuitemradio", { name: "Français" }).click();
+  await expect(page.getByRole("menuitemradio")).toHaveCount(2);
+  await page.getByRole("menuitemradio", { name: "العربية" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Une visite.Les bonnes personnes,connectées.",
+    "زيارة واحدة،وكل من يهتم بكعلى تواصل.",
   );
-  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
 
 test("Arabic mobile intermediate frames use the retrieved source geometry", async ({
@@ -151,9 +152,9 @@ test("Arabic mobile intermediate frames use the retrieved source geometry", asyn
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", {name:"Choose language"}).click();
-  await page.getByRole("menuitemradio",{name:"العربية"}).click();
-  await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+  await page.getByRole("button", { name: "Choose language" }).click();
+  await page.getByRole("menuitemradio", { name: "العربية" }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   for (const [progress, scene] of [
     [0.34, "PlayDChat"],
     [0.4, "PlayDPress"],
@@ -173,4 +174,40 @@ test("Arabic mobile intermediate frames use the retrieved source geometry", asyn
       ),
     ).toBe(true);
   }
+});
+
+test("retired cached language falls back to English and auth shares EN/AR switching", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("locale-fixture-seeded")) {
+      localStorage.setItem("i18nextLng", "fr");
+      localStorage.setItem("sehaty-lang", "fr");
+      sessionStorage.setItem("locale-fixture-seeded", "1");
+    }
+    Object.defineProperty(navigator, "language", { value: "fr-FR" });
+    Object.defineProperty(navigator, "languages", { value: ["fr-FR"] });
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await page.getByRole("button", { name: "Choose language" }).click();
+  await expect(page.getByRole("menuitemradio")).toHaveCount(2);
+  await page.getByRole("menuitemradio", { name: "العربية" }).click();
+  await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "مرحبا بعودتك" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByRole("button", { name: "Select language" }).click();
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await page.getByRole("option", { name: "English Latin" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
 });
