@@ -242,17 +242,17 @@ it("retries membership read failure", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
   await loaded();
 });
-it("links the exact account, role permissions and assigned resource", async () => {
+it("links existing Users and Roles pages and the assigned resource", async () => {
   view();
   await loaded();
   const d = await open();
-  expect(within(d).getByRole("link", { name: "View Account" })).toHaveAttribute(
+  expect(within(d).getByRole("link", { name: "Open Users directory" })).toHaveAttribute(
     "href",
-    "/admin/users?userId=doctor",
+    "/admin/users",
   );
   expect(
     within(d).getByRole("link", { name: "View role permissions" }),
-  ).toHaveAttribute("href", "/admin/roles?role=doctor");
+  ).toHaveAttribute("href", "/admin/roles");
   expect(
     within(d).getByRole("link", { name: "Open Resources Catalog" }),
   ).toHaveAttribute(

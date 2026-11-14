@@ -5,10 +5,17 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
-import { ApiError } from "../../../../api/api-client";
-import type { AdminUserDetail } from "../users.types";
+import { ApiError } from "../../api/api-client";
+import type { AdminUserDetail } from "./admin-users.types";
 import AdminUserDetailPanel from "./AdminUserDetailPanel";
 
 const mocks = vi.hoisted(() => ({
@@ -17,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   onUserChanged: vi.fn(),
 }));
 
-vi.mock("../../../../api/useAuthenticatedRequest", () => ({
+vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.authenticatedRequest,
 }));
 
@@ -91,7 +98,9 @@ describe("AdminUserDetailPanel role management", () => {
     fireEvent.change(roleSelect, {
       target: { value: "DOCTOR" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save role" }),
+    );
 
     await waitFor(() => {
       expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
@@ -128,7 +137,9 @@ describe("AdminUserDetailPanel role management", () => {
     fireEvent.change(roleSelect, {
       target: { value: "RECEPTIONIST" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save role" }),
+    );
 
     await waitFor(() => {
       expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
@@ -158,7 +169,9 @@ describe("AdminUserDetailPanel role management", () => {
     fireEvent.change(roleSelect, {
       target: { value: "PATIENT" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save role" }),
+    );
 
     await waitFor(() => {
       expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
@@ -187,7 +200,10 @@ describe("AdminUserDetailPanel role management", () => {
     mocks.authenticatedRequest
       .mockResolvedValueOnce(admin)
       .mockRejectedValueOnce(
-        new ApiError("Cannot remove or demote the final clinic admin", 409),
+        new ApiError(
+          "Cannot remove or demote the final clinic admin",
+          409,
+        ),
       );
 
     renderPanel();
@@ -196,10 +212,14 @@ describe("AdminUserDetailPanel role management", () => {
     fireEvent.change(roleSelect, {
       target: { value: "DOCTOR" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save role" }),
+    );
 
     expect(
-      await screen.findByText("Cannot remove or demote the final clinic admin"),
+      await screen.findByText(
+        "Cannot remove or demote the final clinic admin",
+      ),
     ).toBeInTheDocument();
     expect(mocks.onUserChanged).not.toHaveBeenCalled();
   });

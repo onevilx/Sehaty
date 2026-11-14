@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { useTranslation } from "react-i18next";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
 import backArrowEn from "../../assets/auth/back-en.svg";
@@ -10,6 +9,7 @@ import patientRoom from "../../assets/landing/room-patient.svg";
 import { ApiError } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import {
+  initialLanguage,
   LanguageMenu,
   LoginInput,
   SehatyLoginLogo,
@@ -71,6 +71,31 @@ const REGISTER_COPY: Record<LoginLanguage, RegisterCopy> = {
     terms: "Terms",
     selectLanguage: "Select language",
     unknownError: "Unable to create your account. Please try again.",
+  },
+  fr: {
+    back: "Retour à Sehaty",
+    heading: "Votre parcours de soins commence ici.",
+    context: "Créez un compte patient pour vos visites.",
+    fullName: "Nom complet",
+    fullNamePlaceholder: "Votre nom complet",
+    email: "E-mail",
+    emailPlaceholder: "vous@exemple.com",
+    password: "Mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+    passwordHint: "Utilisez un mot de passe fort et unique.",
+    weakPassword: "Ajoutez un chiffre ou un symbole.",
+    fairPassword: "Ajoutez encore un mot pour le renforcer.",
+    strongPassword: "Mot de passe solide.",
+    createAccount: "Créer un compte",
+    haveAccount: "Vous avez déjà un compte ?",
+    signIn: "Se connecter",
+    tagline: "Le soin a un côté humain.",
+    contact: "Contact",
+    privacy: "Confidentialité",
+    terms: "Conditions",
+    selectLanguage: "Choisir la langue",
+    unknownError: "Création du compte impossible. Veuillez réessayer.",
   },
   ar: {
     back: "العودة إلى الرئيسية",
@@ -232,11 +257,7 @@ function RegisterForm({
 }
 
 export default function RegisterPage() {
-  const { i18n } = useTranslation();
-  const language: LoginLanguage =
-    (i18n.resolvedLanguage || i18n.language).split("-")[0] === "ar"
-      ? "ar"
-      : "en";
+  const [language, setLanguage] = useState<LoginLanguage>(initialLanguage);
   const arabic = language === "ar";
   const copy = REGISTER_COPY[language];
 
@@ -262,7 +283,7 @@ export default function RegisterPage() {
         <SehatyLoginLogo arabic={arabic} />
         <LanguageMenu
           language={language}
-          onChange={(nextLanguage) => void i18n.changeLanguage(nextLanguage)}
+          onChange={setLanguage}
           label={copy.selectLanguage}
         />
       </header>

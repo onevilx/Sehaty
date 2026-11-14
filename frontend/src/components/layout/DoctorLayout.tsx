@@ -1,4 +1,4 @@
-import { useLoad } from "../../hooks/useLoad";
+import { useLoad } from "../../app/doctor/useLoad";
 import type { DayBoard } from "../../app/doctor/types";
 import { AppShell } from "./AppShell";
 
