@@ -307,7 +307,6 @@
     "Resources": "Ressources",
     "Schedules": "Horaires",
     "Analytics": "Statistiques",
-    "Audit log": "Journal d’audit",
     "Settings": "Paramètres"
   },
   "notificationTypes": {
@@ -344,7 +343,6 @@
     "resources": "Ressources",
     "schedules": "Planning",
     "users": "Utilisateurs et accès",
-    "audit": "Journal d’audit",
     "clinicSettings": "Paramètres de la clinique",
     "findCare": "Trouver un soin",
     "read": "Lu",

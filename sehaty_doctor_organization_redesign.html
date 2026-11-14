@@ -10037,8 +10037,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             <a href="#ad5">ad5</a> Doctors &amp; machines<br />
             <a href="#adx6">adx6</a> Schedule management<br />
             <a href="#ad7">ad7</a> Analytics<br />
-            <a href="#ad8">ad8</a> Audit log<br />
-
             <b>States, responsive, i18n</b>
             <a href="#st1">st1</a> Loading &amp; skeletons<br />
             <a href="#st2">st2</a> Empty states<br />
@@ -11357,8 +11355,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               Messages queue locally while offline and flush on reconnect, in
               order, with a &ldquo;sending&rdquo; clock icon. Receipts: one
               check sent, two teal checks read. System events (approval,
-              rejection, routing) are centred grey lines so the audit trail
-              lives in the conversation.
+              rejection, routing) are centred grey lines so the conversation preserves its context.
             </p>
           </div>
 
@@ -11579,8 +11576,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               precision (&ldquo;about 18 minutes&rdquo;), and a rising ETA is
               announced politely so a screen-reader user hears the change
               without losing focus. Staff rows are drag-reorderable with
-              keyboard equivalents (<kbd>Alt</kbd> + arrows) and every reorder
-              is written to the audit log (<a href="#ad8">ad8</a>).
+              keyboard equivalents (<kbd>Alt</kbd> + arrows) with an explicit reason for each reorder.
             </p>
           </div>
 
@@ -11965,7 +11961,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                 <a href="#ds16" role="tab" aria-selected="true">Profile</a
                 ><a href="#ds16" role="tab" aria-selected="false">Schedule</a
                 ><a href="#ds16" role="tab" aria-selected="false">Bookings</a
-                ><a href="#ds16" role="tab" aria-selected="false">Audit</a>
+                >
               </div>
               <div class="note" style="margin: 0">
                 Tabs are a real tablist: arrow keys move, tab enters the panel.
@@ -13698,7 +13694,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               </div>
             </div>
             <p class="note">
-              Enabling 2FA writes a notification and an audit entry. Disabling
+              Enabling 2FA writes a notification. Disabling
               it requires the current password <i>and</i> a valid code. Admin
               can require 2FA per role from <a href="#ad3">ad3</a>; a staff
               member without it is walked through this screen on next login and
@@ -16747,11 +16743,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             </div>
             <p class="note">
               List plus detail panel on desktop; on mobile the panel becomes its
-              own route. The <b>history</b> block is the patient-facing audit
-              trail &mdash; the same events the staff audit log holds (<a
-                href="#ad8"
-                >ad8</a
-              >), phrased for a patient. The no-show row shows &ldquo;1 of
+              own route. The <b>history</b> block presents booking events in language intended for a patient. The no-show row shows &ldquo;1 of
               3&rdquo; so the consequence in the Terms is visible before it
               bites. Export my history writes the CSV/JSON the data-portability
               requirement asks for.
@@ -20338,9 +20330,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               document is marked valid, and the button's tooltip says which one
               is outstanding. Rejecting requires a reason from a fixed list plus
               optional free text, both delivered in the patient's language.
-              Approving advances to the next inbox item without a page change,
-              and writes the transition, the actor and the timestamp to the
-              audit log.
+              Approving advances to the next inbox item without a page change.
             </p>
           </div>
 
@@ -21647,8 +21637,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
           The admin surface carries three core capabilities on its own: the
           advanced permissions system, the organization system, and the
           analytics dashboard. It is also where every destructive action in the
-          product lives, so it is the only area with confirmation typing, an
-          audit log, and a permanent record of who changed what.
+          product lives, so it is the only area with confirmation typing.
         </p>
         <div class="grid">
           <div class="scr" id="ad1" style="width: 1240px">
@@ -21685,10 +21674,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     >
                     <a href="#adx6"
                       ><i class="ph-duotone ph-calendar-dots"></i>Schedules</a
-                    >
-                    <a href="#ad8"
-                      ><i class="ph-duotone ph-list-magnifying-glass"></i>Audit
-                      log</a
                     >
                     </nav>
                   <div
@@ -22277,11 +22262,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                           "
                         >
                           <div class="k">Latest changes</div>
-                          <a
-                            href="#ad8"
-                            style="font-size: 11.5px; margin-inline-start: auto"
-                            >Audit log</a
-                          >
                         </div>
                         <div style="display: grid; gap: 8px; font-size: 12px">
                           <div>
@@ -22356,10 +22336,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     >
                     <a href="#adx6"
                       ><i class="ph-duotone ph-calendar-dots"></i>Schedules</a
-                    >
-                    <a href="#ad8"
-                      ><i class="ph-duotone ph-list-magnifying-glass"></i>Audit
-                      log</a
                     >
                     </nav>
                 </aside>
@@ -23231,10 +23207,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     <a href="#adx6"
                       ><i class="ph-duotone ph-calendar-dots"></i>Schedules</a
                     >
-                    <a href="#ad8"
-                      ><i class="ph-duotone ph-list-magnifying-glass"></i>Audit
-                      log</a
-                    >
                     </nav>
                 </aside>
                 <div class="ap-main">
@@ -23796,29 +23768,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                             />
                           </td>
                         </tr>
-                        <tr>
-                          <td>Read the audit log</td>
-                          <td style="text-align: center">
-                            <input type="checkbox" aria-label="Guest" />
-                          </td>
-                          <td style="text-align: center">
-                            <input type="checkbox" aria-label="Patient" />
-                          </td>
-                          <td style="text-align: center">
-                            <input type="checkbox" aria-label="Reception" />
-                          </td>
-                          <td style="text-align: center">
-                            <input type="checkbox" aria-label="Doctor" />
-                          </td>
-                          <td style="text-align: center">
-                            <input
-                              type="checkbox"
-                              checked
-                              disabled
-                              aria-label="Admin"
-                            />
-                          </td>
-                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -23839,9 +23788,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                       <b>Two rules the interface will not let you break.</b>
                       Administrator permissions marked with a locked tick cannot
                       be revoked, and the clinic must always have at least one
-                      administrator. Everything else is editable, and every
-                      change is written to the <a href="#ad8">audit log</a> with
-                      your name against it.
+                      administrator. Everything else is editable.
                     </div>
                   </div>
                 </div>
@@ -27597,10 +27544,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     <a href="#adx6"
                       ><i class="ph-duotone ph-calendar-dots"></i>Schedules</a
                     >
-                    <a href="#ad8"
-                      ><i class="ph-duotone ph-list-magnifying-glass"></i>Audit
-                      log</a
-                    >
                     </nav>
                 </aside>
                 <div class="ap-main">
@@ -28306,165 +28249,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             </p>
           </div>
 
-          <div class="scr" id="ad8" style="width: 820px">
-            <div class="scr-lb">
-              <a class="scr-id" href="#ad8">ad8</a
-              ><span class="scr-nm">Audit log</span>
-            </div>
-            <div
-              class="paper"
-              style="padding: 20px 22px; display: grid; gap: 13px"
-            >
-              <div style="display: flex; align-items: flex-end; gap: 10px">
-                <div>
-                  <div class="k">
-                    Every state change, permission change and document decision
-                  </div>
-                  <h3 style="margin: 3px 0 0; font-size: 20px">Audit log</h3>
-                </div>
-                <button
-                  class="btn btn-secondary"
-                  type="button"
-                  style="margin-inline-start: auto; font-size: 12.5px"
-                >
-                  <i class="ph-duotone ph-download-simple"></i>Export range
-                </button>
-              </div>
-              <div
-                style="
-                  display: flex;
-                  gap: 7px;
-                  flex-wrap: wrap;
-                  align-items: center;
-                "
-              >
-                <input
-                  class="input"
-                  placeholder="Search actor, object or booking"
-                  style="flex: 1; min-width: 180px"
-                />
-                <span class="chip sel">All actors</span
-                ><span class="chip">Bookings</span
-                ><span class="chip">Documents</span
-                ><span class="chip">Permissions</span
-                ><span class="chip">Queue</span>
-              </div>
-              <table class="table" style="font-size: 12.5px">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Actor</th>
-                    <th>Action</th>
-                    <th>Object</th>
-                    <th>Detail</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="num mut">09:33:12</td>
-                    <td>
-                      Fatima B.
-                      <span class="tag tag-neutral" style="font-size: 9.5px"
-                        >Reception</span
-                      >
-                    </td>
-                    <td>booking.approve</td>
-                    <td>#4821</td>
-                    <td class="mut">in_review &rarr; approved</td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">09:32:58</td>
-                    <td>Fatima B.</td>
-                    <td>document.validate</td>
-                    <td>doc_8812</td>
-                    <td class="mut">referral-letter-v2.pdf marked valid</td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">09:26:04</td>
-                    <td>
-                      Dr Naciri
-                      <span class="tag tag-neutral" style="font-size: 9.5px"
-                        >Doctor</span
-                      >
-                    </td>
-                    <td>appointment.route</td>
-                    <td>#4802</td>
-                    <td class="mut">to X-Ray, keeps position</td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">09:20:00</td>
-                    <td>System</td>
-                    <td>slot.release</td>
-                    <td>4 holds</td>
-                    <td class="mut">expired after 5 minutes</td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">09:14:41</td>
-                    <td>Fatima B.</td>
-                    <td>queue.reorder</td>
-                    <td>Dr Benomar</td>
-                    <td class="mut">
-                      A&ndash;46 moved 5&rarr;2, reason: clinical urgency
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">08:58:19</td>
-                    <td>
-                      Rachid M.
-                      <span class="tag tag-accent-2" style="font-size: 9.5px"
-                        >Admin</span
-                      >
-                    </td>
-                    <td>role.grant</td>
-                    <td>Rachid B.</td>
-                    <td class="mut">+reception</td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">08:41:03</td>
-                    <td>Rachid M.</td>
-                    <td>permission.update</td>
-                    <td>role:reception</td>
-                    <td class="mut">+analytics.read</td>
-                  </tr>
-                  <tr>
-                    <td class="num mut">08:12:55</td>
-                    <td>
-                      Omar Tazi
-                      <span class="tag tag-neutral" style="font-size: 9.5px"
-                        >Patient</span
-                      >
-                    </td>
-                    <td>document.delete</td>
-                    <td>doc_8790</td>
-                    <td class="mut">own document, booking not yet in review</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div
-                style="
-                  display: flex;
-                  gap: 9px;
-                  align-items: flex-start;
-                  padding: 11px 13px;
-                  background: var(--color-surface);
-                "
-              >
-                <i class="ph-duotone ph-lock" style="font-size: 18px"></i>
-                <div style="font-size: 12px">
-                  Append-only and readable by administrators only. Entries carry
-                  actor, role, action, object, before-and-after state, IP and
-                  timestamp. Kept 90 days, matching the retention promise in the
-                  <a href="#pb8">Privacy Policy</a>.
-                </div>
-              </div>
-            </div>
-            <p class="note">
-              Not a headline feature, but the thing that makes the others
-              defensible: reordering a queue, approving a booking, and changing
-              a permission are all consequential, and any operator will ask who
-              can do them and how you would know afterwards.
-            </p>
-          </div>
 
 
         </div>
@@ -29038,7 +28822,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               actually has &mdash; the single most useful thing during an
               evaluation of a permissions system. Guarded routes render this
               rather than redirecting, so the URL stays honest and shareable.
-              Attempts are logged (<a href="#ad8">ad8</a>).
             </p>
           </div>
 
@@ -31533,8 +31316,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                       <td><span class="tag tag-accent">Covered</span></td>
                       <td>
                         <a href="#pt2">pt2</a>, <a href="#ds13">ds13</a>; also
-                        in <a href="#ad2">ad2</a> and <a href="#ad8">ad8</a>
-                      </td>
+                        in <a href="#ad2">ad2</a></td>
                     </tr>
                     <tr>
                       <td>
@@ -31940,7 +31722,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                       <a href="#pb1">pb1</a>, <a href="#pb8">pb8</a>,
                       <a href="#pb9">pb9</a>, <a href="#pt10">pt10</a>,
                       <a href="#ad1">ad1</a>, <a href="#ad7">ad7</a>,
-                      <a href="#ad8">ad8</a>,
                       <a href="#s1">ds0&ndash;ds18</a> (excl.
                       <a href="#ds14">ds14</a>),
                       <a href="#s7">system states</a>, <a href="#rs1">rs1</a>,
@@ -31949,7 +31730,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     <td class="mut">
                       Landing page &amp; mega-footer, Privacy/Terms,
                       notification centre, admin operations dashboard,
-                      analytics, audit log, clinic settings, the shared
+                      analytics, clinic settings, the shared
                       component library, i18n/RTL engine, system states, and the
                       patient mobile shells.
                     </td>
@@ -33144,10 +32925,10 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               "سعات الفترات نموذجية لمراجعة التصميم فقط. الحجز والنشر غير متاحين.",
             ],
           "Arrival window": ["Fenêtre d’arrivée", "فترة الوصول"],
-          "Browser-session demonstration history. No server audit trail is asserted.":
+          "Browser-session demonstration history.":
             [
               "Historique de démo locale, sans journal serveur.",
-              "سجل نموذج محلي لهذه الجلسة. لا يمثل سجل تدقيق على الخادم.",
+              "سجل نموذج محلي لهذه الجلسة.",
             ],
           Change: ["Changement", "التغيير"],
           "No activity yet": ["Aucune activité", "لا يوجد نشاط بعد"],
@@ -35206,7 +34987,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             E("Activity") +
             '</h2><p class="d2-meta">' +
             E(
-              "Browser-session demonstration history. No server audit trail is asserted.",
+              "Browser-session demonstration history.",
             ) +
             "</p>" +
             (rows.length
@@ -43941,24 +43722,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
         };
         const now = () =>
           new Date().toLocaleTimeString("en-GB", { hour12: false });
-        function audit(eventName, object, detail) {
-          const body = $("#ad8 tbody");
-          if (!body) return;
-          const row = body.insertRow(0);
-          [now(), "Rachid M.", eventName, object, detail].forEach(
-            (value, index) => {
-              const cell = row.insertCell();
-              cell.textContent = value;
-              if (index === 0) cell.className = "num mut";
-              if (index === 4) cell.className = "mut";
-            },
-          );
-          row.classList.add("sehaty-queue-pulse");
-          window.setTimeout(
-            () => row.classList.remove("sehaty-queue-pulse"),
-            800,
-          );
-        }
         function initUsers() {
           const screen = $("#ad2");
           if (!screen) return;
@@ -44021,8 +43784,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                 selected.innerHTML =
                   '<td><input type="checkbox"></td><td><div style="display:flex;gap:8px;align-items:center"><div class="av on" style="width:26px;height:26px;font-size:10px"></div><div><b style="font-size:13px"></b><div class="mut" style="font-size:11px"></div></div></div></td><td><span class="tag tag-neutral">Patient</span></td><td><i class="ph-duotone ph-minus mut" aria-hidden="true"></i></td><td class="mut" style="font-size:12px">Now</td><td><span class="tag tag-accent">Active</span></td><td><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three" aria-hidden="true"></i></button></td>';
                 body.prepend(selected);
-                audit("user.create", email, "New account added");
-              } else audit("user.update", email, "Account details saved");
+              }
               $("td:nth-child(2) b", selected).textContent = name;
               $("td:nth-child(2) .mut", selected).textContent = email;
               $(".av", selected).textContent = name
@@ -44088,11 +43850,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                       $("td:nth-child(6) .tag", selected),
                       "suspended",
                     );
-                    audit(
-                      "user.suspend",
-                      $("td:nth-child(2) .mut", selected).textContent,
-                      "Access suspended",
-                    );
                     api().toast("warning", "Account suspended.");
                   },
                 });
@@ -44117,7 +43874,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     $("h3", editor).textContent = "No account selected";
                     $("h3 + .mut", editor).textContent =
                       "Select another account";
-                    audit("user.delete", email, "Account removed");
                     api().toast("success", "Account removed.");
                   },
                 });
@@ -44188,7 +43944,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                 api().setLoading(button, () => {
                   $(".v3-head h1", screen).textContent = name;
                   $(".ap-rail b", screen).textContent = name;
-                  audit("clinic.update", name, "Organization profile saved");
                   api().toast("success", "Clinic profile saved.");
                 });
                 return;
@@ -44258,11 +44013,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                 });
                 countMembers();
                 editor.hidden = true;
-                audit(
-                  "clinic.member.add",
-                  email.value.trim(),
-                  "Role " + role.value,
-                );
                 api().toast("success", name.value.trim() + " added to clinic.");
                 return;
               }
@@ -44280,11 +44030,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                   next === "Doctor"
                     ? "Own Resource and availability"
                     : "Booking and clinic operations";
-                audit(
-                  "clinic.member.role",
-                  row.cells[1].textContent,
-                  "Changed to " + next,
-                );
                 api().toast("success", "Clinic role changed to " + next + ".");
                 return;
               }
@@ -44299,7 +44044,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                   onConfirm: () => {
                     row.remove();
                     countMembers();
-                    audit("clinic.member.remove", name, "Access removed");
                     api().toast("warning", name + " removed from clinic.");
                   },
                 });
@@ -44420,11 +44164,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     "Select a working block to preview generated slots.",
                   );
                 } else {
-                  audit(
-                    "schedule.publish",
-                    "Weekly template",
-                    "Recurring blocks saved",
-                  );
                   api().toast("success", "Weekly schedule template saved.");
                 }
                 return;
@@ -44487,11 +44226,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                   small.textContent = Math.floor((end - start) / 20) + " Slots";
                   selected.append(small);
                   updateCounts();
-                  audit(
-                    "schedule.block.update",
-                    $(".s2-editor-info b", editor).textContent,
-                    inputs[0].value + "–" + inputs[1].value,
-                  );
                   api().toast("success", "Working block saved.");
                 });
                 return;
@@ -44510,11 +44244,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     blocks = Math.max(0, blocks - 1);
                     updateCounts();
                     editor.open = false;
-                    audit(
-                      "schedule.block.delete",
-                      object,
-                      "Recurring block removed",
-                    );
                     api().toast("warning", "Working block deleted.");
                   },
                 });
@@ -44547,18 +44276,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             screen.classList.toggle(
               "sehaty-schedule-compact",
               density.value === "Compact view",
-            ),
-          );
-        }
-        function initAudit() {
-          const screen = $("#ad8"),
-            search = $('input[placeholder^="Search actor"]', screen);
-          search?.addEventListener("input", () =>
-            $$("tbody tr", screen).forEach(
-              (row) =>
-                (row.hidden = !label(row)
-                  .toLowerCase()
-                  .includes(search.value.trim().toLowerCase())),
             ),
           );
         }
@@ -44749,7 +44466,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
           initUsers();
           initOrganization();
           initSchedules();
-          initAudit();
           initChat();
           initBookingDraft();
         }
@@ -44817,7 +44533,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
           ad5: ["Resources", "Doctors and machines"],
           ad6: ["Scheduling", "Recurring capacity and conflicts"],
           ad7: ["Analytics", "Volume, use and trends"],
-          ad8: ["Audit trail", "Actor · action · timestamp"],
         };
 
         function setRoles() {
@@ -45345,7 +45060,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               "الأطباء والأجهزة",
             ],
             Schedules: ["Plannings", "الجداول"],
-            "Audit log": ["Journal d’audit", "سجل التدقيق"],
             "Clinic settings": ["Paramètres de la clinique", "إعدادات العيادة"],
             "Choose a time": ["Choisir une heure", "اختر الوقت"],
             "Your visit so far": [
@@ -45534,10 +45248,10 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             "s6-ops",
             "09",
             "Clinic operations",
-            "Recurring schedules and slot generation, analytics, audit, and Organization preferences.",
+            "Recurring schedules and slot generation, analytics and Organization preferences.",
             admin,
           );
-          ["ad6", "ad7", "ad8"].forEach((id) => {
+          ["ad6", "ad7"].forEach((id) => {
             const e = document.getElementById(id);
             if (e) adminOps.querySelector(".grid").append(e);
           });

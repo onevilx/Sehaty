@@ -52,7 +52,6 @@ const destinations: Record<Role, Destination[]> = {
       icon: "analytics",
       label: "adminOverview.analytics",
     },
-    { to: "/admin/audit", icon: "documents", label: "shell.audit" },
     {
       to: "/admin/settings",
       icon: "organization",
@@ -463,14 +462,6 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             <ShellIcon name="logout" />
             {t("shell.signOut")}
           </button>
-          {role === "admin" && (
-            <Popover.Close asChild>
-              <Link className="shell-menu-action" to="/admin/audit">
-                <ShellIcon name="documents" />
-                {t("shell.audit")}
-              </Link>
-            </Popover.Close>
-          )}
           {logoutFailed && <p role="alert">{t("common.actionFailed")}</p>}
         </Utility>
       </div>
