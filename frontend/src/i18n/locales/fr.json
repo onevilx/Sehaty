@@ -13,6 +13,74 @@
     "profile": "Profil",
     "settings": "Paramètres"
   },
+  "account": {
+    "title": "Paramètres",
+    "subtitle": "Vos informations et votre sécurité, simplement.",
+    "backToWorkspace": "Retour à l’espace",
+    "navigationLabel": "Paramètres du compte",
+    "tabs": {
+      "profile": "Profil",
+      "security": "Sécurité",
+      "preferences": "Préférences"
+    },
+    "actions": {
+      "editProfile": "Modifier le profil",
+      "saveChanges": "Enregistrer",
+      "saving": "Enregistrement...",
+      "cancel": "Annuler"
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "email": "Adresse e-mail",
+      "role": "Rôle",
+      "preferredLanguage": "Langue préférée"
+    },
+    "profile": {
+      "title": "Informations personnelles",
+      "description": "Vos informations essentielles, présentées clairement et en toute confidentialité.",
+      "accountInformation": "Informations du compte",
+      "emailHelp": "Utilisée pour vous connecter.",
+      "updated": "Profil mis à jour.",
+      "updateError": "Impossible de mettre à jour votre profil."
+    },
+    "preferences": {
+      "title": "Préférences",
+      "description": "Choisissez la langue de votre espace Sehaty.",
+      "languageTitle": "Langue",
+      "languageHelp": "L’interface utilisera cette langue après l’enregistrement."
+    },
+    "avatar": {
+      "changePhoto": "Changer la photo",
+      "remove": "Supprimer la photo",
+      "removing": "Suppression...",
+      "upload": "Importer la photo",
+      "uploading": "Importation...",
+      "invalidType": "Choisissez une image JPEG, PNG ou WebP.",
+      "tooLarge": "L’image doit faire 5 Mo maximum.",
+      "updateError": "Impossible de mettre à jour votre photo.",
+      "updated": "Photo mise à jour.",
+      "removed": "Photo supprimée."
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Gérez les protections de votre compte.",
+      "twoFactorTitle": "Authentification à deux facteurs",
+      "emailCode": "Code de vérification par e-mail",
+      "twoFactorHelp": "Protégez votre compte avec un code à six chiffres envoyé par e-mail.",
+      "enabled": "Activée",
+      "disabled": "Désactivée",
+      "enable": "Activer la 2FA",
+      "disable": "Désactiver la 2FA",
+      "sendingCode": "Envoi du code...",
+      "codeSent": "Un code de vérification a été envoyé à votre adresse e-mail.",
+      "codeLabel": "Code de vérification à six chiffres",
+      "verifying": "Vérification...",
+      "confirmEnable": "Confirmer l’activation",
+      "confirmDisable": "Confirmer la désactivation",
+      "sendError": "Impossible d’envoyer le code de vérification.",
+      "verifyError": "Impossible de vérifier le code."
+    }
+  },
   "landing": {
     "skip": "Aller au contenu",
     "navigation": "Navigation principale",
