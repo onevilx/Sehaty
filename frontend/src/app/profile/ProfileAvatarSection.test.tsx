@@ -17,6 +17,7 @@ import {
 import { ApiError } from "../../api/api-client";
 import { useAuth } from "../../auth/AuthContext";
 import type { AuthUser } from "../../auth/types";
+import i18n from "../../i18n";
 import ProfileAvatarSection from "./ProfileAvatarSection";
 
 const mocks = vi.hoisted(() => ({
@@ -48,8 +49,9 @@ const user: AuthUser = {
 };
 
 describe("ProfileAvatarSection", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("en");
 
     Object.defineProperty(URL, "createObjectURL", {
       configurable: true,
@@ -168,7 +170,7 @@ describe("ProfileAvatarSection", () => {
     render(<ProfileAvatarSection />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Remove avatar" }),
+      screen.getByRole("button", { name: "Remove photo" }),
     );
 
     await waitFor(() => {
