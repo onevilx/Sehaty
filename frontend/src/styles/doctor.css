@@ -588,9 +588,6 @@ body:has(.doctor-shell)::after {
 .doctor-shell-collapsed .doctor-language > span + span {
   flex-wrap: wrap;
 }
-.doctor-spinning {
-  animation: spin 1s linear infinite;
-}
 [dir="rtl"] .doctor-slot-time svg,
 [dir="rtl"] .doctor-breadcrumb svg {
   transform: scaleX(-1);
