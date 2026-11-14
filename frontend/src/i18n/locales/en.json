@@ -13,6 +13,74 @@
     "profile": "Profile",
     "settings": "Settings"
   },
+  "account": {
+    "title": "Settings",
+    "subtitle": "Your details, your security. Clear and comfortable.",
+    "backToWorkspace": "Back to workspace",
+    "navigationLabel": "Account settings",
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security",
+      "preferences": "Preferences"
+    },
+    "actions": {
+      "editProfile": "Edit profile",
+      "saveChanges": "Save changes",
+      "saving": "Saving...",
+      "cancel": "Cancel"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email address",
+      "role": "Role",
+      "preferredLanguage": "Preferred language"
+    },
+    "profile": {
+      "title": "Personal details",
+      "description": "Your essential account details, kept clear and private.",
+      "accountInformation": "Account information",
+      "emailHelp": "Used to sign in.",
+      "updated": "Profile updated successfully.",
+      "updateError": "Unable to update your profile."
+    },
+    "preferences": {
+      "title": "Preferences",
+      "description": "Choose how Sehaty looks and speaks to you.",
+      "languageTitle": "Language",
+      "languageHelp": "The interface will switch to this language after you save."
+    },
+    "avatar": {
+      "changePhoto": "Change photo",
+      "remove": "Remove photo",
+      "removing": "Removing...",
+      "upload": "Upload avatar",
+      "uploading": "Uploading...",
+      "invalidType": "Choose a JPEG, PNG, or WebP image.",
+      "tooLarge": "The image must be 5 MB or smaller.",
+      "updateError": "Unable to update your avatar.",
+      "updated": "Avatar updated successfully.",
+      "removed": "Avatar removed successfully."
+    },
+    "security": {
+      "title": "Security",
+      "description": "Manage the safeguards that protect your account.",
+      "twoFactorTitle": "Two-factor authentication",
+      "emailCode": "Email verification code",
+      "twoFactorHelp": "Protect your account with a six-digit code sent to your email.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "sendingCode": "Sending code...",
+      "codeSent": "A verification code was sent to your email.",
+      "codeLabel": "Six-digit verification code",
+      "verifying": "Verifying...",
+      "confirmEnable": "Confirm enabling 2FA",
+      "confirmDisable": "Confirm disabling 2FA",
+      "sendError": "Unable to send the verification code.",
+      "verifyError": "Unable to verify the code."
+    }
+  },
   "landing": {
     "skip": "Skip to content",
     "navigation": "Main navigation",
