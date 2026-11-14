@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import {
   afterEach,
   beforeEach,
@@ -17,6 +18,7 @@ import {
 import { ApiError } from "../../api/api-client";
 import { useAuth } from "../../auth/AuthContext";
 import type { AuthUser } from "../../auth/types";
+import i18n from "../../i18n";
 import SettingsPage from "./SettingsPage";
 
 const mocks = vi.hoisted(() => ({
@@ -44,13 +46,22 @@ const user: AuthUser = {
   created_at: "2026-01-01T00:00:00.000Z",
 };
 
+function renderSettings() {
+  return render(
+    <MemoryRouter initialEntries={["/settings"]}>
+      <SettingsPage />
+    </MemoryRouter>,
+  );
+}
+
 describe("SettingsPage two-factor authentication", () => {
   afterEach(() => {
     cleanup();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("en");
 
     mocks.useAuth.mockReturnValue({
       user,
@@ -59,7 +70,7 @@ describe("SettingsPage two-factor authentication", () => {
   });
 
   it("shows the current 2FA status", () => {
-    render(<SettingsPage />);
+    renderSettings();
 
     expect(screen.getByText("Disabled")).toBeInTheDocument();
     expect(
@@ -74,7 +85,7 @@ describe("SettingsPage two-factor authentication", () => {
       expires_at: "2026-11-08T12:05:00.000Z",
     });
 
-    render(<SettingsPage />);
+    renderSettings();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Enable 2FA" }),
@@ -104,7 +115,7 @@ describe("SettingsPage two-factor authentication", () => {
         twofa_enabled: true,
       });
 
-    render(<SettingsPage />);
+    renderSettings();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Enable 2FA" }),
@@ -160,7 +171,7 @@ describe("SettingsPage two-factor authentication", () => {
       expires_at: "2026-11-08T12:05:00.000Z",
     });
 
-    render(<SettingsPage />);
+    renderSettings();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Disable 2FA" }),
@@ -185,7 +196,7 @@ describe("SettingsPage two-factor authentication", () => {
       new ApiError("Email delivery failed", 503),
     );
 
-    render(<SettingsPage />);
+    renderSettings();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Enable 2FA" }),
@@ -203,7 +214,7 @@ describe("SettingsPage two-factor authentication", () => {
       replaceUser: mocks.replaceUser,
     } as unknown as ReturnType<typeof useAuth>);
 
-    const { container } = render(<SettingsPage />);
+    const { container } = renderSettings();
 
     expect(container).toBeEmptyDOMElement();
   });
