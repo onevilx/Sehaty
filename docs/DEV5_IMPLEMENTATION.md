@@ -1,5 +1,68 @@
 # Dev5 implementation
 
+## Admin Operations and Analytics — 2026-11-14
+
+The owner requested the newly ready Figma Admin Overview on top of main
+`f55753e`. Operations is at `/admin`; Analytics is at `/admin/analytics`.
+The implementation follows populated EN/AR screens, date/value overlays and
+the developer handoff, with responsive, compact, loading, partial, empty and
+error states. Original SVG assets and source geometry are recorded in
+`frontend/src/assets/admin-overview/manifest.json`.
+
+### API and counting contract
+
+- `GET /analytics/operations`: today's clinic-local scheduled bookings,
+  completed visits, active queue flow, elapsed mean wait for valid WAITING
+  entries, non-retired resources, capacity and attention states. Independent
+  booking/queue/slot failures retain successful modules and expose missing
+  values as null, never fabricated zeroes.
+- `GET /analytics/overview?range=7|30|custom&from=YYYY-MM-DD&to=YYYY-MM-DD&resourceId=...`:
+  scheduled booking cohort, completed visits, outcomes, series and resource
+  breakdown. The default is seven days through today. Custom dates are inclusive
+  and limited to 366 days; the database end boundary is the next local midnight,
+  including DST transitions. Thirty days groups seven-day buckets with a final
+  partial bucket. DRAFT or slotless bookings are excluded; inconsistent
+  slot/resource links are excluded. Resource filtering stays clinic scoped.
+- Both endpoints require verified JWT admin identity, current database admin
+  role with `read analytics`, and ADMIN membership in the configured single
+  clinic (`clinic-main`). Responses contain aggregates, not patient details.
+- Operations' scheduled stage is APPROVED without an active queue entry.
+  Active queue entries are deduplicated by booking and must match its resource.
+  Capacity counts eligible non-BLOCKED slots fully within the clinic day; only
+  positive known capacity on ONLINE resources is presented.
+- Historical service-start timestamps are absent from QueueEntry. Analytics
+  therefore returns null historical waiting-time values and explains why in
+  the UI. AnalyticsVisit call timing is not substituted for service start.
+- Legacy `/analytics/summary` and `/analytics/export` keep their existing
+  recorded-event/creation-date contracts. No schema or domain mutation changed.
+
+### Frontend and integration boundaries
+
+Date/resource filters survive URLs and browser navigation. Exact chart values,
+calendar inputs, sorting and resource links work with the returned cohort.
+Resource workload links preserve `resourceId` and `date` for Schedule & Slots;
+attention/chart/table links preserve `resourceId` for Catalog. Those destination
+pages remain the existing Dev2 stubs and are not claimed as delivered here.
+Shared admin navigation preserves Users, RBAC, Clinic Staff, Clinic Settings,
+account and audit access. Doctor/patient navigation is retained.
+
+Source screens: [Operations](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4168-22828),
+[Analytics](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4169-27524),
+AR variants `4169:24428` / `4170:27417`, overlays `4172:30407` /
+`4172:29773` and [handoff](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4175-30865).
+Frontend ownership overlap was checked against fetched `DEV4-FRONTEND`; its
+unmerged reception routes/auth changes were left intact.
+
+Validation: backend build and **257 tests / 33 suites**; frontend production
+build and **117 tests / 21 files**; **40 realtime integration checks**; **6 new
+HTTPS admin browser flows** plus **9 existing Dev5 browser flows**. Checks cover
+real PostgreSQL totals/access control, clinic-local/DST dates, resource filters,
+partial/error recovery, exact values/calendar/sorting, Arabic, compact navigation,
+390px/320px bounds and existing consultation/notification flows. Browser fixtures
+use unique resource names, reconcile shared clinic totals, and clean only their
+owned records after each suite, preserving existing preview data. The existing Vite chunk-size
+advisory remains.
+
 ## Current delivery — 2026-11-10
 
 This section supersedes the historical MVP-only notes below. The owner requested
