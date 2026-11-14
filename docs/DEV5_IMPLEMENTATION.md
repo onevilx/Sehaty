@@ -1,5 +1,26 @@
 # Dev5 implementation
 
+## English and Arabic only — 2026-11-14
+
+The owner reduced the supported interface languages to `en` and `ar`. Shared
+navigation, landing, login/register, patient pages and profile choices follow this
+contract; Arabic retains RTL. The auth/patient language hook now uses the same
+persisted i18next setting as the shared shell. Unsupported cached/browser locales
+resolve to English, including a correct document `lang` and direction.
+
+Profile and clinic update validation accepts only these two locales. Migration
+`20261114000000_remove_french_locale` converts retired user/clinic preferences to
+English and preserves all other fields. It runs through the existing migration
+workflow; no live database was changed during implementation. Local HTML
+prototypes and component specimens also use English/Arabic only.
+
+Verified: 262 backend tests (34 suites), 117 frontend tests (21 files), both
+production builds, six landing/auth browser flows, seven inline prototype script
+syntax checks and prototype EN/AR runtime checks. An isolated PostgreSQL check
+verified migration conversion, preservation of EN/AR and other fields, and safe
+repeat execution. The stopped Sehaty stack and retained data were preserved.
+
+
 ## Admin Operations and Analytics — 2026-11-14
 
 The owner requested the newly ready Figma Admin Overview on top of main
@@ -81,7 +102,7 @@ Dev1 authentication behavior is retained.
 | #69 | Clinic-time weekly Workspace, scoped schedules/slots/arrivals, occurrence-specific booking popovers, signed Dev3 document previews and Dev4 Call/Start. |
 | #70 | Five author-private clinical fields, three public report fields, reviewed reason snapshot, versioned Save Progress, public-only review, recoverable Finalize & Complete and patient-owned read-only reports. |
 | #71 | My Consultations primary history, patient/reference search, month/report filters, scheduled-date sorting, pagination, details/timeline and finalized report viewer. The scoped patient-history routes remain available from booking details. |
-| #72 | Shared Figma shell/controls, official illustrated landing, EN/FR/AR and RTL, responsive dialogs, focus restoration, local native SVG assets, Docker startup/migrations and nginx/MinIO integration. |
+| #72 | Shared Figma shell/controls, official illustrated landing, EN/AR and RTL, responsive dialogs, focus restoration, local native SVG assets, Docker startup/migrations and nginx/MinIO integration. |
 
 ### Consultation contract
 
@@ -148,8 +169,7 @@ The five formerly unavailable Arabic mobile landing selections were retrieved
 with full contexts and screenshots. Their source positions, responsive receptionist
 crop, patient window, called card and original SVG layers now replace those earlier
 approximations. There are 38 recorded local landing assets; their non-empty files,
-byte counts and native root geometry are checked. French remains supported with
-translated EN compositions. No claim of pixel equality across every Figma variant
+byte counts and native root geometry are checked. English and Arabic are the only supported interface languages. No claim of pixel equality across every Figma variant
 or native exported animation timeline is made.
 
 Out of scope remain schedule editing, queue reordering, prescriptions, full EHR,
@@ -376,7 +396,7 @@ accounts and hide pre-approval bookings from doctor read APIs.
 The user confirmed that Dev5.md defines the scope. Its final checklist now records
 verified implementation status. Notifications, admin analytics, authenticated
 realtime, doctor scheduling/actions, shared consultation notes, scoped patient
-history, EN/FR/AR and Docker wiring are implemented in draft PR #74.
+history, EN/AR and Docker wiring are implemented in draft PR #74.
 
 The consultation, visit history and patient summary use the booking slot's
 scheduled date and actual clinic. Last visit means the latest completed scheduled
@@ -398,7 +418,7 @@ checked. This differs from `verify:realtime`, whose writes are rolled back.
 Dev3's optional appointment reason was integrated from main commit `1da6acd`.
 The authorized consultation response includes `booking.reason`; the doctor popup
 and consultation display it as escaped text, preserving line breaks. Dev5 does
-not add a Booking write or an editing control. EN/FR/AR include reason and
+not add a Booking write or an editing control. EN/AR include reason and
 missing-reason labels. Existing null values remain valid.
 
 Final validation after integration: 213 backend tests, 72 frontend tests, both
@@ -464,7 +484,7 @@ check-in hint and no Call action; its Arabic 390px popup stays inside the viewpo
 Disposable inspection fixtures were removed; the user's local preview was kept.
 
 The public landing page reuses the exported EN/AR logos and shared controls with
-scoped doctor-brand styles. EN/FR/AR text, keyboard skip navigation and 320/390px
+scoped doctor-brand styles. EN/AR text, keyboard skip navigation and 320/390px
 layouts are verified. Hardcoded provider availability, operating hours and
 invented live statistics were removed. Account links use the existing login and
 registration routes. This page is not a claim of exact Figma matching or of
@@ -506,8 +526,7 @@ exported animation timeline.
 The existing SButtonLink and LanguageSwitcher are reused. The switcher gains an
 optional compact Radix menu; its existing radio presentation remains available.
 All public account actions use `/login`, following the source. EN and AR use their
-separate layouts, original light-surface logos and mobile vignettes. French
-retains project support using the EN composition with translated copy. Contact
+separate layouts, original light-surface logos and mobile vignettes. English and Arabic use their source compositions. Contact
 is intentionally inactive at the owner's request. No auth screens or backend
 contracts were changed.
 
@@ -524,7 +543,7 @@ Verification: 75 frontend tests, Docker/Vite production build and all nine HTTPS
 browser flows passed on the rebuilt frontend. The four landing flows cover
 keyboard/sign-in navigation, Arabic menu/asset geometry and 320/390px bounds,
 reversible request-to-completion presentation without domain writes, and reduced
-motion/French. The original five integration flows also pass. Desktop EN/AR and
+motion/language switching. The original five integration flows also pass. Desktop EN/AR and
 mobile EN/AR hero renders, the roles/footer and EN scene states were inspected.
 All 31 SVG files have non-empty content and unchanged native dimensions.
 
@@ -555,8 +574,7 @@ account data, active-state geometry, notification count/preview, language menu,
 settings/account actions, mobile drawer and clinic/breadcrumb header are shared.
 The notification preview uses current provider data and the existing mark-all API.
 Popover dismissal restores focus; nested mobile sheets stay within the viewport.
-French remains available under Dev5.md even though Figma shell references show
-EN/AR. Shared styles are scoped to the authenticated shell; Dev1 AuthPage and its
+Only English and Arabic are supported, matching the Figma shell references. Shared styles are scoped to the authenticated shell; Dev1 AuthPage and its
 login/register styling are unchanged. Existing owner destination routes remain.
 
 Twenty-two unchanged local SVG icon exports retain their 20×20 root dimensions.
