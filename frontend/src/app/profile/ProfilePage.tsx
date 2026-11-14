@@ -131,7 +131,6 @@ export default function ProfilePage() {
                 }}
               >
                 <option value="en">English</option>
-                <option value="fr">Français</option>
                 <option value="ar">العربية</option>
               </select>
             </FormField>

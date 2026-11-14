@@ -1,6 +1,6 @@
 export type AppRole = "patient" | "receptionist" | "doctor" | "admin";
 
-export type AppLocale = "ar" | "fr" | "en";
+export type AppLocale = "ar" | "en";
 
 export interface AuthUser {
   id: string;

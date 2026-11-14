@@ -1,15 +1,34 @@
-import { Controller, Get, Res, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { AnalyticsService } from './analytics.service';
+import { AdminOverviewService } from './admin-overview.service';
+import { AdminAnalyticsQuery } from './admin-overview.dto';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('analytics')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')
 export class AnalyticsController {
-  constructor(private readonly service: AnalyticsService) {}
+  constructor(
+    private readonly service: AnalyticsService,
+    private readonly overview: AdminOverviewService,
+  ) {}
+
+  @Get('operations')
+  operations(@Req() req: Request & { user: JwtPayload }) {
+    return this.overview.operations(req.user.sub);
+  }
+
+  @Get('overview')
+  overviewMetrics(
+    @Req() req: Request & { user: JwtPayload },
+    @Query() query: AdminAnalyticsQuery,
+  ) {
+    return this.overview.analytics(req.user.sub, query);
+  }
 
   /** GET /analytics/summary */
   @Get('summary')
