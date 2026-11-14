@@ -307,7 +307,6 @@
     "Resources": "الموارد",
     "Schedules": "أوقات العمل",
     "Analytics": "الإحصائيات",
-    "Audit log": "سجل التدقيق",
     "Settings": "الإعدادات"
   },
   "notificationTypes": {
@@ -344,7 +343,6 @@
     "resources": "الموارد",
     "schedules": "الجدولة",
     "users": "المستخدمون والصلاحيات",
-    "audit": "سجل التدقيق",
     "clinicSettings": "إعدادات العيادة",
     "findCare": "البحث عن الرعاية",
     "read": "مقروء",
