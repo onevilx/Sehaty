@@ -505,9 +505,12 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "Analytics", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByText(`${fixture.resourceName} · 1`, { exact: true }),
-    ).toBeVisible();
+    const resourceRow = page.getByRole("row").filter({
+      has: page.getByRole("link", { name: fixture.resourceName, exact: true }),
+    });
+    await expect(resourceRow).toBeVisible();
+    await expect(resourceRow.getByRole("cell").nth(2)).toHaveText("1");
+    await expect(resourceRow.getByRole("cell").nth(3)).toHaveText("1");
   });
 
   test("doctor workspace supports Arabic and a narrow mobile viewport", async ({
