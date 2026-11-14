@@ -2283,10 +2283,6 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
 
 // ── Exports ───────────────────────────────────────────────────────────────────
 
-export function LoginPage() {
-  return <AuthPage mode="login" />;
-}
-export function RegisterPage() {
-  return <AuthPage mode="register" />;
-}
+export { default as LoginPage } from "./LoginPage";
+export { default as RegisterPage } from "./RegisterPage";
 export default AuthPage;
