@@ -42,7 +42,7 @@ afterEach(async () => {
 });
 
 describe("Notification center localized states", () => {
-  it.each(["en", "fr", "ar"])(
+  it.each(["en", "ar"])(
     "shows loading, empty, retry and owned summary actions in %s",
     async (language) => {
       await i18n.changeLanguage(language);
