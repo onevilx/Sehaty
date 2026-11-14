@@ -131,7 +131,7 @@ Trans/
 │   │   │   └── pages/        # Specimen/demo page
 │   │   ├── hooks/
 │   │   │   └── useSocket.ts  # 🔌 WebSocket hook (shared)
-│   │   ├── i18n/             # Internationalization (EN/FR/AR)
+│   │   ├── i18n/             # Internationalization (EN/AR)
 │   │   ├── styles/           # Global CSS + Tailwind + theme
 │   │   └── tokens.css        # Design tokens
 │   ├── Dockerfile
