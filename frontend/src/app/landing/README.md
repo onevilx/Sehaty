@@ -33,8 +33,7 @@ and reception overlays were inspected for the two sparse wrapper responses.
 Their patient window, background, desk, copy and request-card positions now use
 those source measurements. Arabic copy and the called-state report card follow
 the detailed source; queue.svg preserves its native 18×18 geometry.
-Other narrative translations retain the earlier captured source/adaptations. French uses the EN composition because the
-provided landing references contain EN/AR variants.
+Narrative translations retain the captured EN/AR source and adaptations.
 
 Keep actual application interaction on semantic links and the shared language
 menu. The visit card is an illustrated example, hidden from the accessibility

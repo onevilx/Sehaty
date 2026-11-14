@@ -19,6 +19,6 @@ export class UpdateMeDto {
 
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
-  @IsIn(['en', 'fr', 'ar'])
+  @IsIn(['en', 'ar'])
   locale?: string;
 }
