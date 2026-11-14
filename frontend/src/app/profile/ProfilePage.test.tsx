@@ -58,7 +58,7 @@ const user: AuthUser = {
 const updatedUser: AuthUser = {
   ...user,
   full_name: "Updated Admin",
-  locale: "fr",
+  locale: "ar",
 };
 
 describe("ProfilePage", () => {
@@ -119,7 +119,7 @@ describe("ProfilePage", () => {
     fireEvent.change(
       screen.getByLabelText("Preferred language"),
       {
-        target: { value: "fr" },
+        target: { value: "ar" },
       },
     );
     fireEvent.click(
@@ -135,14 +135,14 @@ describe("ProfilePage", () => {
           method: "PATCH",
           body: JSON.stringify({
             full_name: "Updated Admin",
-            locale: "fr",
+            locale: "ar",
           }),
         },
       );
     });
 
     expect(mocks.replaceUser).toHaveBeenCalledWith(updatedUser);
-    expect(mocks.changeLanguage).toHaveBeenCalledWith("fr");
+    expect(mocks.changeLanguage).toHaveBeenCalledWith("ar");
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Profile updated successfully.",
     );

@@ -8,6 +8,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { useNotifications } from "../../notifications/NotificationProvider";
 import { SAvatar } from "../ui/SAvatar";
 import { ShellIcon } from "./ShellIcon";
+import { AdminNavigation } from "./AdminNavigation";
 import logoEn from "../../assets/brand/sehaty-logo-en-dark.svg";
 import logoAr from "../../assets/brand/sehaty-logo-ar-dark.svg";
 import symbol from "../../assets/brand/sehaty-symbol-dark.svg";
@@ -36,8 +37,21 @@ const destinations: Record<Role, Destination[]> = {
     { to: "/admin/resources", icon: "resources", label: "shell.resources" },
     { to: "/admin/schedules", icon: "calendar", label: "shell.schedules" },
     { to: "/admin/users", icon: "users", label: "shell.users" },
-    { to: "/admin/analytics", icon: "analytics", label: "analytics.title" },
-    { to: "/admin/audit", icon: "documents", label: "shell.audit" },
+    {
+      to: "/admin/roles",
+      icon: "users",
+      label: "adminOverview.rolesPermissions",
+    },
+    {
+      to: "/admin/organizations",
+      icon: "organization",
+      label: "adminOverview.clinicStaff",
+    },
+    {
+      to: "/admin/analytics",
+      icon: "analytics",
+      label: "adminOverview.analytics",
+    },
     {
       to: "/admin/settings",
       icon: "organization",
@@ -301,20 +315,24 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
         className="shell-navigation"
         aria-label={t(`shell.workspaces.${role}`)}
       >
-        {nav.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            title={t(item.label)}
-            className={({ isActive }) =>
-              `shell-nav-item${isActive || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
-            }
-          >
-            <ShellIcon name={item.icon} />
-            <span className="doctor-nav-label">{t(item.label)}</span>
-          </NavLink>
-        ))}
+        {role === "admin" ? (
+          <AdminNavigation compact={collapsed && !mobile} />
+        ) : (
+          nav.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              title={t(item.label)}
+              className={({ isActive }) =>
+                `shell-nav-item${isActive || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
+              }
+            >
+              <ShellIcon name={item.icon} />
+              <span className="doctor-nav-label">{t(item.label)}</span>
+            </NavLink>
+          ))
+        )}
       </nav>
       <div className="doctor-sidebar-footer shell-sidebar-footer">
         <Utility
@@ -371,7 +389,6 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             >
               {[
                 ["en", "English"],
-                ["fr", "Français"],
                 ["ar", "العربية"],
               ].map(([code, label]) => (
                 <RadioGroup.Item
@@ -392,14 +409,16 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             </RadioGroup.Root>
           )}
         </Utility>
-        <NavLink
-          className="shell-nav-item"
-          to="/settings"
-          title={t("nav.settings")}
-        >
-          <ShellIcon name="settings" />
-          <span className="doctor-nav-label">{t("nav.settings")}</span>
-        </NavLink>
+        {role !== "admin" && (
+          <NavLink
+            className="shell-nav-item"
+            to="/settings"
+            title={t("nav.settings")}
+          >
+            <ShellIcon name="settings" />
+            <span className="doctor-nav-label">{t("nav.settings")}</span>
+          </NavLink>
+        )}
         <Utility
           title={user?.full_name || roleLabel}
           trigger={
@@ -449,7 +468,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
   );
   return (
     <div
-      className={`doctor-theme doctor-shell shared-shell${collapsed ? " doctor-shell-collapsed" : ""}`}
+      className={`doctor-theme doctor-shell shared-shell shell-role-${role}${collapsed ? " doctor-shell-collapsed" : ""}`}
     >
       <a href="#workspace-content" className="shell-skip">
         {t("landing.skip")}
@@ -492,9 +511,16 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             <span>{clinic || t("app.name")}</span>
           </div>
           <nav className="doctor-breadcrumb" aria-label={t("shell.breadcrumb")}>
-            <Link to={home}>{roleLabel}</Link>
+            <Link to={home}>
+              {role === "admin" ? t("shell.workspaces.admin") : roleLabel}
+            </Link>
             <ShellIcon name="chevron" />
-            <span aria-current="page">{title}</span>
+            <span aria-current="page">
+              {role === "admin" &&
+              (pathname === "/admin" || pathname === "/admin/analytics")
+                ? `${t("adminOverview.overview")} / ${title}`
+                : title}
+            </span>
           </nav>
         </header>
         <main id="workspace-content" tabIndex={-1} className="doctor-content">
