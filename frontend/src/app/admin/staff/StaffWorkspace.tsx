@@ -11,7 +11,7 @@ import type { StaffRole } from "../shared/clinic.types";
 import type {
   AdminUserListItem,
   AdminUsersResponse,
-} from "../users/users.types";
+} from "../admin-users.types";
 import type { Clinic, ClinicMember } from "../shared/clinic.types";
 import { StaffIcon, StaffIdentity, StaffRoleSelector } from "./StaffVisuals";
 import {
@@ -551,7 +551,7 @@ export function StaffWorkspace({
                         <SButtonLink
                           variant="ghost"
                           className="staff-detail-link"
-                          to={`/admin/users?userId=${encodeURIComponent(user?.id ?? "")}`}
+                          to="/admin/users"
                         >
                           {t("adminStaff.account")}
                           <StaffIcon name="next" />
@@ -559,7 +559,7 @@ export function StaffWorkspace({
                         <SButtonLink
                           variant="ghost"
                           className="staff-detail-link"
-                          to={`/admin/roles?role=${(member?.staffRole ?? target?.staffRole)?.toLowerCase()}`}
+                          to="/admin/roles"
                         >
                           {t("adminStaff.permissions")}
                           <StaffIcon name="next" />

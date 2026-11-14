@@ -6,7 +6,6 @@ export default defineConfig({
   testMatch: [
     "admin-schedule-slots.spec.ts",
     "admin-catalog.spec.ts",
-    "admin-users.spec.ts",
     "admin-staff.spec.ts",
     "admin-clinic-settings.spec.ts",
   ],

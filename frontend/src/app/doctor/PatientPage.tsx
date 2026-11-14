@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useLoad } from "../../hooks/useLoad";
+import { useLoad } from "./useLoad";
 import type { Document, Note, Patient, VisitContext } from "./types";
 import { InlineState } from "../../components/ui/InlineState";
 import { StatusBadge } from "../../components/ui/StatusBadge";

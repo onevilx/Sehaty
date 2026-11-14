@@ -163,13 +163,11 @@ test("Clinic Staff Figma directory and workflows in EN, RTL and mobile", async (
   await expect(warning).toBeVisible();
   await shot(page, "linked-warning-en");
   await warning.getByRole("button", { name: "Cancel", exact: true }).click();
-  await drawer.getByRole("link", { name: "View Account", exact: true }).click();
-  await expect(page).toHaveURL(
-    new RegExp("/admin/users\\?userId=" + fixture.users.doctor.id),
-  );
+  await drawer.getByRole("link", { name: "Open Users directory", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/users$/);
   await expect(
-    page.getByRole("dialog", { name: "User details", exact: true }),
-  ).toContainText("Dev5 browser doctor");
+    page.getByRole("heading", { name: "User management", exact: true }),
+  ).toBeVisible();
   await page.goto("/admin/organizations");
   await page.getByRole("searchbox").fill(fixture.runId);
   await page.getByRole("button", { name: "Language", exact: true }).click();

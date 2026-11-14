@@ -273,7 +273,7 @@ export default function ClinicStaffPage() {
                               </DropdownMenu.Item>
                               <DropdownMenu.Item asChild>
                                 <Link
-                                  to={`/admin/users?userId=${encodeURIComponent(member.user.id)}`}
+                                  to="/admin/users"
                                 >
                                   <StaffIcon name="account" />
                                   {t("adminStaff.account")}

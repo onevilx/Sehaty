@@ -5,17 +5,24 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
-import { ApiError } from "../../../api/api-client";
-import RolesPage from "./RolesPage";
-import type { AdminRolesResponse } from "./roles.types";
+import { ApiError } from "../../api/api-client";
+import AdminRolesPage from "./AdminRolesPage";
+import type { AdminRolesResponse } from "./admin-roles.types";
 
 const mocks = vi.hoisted(() => ({
   authenticatedRequest: vi.fn(),
 }));
 
-vi.mock("../../../api/useAuthenticatedRequest", () => ({
+vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.authenticatedRequest,
 }));
 
@@ -49,7 +56,7 @@ const response: AdminRolesResponse = {
   permissions: [readProfile, updateProfile],
 };
 
-describe("RolesPage", () => {
+describe("AdminRolesPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.authenticatedRequest.mockResolvedValue(response);
@@ -60,7 +67,7 @@ describe("RolesPage", () => {
   });
 
   it("loads and displays the role-permission matrix", async () => {
-    render(<RolesPage />);
+    render(<AdminRolesPage />);
 
     expect(
       await screen.findByRole("heading", {
@@ -91,7 +98,7 @@ describe("RolesPage", () => {
         permission_ids: [readProfile.id, updateProfile.id],
       });
 
-    render(<RolesPage />);
+    render(<AdminRolesPage />);
 
     const checkbox = await screen.findByRole("checkbox", {
       name: "Patient: Update Profile",
@@ -111,9 +118,8 @@ describe("RolesPage", () => {
       );
     });
 
-    expect(
-      await screen.findByText(/permissions updated successfully/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/permissions updated successfully/i))
+      .toBeInTheDocument();
     expect(checkbox).toBeChecked();
   });
 
@@ -126,7 +132,7 @@ describe("RolesPage", () => {
         permission_ids: [],
       });
 
-    render(<RolesPage />);
+    render(<AdminRolesPage />);
 
     fireEvent.click(
       await screen.findByRole("checkbox", {
@@ -149,9 +155,11 @@ describe("RolesPage", () => {
   it("keeps the matrix unchanged and displays backend errors", async () => {
     mocks.authenticatedRequest
       .mockResolvedValueOnce(response)
-      .mockRejectedValueOnce(new ApiError("Unknown permission IDs", 400));
+      .mockRejectedValueOnce(
+        new ApiError("Unknown permission IDs", 400),
+      );
 
-    render(<RolesPage />);
+    render(<AdminRolesPage />);
 
     const checkbox = await screen.findByRole("checkbox", {
       name: "Patient: Update Profile",
@@ -159,9 +167,9 @@ describe("RolesPage", () => {
 
     fireEvent.click(checkbox);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Unknown permission IDs",
-    );
+    expect(
+      await screen.findByRole("alert"),
+    ).toHaveTextContent("Unknown permission IDs");
     expect(checkbox).not.toBeChecked();
   });
 });

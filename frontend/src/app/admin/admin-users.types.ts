@@ -1,6 +1,6 @@
-import type { AppLocale, AppRole } from "../../../auth/types";
+import type { AppLocale, AppRole } from "../../auth/types";
 
-import type { StaffRole } from "../shared/clinic.types";
+export type StaffRole = "ADMIN" | "DOCTOR" | "RECEPTIONIST";
 
 export type OAuthProvider = "google" | "42";
 

@@ -3,8 +3,8 @@ import type { RouteObject } from "react-router";
 import AnalyticsPage from "./analytics/AnalyticsPage";
 import ClinicSettingsPage from "./clinic-settings/ClinicSettingsPage";
 import OperationsPage from "./operations/OperationsPage";
-import RolesPage from "./roles/RolesPage";
-import UsersPage from "./users/UsersPage";
+import RolesPage from "./AdminRolesPage";
+import UsersPage from "./AdminUsersPage";
 
 // The main router applies authentication, the Admin role guard, and AdminLayout.
 export const adminRoutes: RouteObject[] = [

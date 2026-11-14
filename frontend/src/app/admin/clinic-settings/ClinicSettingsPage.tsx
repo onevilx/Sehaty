@@ -7,7 +7,7 @@ import { useAdminClinic } from "../../../components/layout/AdminLayout";
 import { FormField, SInput } from "../../../components/ui/FormField";
 import { SButton, SButtonLink } from "../../../components/ui/SButton";
 import { Skeleton } from "../../../components/ui/InlineState";
-import { UsersSelect } from "../users/UsersVisuals";
+import { AdminSelect } from "../shared/AdminControls";
 import { useClinicSettings } from "./useClinicSettings";
 import {
   changedFields,
@@ -383,7 +383,7 @@ export default function ClinicSettingsPage() {
                     hint={t("clinicSettings.timezoneHint")}
                     error={errors.timezone}
                   >
-                    <UsersSelect
+                    <AdminSelect
                       id="clinic-timezone"
                       label={t("clinicSettings.timezone")}
                       value={draft.timezone}
@@ -414,7 +414,7 @@ export default function ClinicSettingsPage() {
                     hint={t("clinicSettings.languageHint")}
                     error={errors.defaultLanguage}
                   >
-                    <UsersSelect
+                    <AdminSelect
                       id="clinic-defaultLanguage"
                       label={t("clinicSettings.defaultLanguage")}
                       value={draft.defaultLanguage}
