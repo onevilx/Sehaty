@@ -173,12 +173,12 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="flex:1">
 <div class="k" style="margin-bottom:8px">Frontend UI/UX specification &middot; Sehaty &middot; v1.0</div>
 <h1 style="font-size:52px;line-height:1.02;letter-spacing:-.03em;margin:0 0 6px">Sehaty</h1>
-<div style="font-size:20px;font-style:italic;color:color-mix(in srgb,var(--color-text) 66%,transparent)">Booking, document validation &amp; live queue &mdash; one clinic, four roles, three languages.</div>
+<div style="font-size:20px;font-style:italic;color:color-mix(in srgb,var(--color-text) 66%,transparent)">Booking, document validation &amp; live queue &mdash; one clinic, four roles, two languages.</div>
 </div>
 <div style="text-align:end;font-size:11.5px;line-height:1.7;color:color-mix(in srgb,var(--color-text) 58%,transparent);flex:none">
 <div>76 screens &amp; states</div>
 <div>18 reusable components</div>
-<div>EN &middot; FR &middot; AR (RTL)</div>
+<div>EN &middot; AR (RTL)</div>
 <div>React + NestJS monolith</div>
 </div>
 </div>
@@ -194,7 +194,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <li>Bookable resource = a <b>doctor</b> or a <b>machine</b>. Two booking modes: exact <b>slot</b>, or <b>period</b> (arrive within a window, capacity-managed).</li>
 <li>Notifications are in-app + email only. No SMS gateway, no payments, no insurance.</li>
 <li>All patient data shown is demonstration data.</li>
-<li>Locale default is French (Morocco); Arabic is the RTL proof; English is the development locale.</li>
+<li>Locale default is English; Arabic is the RTL language.</li>
 </ol>
 <h4 style="margin:22px 0 8px">On the visual system</h4>
 <p style="font-size:13.5px;line-height:1.65;max-width:66ch;margin:0">The project has <b>Broadsheet</b> bound as its design system, so that is what I applied rather than a generic SaaS palette &mdash; and it serves the brief well: a paper ground, one serif at many sizes, hierarchy from scale and whitespace instead of boxes, and a single cyan spot colour reserved for anything interactive. Clinical software is read under stress; this reads like a well-set patient record, not a dashboard template. Magenta is held back for exceptions only (rejections, no-shows, expiry). If you want a second, bluer &ldquo;health SaaS&rdquo; direction explored alongside it, say so and I will add it as a parallel turn.</p>
@@ -324,7 +324,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <a href="#rs3">rs3</a> Mobile chat &amp; upload<br>
 <a href="#rs4">rs4</a> Tablet reception<br>
 <a href="#rs5">rs5</a> Tablet doctor rounds<br>
-<a href="#in1">in1</a> EN / FR / AR trio<br>
+<a href="#in1">in1</a> EN / AR pair<br>
 <a href="#in2">in2</a> RTL mirroring rules<br>
 <a href="#rq1">rq1</a> Requirements check<br>
 <a href="#tm1">tm1</a> Five-developer split<br>
@@ -366,7 +366,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="display:flex;align-items:center;gap:6px;font-size:11.5px" class="mut"><span class="live"></span>Live</div>
 <button class="iconbtn" type="button" aria-label="Search"><i class="ph-duotone ph-magnifying-glass"></i></button>
 <button class="iconbtn" type="button" aria-label="Notifications, 2 unread"><i class="ph-duotone ph-bell"></i><span class="pip"></span></button>
-<button class="btn btn-secondary" type="button" style="font-size:12.5px;padding:6px 10px"><i class="ph-duotone ph-translate"></i>FR</button>
+
 <button class="btn btn-primary" type="button">Primary action</button>
 </div>
 </div>
@@ -759,7 +759,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="panel" style="padding:6px">
 <div style="display:flex;flex-direction:column">
 <button class="btn btn-ghost" type="button" style="justify-content:flex-start;color:var(--color-text);padding:6px 8px">English <span class="mut" style="margin-inline-start:auto;font-size:11px">LTR</span></button>
-<button class="btn btn-ghost" type="button" style="justify-content:flex-start;background:var(--color-accent-200);color:var(--color-accent-900);padding:6px 8px">Français <i class="ph-duotone ph-check" style="margin-inline-start:auto"></i></button>
+
 <button class="btn btn-ghost" type="button" style="justify-content:flex-start;color:var(--color-text);padding:6px 8px" lang="ar">العربية <span class="mut" style="margin-inline-start:auto;font-size:11px">RTL</span></button>
 </div>
 </div>
@@ -821,7 +821,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <a href="#pb1" style="text-decoration:none;color:inherit">Doctors &amp; machines</a>
 <a href="#pb1" style="text-decoration:none;color:inherit">Live queue</a>
 <button class="iconbtn" type="button" aria-label="Search doctors and machines" style="width:32px;height:32px"><i class="ph-duotone ph-magnifying-glass"></i></button>
-<span class="seg" style="font-size:11px"><label class="seg-opt" style="padding:3px 8px"><input type="radio" name="pb1l">EN</label><label class="seg-opt" style="padding:3px 8px"><input type="radio" name="pb1l" checked>FR</label><label class="seg-opt" style="padding:3px 8px" lang="ar"><input type="radio" name="pb1l">ع</label></span>
+<span class="seg" style="font-size:11px"><label class="seg-opt" style="padding:3px 8px"><input type="radio" name="pb1l">EN</label><label class="seg-opt" style="padding:3px 8px" lang="ar"><input type="radio" name="pb1l">ع</label></span>
 <a href="#pb2" class="btn btn-secondary" style="font-size:12.5px;padding:5px 10px">Log in</a>
 <a href="#pb3" class="btn btn-primary" style="font-size:12.5px;padding:5px 10px">Create account</a>
 </nav>
@@ -922,7 +922,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="padding:24px 40px 30px;display:flex;align-items:flex-start;gap:36px">
 <div style="flex:1">
 <div class="k" style="margin-bottom:6px">Usable in your language</div>
-<div style="display:flex;gap:18px;font-size:19px;font-family:var(--font-heading);align-items:baseline"><span>English</span><span>Français</span><span lang="ar" style="font-size:22px">العربية</span></div>
+<div style="display:flex;gap:18px;font-size:19px;font-family:var(--font-heading);align-items:baseline"><span>English</span><span lang="ar" style="font-size:22px">العربية</span></div>
 <p style="font-size:12.5px;margin:8px 0 0;max-width:56ch" class="mut">Arabic is not a translation layer bolted on top &mdash; the whole interface mirrors right-to-left, including navigation, forms, tables and directional icons.</p>
 <div style="display:flex;gap:22px;margin-top:16px;flex-wrap:wrap">
 <div style="display:flex;align-items:center;gap:6px;font-size:11.5px" class="mut"><i class="ph-duotone ph-lock-key"></i>Encrypted document storage</div>
@@ -943,7 +943,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="font-size:12.5px;line-height:1.75"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="ap-mark" style="width:16px;height:16px"></span><b style="font-family:var(--font-heading);font-size:13px">Sehaty</b></div><span class="mut">14 rue Ibn Batouta, Ma&acirc;rif, Casablanca<br>+212 5 22 00 00 00 &middot; hello@sehaty.care<br>Open 08:30&ndash;18:00, Mon&ndash;Sat<br>For emergencies, call 141 or go to the nearest emergency room.</span></div>
 <div style="font-size:12.5px;line-height:2"><div class="k" style="margin-bottom:6px">Services</div><a href="#pb1" style="display:block">Book an appointment</a><a href="#pb1" style="display:block">Doctors &amp; machines</a><a href="#pt7" style="display:block">Live queue</a><a href="#pt9" style="display:block">Document help</a></div>
 <div style="font-size:12.5px;line-height:2"><div class="k" style="margin-bottom:6px">Account</div><a href="#pb2" style="display:block">Sign in</a><a href="#pb3" style="display:block">Create account</a><a href="#pt1" style="display:block">My dashboard</a><a href="#pb1" style="display:block">Staff sign in</a></div>
-<div style="font-size:12.5px;line-height:2"><div class="k" style="margin-bottom:6px">Legal &amp; access</div><a href="#pb8" style="display:block">Privacy Policy</a><a href="#pb9" style="display:block">Terms of Service</a><a href="#pb1" style="display:block">Accessibility statement</a><span class="seg" style="font-size:10.5px;margin-top:4px"><label class="seg-opt" style="padding:3px 7px"><input type="radio" name="pb1lf" checked>EN</label><label class="seg-opt" style="padding:3px 7px"><input type="radio" name="pb1lf">FR</label><label class="seg-opt" style="padding:3px 7px" lang="ar"><input type="radio" name="pb1lf">&#1593;</label></span></div>
+<div style="font-size:12.5px;line-height:2"><div class="k" style="margin-bottom:6px">Legal &amp; access</div><a href="#pb8" style="display:block">Privacy Policy</a><a href="#pb9" style="display:block">Terms of Service</a><a href="#pb1" style="display:block">Accessibility statement</a><span class="seg" style="font-size:10.5px;margin-top:4px"><label class="seg-opt" style="padding:3px 7px"><input type="radio" name="pb1lf" checked>EN</label><label class="seg-opt" style="padding:3px 7px" lang="ar"><input type="radio" name="pb1lf">&#1593;</label></span></div>
 </div>
 <div class="rule-b" style="margin:0 40px"></div>
 <footer style="padding:14px 40px 20px;display:flex;gap:20px;align-items:center;font-size:12px">
@@ -959,7 +959,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="scr" id="pb2" style="width:610px">
 <div class="scr-lb"><a class="scr-id" href="#pb2">pb2</a><span class="scr-nm">Log in</span></div>
 <div class="paper" style="padding:34px 40px 26px">
-<div style="display:flex;align-items:center;gap:9px;margin-bottom:24px"><span class="ap-mark"></span><b style="font-family:var(--font-heading);font-size:16px">Sehaty</b><span class="seg" style="font-size:11px;margin-inline-start:auto"><label class="seg-opt" style="padding:3px 8px"><input type="radio" name="pb2l">EN</label><label class="seg-opt" style="padding:3px 8px"><input type="radio" name="pb2l" checked>FR</label><label class="seg-opt" style="padding:3px 8px" lang="ar"><input type="radio" name="pb2l">ع</label></span></div>
+<div style="display:flex;align-items:center;gap:9px;margin-bottom:24px"><span class="ap-mark"></span><b style="font-family:var(--font-heading);font-size:16px">Sehaty</b><span class="seg" style="font-size:11px;margin-inline-start:auto"><label class="seg-opt" style="padding:3px 8px"><input type="radio" name="pb2l">EN</label><label class="seg-opt" style="padding:3px 8px" lang="ar"><input type="radio" name="pb2l">ع</label></span></div>
 <h2 style="font-size:29px;margin:0 0 5px">Welcome back</h2>
 <p class="mut" style="font-size:13.5px;margin:0 0 20px">Sign in to see your appointments and your place in the queue.</p>
 <div style="display:flex;gap:9px;margin-bottom:16px">
@@ -982,7 +982,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <p style="font-size:13px;margin:18px 0 0;text-align:center">New here? <a href="#pb3">Create an account</a></p>
 <div class="rule-b" style="margin:22px 0 10px"></div>
-<div style="display:flex;gap:16px;font-size:11.5px" class="mut"><a href="#pb8">Privacy</a><a href="#pb9">Terms</a><span style="margin-inline-start:auto">Français</span></div>
+<div style="display:flex;gap:16px;font-size:11.5px" class="mut"><a href="#pb8">Privacy</a><a href="#pb9">Terms</a></div>
 </div>
 <p class="note">One generic failure message for wrong email <i>and</i> wrong password &mdash; no account enumeration. Rate limit surfaces as a countdown, not a dead button. <code>autocomplete</code> tokens are set so password managers work. Submitting with an empty field focuses the first invalid input and announces the error. Staff use the same form; the redirect after login is decided by role.</p>
 </div>
@@ -1000,7 +1000,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="field" style="grid-column:1/-1"><label for="pb3e">Password</label><input class="input" id="pb3e" type="password" value="••••••••••••" aria-describedby="pb3st">
 <div id="pb3st" style="margin-top:6px"><div class="bar"><i style="width:80%"></i></div><div style="font-size:11.5px;margin-top:4px;display:flex;gap:10px"><span style="color:var(--color-accent-700)">Strong</span><span class="mut">12+ characters &middot; a number &middot; a symbol</span></div></div>
 </div>
-<div class="field" style="grid-column:1/-1"><label for="pb3f">Preferred language</label><select class="input" id="pb3f"><option>Français</option><option>English</option><option>العربية</option></select></div>
+<div class="field" style="grid-column:1/-1"><label for="pb3f">Preferred language</label><select class="input" id="pb3f"><option>English</option><option>العربية</option></select></div>
 <label class="radio" style="grid-column:1/-1;font-size:13px;align-items:flex-start"><input type="checkbox" style="position:absolute;opacity:0"><span class="dot" style="border-radius:0;margin-top:2px"></span><span>I have read the <a href="#pb9">Terms of Service</a> and the <a href="#pb8">Privacy Policy</a>, and I understand my uploaded documents are stored to prepare my visit.</span></label>
 <button class="btn btn-primary btn-block" type="button" style="grid-column:1/-1">Create account</button>
 </div>
@@ -1154,7 +1154,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="rule-b" style="margin:22px 0 10px"></div>
 <div style="display:flex;gap:16px;font-size:12px"><a href="#pb9">Terms of Service</a><a href="#pb1">Back to the clinic</a></div>
 </div>
-<p class="note">Reachable from the footer of every page and from the registration consent line. Scrollable in place, with a permanent anchor per section so a support reply can link to a clause. Plain-language headings in all three languages &mdash; the legal text is translated, not machine-rendered.</p>
+<p class="note">Reachable from the footer of every page and from the registration consent line. Scrollable in place, with a permanent anchor per section so a support reply can link to a clause. Plain-language headings in all two languages &mdash; the legal text is translated, not machine-rendered.</p>
 </div>
 
 <div class="scr" id="pb9" style="width:610px">
@@ -1224,7 +1224,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="ap-tools">
 <div style="display:flex;align-items:center;gap:6px;font-size:11.5px" class="mut"><span class="live"></span>Live</div>
 <button class="iconbtn" type="button" aria-label="Notifications, 2 unread"><i class="ph-duotone ph-bell"></i><span class="pip"></span></button>
-<button class="btn btn-secondary" type="button" style="font-size:12.5px;padding:6px 10px"><i class="ph-duotone ph-translate"></i>FR</button>
+
 <a href="#pt4a" class="btn btn-primary">Book appointment</a>
 </div>
 </div>
@@ -1250,7 +1250,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="font-size:13px" class="mut">General practitioner &middot; Room 2 &middot; ground floor</div>
 <div style="display:flex;gap:14px;margin-top:11px;font-size:12.5px;flex-wrap:wrap">
 <span style="display:flex;gap:5px;align-items:center;color:var(--color-accent-700)"><i class="ph-duotone ph-check-circle"></i>3 of 3 documents valid</span>
-<span style="display:flex;gap:5px;align-items:center" class="mut"><i class="ph-duotone ph-translate"></i>Speaks Arabic, French</span>
+<span style="display:flex;gap:5px;align-items:center" class="mut"><i class="ph-duotone ph-translate"></i>Speaks Arabic, English</span>
 <span style="display:flex;gap:5px;align-items:center" class="mut"><i class="ph-duotone ph-clock"></i>Typical consultation 15 min</span>
 </div>
 </div>
@@ -1327,7 +1327,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </aside>
 <main class="ap-main">
 <div class="ap-top"><div><div class="k">Book an appointment</div><h1>Find care</h1></div>
-<div class="ap-tools"><button class="iconbtn" type="button" aria-label="Notifications"><i class="ph-duotone ph-bell"></i><span class="pip"></span></button><button class="btn btn-secondary" type="button" style="font-size:12.5px;padding:6px 10px"><i class="ph-duotone ph-translate"></i>FR</button></div>
+<div class="ap-tools"><button class="iconbtn" type="button" aria-label="Notifications"><i class="ph-duotone ph-bell"></i><span class="pip"></span></button></div>
 </div>
 <div style="display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start">
 <form style="display:grid;gap:16px">
@@ -1345,7 +1345,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip sel">Today</span><span class="chip">Tomorrow</span><span class="chip">This week</span><span class="chip">Morning</span><span class="chip">Afternoon</span></div>
 </fieldset>
 <fieldset style="border:0;padding:0;margin:0"><legend class="k" style="margin-bottom:7px">Language spoken</legend>
-<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">العربية</span><span class="chip sel">Français</span><span class="chip">English</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">العربية</span><span class="chip">English</span></div>
 </fieldset>
 <fieldset style="border:0;padding:0;margin:0"><legend class="k" style="margin-bottom:7px">Wait time</legend>
 <input type="range" value="30" style="width:100%;accent-color:var(--color-accent)" aria-label="Maximum wait in minutes"><div style="display:flex;justify-content:space-between;font-size:11px" class="mut"><span>Any</span><span>Under 30 min</span></div>
@@ -1355,7 +1355,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
 <div style="font-size:13.5px"><b>7 results</b> <span class="mut">for &ldquo;chest x-ray&rdquo; &middot; available today</span></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip sel">Machine <i class="ph-duotone ph-x"></i></span><span class="chip sel">Today <i class="ph-duotone ph-x"></i></span><span class="chip sel">Français <i class="ph-duotone ph-x"></i></span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip sel">Machine <i class="ph-duotone ph-x"></i></span><span class="chip sel">Today <i class="ph-duotone ph-x"></i></span></div>
 <select class="input" style="width:auto;margin-inline-start:auto" aria-label="Sort by"><option>Sort: soonest available</option><option>Sort: shortest wait</option><option>Sort: name A&ndash;Z</option></select>
 </div>
 <div style="display:grid;gap:11px">
@@ -1372,7 +1372,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="av" style="width:62px;height:62px;font-size:20px;flex:none">LB</div>
 <div style="flex:1;min-width:0">
 <div style="display:flex;align-items:center;gap:8px"><h4 style="margin:0;font-size:17px">Dr Leila Benomar</h4><span class="tag tag-neutral">Doctor</span><span class="tag tag-accent">Can refer for X-Ray</span></div>
-<div class="mut" style="font-size:12.5px;margin-top:2px">General practitioner &middot; 11 years &middot; Arabic, French</div>
+<div class="mut" style="font-size:12.5px;margin-top:2px">General practitioner &middot; 11 years &middot; Arabic, English</div>
 <div style="display:flex;gap:12px;font-size:12px;margin-top:7px"><span style="display:flex;gap:5px;align-items:center;color:var(--color-accent-700)"><i class="ph-duotone ph-lightning"></i>Next free today 11:40</span><span style="display:flex;gap:5px;align-items:center" class="mut"><i class="ph-duotone ph-users-three"></i>6 waiting now</span><span style="display:flex;gap:5px;align-items:center" class="mut"><i class="ph-duotone ph-hourglass-medium"></i>15 min average</span></div>
 </div>
 <div style="display:grid;gap:6px;flex:none"><a href="#pt4a" class="btn btn-primary" style="font-size:12.5px">Book</a><a href="#pt3" class="btn btn-ghost" style="font-size:12.5px">Details</a></div>
@@ -1390,7 +1390,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="av" style="width:62px;height:62px;font-size:20px;flex:none">YN</div>
 <div style="flex:1;min-width:0">
 <div style="display:flex;align-items:center;gap:8px"><h4 style="margin:0;font-size:17px">Dr Youssef Naciri</h4><span class="tag tag-neutral">Doctor</span></div>
-<div class="mut" style="font-size:12.5px;margin-top:2px">General practitioner &middot; 6 years &middot; French, English</div>
+<div class="mut" style="font-size:12.5px;margin-top:2px">General practitioner &middot; 6 years &middot; English, Arabic</div>
 <div style="display:flex;gap:12px;font-size:12px;margin-top:7px"><span style="display:flex;gap:5px;align-items:center;color:var(--color-accent-700)"><i class="ph-duotone ph-lightning"></i>Next free today 16:20</span><span style="display:flex;gap:5px;align-items:center" class="mut"><i class="ph-duotone ph-users-three"></i>2 waiting now</span></div>
 </div>
 <div style="display:grid;gap:6px;flex:none"><a href="#pt4a" class="btn btn-primary" style="font-size:12.5px">Book</a><a href="#pt3" class="btn btn-ghost" style="font-size:12.5px">Details</a></div>
@@ -1439,7 +1439,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="flex:1">
 <h1 style="font-size:33px;margin:0 0 4px;letter-spacing:-.02em">Dr Leila Benomar</h1>
 <div style="font-size:15px" class="mut">General practitioner &middot; 11 years in practice &middot; Room 2</div>
-<div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap"><span class="tag tag-neutral">العربية</span><span class="tag tag-neutral">Français</span><span class="tag tag-accent">Accepts CNSS</span><span class="tag tag-accent">Can refer for imaging</span></div>
+<div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap"><span class="tag tag-neutral">العربية</span><span class="tag tag-accent">Accepts CNSS</span><span class="tag tag-accent">Can refer for imaging</span></div>
 <div style="display:flex;gap:22px;margin-top:16px">
 <div class="kpi"><div class="k">Next free</div><b style="font-size:22px">Today 11:40</b></div>
 <div class="kpi"><div class="k">Waiting now</div><b style="font-size:22px" class="num">6</b></div>
@@ -1567,18 +1567,18 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <label style="display:flex;gap:13px;align-items:center;padding:13px 15px;background:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:0;cursor:pointer">
 <input type="radio" name="pt4r" checked style="accent-color:var(--color-accent)">
 <div class="av" style="width:42px;height:42px;font-size:15px">LB</div>
-<div style="flex:1"><div style="font-size:15px;font-weight:600">Dr Leila Benomar</div><div class="mut" style="font-size:12.5px">Next free today 11:40 &middot; 15 min average &middot; Arabic, French</div></div>
+<div style="flex:1"><div style="font-size:15px;font-weight:600">Dr Leila Benomar</div><div class="mut" style="font-size:12.5px">Next free today 11:40 &middot; 15 min average &middot; Arabic, English</div></div>
 <span class="tag tag-accent">Soonest</span>
 </label>
 <label style="display:flex;gap:13px;align-items:center;padding:13px 15px;background:var(--color-surface);border:1px solid transparent;border-radius:0;cursor:pointer">
 <input type="radio" name="pt4r" style="accent-color:var(--color-accent)">
 <div class="av" style="width:42px;height:42px;font-size:15px">YN</div>
-<div style="flex:1"><div style="font-size:15px;font-weight:600">Dr Youssef Naciri</div><div class="mut" style="font-size:12.5px">Next free today 16:20 &middot; 12 min average &middot; French, English</div></div>
+<div style="flex:1"><div style="font-size:15px;font-weight:600">Dr Youssef Naciri</div><div class="mut" style="font-size:12.5px">Next free today 16:20 &middot; 12 min average &middot; English, Arabic</div></div>
 </label>
 <label style="display:flex;gap:13px;align-items:center;padding:13px 15px;background:var(--color-surface);border:1px solid transparent;border-radius:0;cursor:pointer">
 <input type="radio" name="pt4r" style="accent-color:var(--color-accent)">
 <div class="av" style="width:42px;height:42px;font-size:15px">SM</div>
-<div style="flex:1"><div style="font-size:15px;font-weight:600">Dr Salma Mekouar</div><div class="mut" style="font-size:12.5px">Next free Wednesday 08:40 &middot; 18 min average &middot; Arabic, French, English</div></div>
+<div style="flex:1"><div style="font-size:15px;font-weight:600">Dr Salma Mekouar</div><div class="mut" style="font-size:12.5px">Next free Wednesday 08:40 &middot; 18 min average &middot; Arabic, English</div></div>
 </label>
 <label style="display:flex;gap:13px;align-items:center;padding:13px 15px;background:var(--color-surface);border:1px dashed var(--color-divider);border-radius:0;cursor:pointer">
 <input type="radio" name="pt4r" style="accent-color:var(--color-accent)">
@@ -1716,7 +1716,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <tr><td class="k">Doctor</td><td>Dr Leila Benomar &middot; Room 2</td><td style="text-align:end"><a href="#pt4b" style="font-size:12.5px">Change</a></td></tr>
 <tr><td class="k">Time</td><td>Tuesday 4 August, <span class="num">09:20</span> &mdash; exact slot<div class="mut" style="font-size:12px">Arrive by 09:10 and check in with your QR code.</div></td><td style="text-align:end"><a href="#pt4c" style="font-size:12.5px">Change</a></td></tr>
 <tr><td class="k">Documents</td><td>National ID &middot; CNSS card &middot; Referral letter<div style="font-size:12px;color:var(--color-accent-700)">All three attached</div></td><td style="text-align:end"><a href="#pt4d" style="font-size:12.5px">Change</a></td></tr>
-<tr><td class="k">Language</td><td>Français &mdash; notifications and reception messages will be in French</td><td style="text-align:end"><a href="#pt12" style="font-size:12.5px">Change</a></td></tr>
+<tr><td class="k">Language</td><td>English &mdash; notifications and reception messages will be in English</td><td style="text-align:end"><a href="#pt12" style="font-size:12.5px">Change</a></td></tr>
 </tbody>
 </table>
 <div style="display:flex;gap:9px;align-items:flex-start;padding:12px 14px;background:var(--color-surface);border-radius:0;margin-top:16px">
@@ -1749,7 +1749,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <button class="btn btn-secondary" type="button"><i class="ph-duotone ph-calendar-plus"></i>Add to calendar</button>
 <a href="#pt1" class="btn btn-ghost">Back to overview</a>
 </div>
-<p class="mut" style="font-size:11.5px;margin:20px 0 0">A confirmation email is on its way to yasmine.alaoui@example.ma, in French.</p>
+<p class="mut" style="font-size:11.5px;margin:20px 0 0">A confirmation email is on its way to yasmine.alaoui@example.ma, in English.</p>
 </div>
 <p class="note">The success screen shows the <b>journey tracker</b>, not confetti: the patient's next question is &ldquo;what now&rdquo;, and the answer is a five-step bar they will see again on the appointment page and in every notification. Focus moves to the heading and the message is announced.</p>
 </div>
@@ -2132,7 +2132,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div>
 <h3 style="margin:0 0 2px;font-size:22px">Yasmine Alaoui</h3>
 <div class="mut" style="font-size:13px">yasmine.alaoui@example.ma &middot; +212 6 12 34 56 78</div>
-<div style="display:flex;gap:7px;margin-top:8px"><span class="tag tag-neutral">Patient</span><span class="tag tag-accent">2FA on</span><span class="tag tag-neutral">Français</span></div>
+<div style="display:flex;gap:7px;margin-top:8px"><span class="tag tag-neutral">Patient</span><span class="tag tag-accent">2FA on</span></div>
 <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-secondary" type="button" style="font-size:12px;padding:4px 9px">Upload photo</button><button class="btn btn-ghost" type="button" style="font-size:12px">Remove</button></div>
 <div class="mut" style="font-size:11px;margin-top:5px">JPG or PNG, square, up to 2 MB. Without a photo we show your initials.</div>
 </div>
@@ -2291,7 +2291,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div>
 <h4 style="margin:0 0 9px;font-size:18px">Language &amp; region</h4>
 <div style="display:flex;gap:22px;flex-wrap:wrap">
-<div class="field" style="width:200px"><label for="s12l">Interface language</label><select class="input" id="s12l"><option>Français</option><option>English</option><option>العربية</option></select></div>
+<div class="field" style="width:200px"><label for="s12l">Interface language</label><select class="input" id="s12l"><option>English</option><option>العربية</option></select></div>
 <div class="field" style="width:200px"><label for="s12t">Time format</label><select class="input" id="s12t"><option>24-hour (09:20)</option><option>12-hour (9:20 am)</option></select></div>
 <div class="field" style="width:200px"><label for="s12z">Time zone</label><select class="input" id="s12z"><option>Africa/Casablanca (GMT+1)</option></select></div>
 </div>
@@ -2406,7 +2406,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="display:grid;gap:9px">
 <div style="display:flex;gap:9px;align-items:flex-start"><div class="av on" style="width:28px;height:28px;font-size:11px">OT</div><div style="flex:1;font-size:12.5px"><b>Omar Tazi</b><div class="mut">&ldquo;Is this one better?&rdquo;</div></div><span class="mut num" style="font-size:11px">18m</span></div>
 <div style="display:flex;gap:9px;align-items:flex-start"><div class="av off" style="width:28px;height:28px;font-size:11px">SI</div><div style="flex:1;font-size:12.5px"><b>Salma Idrissi</b><div class="mut">&ldquo;Do I need the referral again?&rdquo;</div></div><span class="mut num" style="font-size:11px">9m</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><div class="av on" style="width:28px;height:28px;font-size:11px">NE</div><div style="flex:1;font-size:12.5px"><b>Nour El Fassi</b><div class="mut">&ldquo;Merci beaucoup!&rdquo;</div></div><span class="mut num" style="font-size:11px">4m</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><div class="av on" style="width:28px;height:28px;font-size:11px">NE</div><div style="flex:1;font-size:12.5px"><b>Nour El Fassi</b><div class="mut">&ldquo;Thank you very much!&rdquo;</div></div><span class="mut num" style="font-size:11px">4m</span></div>
 </div>
 </div>
 <div class="panel">
@@ -2532,7 +2532,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div style="flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto">
 <div class="msg msg-in" style="max-width:88%;font-size:12.5px">مرحبا، أرسلت الحجز لصورة الصدر.<div class="msg-m">Omar &middot; 16:44</div></div>
-<div class="msg msg-out" style="max-width:88%;font-size:12.5px">Bonjour Omar. Je vérifie vos documents maintenant.<div class="msg-m" style="justify-content:flex-end"><i class="ph-duotone ph-checks" style="color:var(--color-accent-700)"></i>Lu 16:58</div></div>
+<div class="msg msg-out" style="max-width:88%;font-size:12.5px">Hello Omar. I'm checking your documents now.<div class="msg-m" style="justify-content:flex-end"><i class="ph-duotone ph-checks" style="color:var(--color-accent-700)"></i>Read 16:58</div></div>
 <div class="msg msg-in" style="max-width:88%;font-size:12.5px">هل هذه أفضل؟<div class="msg-m">Omar &middot; 09:23 &middot; <span style="color:var(--color-accent-700)">translated: &ldquo;Is this one better?&rdquo;</span></div></div>
 <div style="text-align:center;font-size:10.5px" class="mut">Referral letter replaced &middot; 09:23</div>
 </div>
@@ -2744,7 +2744,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div style="padding:10px 12px;display:flex;gap:9px">
 <div class="av on" style="width:30px;height:30px;font-size:11px">NE</div>
-<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600;display:flex;gap:5px">Nour El Fassi<span class="mut num" style="margin-inline-start:auto;font-size:10.5px">4m</span></div><div class="mut" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Merci beaucoup !</div></div>
+<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600;display:flex;gap:5px">Nour El Fassi<span class="mut num" style="margin-inline-start:auto;font-size:10.5px">4m</span></div><div class="mut" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Thank you very much!</div></div>
 </div>
 <div style="padding:10px 12px;display:flex;gap:9px;opacity:.7">
 <div class="av off" style="width:30px;height:30px;font-size:11px">KB</div>
@@ -2761,7 +2761,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div style="flex:1;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto">
 <div class="msg msg-in" style="font-size:12.5px" lang="ar">مرحبا، أرسلت الحجز لصورة الصدر.<div class="msg-m">16:44</div></div>
-<div class="msg msg-out" style="font-size:12.5px">Bonjour Omar. Je vérifie vos documents maintenant.<div class="msg-m" style="justify-content:flex-end"><i class="ph-duotone ph-checks" style="color:var(--color-accent-700)"></i>Lu</div></div>
+<div class="msg msg-out" style="font-size:12.5px">Hello Omar. I'm checking your documents now.<div class="msg-m" style="justify-content:flex-end"><i class="ph-duotone ph-checks" style="color:var(--color-accent-700)"></i>Read</div></div>
 <div class="msg msg-in" style="font-size:12.5px" lang="ar">هل هذه أفضل؟<div class="msg-m">09:23</div></div>
 <div style="align-self:flex-start;font-size:11px;padding:5px 9px;background:var(--color-surface);border-radius:0" class="mut">Rachid is typing&hellip;</div>
 </div>
@@ -2891,7 +2891,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div style="display:flex;gap:6px"><span class="mut" style="width:78px">Booked</span><span>Slot 09:20</span></div>
 <div style="display:flex;gap:6px"><span class="mut" style="width:78px">Checked in</span><span class="num">09:12</span></div>
 <div style="display:flex;gap:6px"><span class="mut" style="width:78px">Waited</span><span class="num">19 min</span></div>
-<div style="display:flex;gap:6px"><span class="mut" style="width:78px">Language</span><span>Français</span></div>
+<div style="display:flex;gap:6px"><span class="mut" style="width:78px">Language</span></div>
 </div>
 </div>
 <div class="panel">
@@ -3324,7 +3324,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="field" style="grid-column:1/-1"><label for="ad4d">Address</label><input class="input" id="ad4d" value="14 rue Ibn Batouta, Maârif, Casablanca"></div>
 <div class="field"><label for="ad4e">Contact email</label><input class="input" id="ad4e" value="hello@sehaty.care"></div>
 <div class="field"><label for="ad4f">Phone</label><input class="input" id="ad4f" value="+212 5 22 00 00 00"></div>
-<div class="field"><label for="ad4g">Default language</label><select class="input" id="ad4g"><option>Français</option><option>العربية</option><option>English</option></select></div>
+<div class="field"><label for="ad4g">Default language</label><select class="input" id="ad4g"><option>العربية</option><option>English</option></select></div>
 <div class="field"><label for="ad4h">Time zone</label><select class="input" id="ad4h"><option>Africa/Casablanca</option></select></div>
 </div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-primary" type="button">Save organization</button><button class="btn btn-ghost" type="button" style="color:var(--color-accent-2-700)">Delete organization&hellip;</button></div>
@@ -3380,9 +3380,9 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <table class="table">
 <thead><tr><th>Resource</th><th>Type</th><th>Room</th><th>Slot</th><th>Bookable</th><th>Status</th><th></th></tr></thead>
 <tbody>
-<tr style="background:var(--color-accent-100)"><td><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:28px;height:28px;font-size:10px">LB</div><div><b style="font-size:13px">Dr Leila Benomar</b><div class="mut" style="font-size:11px">Arabic, French</div></div></div></td><td>Doctor</td><td>2</td><td class="num">20 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-accent">In clinic</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
-<tr><td><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:28px;height:28px;font-size:10px">YN</div><div><b style="font-size:13px">Dr Youssef Naciri</b><div class="mut" style="font-size:11px">French, English</div></div></div></td><td>Doctor</td><td>4</td><td class="num">15 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-accent">In clinic</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
-<tr><td><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:28px;height:28px;font-size:10px">SM</div><div><b style="font-size:13px">Dr Salma Mekouar</b><div class="mut" style="font-size:11px">Arabic, French, English</div></div></div></td><td>Doctor</td><td>3</td><td class="num">20 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-neutral">Not in today</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
+<tr style="background:var(--color-accent-100)"><td><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:28px;height:28px;font-size:10px">LB</div><div><b style="font-size:13px">Dr Leila Benomar</b><div class="mut" style="font-size:11px">Arabic, English</div></div></div></td><td>Doctor</td><td>2</td><td class="num">20 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-accent">In clinic</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
+<tr><td><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:28px;height:28px;font-size:10px">YN</div><div><b style="font-size:13px">Dr Youssef Naciri</b><div class="mut" style="font-size:11px">English, Arabic</div></div></div></td><td>Doctor</td><td>4</td><td class="num">15 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-accent">In clinic</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
+<tr><td><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:28px;height:28px;font-size:10px">SM</div><div><b style="font-size:13px">Dr Salma Mekouar</b><div class="mut" style="font-size:11px">Arabic, English</div></div></div></td><td>Doctor</td><td>3</td><td class="num">20 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-neutral">Not in today</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
 <tr><td><div style="display:flex;gap:9px;align-items:center"><div class="av"><i class="ph-duotone ph-bone"></i></div><div><b style="font-size:13px">X-Ray unit</b><div class="mut" style="font-size:11px">Siemens Multix &middot; referral required</div></div></div></td><td>Machine</td><td>6</td><td class="num">10 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-accent-2">Idle 13 min</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
 <tr><td><div style="display:flex;gap:9px;align-items:center"><div class="av"><i class="ph-duotone ph-heartbeat"></i></div><div><b style="font-size:13px">ECG</b><div class="mut" style="font-size:11px">Referral required</div></div></div></td><td>Machine</td><td>5</td><td class="num">15 min</td><td><input type="checkbox" checked aria-label="Bookable"></td><td><span class="tag tag-accent">In use</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
 <tr style="opacity:.65"><td><div style="display:flex;gap:9px;align-items:center"><div class="av"><i class="ph-duotone ph-waveform"></i></div><div><b style="font-size:13px">Ultrasound</b><div class="mut" style="font-size:11px">GE Logiq &middot; maintenance Thursday</div></div></div></td><td>Machine</td><td>7</td><td class="num">25 min</td><td><input type="checkbox" aria-label="Bookable"></td><td><span class="tag tag-neutral">Out of service</span></td><td style="text-align:end"><button class="iconbtn" type="button" aria-label="Actions"><i class="ph-duotone ph-dots-three"></i></button></td></tr>
@@ -3396,7 +3396,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="field"><label for="ad5b">Room</label><input class="input" id="ad5b" value="2" style="background:var(--color-bg)"></div>
 <div class="field"><label for="ad5c">Slot length</label><select class="input" id="ad5c" style="background:var(--color-bg)"><option>20 minutes</option><option>15 minutes</option></select></div>
 </div>
-<div class="field"><label for="ad5d">Languages spoken</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px"><span class="chip sel">العربية <i class="ph-duotone ph-x"></i></span><span class="chip sel">Français <i class="ph-duotone ph-x"></i></span><span class="chip">English</span></div></div>
+<div class="field"><label for="ad5d">Languages spoken</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px"><span class="chip sel">العربية <i class="ph-duotone ph-x"></i></span><span class="chip">English</span></div></div>
 <div class="field"><label for="ad5e">Booking modes offered</label><div style="display:flex;gap:6px;margin-top:3px"><span class="chip sel">Exact slot <i class="ph-duotone ph-x"></i></span><span class="chip sel">Period <i class="ph-duotone ph-x"></i></span></div></div>
 <div class="field"><label for="ad5g">Period capacity</label><input class="input num" id="ad5g" value="20" style="background:var(--color-bg)"><div class="mut" style="font-size:11px;margin-top:4px">Maximum patients accepted per period when booked without an exact time.</div></div>
 <div class="field"><label for="ad5h">Documents always required</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px"><span class="chip sel">National ID <i class="ph-duotone ph-x"></i></span><span class="chip sel">CNSS card <i class="ph-duotone ph-x"></i></span><span class="chip">Referral letter</span></div></div>
@@ -3619,9 +3619,9 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="panel">
 <div class="k" style="margin-bottom:12px">Language and channel</div>
 <div style="display:grid;gap:10px;font-size:12.5px">
-<div><div style="display:flex;gap:8px"><span>Français</span><b class="num" style="margin-inline-start:auto">54%</b></div><div class="bar" style="margin-top:4px"><i style="width:54%"></i></div></div>
+
 <div><div style="display:flex;gap:8px"><span lang="ar">العربية</span><b class="num" style="margin-inline-start:auto">38%</b></div><div class="bar" style="margin-top:4px"><i style="width:38%"></i></div></div>
-<div><div style="display:flex;gap:8px"><span>English</span><b class="num" style="margin-inline-start:auto">8%</b></div><div class="bar" style="margin-top:4px"><i style="width:8%"></i></div></div>
+<div><div style="display:flex;gap:8px"><span>English</span><b class="num" style="margin-inline-start:auto">62%</b></div><div class="bar" style="margin-top:4px"><i style="width:62%"></i></div></div>
 </div>
 <div class="hr" style="margin:13px 0"></div>
 <div style="display:grid;gap:7px;font-size:12.5px">
@@ -3686,7 +3686,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div class="panel" style="display:grid;gap:11px">
 <div class="k">Defaults</div>
-<div class="field"><label for="ad9g">Default language</label><select class="input" id="ad9g"><option>Fran&ccedil;ais</option><option>English</option><option lang="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</option></select></div>
+<div class="field"><label for="ad9g">Default language</label><select class="input" id="ad9g"><option>English</option><option lang="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</option></select></div>
 <label class="radio" style="font-size:13px"><input type="checkbox" checked><span class="dot" style="border-radius:0"></span>Require 2FA for all staff roles</label>
 <label class="radio" style="font-size:13px"><input type="checkbox" checked><span class="dot" style="border-radius:0"></span>Send email confirmations for every booking change</label>
 </div>
@@ -3774,7 +3774,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="paper" style="padding:18px 20px;display:grid;gap:12px">
 <div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--color-accent-200);border-radius:0">
 <i class="ph-duotone ph-check-circle" style="font-size:20px;color:var(--color-accent-900)"></i>
-<div style="font-size:12.5px;flex:1"><b>Booking approved.</b> Yasmine has been notified in French and can now check in from 08:50.</div>
+<div style="font-size:12.5px;flex:1"><b>Booking approved.</b> Yasmine has been notified in English and can now check in from 08:50.</div>
 <button class="btn btn-ghost" type="button" style="font-size:12px">Next in inbox</button>
 </div>
 <div class="toast"><i class="ph-duotone ph-check-circle" style="font-size:19px;color:var(--color-accent-700)"></i><div style="font-size:12.5px"><b>Saved.</b><div class="mut">Dr Benomar's slot length is now 20 minutes.</div></div></div>
@@ -4161,12 +4161,12 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </section>
 
 <section class="sec" id="s9" data-screen-label="09 i18n and RTL">
-<div class="sec-hd"><a class="sec-n" href="#s9">09</a><h2 class="sec-t">Three languages, two directions</h2></div>
-<p class="sec-d">English, French and Arabic, with Arabic as a fully mirrored right-to-left layout. Use the <b>Mirror whole spec (RTL)</b> tweak to flip every screen in this document at once &mdash; the whole spec is built on logical properties, so it mirrors the way the product will.</p>
+<div class="sec-hd"><a class="sec-n" href="#s9">09</a><h2 class="sec-t">Two languages, two directions</h2></div>
+<p class="sec-d">English and Arabic, with Arabic as a fully mirrored right-to-left layout. Use the <b>Mirror whole spec (RTL)</b> tweak to flip every screen in this document at once &mdash; the whole spec is built on logical properties, so it mirrors the way the product will.</p>
 <div class="grid">
 
 <div class="scr" id="in1" style="width:1240px">
-<div class="scr-lb"><a class="scr-id" href="#in1">in1</a><span class="scr-nm">The same screen in three languages</span></div>
+<div class="scr-lb"><a class="scr-id" href="#in1">in1</a><span class="scr-nm">The same screen in two languages</span></div>
 <div style="display:flex;gap:16px;align-items:stretch;flex-wrap:wrap">
 <div class="paper" style="width:394px;padding:16px 18px" lang="en">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="ap-mark" style="width:16px;height:16px"></span><b style="font-family:var(--font-heading);font-size:13.5px">Sehaty</b><span class="tag tag-neutral" style="margin-inline-start:auto;font-size:10px">EN &middot; LTR</span></div>
@@ -4180,18 +4180,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div style="display:flex;gap:9px;align-items:center;margin-top:11px;font-size:11.5px" class="mut"><span class="live"></span>14 waiting &middot; about 21 min</div>
 </div>
-<div class="paper" style="width:394px;padding:16px 18px" lang="fr">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="ap-mark" style="width:16px;height:16px"></span><b style="font-family:var(--font-heading);font-size:13.5px">Sehaty</b><span class="tag tag-neutral" style="margin-inline-start:auto;font-size:10px">FR &middot; LTR</span></div>
-<div class="k">Mardi 4 août</div>
-<h3 style="margin:2px 0 10px;font-size:19px">Votre prochain rendez-vous</h3>
-<div style="padding:12px;background:var(--color-surface);border-radius:0">
-<div style="display:flex;gap:11px;align-items:flex-start"><div style="text-align:center;flex:none;padding-inline-end:11px;border-inline-end:1px solid var(--color-divider)"><div class="k">Mar</div><div class="num" style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1">4</div></div>
-<div style="flex:1"><div style="display:flex;gap:7px;align-items:center;margin-bottom:2px"><span class="tag tag-accent" style="font-size:10px">Confirmé</span></div><b style="font-size:15px">09:20 &mdash; D<sup>re</sup> Benomar</b><div class="mut" style="font-size:11.5px">Salle 2 &middot; rez-de-chaussée</div></div></div>
-<div style="font-size:11.5px;color:var(--color-accent-700);margin-top:8px;display:flex;gap:5px;align-items:center"><i class="ph-duotone ph-check-circle"></i>3 documents sur 3 validés</div>
-<button class="btn btn-primary btn-block" type="button" style="font-size:12.5px">S'enregistrer<i class="ph-duotone ph-arrow-right"></i></button>
-</div>
-<div style="display:flex;gap:9px;align-items:center;margin-top:11px;font-size:11.5px" class="mut"><span class="live"></span>14 en attente &middot; environ 21 min</div>
-</div>
+
 <div class="paper" style="width:394px;padding:16px 18px" lang="ar" dir="rtl">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="ap-mark" style="width:16px;height:16px"></span><b style="font-family:var(--font-heading);font-size:13.5px">صحتي</b><span class="tag tag-neutral" style="margin-inline-start:auto;font-size:10px">AR &middot; RTL</span></div>
 <div class="k">الثلاثاء 4 أغسطس</div>
@@ -4245,7 +4234,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <li>Dates, times and numbers through <code>Intl</code> with the active locale, never hand-formatted.</li>
 <li>The language switcher changes <code>dir</code> at runtime, with no reload and no layout flash; the choice is stored on the user record.</li>
 <li>Arabic sets <code>font-family: "Noto Naskh Arabic"</code> and a <code>line-height</code> one step looser; the Latin serif is kept for digits.</li>
-<li>Every locale is tested at the longest string: German-length French labels and Arabic's taller line box both have to fit the same button.</li>
+<li>Every locale is tested at the longest string: long English labels and Arabic's taller line box both have to fit the same button.</li>
 <li>Emails, notifications and PDF exports follow the user's locale, not the sender's.</li>
 </ul>
 </div>
@@ -4323,7 +4312,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <tr><td>Role-appropriate staff tools with strict permissions</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#rc1">rc1</a>, <a href="#dr1">dr1</a>, <a href="#ad1">ad1</a>, <a href="#ad3">ad3</a>, <a href="#st5">st5</a></td></tr>
 <tr><td>Manage the few doctors, machines and schedules</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#ad5">ad5</a>, <a href="#adx6">adx6</a>, <a href="#dr3">dr3</a></td></tr>
 <tr><td>Simple operational insight for the clinic admin</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#ad1">ad1</a>, <a href="#ad7">ad7</a></td></tr>
-<tr><td>Fully usable in Arabic (RTL), French and English</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#in1">in1</a>, <a href="#in2">in2</a>, <a href="#ds15">ds15</a></td></tr>
+<tr><td>Fully usable in Arabic (RTL) and English</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#in1">in1</a>, <a href="#in2">in2</a>, <a href="#ds15">ds15</a></td></tr>
 <tr><td>Reduce wasted trips and blind waiting</td><td><span class="tag tag-accent">Covered</span></td><td>Pre-arrival validation banner <a href="#pt1">pt1</a>; honest lateness and ETA <a href="#pt7">pt7</a>; idle-machine prompt <a href="#rc3">rc3</a></td></tr>
 </tbody>
 </table>

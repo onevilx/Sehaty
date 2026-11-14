@@ -6,7 +6,6 @@ import chevron from "../../assets/landing/chevron.svg";
 
 const LANGS = [
   { code: "en", label: "EN" },
-  { code: "fr", label: "FR" },
   { code: "ar", label: "ع" },
 ];
 
@@ -46,13 +45,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
                 value={code}
                 className="language-option"
               >
-                <span lang={code}>
-                  {code === "ar"
-                    ? "العربية"
-                    : code === "fr"
-                      ? "Français"
-                      : "English"}
-                </span>
+                <span lang={code}>{code === "ar" ? "العربية" : "English"}</span>
                 <DropdownMenu.ItemIndicator aria-hidden="true">
                   ✓
                 </DropdownMenu.ItemIndicator>
