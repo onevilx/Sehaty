@@ -1,5 +1,34 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Language scope update — 2026-11-14
+
+Only English (`en`, LTR) and Arabic (`ar`, RTL) are supported. This owner update
+supersedes earlier multilingual requirements. Language menus, profile/clinic
+settings, translations and local prototypes use these two languages. Unsupported
+browser preferences fall back to English. Deploy the new Prisma migration to
+convert retired stored preferences to English without resetting accounts or data.
+
+## Admin Overview scope update — 2026-11-14
+
+The owner requested Dev2's newly ready official Figma **Admin Operations and
+Analytics**. These two read-only admin views now replace the old summary page:
+
+- Operations: clinic-day KPIs, patient flow, resource workload/capacity and
+  attention states, including useful partial data when one source fails.
+- Analytics: 7/30-day and custom dates, resource filtering, booking trends and
+  exact values, outcomes, sortable resource totals, loading/empty/error states.
+- Shared admin navigation, EN/AR, RTL and responsive layouts follow Figma.
+- Cohorts use scheduled appointment dates in the clinic timezone. Historical
+  average waiting time stays unavailable until actual service-start timestamps
+  exist; the current queue's elapsed waiting time is a separate Operations KPI.
+- Catalog/Schedule links retain resource/date selections. Their destination
+  pages remain Dev2's scope. Legacy analytics summary/export endpoints remain.
+
+Sources: [Operations](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4168-22828),
+[Analytics](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4169-27524),
+[Developer handoff](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=4175-30865).
+Current contracts and validation are in `docs/DEV5_IMPLEMENTATION.md`.
+
 ## Current scope update — 2026-11-10
 
 The project owner requested the official Figma doctor experience. This update
@@ -19,7 +48,7 @@ navigation described below. The ownership map and excluded infrastructure remain
 - Existing `/doctor/patients` routes remain secondary patient-history links.
   `/doctor/consultations` is the primary history destination.
 - Platform scope also includes the requested official Figma landing and shared
-  EN/FR/AR shell. Authentication screens and other owners' domain mutations remain
+  EN/AR shell. Authentication screens and other owners' domain mutations remain
   with their owners. Contact stays inactive at the owner's request.
 
 Figma sources: [Workspace](https://www.figma.com/design/yN3uJSb5p0rjjqnqKEu0bZ/SEHATY?node-id=3271-446),
@@ -305,7 +334,6 @@ Languages:
 
 ```text
 EN
-FR
 AR
 ```
 
@@ -1466,7 +1494,6 @@ not claim full matching of newer Figma screens or a merged PR.
 [x] One component library
 [x] 10 reusable components
 [x] EN
-[x] FR
 [x] AR
 [x] language switcher
 [x] Arabic -> RTL

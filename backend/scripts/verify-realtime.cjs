@@ -16,6 +16,7 @@ const {
   PatientSummaryController,
 } = require('../dist/src/doctor/doctor.controller');
 const { AnalyticsService } = require('../dist/src/analytics/analytics.service');
+const { AdminOverviewService } = require('../dist/src/analytics/admin-overview.service');
 const {
   AnalyticsController,
 } = require('../dist/src/analytics/analytics.controller');
@@ -100,6 +101,7 @@ async function verify(tx) {
       NotificationsService,
       DoctorService,
       AnalyticsService,
+      AdminOverviewService,
       JwtAuthGuard,
       RolesGuard,
       { provide: PrismaService, useValue: scoped },
