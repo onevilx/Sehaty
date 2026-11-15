@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { overviewDate, overviewNumber } from "./OverviewShared";
-import type { AnalyticsData } from "./overview-types";
+import { overviewDate, overviewNumber } from "../shared/OverviewShared";
+import type { AnalyticsData } from "../shared/overview-types";
 
 export function BookingTrend({ series }: { series: AnalyticsData["series"] }) {
   const { t, i18n } = useTranslation();

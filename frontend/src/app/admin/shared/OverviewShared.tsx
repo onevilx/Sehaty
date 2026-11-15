@@ -1,13 +1,13 @@
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../../auth/AuthContext";
-import { InlineState } from "../../components/ui/InlineState";
-import { StudioDialog } from "../doctor/StudioDialog";
+import { useAuth } from "../../../auth/AuthContext";
+import { InlineState } from "../../../components/ui/InlineState";
+import { StudioDialog } from "../../doctor/StudioDialog";
 import type { OverviewResource } from "./overview-types";
-import "../../styles/studio.css";
-import "../../styles/admin-overview.css";
+import "../../../styles/studio.css";
+import "../../../styles/admin-overview.css";
 
-const assets = import.meta.glob("../../assets/admin-overview/*.svg", {
+const assets = import.meta.glob("../../../assets/admin-overview/*.svg", {
   eager: true,
   query: "?url",
   import: "default",
@@ -17,7 +17,7 @@ export function OverviewIcon({ name }: { name: string }) {
   return (
     <img
       className={`overview-icon overview-icon-${name}`}
-      src={assets[`../../assets/admin-overview/${name}.svg`]}
+      src={assets[`../../../assets/admin-overview/${name}.svg`]}
       alt=""
     />
   );
