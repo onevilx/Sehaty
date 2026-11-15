@@ -14,6 +14,7 @@ import ReceptionTodayPage from "./reception/ReceptionTodayPage";
 import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
 import ReceptionQueuePage from "./reception/ReceptionQueuePage";
 import ReceptionVisitsPage from "./reception/ReceptionVisitsPage";
+import ReceptionMessagesPage from "./reception/ReceptionMessagesPage";
 
 // Dev 5 pages
 import LandingPage from "./landing/LandingPage";
@@ -27,12 +28,14 @@ import ClinicSettingsPage from "./admin/ClinicSettingsPage";
 import { InlineState } from "../components/ui/InlineState";
 
 import SettingsPage from "./settings/SettingsPage";
-import DoctorBoard from './doctor/DoctorBoard';
-import ConsultationPage from './doctor/ConsultationPage';
-import ConsultationsPage from './doctor/ConsultationsPage';
-import PatientsPage from './doctor/PatientsPage';
-import PatientPage from './doctor/PatientPage';
-import VisitSummaryPage, { VisitSummariesPage } from './doctor/VisitSummaryPage';
+import DoctorBoard from "./doctor/DoctorBoard";
+import ConsultationPage from "./doctor/ConsultationPage";
+import ConsultationsPage from "./doctor/ConsultationsPage";
+import PatientsPage from "./doctor/PatientsPage";
+import PatientPage from "./doctor/PatientPage";
+import VisitSummaryPage, {
+  VisitSummariesPage,
+} from "./doctor/VisitSummaryPage";
 import AdminUsersPage from "./admin/AdminUsersPage";
 import AdminRolesPage from "./admin/AdminRolesPage";
 
@@ -101,6 +104,10 @@ export const router = createBrowserRouter([
             Component: ReceptionQueuePage,
           },
           {
+            path: "/reception/messages",
+            Component: ReceptionMessagesPage,
+          },
+          {
             path: "/reception/visits",
             Component: ReceptionVisitsPage,
           },
@@ -135,18 +142,21 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole role="doctor" redirectTo="/dashboard" />,
         children: [
-          { path: '/doctor', Component: DoctorBoard },
-          { path: '/doctor/consultations', Component: ConsultationsPage },
-          { path: '/doctor/consultations/:bookingId', Component: ConsultationPage },
-          { path: '/doctor/patients', Component: PatientsPage },
-          { path: '/doctor/patients/:patientId', Component: PatientPage },
+          { path: "/doctor", Component: DoctorBoard },
+          { path: "/doctor/consultations", Component: ConsultationsPage },
+          {
+            path: "/doctor/consultations/:bookingId",
+            Component: ConsultationPage,
+          },
+          { path: "/doctor/patients", Component: PatientsPage },
+          { path: "/doctor/patients/:patientId", Component: PatientPage },
         ],
       },
       {
         element: <RequireRole role="patient" redirectTo="/doctor" />,
         children: [
-          { path: '/visits', Component: VisitSummariesPage },
-          { path: '/visits/:bookingId', Component: VisitSummaryPage },
+          { path: "/visits", Component: VisitSummariesPage },
+          { path: "/visits/:bookingId", Component: VisitSummaryPage },
         ],
       },
       {
