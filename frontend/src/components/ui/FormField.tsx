@@ -29,11 +29,13 @@ export function FormField({
         htmlFor={htmlFor}
         style={{
           fontSize: "var(--field-label-size, 11.5px)",
-          fontWeight: 600,
+          fontWeight:
+            "var(--field-label-weight, 600)" as React.CSSProperties["fontWeight"],
           textTransform:
             "var(--field-label-case, uppercase)" as React.CSSProperties["textTransform"],
           letterSpacing: "var(--field-label-spacing, 0.06em)",
-          color: "color-mix(in srgb, var(--color-text) 65%, transparent)",
+          color:
+            "var(--field-label-color, color-mix(in srgb, var(--color-text) 65%, transparent))",
         }}
       >
         {label}
@@ -88,7 +90,7 @@ export function SInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
         color: "var(--color-text)",
         background: "var(--input-bg, var(--color-bg))",
         border: "1px solid var(--input-border, var(--color-divider))",
-        padding: "8px 11px",
+        padding: "var(--input-padding, 8px 11px)",
         borderRadius: "var(--input-radius, 0px)",
         minHeight: "var(--input-height, auto)",
         width: "100%",
