@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useLoad } from "../doctor/useLoad";
-import { InlineState } from "../../components/ui/InlineState";
-import { SButton } from "../../components/ui/SButton";
-import { AppCard } from "../../components/ui/AppCard";
+import { useLoad } from "../../../hooks/useLoad";
+import { InlineState } from "../../../components/ui/InlineState";
+import { SButton } from "../../../components/ui/SButton";
+import { RefreshButton } from "../../../components/ui/RefreshButton";
+import { AppCard } from "../../../components/ui/AppCard";
 import {
   OverviewAccess,
   OverviewIcon,
@@ -12,14 +13,17 @@ import {
   overviewRange,
   overviewNumber,
   ResourceIdentity,
-} from "./OverviewShared";
+} from "../shared/OverviewShared";
 import {
   BookingValues,
   DateRangeDialog,
   ResourceFilter,
 } from "./AnalyticsControls";
 import { BookingOutcomes, BookingTrend } from "./AnalyticsCharts";
-import type { AnalyticsData, AnalyticsResource } from "./overview-types";
+import type {
+  AnalyticsData,
+  AnalyticsResource,
+} from "../shared/overview-types";
 
 type Sort = "name" | "totalBookings" | "completedVisits";
 
@@ -108,6 +112,7 @@ function Analytics() {
           <h1>{t("adminOverview.analytics")}</h1>
           <p>{t("adminOverview.analyticsDescription")}</p>
         </div>
+        <RefreshButton loading={loading} onClick={() => void reload()} />
       </div>
       <div className="overview-toolbar">
         <div
@@ -343,15 +348,6 @@ function Analytics() {
           </AppCard>
         </>
       )}
-      <div className="overview-footer">
-        <SButton
-          variant="ghost"
-          disabled={loading}
-          onClick={() => void reload()}
-        >
-          {loading ? t("common.loading") : t("common.refresh")}
-        </SButton>
-      </div>
       {datesOpen && (
         <DateRangeDialog
           key={`${data.from}-${data.to}`}

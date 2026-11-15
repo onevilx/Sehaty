@@ -53,6 +53,10 @@
   line-height: 22px;
   margin-top: 0;
 }
+.overview-heading > .admin-page-actions {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
 .overview-day {
   display: flex;
   align-items: center;
@@ -228,6 +232,7 @@
   white-space: nowrap;
 }
 .overview-table-scroll {
+  position: relative;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -1069,8 +1074,12 @@
   .overview-heading p {
     font-size: 14px;
   }
-  .overview-day {
+  .overview-heading > .admin-page-actions {
     width: 100%;
+  }
+  .overview-day {
+    flex: 1;
+    min-width: 0;
   }
   .overview-kpis {
     grid-template-columns: minmax(0, 1fr);
