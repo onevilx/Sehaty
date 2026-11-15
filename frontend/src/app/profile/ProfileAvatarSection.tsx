@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
@@ -25,6 +26,8 @@ function getInitials(fullName: string): string {
 
 export default function ProfileAvatarSection() {
   const { user, replaceUser } = useAuth();
+
+  const { t } = useTranslation();
 
   const authenticatedRequest = useAuthenticatedRequest();
 
@@ -83,14 +86,14 @@ export default function ProfileAvatarSection() {
     }
 
     if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
-      setErrorMessage("Choose a JPEG, PNG, or WebP image.");
+      setErrorMessage(t("account.avatar.invalidType"));
 
       resetSelection();
       return;
     }
 
     if (file.size > MAX_AVATAR_SIZE_BYTES) {
-      setErrorMessage("The image must be 5 MB or smaller.");
+      setErrorMessage(t("account.avatar.tooLarge"));
 
       resetSelection();
       return;
@@ -105,7 +108,7 @@ export default function ProfileAvatarSection() {
     } else if (error instanceof Error) {
       setErrorMessage(error.message);
     } else {
-      setErrorMessage("Unable to update your avatar.");
+      setErrorMessage(t("account.avatar.updateError"));
     }
   }
 
@@ -133,7 +136,7 @@ export default function ProfileAvatarSection() {
       replaceUser(updatedUser);
       resetSelection();
 
-      setSuccessMessage("Avatar updated successfully.");
+      setSuccessMessage(t("account.avatar.updated"));
     } catch (error) {
       handleError(error);
     } finally {
@@ -160,7 +163,7 @@ export default function ProfileAvatarSection() {
       replaceUser(updatedUser);
       resetSelection();
 
-      setSuccessMessage("Avatar removed successfully.");
+      setSuccessMessage(t("account.avatar.removed"));
     } catch (error) {
       handleError(error);
     } finally {
@@ -171,36 +174,66 @@ export default function ProfileAvatarSection() {
   const displayedAvatar = previewUrl ?? user.avatar_url;
 
   return (
-    <section className="account-card account-avatar" aria-busy={isSaving}>
-      <h2>Profile picture</h2>
-
-      <div className="account-avatar-controls">
+    <section className="account-identity" aria-busy={isSaving}>
+      <div className="account-identity-main">
         <SAvatar
           initials={getInitials(user.full_name)}
           src={displayedAvatar}
           alt={`${user.full_name}'s avatar`}
-          size={96}
+          size={80}
+          style={{ background: "#ddec94", color: "#104f46" }}
         />
 
-        <div>
-          <label htmlFor="profile-avatar">Choose a new picture</label>
-
-          <input
-            ref={inputRef}
-            id="profile-avatar"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={isSaving}
-            onChange={handleFileChange}
-          />
+        <div className="account-identity-copy">
+          <strong>{user.full_name}</strong>
+          <span>{user.email}</span>
+          <div className="account-identity-roles">
+            {user.roles.map((role) => (
+              <span key={role}>{t(`shell.roles.${role}`, role)}</span>
+            ))}
+          </div>
         </div>
       </div>
+
+      <div className="account-photo-actions">
+        <label className="account-photo-button" htmlFor="profile-avatar">
+          {t("account.avatar.changePhoto")}
+        </label>
+
+        <input
+          ref={inputRef}
+          id="profile-avatar"
+          className="account-file-input"
+          aria-label="Choose a new picture"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={isSaving}
+          onChange={handleFileChange}
+        />
+
+        {!selectedFile && user.avatar_url && (
+          <SButton
+            className="account-remove-photo"
+            variant="ghost"
+            type="button"
+            disabled={isSaving}
+            onClick={removeAvatar}
+          >
+            {isSaving
+              ? t("account.avatar.removing")
+              : t("account.avatar.remove")}
+          </SButton>
+        )}
+      </div>
+
       {selectedFile && (
-        <div className="account-actions">
+        <div className="account-photo-selection">
           <p>{selectedFile.name}</p>
 
           <SButton type="button" disabled={isSaving} onClick={uploadAvatar}>
-            {isSaving ? "Uploading..." : "Upload avatar"}
+            {isSaving
+              ? t("account.avatar.uploading")
+              : t("account.avatar.upload")}
           </SButton>
 
           <SButton
@@ -212,20 +245,9 @@ export default function ProfileAvatarSection() {
               clearMessages();
             }}
           >
-            Cancel
+            {t("account.actions.cancel")}
           </SButton>
         </div>
-      )}
-
-      {!selectedFile && user.avatar_url && (
-        <SButton
-          variant="secondary"
-          type="button"
-          disabled={isSaving}
-          onClick={removeAvatar}
-        >
-          {isSaving ? "Removing..." : "Remove avatar"}
-        </SButton>
       )}
 
       {errorMessage && <p role="alert">{errorMessage}</p>}
