@@ -39,4 +39,3 @@ ALTER TABLE "consultations" ADD CONSTRAINT "consultations_booking_id_fkey" FOREI
 
 -- AddForeignKey
 ALTER TABLE "consultations" ADD CONSTRAINT "consultations_doctor_user_id_fkey" FOREIGN KEY ("doctor_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-

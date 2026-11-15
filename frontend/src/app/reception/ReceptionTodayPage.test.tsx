@@ -1,0 +1,266 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import ReceptionTodayPage from "./ReceptionTodayPage";
+
+const mocks = vi.hoisted(() => ({
+  checkIn: vi.fn(),
+  refresh: vi.fn(),
+  useReceptionQueue: vi.fn(),
+  useReceptionReviews: vi.fn(),
+  useBookingReview: vi.fn(),
+}));
+
+vi.mock("./useReceptionQueue", () => ({
+  useReceptionQueue: mocks.useReceptionQueue,
+}));
+
+vi.mock("./useReceptionReviews", () => ({
+  useReceptionReviews: mocks.useReceptionReviews,
+}));
+
+vi.mock("./useBookingReview", () => ({
+  useBookingReview: mocks.useBookingReview,
+}));
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <ReceptionTodayPage />
+    </MemoryRouter>,
+  );
+}
+
+describe("ReceptionTodayPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.checkIn.mockResolvedValue(undefined);
+    mocks.useReceptionReviews.mockReturnValue({
+      bookings: [
+        {
+          id: "booking-review",
+          patientId: "patient-1",
+          resourceId: "doctor-1",
+          slotId: "slot-1",
+          type: "consultation",
+          status: "IN_REVIEW",
+          createdAt: "2026-11-13T08:00:00Z",
+          patientName: "Lina Mansouri",
+          resourceName: "Youssef Talai",
+          slotStartAt: "2026-11-13T09:30:00Z",
+          documents: [],
+        },
+      ],
+      isLoading: false,
+      errorMessage: null,
+    });
+    mocks.useBookingReview.mockReturnValue({
+      review: {
+        booking: {
+          id: "booking-review",
+          patientId: "patient-1",
+          resourceId: "doctor-1",
+          slotId: "slot-1",
+          type: "consultation",
+          reason: null,
+          status: "IN_REVIEW",
+          createdAt: "2026-11-13T08:00:00Z",
+        },
+        patient: { id: "patient-1", fullName: "Lina Mansouri" },
+        resource: {
+          id: "doctor-1",
+          clinicId: "clinic-1",
+          name: "Youssef Talai",
+          type: "DOCTOR",
+        },
+        slot: {
+          id: "slot-1",
+          resourceId: "doctor-1",
+          startAt: "2026-11-13T09:30:00Z",
+          endAt: "2026-11-13T10:00:00Z",
+          status: "BOOKED",
+        },
+        documents: [
+          {
+            id: "document-1",
+            docType: "ID",
+            fileName: "identity.pdf",
+            mimeType: "application/pdf",
+            status: "CORRECTION_REQUIRED",
+            correctionReason: "Upload a clearer copy",
+            reviewVersion: 1,
+            reviewedBy: null,
+            reviewedAt: null,
+            createdAt: "2026-11-13T08:00:00Z",
+          },
+        ],
+      },
+      isLoading: false,
+      errorMessage: null,
+      refreshReview: vi.fn(),
+    });
+    mocks.useReceptionQueue.mockReturnValue({
+      resources: [
+        {
+          id: "doctor-1",
+          name: "Youssef Talai",
+          type: "DOCTOR",
+          status: "ONLINE",
+          avgServiceMin: 20,
+          entries: [
+            {
+              id: "entry-1",
+              bookingId: "queue-booking",
+              patientName: "Queue Patient",
+              scheduledAt: null,
+              position: 1,
+              currentRank: 1,
+              peopleAhead: 0,
+              status: "WAITING",
+              enqueuedAt: "2026-11-13T08:30:00Z",
+              estimatedMinutes: 0,
+            },
+          ],
+        },
+      ],
+      approvedArrivals: [
+        {
+          id: "approved-booking",
+          patientName: "Hiba Rami",
+          resourceName: "Youssef Talai",
+          slotStartAt: "2026-11-13T09:45:00Z",
+        },
+      ],
+      isLoading: false,
+      errorMessage: null,
+      actionError: null,
+      checkingInId: null,
+      connectionState: "connected",
+      refresh: mocks.refresh,
+      checkIn: mocks.checkIn,
+    });
+  });
+
+  afterEach(cleanup);
+
+  it("summarizes the live reception workload", () => {
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: "Today" })).toBeVisible();
+    expect(screen.getByText("Lina Mansouri")).toBeVisible();
+    expect(screen.getAllByText("Youssef Talai").length).toBeGreaterThan(0);
+    expect(screen.getByText("Hiba Rami")).toBeVisible();
+    expect(screen.getByText("Requests awaiting action")).toBeVisible();
+  });
+
+  it("requires both arrival checks before confirming check-in", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Check in" })[0]);
+    expect(screen.getByRole("dialog", { name: "Check in patient" })).toBeVisible();
+
+    const confirmButton = screen.getByRole("button", { name: "Confirm check-in" });
+    expect(confirmButton).toBeDisabled();
+
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Patient identity and appointment verified",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Patient is physically present at the clinic",
+      }),
+    );
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(mocks.checkIn).toHaveBeenCalledWith("approved-booking");
+    });
+  });
+
+  it("opens header check-in in an unselected confirmation state", () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check in patient" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Confirm check-in" }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Checking in…" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("switches between follow-up categories", () => {
+    renderPage();
+
+    expect(screen.getByText("Asked about the clinic location.")).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "Waiting on patient" }));
+    expect(
+      screen.getByText("Waiting for a clearer identity document."),
+    ).toBeVisible();
+  });
+
+  it("opens a Figma-aligned quick review before the full approval page", () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quick review Lina Mansouri" }),
+    );
+
+    expect(screen.getByRole("dialog", { name: "Quick Review" })).toBeVisible();
+    expect(screen.getByText("Needs correction")).toBeVisible();
+    expect(screen.getByText("Upload a clearer copy")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open full review" })).toHaveAttribute(
+      "href",
+      "/reception/reviews/booking-review",
+    );
+  });
+
+  it("sorts review requests using the Figma request-order menu", () => {
+    mocks.useReceptionReviews.mockReturnValue({
+      bookings: [
+        {
+          id: "new-booking",
+          patientId: "patient-2",
+          resourceId: "doctor-1",
+          slotId: "slot-2",
+          type: "consultation",
+          status: "SUBMITTED",
+          createdAt: "2026-11-13T10:00:00Z",
+          patientName: "New Patient",
+          resourceName: "Youssef Talai",
+          slotStartAt: null,
+          documents: [],
+        },
+        {
+          id: "old-booking",
+          patientId: "patient-3",
+          resourceId: "doctor-1",
+          slotId: "slot-3",
+          type: "consultation",
+          status: "IN_REVIEW",
+          createdAt: "2026-11-12T08:00:00Z",
+          patientName: "Old Patient",
+          resourceName: "Youssef Talai",
+          slotStartAt: null,
+          documents: [{ docType: "ID", status: "PENDING", correctionReason: null }],
+        },
+      ],
+      isLoading: false,
+      errorMessage: null,
+    });
+
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /Priority first/ }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Oldest pending" }));
+
+    const rows = screen.getAllByRole("button", { name: /Quick review/ });
+    expect(rows[0]).toHaveAccessibleName("Quick review Old Patient");
+    expect(rows[1]).toHaveAccessibleName("Quick review New Patient");
+  });
+});

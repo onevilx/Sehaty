@@ -27,6 +27,14 @@ import VisitSummaryPage, {
   VisitSummariesPage,
 } from "./doctor/VisitSummaryPage";
 
+// Reception pages.
+import { ReceptionLayout } from "./reception/ReceptionLayout";
+import ReceptionTodayPage from "./reception/ReceptionTodayPage";
+import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
+import ReceptionQueuePage from "./reception/ReceptionQueuePage";
+import ReceptionVisitsPage from "./reception/ReceptionVisitsPage";
+import ReceptionMessagesPage from "./reception/ReceptionMessagesPage";
+
 function NotFound() {
   return <SystemErrorPage status={404} />;
 }
@@ -66,6 +74,50 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
+  // ── Reception routes ──
+  {
+    element: (
+      <RequireRole role={["receptionist", "admin"]} redirectTo="/dashboard" />
+    ),
+    children: [
+      {
+        Component: ReceptionLayout,
+        children: [
+          {
+            path: "/reception",
+            Component: ReceptionTodayPage,
+          },
+          {
+            path: "/reception/reviews",
+            Component: ReceptionReviewsPage,
+          },
+          {
+            path: "/reception/queue",
+            Component: ReceptionQueuePage,
+          },
+          {
+            path: "/reception/messages",
+            Component: ReceptionMessagesPage,
+          },
+          {
+            path: "/reception/visits",
+            Component: ReceptionVisitsPage,
+          },
+          {
+            path: "/reception/reviews/:bookingId",
+            lazy: async () => {
+              const { default: Component } =
+                await import("./reception/BookingReviewPage");
+
+              return { Component };
+            },
+          },
+        ],
+      },
+    ],
+  },
+
   // ── Authenticated routes ──
   {
     element: (

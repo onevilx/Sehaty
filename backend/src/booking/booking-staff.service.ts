@@ -118,6 +118,15 @@ export class BookingStaffService {
               status: true,
               createdAt: true,
               slot: { select: { startAt: true } },
+              documents: {
+                where: { deleting: false },
+                select: {
+                  docType: true,
+                  status: true,
+                  correctionReason: true,
+                },
+                orderBy: { createdAt: 'asc' },
+              },
             },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
             skip: (query.page - 1) * query.pageSize,
@@ -135,11 +144,12 @@ export class BookingStaffService {
         const patientNames = new Map(patients.map((p) => [p.id, p.fullName]));
         const resourceNames = new Map(resources.map((r) => [r.id, r.name]));
         return {
-          items: items.map(({ slot, ...item }) => ({
+          items: items.map(({ slot, documents, ...item }) => ({
             ...item,
             patientName: patientNames.get(item.patientId) ?? null,
             resourceName: resourceNames.get(item.resourceId) ?? null,
             slotStartAt: slot?.startAt ?? null,
+            documents,
           })),
           total,
           page: query.page,
