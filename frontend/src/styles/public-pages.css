@@ -1,0 +1,299 @@
+/* Figma: 4312:239 system errors; 3603:78460 / 3603:79031 public legal pages. */
+.public-document {
+  --button-secondary-bg: #fff;
+  --button-font: 700 13px/19px var(--font-body);
+}
+.public-document > .landing-header {
+  position: relative;
+}
+.legal-main {
+  padding: 46px 48px 56px;
+}
+.legal-article {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 26px;
+  max-width: 816px;
+  margin-inline: auto;
+  text-align: start;
+}
+.legal-back.s-button {
+  align-self: start;
+  width: 158px;
+  border-color: #d3ded4 !important;
+}
+.legal-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.legal-article .legal-eyebrow {
+  color: #197b61;
+  font-size: 11px;
+  line-height: 17px;
+  font-weight: 700;
+}
+.legal-article h1 {
+  font-size: 46px;
+  line-height: 52px;
+  font-weight: 700;
+}
+.legal-article .legal-description {
+  color: #486255;
+  font-size: 17px;
+  line-height: 28px;
+}
+.legal-article .legal-notice {
+  padding: 12px;
+  background: #e8f1e4;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.legal-article hr {
+  border: 0;
+  border-block-start: 1px solid #d3ded4;
+  margin: 0;
+}
+.legal-article section {
+  display: grid;
+  gap: 8px;
+}
+.legal-article section h2 {
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 700;
+}
+.legal-article section p {
+  color: #19372e;
+  font-size: 16px;
+  line-height: 27px;
+}
+.legal-related {
+  display: grid;
+  gap: 9px;
+}
+.legal-related h2 {
+  font-size: 17px;
+  line-height: 23px;
+  font-weight: 700;
+}
+.legal-related > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.legal-related .s-button {
+  width: 196px;
+  border-color: #d3ded4 !important;
+}
+
+.system-error-page {
+  --button-font: 500 16px/26px var(--font-body);
+  --button-height: 48px;
+  --button-primary-text: #fff;
+  --button-secondary-bg: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: max(680px, 100svh);
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.system-error-page .public-header-simple {
+  height: 54px;
+  top: 32px;
+  padding-inline: 64px;
+}
+.system-error-scene {
+  position: absolute;
+  width: 1440px;
+  height: 1000px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: -1;
+  clip-path: inset(0 calc((1440px - min(1440px, 100vw)) / 2));
+}
+.system-error-scene.is-rtl [data-artwork="room-patient"] {
+  transform: translateX(1440px) scaleX(-1) !important;
+}
+.system-error-main {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 142px 24px 86px;
+}
+.system-error-card {
+  width: 560px;
+  max-width: 100%;
+  padding: 32px;
+  border: 1px solid #d3ded4;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 64px #104f462e;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  text-align: start;
+}
+.system-error-page .system-error-code {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 104px;
+  line-height: 112px;
+  letter-spacing: -4.16px;
+  text-align: start;
+}
+[dir="rtl"] .system-error-page .system-error-code {
+  text-align: right;
+}
+.system-error-copy {
+  display: grid;
+  gap: 12px;
+}
+.system-error-copy h1 {
+  font-size: 32px;
+  line-height: 42px;
+  letter-spacing: -0.64px;
+}
+.system-error-copy p {
+  color: #486255;
+  font-size: 16px;
+  line-height: 26px;
+}
+.system-error-actions {
+  display: flex;
+  gap: 12px;
+}
+.system-error-actions .s-button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px !important;
+}
+.system-error-footer {
+  position: relative;
+  margin: 0 24px 24px;
+  height: 32px;
+  color: #486255;
+  font-size: 14px;
+  line-height: 24px;
+  text-align: center;
+}
+.system-error-card [role="alert"] {
+  color: #a62c2c;
+}
+[dir="rtl"] .system-error-page {
+  --button-font: 500 18px/32px var(--font-body);
+}
+[dir="rtl"] .system-error-copy h1 {
+  font-size: 34px;
+  line-height: 50px;
+}
+[dir="rtl"] .system-error-copy p {
+  font-size: 18px;
+  line-height: 32px;
+}
+[dir="rtl"] .system-error-actions .s-button {
+  padding-block: 7px !important;
+}
+.system-error-page .public-header-simple .language-compact {
+  direction: ltr;
+}
+
+@media (max-width: 767px) {
+  .legal-main {
+    padding: 24px 22px 32px;
+  }
+  .legal-article {
+    gap: 22px;
+  }
+  .legal-back.s-button {
+    width: 150px;
+  }
+  .legal-article h1 {
+    font-size: 33px;
+    line-height: 39px;
+  }
+  .legal-article .legal-description {
+    font-size: 15px;
+    line-height: 25px;
+  }
+  .legal-article section h2 {
+    font-size: 19px;
+    line-height: 25px;
+  }
+  .legal-article section p {
+    font-size: 15px;
+    line-height: 25px;
+  }
+  .legal-related > div {
+    flex-direction: column;
+  }
+  .legal-related .s-button {
+    width: 100%;
+  }
+  .system-error-page {
+    min-height: max(760px, 100svh);
+    overflow: clip;
+  }
+  .system-error-page::before {
+    content: "";
+    position: absolute;
+    top: 80px;
+    inset-inline-end: -30px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #eef3d0;
+    z-index: -1;
+  }
+  .system-error-page .public-header-simple {
+    top: 20px;
+    height: 44px;
+    padding-inline: 24px;
+  }
+  .system-error-scene {
+    display: none;
+  }
+  .system-error-main {
+    align-items: start;
+    padding: 112px 12px 64px;
+  }
+  .system-error-card {
+    width: 100%;
+    padding: 24px;
+    gap: 16px;
+  }
+  .system-error-page .system-error-code {
+    font-size: 88px;
+    line-height: 96px;
+    letter-spacing: -3.52px;
+  }
+  .system-error-copy {
+    gap: 12px;
+  }
+  .system-error-copy h1 {
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.48px;
+  }
+  [dir="rtl"] .system-error-copy h1 {
+    font-size: 26px;
+    line-height: 40px;
+  }
+  .system-error-actions {
+    flex-direction: column;
+  }
+  .system-error-actions .s-button {
+    flex: auto;
+  }
+  .system-error-footer {
+    margin-bottom: 108px;
+  }
+}
