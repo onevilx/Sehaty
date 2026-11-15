@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { useLoad } from "../doctor/useLoad";
-import { InlineState } from "../../components/ui/InlineState";
-import { SButton } from "../../components/ui/SButton";
-import { AppCard } from "../../components/ui/AppCard";
+import { useLoad } from "../../../hooks/useLoad";
+import { InlineState } from "../../../components/ui/InlineState";
+import { SButton } from "../../../components/ui/SButton";
+import { RefreshButton } from "../../../components/ui/RefreshButton";
+import { AppCard } from "../../../components/ui/AppCard";
 import {
   OverviewAccess,
   OverviewIcon,
@@ -12,8 +13,8 @@ import {
   ResourceIdentity,
   overviewDate,
   overviewNumber,
-} from "./OverviewShared";
-import type { OperationsData } from "./overview-types";
+} from "../shared/OverviewShared";
+import type { OperationsData } from "../shared/overview-types";
 
 const stages = [
   "scheduled",
@@ -84,23 +85,26 @@ function Operations() {
           <h1>{t("shell.operations")}</h1>
           <p>{t("adminOverview.operationsDescription")}</p>
         </div>
-        <div className="overview-day">
-          <OverviewIcon name="calendar20" />
-          <span>
-            <strong>
-              {overviewDate(data.date, i18n.language, {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </strong>
-            <small>
-              {t("adminOverview.clinicTime", {
-                timezone: data.clinic.timezone,
-              })}
-            </small>
-          </span>
+        <div className="admin-page-actions">
+          <div className="overview-day">
+            <OverviewIcon name="calendar20" />
+            <span>
+              <strong>
+                {overviewDate(data.date, i18n.language, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </strong>
+              <small>
+                {t("adminOverview.clinicTime", {
+                  timezone: data.clinic.timezone,
+                })}
+              </small>
+            </span>
+          </div>
+          <RefreshButton loading={loading} onClick={() => void reload()} />
         </div>
       </div>
       {error && (
@@ -295,21 +299,16 @@ function Operations() {
           )}
         </AppCard>
       </div>
-      <div className="overview-footer">
-        {partial && <p role="status">{t("adminOverview.partialData")}</p>}
-        <SButton
-          variant="ghost"
-          disabled={loading}
-          onClick={() => void reload()}
-        >
-          {loading ? t("common.loading") : t("common.refresh")}
-        </SButton>
-      </div>
+      {partial && (
+        <div className="overview-footer">
+          <p role="status">{t("adminOverview.partialData")}</p>
+        </div>
+      )}
     </section>
   );
 }
 
-export default function AdminDashboard() {
+export default function OperationsPage() {
   return (
     <OverviewAccess>
       <Operations />

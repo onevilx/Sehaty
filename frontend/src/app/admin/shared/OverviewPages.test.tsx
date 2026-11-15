@@ -8,16 +8,16 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
-import i18n from "../../i18n";
-import AnalyticsPage from "./AnalyticsPage";
-import AdminDashboard from "./AdminDashboard";
+import i18n from "../../../i18n";
+import AnalyticsPage from "../analytics/AnalyticsPage";
+import OperationsPage from "../operations/OperationsPage";
 import type { AnalyticsData, OperationsData } from "./overview-types";
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), allowed: true }));
-vi.mock("../../api/useAuthenticatedRequest", () => ({
+vi.mock("../../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
 }));
-vi.mock("../../auth/AuthContext", () => ({
+vi.mock("../../../auth/AuthContext", () => ({
   useAuth: () => ({ hasPermission: () => mocks.allowed }),
 }));
 
@@ -80,7 +80,7 @@ function mount(kind: "analytics" | "operations" = "analytics") {
     <MemoryRouter
       initialEntries={[kind === "analytics" ? "/admin/analytics" : "/admin"]}
     >
-      {kind === "analytics" ? <AnalyticsPage /> : <AdminDashboard />}
+      {kind === "analytics" ? <AnalyticsPage /> : <OperationsPage />}
     </MemoryRouter>,
   );
 }
