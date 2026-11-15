@@ -1,0 +1,97 @@
+/* Shared controls for Clinic Staff and Clinic Settings. */
+.admin-controls {
+  --color-text: #153a33;
+  --button-primary-text: white;
+  --button-secondary-border: #809588;
+  --button-secondary-bg: white;
+  --button-radius: 8px;
+  --button-height: 44px;
+  --button-font: 500 15px/20px var(--font-body);
+  --button-padding: 10px 16px;
+  color: #153a33;
+  caret-color: #104f46;
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: #809588 #f5f5ee;
+  scrollbar-width: thin;
+}
+.admin-controls ::selection {
+  background: #ddec94;
+  color: #104f46;
+}
+.admin-controls :is(button, a, input) {
+  touch-action: manipulation;
+}
+.admin-controls :is(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid #197b61;
+  outline-offset: 3px;
+}
+.admin-controls button:disabled,
+.admin-controls [data-disabled] {
+  cursor: not-allowed;
+}
+.admin-control-icon {
+  display: block;
+  flex-shrink: 0;
+  max-width: none;
+}
+.admin-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #809588;
+  border-radius: 8px;
+  background: white;
+  color: #104f46;
+  font: 500 15px/20px var(--font-body);
+  cursor: pointer;
+}
+.admin-select:hover:not(:disabled) {
+  background: #edf3e8;
+}
+.admin-select:disabled {
+  opacity: 0.5;
+}
+.admin-select > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-select-menu {
+  z-index: 85;
+  min-width: var(--radix-select-trigger-width);
+  max-width: calc(100vw - 24px);
+  max-height: min(360px, var(--radix-select-content-available-height));
+  overflow: auto;
+  padding: 6px;
+  background: white;
+  border: 1px solid #ced9cf;
+  border-radius: 10px;
+}
+.admin-select-option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: #104f46;
+  font: 500 15px/22px var(--font-body);
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+}
+.admin-select-option[data-highlighted],
+.admin-select-option[data-state="checked"] {
+  background: #e8efe5;
+}
+[dir="rtl"] .admin-control-icon-next {
+  transform: scaleX(-1);
+}
+@media (max-width: 700px) {
+  .admin-select {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+}
