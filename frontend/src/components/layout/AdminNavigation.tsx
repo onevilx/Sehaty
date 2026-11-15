@@ -1,101 +1,155 @@
 import { useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ShellIcon } from "./ShellIcon";
-import "../../styles/admin-overview.css";
+import * as Popover from "@radix-ui/react-popover";
 
-const groups: {
-  key: string;
-  icon: string;
-  items: { to: string; label: string; end?: boolean }[];
-}[] = [
+export const adminGroups = [
   {
-    key: "overview",
+    id: "overview",
+    label: "overview",
     icon: "dashboard",
-    items: [
-      { to: "/admin", label: "shell.operations", end: true },
-      { to: "/admin/analytics", label: "adminOverview.analytics" },
+    children: [
+      { to: "/admin", label: "operations" },
+      { to: "/admin/analytics", label: "analytics" },
     ],
   },
   {
-    key: "team",
+    id: "team",
+    label: "team",
     icon: "users",
-    items: [
-      { to: "/admin/users", label: "adminOverview.users" },
-      { to: "/admin/roles", label: "adminOverview.rolesPermissions" },
-      { to: "/admin/organizations", label: "adminOverview.clinicStaff" },
+    children: [
+      { to: "/admin/users", label: "users" },
+      { to: "/admin/roles", label: "roles" },
+      { to: "/admin/organizations", label: "staff" },
     ],
   },
   {
-    key: "resources",
+    id: "resources",
+    label: "resources",
     icon: "resources",
-    items: [
-      { to: "/admin/resources", label: "adminOverview.catalog" },
-      { to: "/admin/schedules", label: "adminOverview.scheduleSlots" },
+    children: [
+      { to: "/admin/resources", label: "catalog" },
+      { to: "/admin/schedules", label: "schedule" },
     ],
+  },
+  {
+    id: "clinic",
+    label: "clinic",
+    icon: "settings",
+    children: [{ to: "/admin/settings", label: "clinic" }],
   },
 ];
 
-export function AdminNavigation({ compact }: { compact: boolean }) {
-  const { t } = useTranslation();
+export function adminRouteLabel(pathname: string) {
+  return adminGroups
+    .flatMap((g) => g.children)
+    .find((item) => item.to === pathname)?.label;
+}
+
+export function AdminNavigation({ compact = false }: { compact?: boolean }) {
+  const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const [closed, setClosed] = useState<string[]>([]);
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
   return (
-    <>
-      {groups.map((group) => {
-        const open = !closed.includes(group.key);
-        const active = group.items.some((item) => item.to === pathname);
+    <div
+      className={`admin-navigation${compact ? " admin-navigation-compact" : ""}`}
+    >
+      {adminGroups.map((group) => {
+        const active = group.children.some((child) => child.to === pathname);
+        if (compact)
+          return (
+            <Popover.Root key={group.id}>
+              <Popover.Trigger
+                className="shell-nav-item"
+                aria-label={t(`adminNav.${group.label}`)}
+                title={t(`adminNav.${group.label}`)}
+              >
+                <ShellIcon name={group.icon} />
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Content
+                  className="doctor-theme admin-nav-flyout"
+                  dir={i18n.dir()}
+                  side={i18n.dir() === "rtl" ? "left" : "right"}
+                  align="start"
+                  sideOffset={20}
+                  collisionPadding={8}
+                  aria-label={t(`adminNav.${group.label}`)}
+                >
+                  {group.children.map((item) => (
+                    <Popover.Close asChild key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        end
+                        className={({ isActive }) =>
+                          `admin-nav-child${isActive ? " active" : ""}`
+                        }
+                      >
+                        {t(`adminNav.${item.label}`)}
+                      </NavLink>
+                    </Popover.Close>
+                  ))}
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+          );
         return (
-          <div className="shell-admin-group" key={group.key}>
-            <button
-              type="button"
-              className={`shell-nav-item${compact && active ? " active" : ""}`}
-              title={t(`adminOverview.${group.key}`)}
-              aria-expanded={!compact && open}
-              onClick={() => {
-                if (compact) navigate(group.items[0].to);
-                else
-                  setClosed((previous) =>
-                    open
-                      ? [...previous, group.key]
-                      : previous.filter((key) => key !== group.key),
-                  );
-              }}
-            >
-              <ShellIcon name={group.icon} />
-              <span className="shell-admin-group-label">
-                {t(`adminOverview.${group.key}`)}
-              </span>
-              <ShellIcon name="chevron" className="shell-admin-group-toggle" />
-            </button>
-            <div className="shell-admin-children" hidden={!open}>
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `shell-nav-item shell-admin-child${isActive ? " active" : ""}`
+          <div className="admin-nav-group" key={group.id}>
+            <div className="admin-nav-parent">
+              <Link
+                to={group.children[0].to}
+                className={`shell-nav-item${group.children.length === 1 && active ? " active" : ""}`}
+                aria-current={
+                  group.children.length === 1 && active ? "page" : undefined
+                }
+              >
+                <ShellIcon name={group.icon} />
+                <span>{t(`adminNav.${group.label}`)}</span>
+              </Link>
+              {group.children.length > 1 && (
+                <button
+                  type="button"
+                  className="admin-nav-toggle"
+                  aria-label={t("adminNav.toggle", {
+                    group: t(`adminNav.${group.label}`),
+                  })}
+                  aria-expanded={!closed[group.id]}
+                  aria-controls={`admin-nav-${group.id}`}
+                  onClick={() =>
+                    setClosed((value) => ({
+                      ...value,
+                      [group.id]: !value[group.id],
+                    }))
                   }
                 >
-                  {t(item.label)}
-                </NavLink>
-              ))}
+                  <ShellIcon name="chevron" />
+                </button>
+              )}
             </div>
+            {group.children.length > 1 && (
+              <div
+                id={`admin-nav-${group.id}`}
+                className="admin-nav-children"
+                hidden={closed[group.id]}
+              >
+                {group.children.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end
+                    className={({ isActive }) =>
+                      `admin-nav-child${isActive ? " active" : ""}`
+                    }
+                  >
+                    {t(`adminNav.${item.label}`)}
+                  </NavLink>
+                ))}
+              </div>
+            )}
           </div>
         );
       })}
-      <NavLink
-        to="/admin/settings"
-        title={t("shell.clinicSettings")}
-        className={({ isActive }) =>
-          `shell-nav-item${isActive ? " active" : ""}`
-        }
-      >
-        <ShellIcon name="settings" />
-        <span className="doctor-nav-label">{t("shell.clinicSettings")}</span>
-      </NavLink>
-    </>
+    </div>
   );
 }

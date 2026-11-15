@@ -1,0 +1,495 @@
+import {
+  CalendarDays,
+  CheckSquare2,
+  ListFilter,
+  ListOrdered,
+  MessageSquare,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
+
+import { TodayCheckInDialog } from "./TodayCheckInDialog";
+import { TodayQuickReview } from "./TodayQuickReview";
+import type { StaffReviewBooking } from "./useReceptionReviews";
+import { useReceptionQueue } from "./useReceptionQueue";
+import { useReceptionReviews } from "./useReceptionReviews";
+
+type FollowUpCategory = "needs-response" | "waiting";
+type ReviewSort = "priority" | "oldest" | "newest";
+
+const REVIEW_SORTS: Array<{ value: ReviewSort; label: string }> = [
+  { value: "priority", label: "Priority first" },
+  { value: "oldest", label: "Oldest pending" },
+  { value: "newest", label: "Newest submitted" },
+];
+
+const FOLLOW_UPS = {
+  "needs-response": [
+    {
+      id: "follow-up-omar",
+      patientName: "Omar Bennani",
+      resourceName: "ECG Machine",
+      age: "6 min",
+      summary: "Asked about the clinic location.",
+    },
+    {
+      id: "follow-up-nadia",
+      patientName: "Nadia El Amrani",
+      resourceName: "Abderrahmane Abdoullah",
+      age: "14 min",
+      summary: "Replied about visit preparation.",
+    },
+  ],
+  waiting: [
+    {
+      id: "follow-up-lina",
+      patientName: "Lina Mansouri",
+      resourceName: "Youssef Talai",
+      age: "24 min",
+      summary: "Waiting for a clearer identity document.",
+    },
+  ],
+} satisfies Record<FollowUpCategory, Array<{
+  id: string;
+  patientName: string;
+  resourceName: string;
+  age: string;
+  summary: string;
+}>>;
+
+function getInitials(name: string | null) {
+  return (name ?? "Patient")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function formatTime(value: string | null) {
+  if (!value) return "Time pending";
+
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Africa/Casablanca",
+  }).format(new Date(value));
+}
+
+function getDocumentNote(booking: StaffReviewBooking) {
+  const correction = booking.documents.find(
+    (document) => document.status === "NEEDS_CORRECTION",
+  );
+  if (correction) return correction.correctionReason ?? "Document needs correction";
+
+  if (booking.documents.length === 0) return "Required documents need review";
+
+  const accepted = booking.documents.filter(
+    (document) => document.status === "ACCEPTED",
+  ).length;
+  return `${accepted} of ${booking.documents.length} files checked`;
+}
+
+function getReviewPriority(booking: StaffReviewBooking) {
+  if (
+    booking.documents.some((document) =>
+      ["CORRECTION_REQUIRED", "NEEDS_CORRECTION"].includes(document.status),
+    )
+  ) {
+    return 3;
+  }
+
+  if (booking.documents.length === 0) return 2;
+  if (booking.status === "IN_REVIEW") return 1;
+  return 0;
+}
+
+export default function ReceptionTodayPage() {
+  const navigate = useNavigate();
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [selectedArrivalId, setSelectedArrivalId] = useState<string | null>(null);
+  const [followUpCategory, setFollowUpCategory] =
+    useState<FollowUpCategory>("needs-response");
+  const [reviewSort, setReviewSort] = useState<ReviewSort>("priority");
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
+  const { bookings, isLoading: reviewsLoading } = useReceptionReviews();
+  const {
+    resources,
+    approvedArrivals,
+    isLoading: queueLoading,
+    actionError,
+    checkingInId,
+    connectionState,
+    refresh,
+    checkIn,
+  } = useReceptionQueue();
+
+  const pendingReviews = useMemo(
+    () =>
+      bookings.filter(
+        (booking) =>
+          booking.status === "SUBMITTED" || booking.status === "IN_REVIEW",
+      ),
+    [bookings],
+  );
+  const sortedReviews = useMemo(() => {
+    const nextReviews = [...pendingReviews];
+
+    if (reviewSort === "oldest") {
+      return nextReviews.sort((left, right) =>
+        left.createdAt.localeCompare(right.createdAt),
+      );
+    }
+
+    if (reviewSort === "newest") {
+      return nextReviews.sort((left, right) =>
+        right.createdAt.localeCompare(left.createdAt),
+      );
+    }
+
+    return nextReviews.sort(
+      (left, right) =>
+        getReviewPriority(right) - getReviewPriority(left) ||
+        left.createdAt.localeCompare(right.createdAt),
+    );
+  }, [pendingReviews, reviewSort]);
+  const activeQueueEntries = resources.flatMap((resource) => resource.entries);
+  const followUps = FOLLOW_UPS[followUpCategory];
+  const now = new Date();
+  const clinicDate = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Casablanca",
+  }).format(now);
+
+  const openCheckIn = (bookingId?: string) => {
+    setSelectedArrivalId(bookingId ?? null);
+    setIsCheckInOpen(true);
+  };
+
+  return (
+    <section className="today-page">
+      <header className="today-heading">
+        <div>
+          <h1>Today</h1>
+          <p>Your clinic’s daily activity, with a clear next step.</p>
+        </div>
+
+        <button
+          type="button"
+          className="today-primary-button today-heading-checkin"
+          onClick={() => openCheckIn()}
+        >
+          Check in patient
+        </button>
+
+        <div className="today-clinic-time">
+          <time dateTime={now.toISOString()}>{clinicDate}</time>
+          <button type="button" onClick={() => void refresh()}>
+            <span aria-hidden="true">✓</span>
+            {connectionState === "connected" ? "Connected" : "Reconnecting"}
+            <small>Clinic time</small>
+          </button>
+        </div>
+      </header>
+
+      <div className="today-kpis" aria-label="Today operational summary">
+        <button
+          type="button"
+          className="today-kpi primary"
+          onClick={() => navigate("/reception/reviews")}
+        >
+          <span>Needs Review</span>
+          <CheckSquare2 size={18} aria-hidden="true" />
+          <strong>{pendingReviews.length}</strong>
+          <small>Requests awaiting action</small>
+        </button>
+        <button
+          type="button"
+          className="today-kpi"
+          onClick={() => navigate("/reception/queue")}
+        >
+          <span>In Queue Now</span>
+          <ListOrdered size={18} aria-hidden="true" />
+          <strong>{activeQueueEntries.length}</strong>
+          <small>Waiting, called or in session</small>
+        </button>
+        <button
+          type="button"
+          className="today-kpi"
+          onClick={() => openCheckIn()}
+        >
+          <span>Expected Arrivals</span>
+          <CalendarDays size={18} aria-hidden="true" />
+          <strong>{approvedArrivals.length}</strong>
+          <small>Approved, not checked in</small>
+        </button>
+        <div className="today-kpi">
+          <span>Needs Response</span>
+          <MessageSquare size={18} aria-hidden="true" />
+          <strong>{FOLLOW_UPS["needs-response"].length}</strong>
+          <small>Replies and document follow-ups</small>
+        </div>
+      </div>
+
+      <div className="today-primary-workspace">
+        <section className="today-panel today-review-panel">
+          <header>
+            <h2>Review Inbox</h2>
+            <button type="button" onClick={() => navigate("/reception/reviews")}>
+              View all requests
+            </button>
+          </header>
+          <div className="today-panel-subheading">
+            <span>Priority requests · Requested times</span>
+            <div className="today-review-sort">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={isSortOpen}
+                onClick={() => setIsSortOpen((current) => !current)}
+              >
+                {REVIEW_SORTS.find((option) => option.value === reviewSort)?.label}
+                <span aria-hidden="true">▾</span>
+              </button>
+
+              {isSortOpen && (
+                <div className="today-review-sort-menu" role="menu" aria-label="Request order">
+                  <strong>Request order</strong>
+                  {REVIEW_SORTS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={reviewSort === option.value}
+                      className={reviewSort === option.value ? "active" : ""}
+                      onClick={() => {
+                        setReviewSort(option.value);
+                        setIsSortOpen(false);
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="today-review-list">
+            {reviewsLoading ? (
+              <p className="today-panel-state">Loading review requests…</p>
+            ) : pendingReviews.length === 0 ? (
+              <p className="today-panel-state">No requests need review.</p>
+            ) : (
+              sortedReviews.slice(0, 5).map((booking, index) => (
+                <button
+                  key={booking.id}
+                  type="button"
+                  className={index === 0 ? "today-review-row priority" : "today-review-row"}
+                  aria-label={`Quick review ${booking.patientName ?? "patient"}`}
+                  onClick={() => setSelectedReviewId(booking.id)}
+                >
+                  <span className="today-review-avatar">
+                    {getInitials(booking.patientName)}
+                  </span>
+                  <span className="today-review-person">
+                    <strong>{booking.patientName ?? "Patient"}</strong>
+                    <small>{booking.resourceName ?? "Resource pending"}</small>
+                  </span>
+                  <span className="today-review-kind">
+                    {booking.type === "consultation" ? "Consultation" : "Machine"}
+                  </span>
+                  <strong className="today-review-action">Review</strong>
+                  <span className={`today-status ${booking.status.toLowerCase().replace("_", "-")}`}>
+                    {booking.status === "IN_REVIEW" ? "In review" : "Submitted"}
+                  </span>
+                  <strong className="today-review-time">
+                    {formatTime(booking.slotStartAt)}
+                  </strong>
+                  <span className="today-review-note">{getDocumentNote(booking)}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </section>
+
+        <section className="today-panel today-queue-panel">
+          <header>
+            <div>
+              <h2>Queue Now</h2>
+              <p>A clear view of doctors and machines</p>
+            </div>
+            <ListFilter size={20} aria-hidden="true" />
+          </header>
+
+          <div className="today-resource-list">
+            {queueLoading ? (
+              <p className="today-panel-state">Loading queue resources…</p>
+            ) : resources.length === 0 ? (
+              <p className="today-panel-state">No queue resources available.</p>
+            ) : (
+              resources.slice(0, 5).map((resource) => {
+                const waiting = resource.entries.filter(
+                  (entry) => entry.status === "WAITING",
+                ).length;
+                const called = resource.entries.filter(
+                  (entry) => entry.status === "CALLED",
+                ).length;
+                const inProgress = resource.entries.filter(
+                  (entry) => entry.status === "IN_PROGRESS",
+                ).length;
+
+                return (
+                  <button
+                    key={resource.id}
+                    type="button"
+                    className="today-resource-card"
+                    onClick={() => navigate("/reception/queue")}
+                  >
+                    <span className="today-resource-heading">
+                      <strong>{resource.name}</strong>
+                      <em className={resource.status.toLowerCase()}>
+                        {resource.status === "ONLINE"
+                          ? "Online"
+                          : resource.status.charAt(0) + resource.status.slice(1).toLowerCase()}
+                      </em>
+                    </span>
+                    <span className="today-resource-count">
+                      <small>{resource.type === "DOCTOR" ? "Doctor" : "Machine"}</small>
+                      <strong>{waiting}</strong> waiting
+                    </span>
+                    {resource.entries.length === 0 ? (
+                      <small>No active queue</small>
+                    ) : (
+                      <span className="today-resource-context">
+                        <small>Called {called}</small>
+                        <small>In progress {inProgress}</small>
+                      </span>
+                    )}
+                    {resource.status === "PAUSED" && waiting > 0 && (
+                      <small className="today-resource-warning">
+                        Paused with patients waiting
+                      </small>
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="today-panel-link"
+            onClick={() => navigate("/reception/queue")}
+          >
+            Open Live Queue
+          </button>
+        </section>
+      </div>
+
+      <div className="today-secondary-workspace">
+        <section className="today-panel today-arrivals-panel">
+          <header>
+            <h2>Expected Arrivals</h2>
+            <button type="button" onClick={() => openCheckIn()}>
+              View all
+            </button>
+          </header>
+          <p>
+            Approved visits not yet checked in. Confirm physical presence when
+            the patient arrives.
+          </p>
+
+          <div className="today-arrival-list">
+            {approvedArrivals.length === 0 ? (
+              <p className="today-panel-state">No approved arrivals waiting.</p>
+            ) : (
+              approvedArrivals.slice(0, 3).map((arrival) => (
+                <div key={arrival.id} className="today-arrival-row">
+                  <time>{formatTime(arrival.slotStartAt)}</time>
+                  <span>
+                    <strong>{arrival.patientName}</strong>
+                    <small>{arrival.resourceName}</small>
+                  </span>
+                  <button type="button" onClick={() => openCheckIn(arrival.id)}>
+                    Check in
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        <section className="today-panel today-followups-panel">
+          <header>
+            <h2>Follow-ups</h2>
+            <MessageSquare size={22} aria-hidden="true" />
+          </header>
+
+          <div className="today-followup-tabs" role="tablist" aria-label="Follow-up categories">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={followUpCategory === "needs-response"}
+              className={followUpCategory === "needs-response" ? "active" : ""}
+              onClick={() => setFollowUpCategory("needs-response")}
+            >
+              Needs our response
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={followUpCategory === "waiting"}
+              className={followUpCategory === "waiting" ? "active" : ""}
+              onClick={() => setFollowUpCategory("waiting")}
+            >
+              Waiting on patient
+            </button>
+          </div>
+
+          <div className="today-followup-list">
+            {followUps.map((followUp) => (
+              <article key={followUp.id}>
+                <header>
+                  <strong>{followUp.patientName}</strong>
+                  <small>{followUp.age}</small>
+                </header>
+                <small>{followUp.resourceName}</small>
+                <p>{followUp.summary}</p>
+                <button type="button" disabled title="Messages integration pending">
+                  Open conversation
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <p className="today-quiet-footer">
+        The right next step, at the right moment.
+      </p>
+
+      <TodayCheckInDialog
+        arrivals={approvedArrivals}
+        initialBookingId={selectedArrivalId}
+        checkingInId={checkingInId}
+        errorMessage={actionError}
+        isOpen={isCheckInOpen}
+        onCheckIn={checkIn}
+        onClose={() => setIsCheckInOpen(false)}
+      />
+
+      {selectedReviewId && (
+        <TodayQuickReview
+          bookingId={selectedReviewId}
+          onClose={() => setSelectedReviewId(null)}
+        />
+      )}
+    </section>
+  );
+}

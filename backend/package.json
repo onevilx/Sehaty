@@ -22,6 +22,7 @@
     "seed": "ts-node --compiler-options \"{\\\"module\\\":\\\"CommonJS\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" prisma/seed.ts",
     "seed:rbac": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-rbac.ts",
     "seed:dev-users": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-dev-users.ts",
+    "seed:reception-demo": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' prisma/seed-reception-demo.ts",
     "verify:realtime": "node scripts/verify-realtime.cjs",
     "verify:doctor-concurrency": "node scripts/verify-doctor-concurrency.cjs"
   },
