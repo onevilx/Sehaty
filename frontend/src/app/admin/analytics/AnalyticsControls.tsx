@@ -2,17 +2,17 @@ import { useId, useState, type KeyboardEvent } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { addDays, addMonths, endOfMonth, format, startOfMonth } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { SButton } from "../../components/ui/SButton";
-import { SInput, FormField } from "../../components/ui/FormField";
-import { ShellIcon } from "../../components/layout/ShellIcon";
+import { SButton } from "../../../components/ui/SButton";
+import { SInput, FormField } from "../../../components/ui/FormField";
+import { ShellIcon } from "../../../components/layout/ShellIcon";
 import {
   OverviewDialog,
   OverviewIcon,
   overviewDate,
   overviewRange,
   overviewNumber,
-} from "./OverviewShared";
-import type { OverviewResource, AnalyticsData } from "./overview-types";
+} from "../shared/OverviewShared";
+import type { OverviewResource, AnalyticsData } from "../shared/overview-types";
 
 export function BookingValues({ data }: { data: AnalyticsData }) {
   const { t, i18n } = useTranslation();

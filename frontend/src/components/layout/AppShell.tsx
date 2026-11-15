@@ -1,4 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
@@ -8,7 +15,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { useNotifications } from "../../notifications/NotificationProvider";
 import { SAvatar } from "../ui/SAvatar";
 import { ShellIcon } from "./ShellIcon";
-import { AdminNavigation } from "./AdminNavigation";
+import { AdminNavigation, adminRouteLabel } from "./AdminNavigation";
 import logoEn from "../../assets/brand/sehaty-logo-en-dark.svg";
 import logoAr from "../../assets/brand/sehaty-logo-ar-dark.svg";
 import symbol from "../../assets/brand/sehaty-symbol-dark.svg";
@@ -223,6 +230,70 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const sidebarMotion = useRef<{ edge: number; rtl: boolean } | null>(null);
+  const workspaceMotion = useRef<Animation | null>(null);
+  const rtl = i18n.dir() === "rtl";
+  function toggleSidebar(event: MouseEvent<HTMLButtonElement>) {
+    const shell = shellRef.current;
+    const main = shell?.querySelector<HTMLElement>(".doctor-main");
+    const animate =
+      shell &&
+      main &&
+      typeof main.animate === "function" &&
+      event.detail > 0 &&
+      window.matchMedia(
+        "(min-width: 701px) and (prefers-reduced-motion: no-preference)",
+      ).matches;
+    if (shell) shell.dataset.sidebarMotion = animate ? "on" : "off";
+    if (animate) {
+      const bounds = main.getBoundingClientRect();
+      sidebarMotion.current = { edge: rtl ? bounds.right : bounds.left, rtl };
+    } else sidebarMotion.current = null;
+    setCollapsed((value) => !value);
+  }
+  useLayoutEffect(() => {
+    const start = sidebarMotion.current;
+    sidebarMotion.current = null;
+    workspaceMotion.current?.cancel();
+    const shell = shellRef.current;
+    const main = shell?.querySelector<HTMLElement>(".doctor-main");
+    if (!start || !shell || !main) return;
+    const bounds = main.getBoundingClientRect();
+    const offset = start.edge - (start.rtl ? bounds.right : bounds.left);
+    const tokens = getComputedStyle(shell);
+    const durationToken = tokens
+      .getPropertyValue("--sidebar-motion-duration")
+      .trim();
+    // Production CSS may normalize milliseconds to seconds.
+    const duration =
+      parseFloat(durationToken) * (durationToken.endsWith("ms") ? 1 : 1000);
+    // Change layout once, then bridge the old and new edges with a transform.
+    // A second click starts at the currently visible edge, even mid-transition.
+    const animation = main.animate(
+      [
+        { transform: `translateX(${offset}px)` },
+        { transform: "translateX(0px)" },
+      ],
+      {
+        duration,
+        easing: tokens.getPropertyValue("--ease-out").trim(),
+      },
+    );
+    workspaceMotion.current = animation;
+    return () => animation.cancel();
+  }, [collapsed, rtl]);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const cancel = () => workspaceMotion.current?.cancel();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    window.addEventListener("resize", cancel);
+    reducedMotion.addEventListener("change", cancel);
+    return () => {
+      window.removeEventListener("resize", cancel);
+      reducedMotion.removeEventListener("change", cancel);
+    };
+  }, []);
   const [drawer, setDrawer] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
@@ -248,7 +319,12 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
                     pathname === item.to ||
                     (!item.end && pathname.startsWith(item.to + "/")),
                 )?.label;
-  const title = section ? t(section) : roleLabel;
+  const adminSection = role === "admin" ? adminRouteLabel(pathname) : undefined;
+  const title = adminSection
+    ? t(`adminNav.${adminSection}`)
+    : section
+      ? t(section)
+      : roleLabel;
   const initials = (user?.full_name || "")
     .trim()
     .split(/\s+/)
@@ -299,7 +375,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             aria-label={t(
               collapsed ? "doctor.expandSidebar" : "doctor.collapseSidebar",
             )}
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={toggleSidebar}
           >
             <ShellIcon name="collapse" />
           </button>
@@ -458,7 +534,8 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
   );
   return (
     <div
-      className={`doctor-theme doctor-shell shared-shell shell-role-${role}${collapsed ? " doctor-shell-collapsed" : ""}`}
+      ref={shellRef}
+      className={`doctor-theme doctor-shell shared-shell shell-role-${role}${role === "admin" ? " admin-shell" : ""}${collapsed ? " doctor-shell-collapsed" : ""}`}
     >
       <a href="#workspace-content" className="shell-skip">
         {t("landing.skip")}
