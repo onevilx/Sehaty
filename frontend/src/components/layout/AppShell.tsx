@@ -409,16 +409,6 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             </RadioGroup.Root>
           )}
         </Utility>
-        {role !== "admin" && (
-          <NavLink
-            className="shell-nav-item"
-            to="/settings"
-            title={t("nav.settings")}
-          >
-            <ShellIcon name="settings" />
-            <span className="doctor-nav-label">{t("nav.settings")}</span>
-          </NavLink>
-        )}
         <Utility
           title={user?.full_name || roleLabel}
           trigger={

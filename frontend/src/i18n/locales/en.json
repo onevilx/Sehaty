@@ -654,5 +654,123 @@
     },
     "users": "Users",
     "analytics": "Analytics"
+  },
+  "legalPages": {
+    "privacy": {
+      "eyebrow": "INFORMATION & PRIVACY",
+      "title": "Privacy Policy",
+      "intro": "This policy describes how information is used in Sehaty, a student-built demonstration developed for the ft_transcendence curriculum. Explore the project with fictional information and demonstration documents.",
+      "sections": [
+        {
+          "title": "1. About Sehaty",
+          "body": "Sehaty demonstrates a single-clinic platform for appointment requests, resource schedules, queues and consultation summaries. It is an educational project and is not currently a commercial healthcare provider or a medical service for real patients."
+        },
+        {
+          "title": "2. Demonstration data",
+          "body": "Use test accounts and fictional details. Do not upload real medical documents, identity documents or other sensitive personal information. Screens and sample records may illustrate intended features that are still being developed."
+        },
+        {
+          "title": "3. Information used by the application",
+          "body": "Project features use account and login information, booking details, uploaded demonstration documents, clinic and resource information, queue status, and consultation summaries where implemented. Each booking keeps its own related documents, conversation and summary."
+        },
+        {
+          "title": "4. How information is used",
+          "body": "Information supports sign-in, appointment requests, scheduling, queue management, booking-related communication and role-specific views. Demonstration records also help the student team test and evaluate the project."
+        },
+        {
+          "title": "5. Access and permissions",
+          "body": "Patient, Reception, Doctor and Administrator roles are intended to have different access. The account, assigned role and related booking or resource determine which views and actions are available in the demonstration. Use only the test access assigned to you."
+        },
+        {
+          "title": "6. Storage and retention",
+          "body": "Demonstration data may be stored for development, testing and academic evaluation. Datasets may be reset during project development. No fixed retention period or automatic deletion schedule has been established for this demonstration."
+        },
+        {
+          "title": "7. Cookies and sessions",
+          "body": "The application may use technical session or authentication mechanisms needed for sign-in. Their exact storage and session behavior must be checked against the version being demonstrated. No analytics, advertising or tracking practices are asserted by this policy."
+        },
+        {
+          "title": "8. Privacy questions",
+          "body": "Send project-related privacy questions to the Sehaty Development Team through the contact channel published on the Contact page when it becomes available. Requests can be discussed with the team in the context of the demonstration."
+        },
+        {
+          "title": "9. Educational scope and updates",
+          "body": "Use Sehaty for demonstration and evaluation. Do not rely on it for real healthcare or emergency assistance. The project and this policy may change as development progresses. Check this page for the version accompanying the demonstration."
+        }
+      ]
+    },
+    "back": "Back to Sehaty",
+    "notice": "Educational Demo — Not for Real Medical Use",
+    "terms": {
+      "eyebrow": "USING THE PROJECT",
+      "title": "Terms of Service",
+      "intro": "These terms describe appropriate use of the Sehaty educational demonstration. The platform is built by a student team for learning, demonstration and academic evaluation.",
+      "sections": [
+        {
+          "title": "1. Project purpose",
+          "body": "Sehaty is a final-year student project in the ft_transcendence curriculum. It demonstrates healthcare scheduling and role-specific workflows for an illustrative single clinic."
+        },
+        {
+          "title": "2. Demonstration use",
+          "body": "Explore the platform using test accounts and fictional information. Displayed people, resources, bookings, queue entries and summaries are demonstration examples."
+        },
+        {
+          "title": "3. Accounts",
+          "body": "Use only authorized demonstration credentials. Keep shared test environments usable, avoid impersonating others and do not attempt to use an account or role you have not been assigned."
+        },
+        {
+          "title": "4. Appointments and scheduling",
+          "body": "Bookings, recurring schedules and queue actions are demonstration features. They do not create real medical appointments or guarantee access to care. Follow the actions available in the demonstration; a cancellation feature should not be assumed."
+        },
+        {
+          "title": "5. Medical information",
+          "body": "Sehaty does not diagnose medical conditions, provide medical advice or replace a licensed medical professional. Demonstration summaries and messages must not guide real treatment decisions or emergency care."
+        },
+        {
+          "title": "6. Availability",
+          "body": "The demonstration may be modified, reset, temporarily unavailable or discontinued as part of academic development and evaluation. Sample records and unfinished features may change."
+        },
+        {
+          "title": "7. Appropriate use",
+          "body": "Do not upload real patient records, misuse other accounts or try to access information outside your assigned permissions. Do not disrupt the project, introduce harmful content or share confidential credentials."
+        },
+        {
+          "title": "8. Project changes",
+          "body": "Features, prototype navigation and demonstration content may evolve during evaluation. These terms may be updated to reflect the version of the project being shown."
+        },
+        {
+          "title": "9. Contact",
+          "body": "Direct project questions and feedback to the Sehaty Development Team through the project contact channel published on the Contact page when it becomes available."
+        }
+      ]
+    },
+    "related": "More about the project"
+  },
+  "systemErrors": {
+    "401": {
+      "title": "Sign in to continue.",
+      "message": "This page needs a valid session. Please sign in to access your Sehaty space."
+    },
+    "signIn": "Sign in",
+    "openingSignIn": "Opening sign-in…",
+    "signInFailed": "Unable to open sign-in. Please try again.",
+    "403": {
+      "title": "This page is restricted.",
+      "message": "This account doesn’t have permission to open this page. Return home or sign in with a different account."
+    },
+    "404": {
+      "title": "This page isn’t here.",
+      "message": "The link may have changed, or this page is no longer available. Let’s get you back to Sehaty."
+    },
+    "500": {
+      "title": "Something went wrong.",
+      "message": "We couldn’t load this page right now. Please try again in a moment."
+    },
+    "home": "Back to home",
+    "back": "Go back",
+    "switchAccount": "Switch account",
+    "retry": "Try again",
+    "signingOut": "Signing out…",
+    "switchFailed": "Unable to sign out. Please try again."
   }
 }
