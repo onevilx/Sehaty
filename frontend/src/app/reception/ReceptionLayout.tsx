@@ -170,7 +170,9 @@ export function ReceptionLayout() {
                 ? "reception-content reception-content-visits"
                 : pageLabel === "Today"
                   ? "reception-content reception-content-today"
-              : "reception-content"
+                  : pageLabel === "Messages"
+                    ? "reception-content reception-content-messages"
+                    : "reception-content"
           }
         >
           <Outlet />
