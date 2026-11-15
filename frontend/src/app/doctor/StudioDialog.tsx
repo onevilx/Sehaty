@@ -32,6 +32,13 @@ export function StudioDialog({
           className={`doctor-theme studio-dialog ${className}`}
           dir={i18n.dir()}
           aria-describedby={undefined}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              onOpenChange(false);
+            }
+          }}
           onCloseAutoFocus={(event) => {
             if (returnTo.current?.isConnected) {
               event.preventDefault();

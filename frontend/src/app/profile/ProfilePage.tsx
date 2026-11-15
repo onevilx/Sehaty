@@ -1,31 +1,29 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
-import ProfileAvatarSection from "./ProfileAvatarSection";
 import { FormField, SInput } from "../../components/ui/FormField";
 import { SButton } from "../../components/ui/SButton";
+import AccountSettingsShell from "../account/AccountSettingsShell";
 import "../../styles/account.css";
 
 import type { AppLocale, AuthUser, UpdateProfileInput } from "../../auth/types";
 
 export default function ProfilePage() {
   const { user, replaceUser } = useAuth();
-
   const authenticatedRequest = useAuthenticatedRequest();
-
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const isPreferences = searchParams.get("section") === "preferences";
 
   const [fullName, setFullName] = useState("");
-
   const [locale, setLocale] = useState<AppLocale>("en");
-
   const [isSaving, setIsSaving] = useState(false);
-
+  const [isEditing, setIsEditing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,7 +40,6 @@ export default function ProfilePage() {
   }
 
   const normalizedFullName = fullName.trim();
-
   const hasChanges =
     normalizedFullName !== user.full_name || locale !== user.locale;
 
@@ -74,20 +71,18 @@ export default function ProfilePage() {
       });
 
       replaceUser(updatedUser);
-
       setFullName(updatedUser.full_name);
       setLocale(updatedUser.locale);
-
       await i18n.changeLanguage(updatedUser.locale);
-
-      setSuccessMessage("Profile updated successfully.");
+      setSuccessMessage(t("account.profile.updated"));
+      setIsEditing(false);
     } catch (error) {
       if (error instanceof ApiError) {
         setErrorMessage(error.message);
       } else if (error instanceof Error) {
         setErrorMessage(error.message);
       } else {
-        setErrorMessage("Unable to update your profile.");
+        setErrorMessage(t("account.profile.updateError"));
       }
     } finally {
       setIsSaving(false);
@@ -95,80 +90,168 @@ export default function ProfilePage() {
   }
 
   return (
-    <section className="account-page">
-      <header className="account-page-heading">
-        <h1>Profile</h1>
-      </header>
-      <ProfileAvatarSection />
-
-      <form
-        className="account-card account-form"
-        onSubmit={handleSubmit}
-        aria-busy={isSaving}
-      >
-        <FormField label="Full name" htmlFor="profile-full-name">
-          <SInput
-            id="profile-full-name"
-            name="full_name"
-            type="text"
-            value={fullName}
-            minLength={2}
-            maxLength={100}
-            required
-            disabled={isSaving}
-            autoComplete="name"
-            onChange={(event) => {
-              setFullName(event.target.value);
-              clearMessages();
-            }}
-          />
-        </FormField>
-
-        <FormField label="Email" htmlFor="profile-email">
-          <SInput id="profile-email" type="email" value={user.email} readOnly />
-        </FormField>
-
-        <div className="account-role-field">
-          <span>Roles</span>
-          <p className="account-roles">
-            {user.roles.map((role) => (
-              <span key={role}>{role}</span>
-            ))}
+    <AccountSettingsShell
+      activeSection={isPreferences ? "preferences" : "profile"}
+    >
+      <section className="account-card account-section">
+        <div className="account-section-heading">
+          <h2>
+            {isPreferences
+              ? t("account.preferences.title")
+              : t("account.profile.title")}
+          </h2>
+          <p>
+            {isPreferences
+              ? t("account.preferences.description")
+              : t("account.profile.description")}
           </p>
         </div>
 
-        <FormField label="Preferred language" htmlFor="profile-locale">
-          <select
-            className="account-input"
-            id="profile-locale"
-            name="locale"
-            value={locale}
-            disabled={isSaving}
-            onChange={(event) => {
-              setLocale(event.target.value as AppLocale);
-
-              clearMessages();
-            }}
+        {isPreferences ? (
+          <form
+            className="account-section-controls account-edit-form"
+            onSubmit={handleSubmit}
+            aria-busy={isSaving}
           >
-            <option value="en">English</option>
+            <h3>{t("account.preferences.languageTitle")}</h3>
 
-            <option value="fr">Français</option>
+            <FormField
+              label={t("account.fields.preferredLanguage")}
+              htmlFor="profile-locale"
+            >
+              <select
+                className="account-input"
+                id="profile-locale"
+                name="locale"
+                value={locale}
+                disabled={isSaving}
+                onChange={(event) => {
+                  setLocale(event.target.value as AppLocale);
+                  clearMessages();
+                }}
+              >
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+              </select>
+            </FormField>
 
-            <option value="ar">العربية</option>
-          </select>
-        </FormField>
+            <p className="account-field-help">
+              {t("account.preferences.languageHelp")}
+            </p>
 
-        {errorMessage && <p role="alert">{errorMessage}</p>}
+            {errorMessage && <p role="alert">{errorMessage}</p>}
+            {successMessage && <p role="status">{successMessage}</p>}
 
-        {successMessage && <p role="status">{successMessage}</p>}
+            <SButton
+              type="submit"
+              disabled={
+                isSaving || !hasChanges || normalizedFullName.length < 2
+              }
+            >
+              {isSaving
+                ? t("account.actions.saving")
+                : t("account.actions.saveChanges")}
+            </SButton>
+          </form>
+        ) : (
+          <div className="account-section-controls">
+            <div className="account-section-toolbar">
+              <h3>{t("account.profile.accountInformation")}</h3>
+              {!isEditing && (
+                <SButton
+                  variant="secondary"
+                  type="button"
+                  onClick={() => {
+                    clearMessages();
+                    setIsEditing(true);
+                  }}
+                >
+                  {t("account.actions.editProfile")}
+                </SButton>
+              )}
+            </div>
 
-        <SButton
-          type="submit"
-          disabled={isSaving || !hasChanges || normalizedFullName.length < 2}
-        >
-          {isSaving ? "Saving..." : "Save changes"}
-        </SButton>
-      </form>
-    </section>
+            {isEditing ? (
+              <form
+                className="account-edit-form"
+                onSubmit={handleSubmit}
+                aria-busy={isSaving}
+              >
+                <FormField
+                  label={t("account.fields.fullName")}
+                  htmlFor="profile-full-name"
+                >
+                  <SInput
+                    id="profile-full-name"
+                    name="full_name"
+                    type="text"
+                    value={fullName}
+                    minLength={2}
+                    maxLength={100}
+                    required
+                    disabled={isSaving}
+                    autoComplete="name"
+                    onChange={(event) => {
+                      setFullName(event.target.value);
+                      clearMessages();
+                    }}
+                  />
+                </FormField>
+
+                <div className="account-form-actions">
+                  <SButton
+                    type="submit"
+                    disabled={
+                      isSaving ||
+                      !hasChanges ||
+                      normalizedFullName.length < 2
+                    }
+                  >
+                    {isSaving
+                      ? t("account.actions.saving")
+                      : t("account.actions.saveChanges")}
+                  </SButton>
+                  <SButton
+                    variant="secondary"
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => {
+                      setFullName(user.full_name);
+                      clearMessages();
+                      setIsEditing(false);
+                    }}
+                  >
+                    {t("account.actions.cancel")}
+                  </SButton>
+                </div>
+              </form>
+            ) : (
+              <dl className="account-detail-list">
+                <div>
+                  <dt>{t("account.fields.fullName")}</dt>
+                  <dd>{user.full_name}</dd>
+                </div>
+                <div>
+                  <dt>{t("account.fields.email")}</dt>
+                  <dd>{user.email}</dd>
+                  <p>{t("account.profile.emailHelp")}</p>
+                </div>
+                <div>
+                  <dt>{t("account.fields.role")}</dt>
+                  <dd>
+                    {user.roles
+                      .map((role) => t(`shell.roles.${role}`, role))
+                      .join(", ")}
+                  </dd>
+                </div>
+              </dl>
+            )}
+
+            {errorMessage && <p role="alert">{errorMessage}</p>}
+            {successMessage && <p role="status">{successMessage}</p>}
+          </div>
+        )}
+      </section>
+    </AccountSettingsShell>
   );
 }
