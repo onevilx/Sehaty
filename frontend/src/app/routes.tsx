@@ -1,33 +1,23 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
+import { RequireAuth, RequireRole } from "../auth/AuthGuards";
+import { adminRoutes } from "./admin/admin.routes";
 import { DevStub } from "./stubs/DevStub";
 
+// Public pages.
 import { LoginPage, RegisterPage } from "./auth/AuthPage";
-import { RequireAuth, RequireRole } from "../auth/AuthGuards";
-
-import ProfilePage from "./profile/ProfilePage";
-
-//dev4-dazai-front
-import { ReceptionLayout } from "./reception/ReceptionLayout";
-import ReceptionTodayPage from "./reception/ReceptionTodayPage";
-import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
-import ReceptionQueuePage from "./reception/ReceptionQueuePage";
-import ReceptionVisitsPage from "./reception/ReceptionVisitsPage";
-import ReceptionMessagesPage from "./reception/ReceptionMessagesPage";
-
-// Dev 5 pages
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
 import TermsOfService from "./legal/TermsOfService";
-import NotificationCenter from "./notifications/NotificationCenter";
-import AdminDashboard from "./admin/AdminDashboard";
-import AnalyticsPage from "./admin/AnalyticsPage";
-import AuditLogPage from "./admin/AuditLogPage";
-import ClinicSettingsPage from "./admin/ClinicSettingsPage";
-import { InlineState } from "../components/ui/InlineState";
+import SystemErrorPage, { RouteErrorPage } from "./errors/SystemErrorPage";
 
+// Account pages.
+import NotificationCenter from "./notifications/NotificationCenter";
+import ProfilePage from "./profile/ProfilePage";
 import SettingsPage from "./settings/SettingsPage";
+
+// Doctor and visit-summary pages.
 import DoctorBoard from "./doctor/DoctorBoard";
 import ConsultationPage from "./doctor/ConsultationPage";
 import ConsultationsPage from "./doctor/ConsultationsPage";
@@ -36,29 +26,32 @@ import PatientPage from "./doctor/PatientPage";
 import VisitSummaryPage, {
   VisitSummariesPage,
 } from "./doctor/VisitSummaryPage";
-import AdminUsersPage from "./admin/AdminUsersPage";
-import AdminRolesPage from "./admin/AdminRolesPage";
+
+// Reception pages.
+import { ReceptionLayout } from "./reception/ReceptionLayout";
+import ReceptionTodayPage from "./reception/ReceptionTodayPage";
+import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
+import ReceptionQueuePage from "./reception/ReceptionQueuePage";
+import ReceptionVisitsPage from "./reception/ReceptionVisitsPage";
+import ReceptionMessagesPage from "./reception/ReceptionMessagesPage";
 
 function NotFound() {
-  return (
-    <InlineState
-      type="404"
-      action={{
-        label: "← Back to home",
-        onClick: () => (window.location.href = "/"),
-      }}
-    />
-  );
+  return <SystemErrorPage status={404} />;
 }
 
 export const router = createBrowserRouter([
   // ── Public routes ──
   {
     Component: PublicLayout,
+    ErrorBoundary: RouteErrorPage,
     children: [
       { path: "/", Component: LandingPage },
       { path: "/privacy", Component: PrivacyPolicy },
       { path: "/terms", Component: TermsOfService },
+      { path: "/401", element: <SystemErrorPage status={401} /> },
+      { path: "/403", element: <SystemErrorPage status={403} /> },
+      { path: "/404", element: <SystemErrorPage status={404} /> },
+      { path: "/500", element: <SystemErrorPage status={500} /> },
       // Dev 1 — Authentication
       {
         path: "/login",
@@ -127,20 +120,17 @@ export const router = createBrowserRouter([
 
   // ── Authenticated routes ──
   {
-    /*every route in this group now require a valid authentication 
-    if ure in devolopment and u wanna skip that replace the "element" with a component:**/
-
-    //Component: AppLayout,
     element: (
       <RequireAuth>
         <AppLayout />
       </RequireAuth>
     ),
+    ErrorBoundary: RouteErrorPage,
 
     children: [
       // Dev 3 — Patient
       {
-        element: <RequireRole role="doctor" redirectTo="/dashboard" />,
+        element: <RequireRole role="doctor" />,
         children: [
           { path: "/doctor", Component: DoctorBoard },
           { path: "/doctor/consultations", Component: ConsultationsPage },
@@ -153,7 +143,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <RequireRole role="patient" redirectTo="/doctor" />,
+        element: <RequireRole role="patient" />,
         children: [
           { path: "/visits", Component: VisitSummariesPage },
           { path: "/visits/:bookingId", Component: VisitSummaryPage },
@@ -251,66 +241,8 @@ export const router = createBrowserRouter([
       },
       // ── Admin routes ──
       {
-        element: <RequireRole role="admin" redirectTo="/dashboard" />,
-        children: [
-          {
-            path: "/admin",
-            Component: AdminDashboard,
-          },
-          {
-            path: "/admin/users",
-            Component: AdminUsersPage,
-          },
-          {
-            path: "/admin/roles",
-            Component: AdminRolesPage,
-          },
-          {
-            path: "/admin/organizations",
-            element: (
-              <DevStub
-                dev={2}
-                page="Organizations"
-                specId="ad4"
-                description="Clinic and organization management — members, contact info, operating hours."
-              />
-            ),
-          },
-          {
-            path: "/admin/resources",
-            element: (
-              <DevStub
-                dev={2}
-                page="Doctors & Machines"
-                specId="ad5"
-                description="Resource CRUD — add/edit doctors and machines, set average service time, and status."
-              />
-            ),
-          },
-          {
-            path: "/admin/schedules",
-            element: (
-              <DevStub
-                dev={2}
-                page="Schedule Management"
-                specId="adx6"
-                description="Weekly schedule grid per resource, exception management, and collision resolution."
-              />
-            ),
-          },
-          {
-            path: "/admin/analytics",
-            Component: AnalyticsPage,
-          },
-          {
-            path: "/admin/audit",
-            Component: AuditLogPage,
-          },
-          {
-            path: "/admin/settings",
-            Component: ClinicSettingsPage,
-          },
-        ],
+        element: <RequireRole role="admin" />,
+        children: adminRoutes,
       },
     ],
   },
