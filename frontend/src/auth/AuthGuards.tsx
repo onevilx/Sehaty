@@ -51,12 +51,10 @@ export function RequireAuth({
 interface RequireRoleProps
   extends GuardChildrenProps {
   role: AppRole | AppRole[];
-  redirectTo?: string;
 }
 
 export function RequireRole({
   role,
-  redirectTo = "/",
   children,
 }: RequireRoleProps) {
   const {
@@ -88,8 +86,9 @@ export function RequireRole({
   if (!hasRole(...requiredRoles)) {
     return (
       <Navigate
-        to={redirectTo}
+        to="/403"
         replace
+        state={{ from: location }}
       />
     );
   }
