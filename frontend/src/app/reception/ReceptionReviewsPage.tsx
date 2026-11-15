@@ -1,5 +1,5 @@
-import { Search } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { REVIEW_FILTERS, type ReviewFilter } from "./review-data";
@@ -8,7 +8,13 @@ import {
   type StaffReviewBooking,
 } from "./useReceptionReviews";
 
-type ReviewSort = "oldest" | "newest";
+type ReviewSort = "oldest" | "recent" | "appointment";
+
+const REVIEW_SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
+  { value: "oldest", label: "Oldest pending first" },
+  { value: "recent", label: "Most recent" },
+  { value: "appointment", label: "Visit date, where available" },
+];
 
 function getInitials(name: string | null) {
   if (!name) return "?";
@@ -104,8 +110,32 @@ export default function ReceptionReviewsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
   const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const sortMenuRef = useRef<HTMLDivElement>(null);
   const { bookings, isLoading, errorMessage } = useReceptionReviews();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isSortOpen) return;
+
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (!sortMenuRef.current?.contains(event.target as Node)) {
+        setIsSortOpen(false);
+      }
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsSortOpen(false);
+    }
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isSortOpen]);
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const awaitingAction = bookings.filter(
@@ -131,16 +161,31 @@ export default function ReceptionReviewsPage() {
 
       if (leftCompleted !== rightCompleted) return leftCompleted ? 1 : -1;
 
-      const difference =
+      const submittedDifference =
         new Date(left.createdAt).getTime() -
         new Date(right.createdAt).getTime();
 
-      return sortOrder === "oldest" ? difference : -difference;
+      if (sortOrder === "oldest") return submittedDifference;
+      if (sortOrder === "recent") return -submittedDifference;
+
+      if (left.slotStartAt && right.slotStartAt) {
+        return (
+          new Date(left.slotStartAt).getTime() -
+          new Date(right.slotStartAt).getTime()
+        );
+      }
+
+      if (left.slotStartAt !== right.slotStartAt) {
+        return left.slotStartAt ? -1 : 1;
+      }
+
+      return submittedDifference;
     });
 
   function clearSearchAndFilters() {
     setSearchQuery("");
     setActiveFilter("all");
+    setIsSortOpen(false);
   }
 
   return (
@@ -175,21 +220,58 @@ export default function ReceptionReviewsPage() {
           </span>
         </label>
 
-        <div className="review-order-controls">
-          <label>
-            <span>Sort requests</span>
-            <select
-              value={sortOrder}
-              onChange={(event) =>
-                setSortOrder(event.target.value as ReviewSort)
-              }
-            >
-              <option value="oldest">Oldest pending first</option>
-              <option value="newest">Newest pending first</option>
-            </select>
-          </label>
+        <div className="review-order-controls" ref={sortMenuRef}>
+          <span className="review-order-label">Sort requests</span>
 
-          <button type="button" onClick={clearSearchAndFilters}>
+          <button
+            type="button"
+            className="review-sort-trigger"
+            aria-haspopup="menu"
+            aria-expanded={isSortOpen}
+            onClick={() => setIsSortOpen((current) => !current)}
+          >
+            <span>
+              {REVIEW_SORT_OPTIONS.find((option) => option.value === sortOrder)
+                ?.label ?? "Oldest pending first"}
+            </span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+
+          {isSortOpen && (
+            <div
+              className="review-sort-menu"
+              role="menu"
+              aria-label="Sort requests"
+            >
+              <strong>Sort requests</strong>
+
+              {REVIEW_SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={sortOrder === option.value}
+                  className={sortOrder === option.value ? "active" : ""}
+                  onClick={() => {
+                    setSortOrder(option.value);
+                    setIsSortOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+
+              <button type="button" onClick={() => setIsSortOpen(false)}>
+                Close
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="review-clear-filters"
+            onClick={clearSearchAndFilters}
+          >
             Clear search &amp; filters
           </button>
         </div>
