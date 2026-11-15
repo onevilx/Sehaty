@@ -2,7 +2,6 @@ import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { RequireAuth, RequireRole } from "../auth/AuthGuards";
-import { InlineState } from "../components/ui/InlineState";
 import { adminRoutes } from "./admin/admin.routes";
 import { DevStub } from "./stubs/DevStub";
 
@@ -11,6 +10,7 @@ import { LoginPage, RegisterPage } from "./auth/AuthPage";
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
 import TermsOfService from "./legal/TermsOfService";
+import SystemErrorPage, { RouteErrorPage } from "./errors/SystemErrorPage";
 
 // Account pages.
 import NotificationCenter from "./notifications/NotificationCenter";
@@ -28,25 +28,22 @@ import VisitSummaryPage, {
 } from "./doctor/VisitSummaryPage";
 
 function NotFound() {
-  return (
-    <InlineState
-      type="404"
-      action={{
-        label: "← Back to home",
-        onClick: () => (window.location.href = "/"),
-      }}
-    />
-  );
+  return <SystemErrorPage status={404} />;
 }
 
 export const router = createBrowserRouter([
   // ── Public routes ──
   {
     Component: PublicLayout,
+    ErrorBoundary: RouteErrorPage,
     children: [
       { path: "/", Component: LandingPage },
       { path: "/privacy", Component: PrivacyPolicy },
       { path: "/terms", Component: TermsOfService },
+      { path: "/401", element: <SystemErrorPage status={401} /> },
+      { path: "/403", element: <SystemErrorPage status={403} /> },
+      { path: "/404", element: <SystemErrorPage status={404} /> },
+      { path: "/500", element: <SystemErrorPage status={500} /> },
       // Dev 1 — Authentication
       {
         path: "/login",
@@ -76,11 +73,12 @@ export const router = createBrowserRouter([
         <AppLayout />
       </RequireAuth>
     ),
+    ErrorBoundary: RouteErrorPage,
 
     children: [
       // Dev 3 — Patient
       {
-        element: <RequireRole role="doctor" redirectTo="/dashboard" />,
+        element: <RequireRole role="doctor" />,
         children: [
           { path: "/doctor", Component: DoctorBoard },
           { path: "/doctor/consultations", Component: ConsultationsPage },
@@ -93,7 +91,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <RequireRole role="patient" redirectTo="/doctor" />,
+        element: <RequireRole role="patient" />,
         children: [
           { path: "/visits", Component: VisitSummariesPage },
           { path: "/visits/:bookingId", Component: VisitSummaryPage },
@@ -191,7 +189,7 @@ export const router = createBrowserRouter([
       },
       // ── Admin routes ──
       {
-        element: <RequireRole role="admin" redirectTo="/dashboard" />,
+        element: <RequireRole role="admin" />,
         children: adminRoutes,
       },
     ],
