@@ -1,3 +1,4 @@
+import { useLang } from "../components/AppHeader";
 import React, { useState, useRef, useEffect, useCallback, useId } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ApiError, startOAuthLogin } from "../../auth/auth-api";
@@ -11,7 +12,7 @@ import { Button } from "../components/ui/Button";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
-type Lang = "en" | "fr" | "ar";
+type Lang = "en" | "ar";
 
 interface RequestedLocation {
   pathname?: string;
@@ -86,68 +87,6 @@ const STRINGS = {
     },
     footer: { privacy: "Privacy", terms: "Terms", sep: "·" },
     sideNote: "23 patients seen today at Clinique Al Amal",
-  },
-  fr: {
-    login: {
-      heading: "Bon retour",
-      context: "Connectez-vous à votre compte Sehaty.",
-      email: "E-mail",
-      emailPlaceholder: "amina@example.ma",
-      password: "Mot de passe",
-      show: "Afficher",
-      hide: "Masquer",
-      forgotPassword: "Mot de passe oublié ?",
-      signIn: "Se connecter",
-      or: "ou",
-      google: "Continuer avec Google",
-      fortytwo: "Continuer avec 42",
-      noAccount: "Nouveau ?",
-      createAccount: "Créer un compte",
-    },
-    register: {
-      heading: "Créer votre compte",
-      context: "Gratuit pour les patients, toujours.",
-      fullName: "Nom complet",
-      namePlaceholder: "Amina Benali",
-      email: "E-mail",
-      emailPlaceholder: "amina@example.ma",
-      password: "Mot de passe",
-      show: "Afficher",
-      hide: "Masquer",
-      language: "Langue",
-      agreePrefix: "J'accepte la ",
-      privacy: "Politique de confidentialité",
-      and: " et les ",
-      terms: "Conditions d'utilisation",
-      acceptHint: "Acceptez les conditions pour continuer",
-      createAccount: "Créer le compte",
-      haveAccount: "Déjà un compte ?",
-      signIn: "Se connecter",
-      successHeading: "Vérifiez votre boîte mail",
-      successBody: "Nous vous avons envoyé un lien de confirmation.",
-    },
-    twoFactor: {
-      heading: "Authentification à deux facteurs",
-      context: "Entrez le code envoyé à votre adresse e-mail.",
-      prompt: "Entrez votre code à 6 chiffres",
-      differentAccount: "Utiliser un autre compte",
-      verify: "Vérifier",
-    },
-    errors: {
-      credentials: "E-mail ou mot de passe incorrect.",
-      rateLimited: "Trop de tentatives. Réessayez dans",
-      twoFactor: "Code incorrect. Veuillez réessayer.",
-      oauthDenied: "La connexion avec Google ou 42 a été annulée.",
-      oauthFailed:
-        "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
-    },
-    strength: {
-      weak: "Ajoutez un chiffre ou un symbole pour le renforcer.",
-      fair: "Ajoutez un mot de plus pour le renforcer.",
-      strong: "Mot de passe solide.",
-    },
-    footer: { privacy: "Confidentialité", terms: "Conditions", sep: "·" },
-    sideNote: "23 patients vus aujourd'hui à la Clinique Al Amal",
   },
   ar: {
     login: {
@@ -312,7 +251,6 @@ const LANG_OPTS: Array<{
   script: string;
 }> = [
   { code: "en", native: "EN", label: "English", script: "Latin" },
-  { code: "fr", native: "FR", label: "Français", script: "Latin" },
   { code: "ar", native: "ع", label: "العربية", script: "Arabic" },
 ];
 
@@ -1846,7 +1784,6 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
             }}
           >
             <option value="en">English</option>
-            <option value="fr">Français</option>
             <option value="ar">العربية</option>
           </select>
         </div>
@@ -1959,13 +1896,7 @@ function LoginCard({ s }: { s: (typeof STRINGS)["en"] }) {
 // ── Auth Page ─────────────────────────────────────────────────────────────────
 
 function AuthPage({ mode }: { mode: "login" | "register" }) {
-  const [lang, setLang] = useState<Lang>(() => {
-    if (typeof navigator === "undefined") return "en";
-    const c = navigator.language.slice(0, 2).toLowerCase();
-    if (c === "fr") return "fr";
-    if (c === "ar") return "ar";
-    return "en";
-  });
+  const { lang, setLang } = useLang();
   const { theme, toggle } = useTheme();
   const s = STRINGS[lang];
   const dir = lang === "ar" ? "rtl" : "ltr";
@@ -2292,10 +2223,6 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
 
 // ── Exports ───────────────────────────────────────────────────────────────────
 
-export function LoginPage() {
-  return <AuthPage mode="login" />;
-}
-export function RegisterPage() {
-  return <AuthPage mode="register" />;
-}
+export { default as LoginPage } from "./LoginPage";
+export { default as RegisterPage } from "./RegisterPage";
 export default AuthPage;

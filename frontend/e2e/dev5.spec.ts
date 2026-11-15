@@ -505,9 +505,12 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByRole("heading", { name: "Analytics", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByText(`${fixture.resourceName} · 1`, { exact: true }),
-    ).toBeVisible();
+    const resourceRow = page.getByRole("row").filter({
+      has: page.getByRole("link", { name: fixture.resourceName, exact: true }),
+    });
+    await expect(resourceRow).toBeVisible();
+    await expect(resourceRow.getByRole("cell").nth(2)).toHaveText("1");
+    await expect(resourceRow.getByRole("cell").nth(3)).toHaveText("1");
   });
 
   test("doctor workspace supports Arabic and a narrow mobile viewport", async ({
@@ -576,7 +579,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     // Radix moves focus on the next task; keep the physical key down until
     // that focus change selects the next radio, then release it.
     await page.keyboard.down("ArrowDown");
-    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await page.keyboard.up("ArrowDown");
     await expect(page.locator(".shell-desktop-sidebar")).toHaveCSS(
       "width",
@@ -584,11 +587,11 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     );
     await page.setViewportSize({ width: 320, height: 700 });
     const menu = page.getByRole("button", {
-      name: "Ouvrir le menu de navigation",
+      name: "فتح قائمة التنقل",
     });
     await menu.click();
     const drawer = page.locator(".shell-drawer");
-    await drawer.getByRole("button", { name: "Langue", exact: true }).click();
+    await drawer.getByRole("button", { name: "اللغة", exact: true }).click();
     await page.getByRole("radio", { name: "العربية AR" }).click();
     await expect(drawer).toHaveAttribute("dir", "rtl");
     const box = await drawer.boundingBox();

@@ -51,8 +51,12 @@ export function SAvatar({
             setImageFailed(true);
           }}
           style={{
+            position: "absolute",
+            inset: 0,
             width: "100%",
             height: "100%",
+            maxWidth: "none",
+            display: "block",
             borderRadius: "50%",
             objectFit: "cover",
           }}
