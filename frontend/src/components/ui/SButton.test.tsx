@@ -2,7 +2,16 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { SButton, SButtonLink } from "./SButton";
+import { createRef } from "react";
 afterEach(cleanup);
+
+it("forwards its DOM reference for anchored Radix popovers and focus return", () => {
+  const ref = createRef<HTMLButtonElement>();
+  render(<SButton ref={ref}>Change resource</SButton>);
+  expect(ref.current).toBe(
+    screen.getByRole("button", { name: "Change resource" }),
+  );
+});
 
 it("submits a form only when explicitly requested", () => {
   const submit = vi.fn((event: React.FormEvent) => event.preventDefault());

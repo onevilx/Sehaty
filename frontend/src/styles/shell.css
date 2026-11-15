@@ -23,12 +23,47 @@
    UtilityHeader 3271:644, mobile drawer 2009:4848. */
 .shared-shell {
   grid-template-columns: 244px minmax(0, 1fr);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sidebar-motion-duration: 220ms;
+  overflow-x: clip;
 }
 .shared-shell.doctor-shell-collapsed {
   grid-template-columns: 72px minmax(0, 1fr);
 }
 .shell-desktop-sidebar {
   min-width: 0;
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+}
+.shell-desktop-sidebar::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 244px;
+  background: var(--doctor-forest);
+  transform: scaleX(1);
+  transform-origin: left top;
+  transition: transform var(--sidebar-motion-duration) var(--ease-out);
+  z-index: -1;
+  pointer-events: none;
+}
+[dir="rtl"] .shell-desktop-sidebar::before {
+  transform-origin: right top;
+}
+.shared-shell.doctor-shell-collapsed .shell-desktop-sidebar::before {
+  /* Compact / expanded rail: 72 / 244. Text and icons retain their size. */
+  transform: scaleX(0.2950819672);
+}
+.shell-desktop-sidebar > .shell-sidebar {
+  background: transparent;
+}
+.shared-shell[data-sidebar-motion="off"] .shell-desktop-sidebar::before {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-desktop-sidebar::before { transition: none; }
 }
 .shell-sidebar {
   padding: 16px;
@@ -84,6 +119,30 @@
   display: grid;
   gap: 4px;
 }
+.admin-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-navigation { display: grid; gap: 6px; }
+.admin-nav-parent { display: flex; align-items: center; }
+.admin-nav-parent > .shell-nav-item { flex: 1; min-width: 0; }
+.admin-nav-parent .shell-nav-item { padding: 8px; gap: 10px; }
+.admin-nav-toggle { display: inline-flex; justify-content: center; align-items: center; width: 28px; min-height: 40px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: white; cursor: pointer; }
+.admin-nav-toggle .shell-icon { transform: rotate(90deg); }
+.admin-nav-toggle[aria-expanded="false"] .shell-icon { transform: none; }
+.admin-nav-toggle:hover { background: #ffffff12; }
+.admin-nav-toggle:focus-visible { outline: 2px solid #ddec94; outline-offset: 1px; }
+.admin-nav-children { display: grid; gap: 2px; }
+.admin-nav-children[hidden] { display: none; }
+.admin-navigation .admin-nav-child, .admin-nav-flyout .admin-nav-child { display: flex; align-items: center; min-height: 34px; padding: 6px 10px; padding-inline-start: 30px; font: 500 14px/22px var(--font-body); color: white; text-decoration: none; border-radius: 8px; }
+.admin-nav-child.active { background: #ddec94; color: #104f46; }
+.admin-nav-child:hover:not(.active) { background: #ffffff12; }
+.admin-nav-child:focus-visible { outline: 2px solid #ddec94; outline-offset: 1px; }
+.admin-nav-flyout { display: grid; gap: 4px; min-width: 200px; padding: 8px; background: #104f46; border-radius: 8px; box-shadow: 0 8px 24px #10383029; z-index: 80; }
+.admin-nav-flyout .admin-nav-child { padding-inline: 12px; }
 .shell-sidebar .shell-nav-item {
   display: flex;
   align-items: center;
