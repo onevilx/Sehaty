@@ -8,7 +8,8 @@ interface ButtonAppearance {
   icon?: React.ReactNode;
 }
 interface SButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonAppearance {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    ButtonAppearance {
   loading?: boolean;
 }
 const variants: Record<ButtonVariant, React.CSSProperties> = {
@@ -19,7 +20,7 @@ const variants: Record<ButtonVariant, React.CSSProperties> = {
   },
   secondary: {
     background: "var(--button-secondary-bg, transparent)",
-    borderColor: "var(--color-text)",
+    borderColor: "var(--button-secondary-border, var(--color-text))",
     color: "var(--color-text)",
   },
   ghost: {
@@ -48,7 +49,7 @@ function appearance(
     gap: "6px",
     font: "var(--button-font, 600 13px var(--font-body))",
     letterSpacing: "0.01em",
-    padding: "9px 16px",
+    padding: "var(--button-padding, 9px 16px)",
     border: "1px solid transparent",
     cursor: disabled ? "not-allowed" : "pointer",
     whiteSpace: "nowrap",
@@ -60,37 +61,43 @@ function appearance(
     ...variants[variant],
   };
 }
-export function SButton({
-  variant = "primary",
-  loading = false,
-  block = false,
-  icon,
-  children,
-  disabled,
-  style,
-  className,
-  type = "button",
-  ...props
-}: SButtonProps) {
-  const unavailable = Boolean(disabled || loading);
-  return (
-    <button
-      {...props}
-      type={type}
-      className={["s-button", className].filter(Boolean).join(" ")}
-      style={{ ...appearance(variant, block, unavailable), ...style }}
-      disabled={unavailable}
-      aria-busy={loading || props["aria-busy"] || undefined}
-    >
-      {loading ? (
-        <span className="s-button-spinner" aria-hidden="true" />
-      ) : (
-        icon
-      )}
-      {children}
-    </button>
-  );
-}
+export const SButton = React.forwardRef<HTMLButtonElement, SButtonProps>(
+  function SButton(
+    {
+      variant = "primary",
+      loading = false,
+      block = false,
+      icon,
+      children,
+      disabled,
+      style,
+      className,
+      type = "button",
+      ...props
+    },
+    ref,
+  ) {
+    const unavailable = Boolean(disabled || loading);
+    return (
+      <button
+        ref={ref}
+        {...props}
+        type={type}
+        className={["s-button", className].filter(Boolean).join(" ")}
+        style={{ ...appearance(variant, block, unavailable), ...style }}
+        disabled={unavailable}
+        aria-busy={loading || props["aria-busy"] || undefined}
+      >
+        {loading ? (
+          <span className="s-button-spinner" aria-hidden="true" />
+        ) : (
+          icon
+        )}
+        {children}
+      </button>
+    );
+  },
+);
 export function SButtonLink({
   variant = "primary",
   block = false,
