@@ -30,9 +30,7 @@ import ConsultationPage from "./doctor/ConsultationPage";
 import ConsultationsPage from "./doctor/ConsultationsPage";
 import PatientsPage from "./doctor/PatientsPage";
 import PatientPage from "./doctor/PatientPage";
-import VisitSummaryPage, {
-  VisitSummariesPage,
-} from "./doctor/VisitSummaryPage";
+import VisitSummaryPage from "./doctor/VisitSummaryPage";
 
 // Reception pages.
 import { ReceptionLayout } from "./reception/ReceptionLayout";
@@ -152,7 +150,10 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole role="patient" />,
         children: [
-          { path: "/visits", Component: VisitSummariesPage },
+          {
+            path: "/visits",
+            element: <AppointmentsPage initialTab="visits" />,
+          },
           { path: "/visits/:bookingId", Component: VisitSummaryPage },
         ],
       },

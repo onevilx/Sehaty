@@ -55,10 +55,11 @@
   font-size: 12px;
   margin-top: 8px !important;
 }
-/* Appointments and Documents tabs */
+/* Appointments, Documents and Visit Summaries tabs */
 
 .patient-main-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 24px 0;
 }

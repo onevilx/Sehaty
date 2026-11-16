@@ -8,10 +8,11 @@ import { APPOINTMENT_GROUPS } from "./appointment-presentation";
 import AppointmentCard from "./AppointmentCard";
 import AppointmentDetails from "./AppointmentDetails";
 import MyDocuments from "./MyDocuments";
+import { VisitSummariesPage } from "../doctor/VisitSummaryPage";
 import "./appointments.css";
 
 interface AppointmentsPageProps {
-  initialTab?: "appointments" | "documents";
+  initialTab?: "appointments" | "documents" | "visits";
 }
 
 export default function AppointmentsPage({
@@ -29,7 +30,8 @@ export default function AppointmentsPage({
     new URLSearchParams(window.location.search).has("bookingId"),
   );
   const [tab, setTab] = useState(initialTab);
-  const { i18n } = useTranslation();
+  const [summariesRevision, setSummariesRevision] = useState(0);
+  const { t, i18n } = useTranslation();
   const visible = bookings.filter(
     (booking) =>
       !APPOINTMENT_GROUPS[group].statuses ||
@@ -40,7 +42,18 @@ export default function AppointmentsPage({
   useEffect(() => {
     setTab(initialTab);
   }, [initialTab]);
+  function refreshCurrentTab() {
+    if (tab === "visits") {
+      setSummariesRevision((revision) => revision + 1);
+    } else {
+      refresh();
+    }
+  }
+
   function renderContent() {
+    // Summaries have their own request, loading state and retry action.
+    if (tab === "visits")
+      return <VisitSummariesPage key={summariesRevision} />;
     if (loading)
       return (
         <div role="status">
@@ -194,8 +207,8 @@ export default function AppointmentsPage({
           <SButton
             className="patient-button"
             variant="secondary"
-            disabled={loading}
-            onClick={refresh}
+            disabled={tab !== "visits" && loading}
+            onClick={refreshCurrentTab}
           >
             {text("Refresh")}
           </SButton>
@@ -217,6 +230,12 @@ export default function AppointmentsPage({
           onClick={() => setTab("documents")}
         >
           {text("My Documents")}
+        </button>
+        <button
+          aria-pressed={tab === "visits"}
+          onClick={() => setTab("visits")}
+        >
+          {t("doctor.summaries")}
         </button>
       </nav>
       {renderContent()}

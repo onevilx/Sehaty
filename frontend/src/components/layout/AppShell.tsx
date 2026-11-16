@@ -73,7 +73,6 @@ const destinations: Record<Role, Destination[]> = {
     { to: "/documents", icon: "documents", label: "nav.documents" },
     { to: "/queue", icon: "history", label: "nav.queue" },
     { to: "/chat", icon: "message", label: "nav.chat" },
-    { to: "/visits", icon: "documents", label: "doctor.summaries" },
   ],
 };
 
@@ -304,6 +303,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
     setDrawer(false);
   }, [pathname]);
   const nav = destinations[role];
+  const isPatientVisit = role === "patient" && /^\/visits(?:\/|$)/.test(pathname);
   const home = nav[0].to;
   const roleLabel = t(`shell.roles.${role}`);
   const section =
@@ -317,11 +317,13 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             ? "studio.title"
             : pathname.startsWith("/doctor/patients/")
               ? "doctor.patientHistory"
-              : nav.find(
-                  (item) =>
-                    pathname === item.to ||
-                    (!item.end && pathname.startsWith(item.to + "/")),
-                )?.label;
+              : isPatientVisit
+                ? "nav.documents"
+                : nav.find(
+                    (item) =>
+                      pathname === item.to ||
+                      (!item.end && pathname.startsWith(item.to + "/")),
+                  )?.label;
   const adminSection = role === "admin" ? adminRouteLabel(pathname) : undefined;
   const title = adminSection
     ? t(`adminNav.${adminSection}`)
@@ -465,7 +467,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
               end={item.end}
               title={t(item.label)}
               className={({ isActive }) =>
-                `shell-nav-item${isActive || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
+                `shell-nav-item${isActive || (item.to === "/documents" && isPatientVisit) || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
               }
             >
               <ShellIcon name={item.icon} />
