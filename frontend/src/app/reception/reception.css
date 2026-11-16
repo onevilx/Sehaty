@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
 .reception-shell {
   --reception-forest: #104f46;
   --reception-jade: #197b61;
@@ -13,6 +15,25 @@
   min-height: 100vh;
   background: var(--reception-canvas);
   color: var(--reception-text);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.reception-shell *,
+.reception-shell *::before,
+.reception-shell *::after {
+  letter-spacing: 0;
+}
+
+.reception-shell h1,
+.reception-shell h2,
+.reception-shell h3,
+.reception-shell h4,
+.reception-shell h5,
+.reception-shell h6,
+.reception-shell button,
+.reception-shell input,
+.reception-shell select,
+.reception-shell textarea {
   font-family: "Space Grotesk", sans-serif;
 }
 
@@ -49,6 +70,21 @@
 .reception-nav-link.active {
   background: var(--reception-citron);
   color: var(--reception-forest);
+}
+
+.reception-nav-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.reception-nav-icon svg {
+  display: block;
+}
+
+.reception-nav-icon path {
+  stroke: currentColor;
 }
 
 .reception-main {
@@ -1055,6 +1091,11 @@
   height: 100vh;
   min-height: 720px;
   overflow: hidden;
+  transition: grid-template-columns 180ms ease;
+}
+
+.reception-shell.sidebar-collapsed {
+  grid-template-columns: 76px minmax(0, 1fr);
 }
 
 .reception-sidebar {
@@ -1063,10 +1104,21 @@
   overflow: hidden;
 }
 
-.reception-brand {
-  width: 160px;
+.reception-sidebar-header {
+  display: flex;
+  width: 100%;
   height: 54px;
+  align-items: center;
+  gap: 8px;
+}
+
+.reception-brand {
+  width: auto;
+  height: 54px;
+  min-width: 0;
+  flex: 1;
   padding: 0;
+  overflow: hidden;
 }
 
 .reception-brand img {
@@ -1074,6 +1126,57 @@
   width: 159px;
   height: 54px;
   object-fit: contain;
+  object-position: left center;
+}
+
+.reception-sidebar-toggle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+.reception-sidebar-toggle:hover,
+.reception-sidebar-toggle:focus-visible {
+  background: var(--reception-jade);
+}
+
+.reception-sidebar-toggle img {
+  display: block;
+}
+
+.reception-shell.sidebar-collapsed .reception-brand {
+  display: none;
+}
+
+.reception-shell.sidebar-collapsed .reception-role-context,
+.reception-shell.sidebar-collapsed .reception-nav-link,
+.reception-shell.sidebar-collapsed .reception-utility-link,
+.reception-shell.sidebar-collapsed .reception-account {
+  justify-content: center;
+  gap: 0;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.reception-shell.sidebar-collapsed .reception-role-context > span:last-child,
+.reception-shell.sidebar-collapsed .reception-nav-link > span,
+.reception-shell.sidebar-collapsed .reception-utility-link > span,
+.reception-shell.sidebar-collapsed .reception-utility-link > strong,
+.reception-shell.sidebar-collapsed .reception-utility-link > small,
+.reception-shell.sidebar-collapsed .reception-account > div {
+  display: none;
+}
+
+.reception-shell.sidebar-collapsed .reception-utility-divider {
+  width: 44px;
 }
 
 .reception-sidebar-spacer {
@@ -1113,6 +1216,11 @@
 
 .reception-utility-link:hover {
   background: var(--reception-jade);
+}
+
+.reception-utility-link > img {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .reception-utility-link span,
@@ -1183,8 +1291,10 @@
   gap: 12px;
 }
 
-.reception-clinic > svg {
-  color: var(--reception-jade);
+.reception-clinic > img,
+.reception-breadcrumb > img {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .reception-clinic-name {
@@ -1201,10 +1311,6 @@
 .reception-breadcrumb {
   gap: 12px;
   font-weight: 500;
-}
-
-.reception-breadcrumb svg {
-  color: var(--reception-muted);
 }
 
 .reception-content {
@@ -1224,8 +1330,7 @@
 .today-page {
   display: flex;
   width: 100%;
-  max-width: 1260px;
-  margin: 0 auto;
+  min-width: 0;
   flex-direction: column;
   gap: 20px;
 }
@@ -1314,6 +1419,11 @@
   cursor: pointer;
 }
 
+.today-clinic-time button > img {
+  display: block;
+  flex: 0 0 auto;
+}
+
 .today-clinic-time small {
   color: var(--reception-muted);
 }
@@ -1354,8 +1464,9 @@ button.today-kpi {
   line-height: 22px;
 }
 
-.today-kpi > svg {
-  color: var(--reception-forest);
+.today-kpi > img {
+  display: block;
+  justify-self: end;
 }
 
 .today-kpi > strong {
@@ -1380,8 +1491,7 @@ button.today-kpi {
 }
 
 .today-kpi.primary > strong,
-.today-kpi.primary > small,
-.today-kpi.primary > svg {
+.today-kpi.primary > small {
   color: white;
 }
 
@@ -1393,12 +1503,37 @@ button.today-kpi {
   gap: 24px;
 }
 
+.today-primary-workspace {
+  min-height: 758px;
+}
+
+.today-secondary-workspace {
+  min-height: 472px;
+}
+
 .today-panel {
+  width: 100%;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--reception-border);
   border-radius: 16px;
   background: white;
+}
+
+.today-review-panel {
+  min-height: 668px;
+}
+
+.today-queue-panel {
+  min-height: 758px;
+}
+
+.today-arrivals-panel {
+  min-height: 390px;
+}
+
+.today-followups-panel {
+  min-height: 472px;
 }
 
 .today-panel > header {
@@ -1518,7 +1653,7 @@ button.today-kpi {
   grid-template-columns: 36px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 5px 12px;
-  min-height: 90px;
+  min-height: 98px;
   padding: 10px 12px;
   border: 1px solid var(--reception-border);
   border-radius: 12px;
@@ -1610,14 +1745,16 @@ button.today-kpi {
   margin-bottom: 10px;
 }
 
-.today-queue-panel > header svg {
+.today-queue-panel > header img {
+  display: block;
   margin-top: 3px;
-  color: var(--reception-forest);
 }
 
 .today-resource-card {
   display: flex;
   width: 100%;
+  min-height: 106px;
+  justify-content: center;
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px;
@@ -1628,6 +1765,10 @@ button.today-kpi {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.today-resource-card:has(.today-resource-warning) {
+  min-height: 138px;
 }
 
 .today-resource-card:hover {
@@ -1714,6 +1855,7 @@ button.today-kpi {
   grid-template-columns: 64px minmax(0, 1fr) 120px;
   align-items: center;
   gap: 12px;
+  min-height: 72px;
   padding: 12px;
   border: 1px solid var(--reception-border);
   border-radius: 12px;

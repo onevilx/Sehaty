@@ -1,13 +1,13 @@
-import {
-  CalendarDays,
-  CheckSquare2,
-  ListFilter,
-  ListOrdered,
-  MessageSquare,
-} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
+import calendarKpiIcon from "../../assets/reception/figma-icons/kpi-calendar.svg";
+import messageKpiIcon from "../../assets/reception/figma-icons/kpi-message.svg";
+import queueKpiIcon from "../../assets/reception/figma-icons/kpi-queue.svg";
+import reviewKpiIcon from "../../assets/reception/figma-icons/kpi-review.svg";
+import messagePanelIcon from "../../assets/reception/figma-icons/panel-message.svg";
+import queuePanelIcon from "../../assets/reception/figma-icons/panel-queue.svg";
+import connectedIcon from "../../assets/reception/figma-icons/status-connected.svg";
 import { TodayCheckInDialog } from "./TodayCheckInDialog";
 import { TodayQuickReview } from "./TodayQuickReview";
 import type { StaffReviewBooking } from "./useReceptionReviews";
@@ -190,7 +190,7 @@ export default function ReceptionTodayPage() {
         <div className="today-clinic-time">
           <time dateTime={now.toISOString()}>{clinicDate}</time>
           <button type="button" onClick={() => void refresh()}>
-            <span aria-hidden="true">✓</span>
+            <img src={connectedIcon} alt="" aria-hidden="true" />
             {connectionState === "connected" ? "Connected" : "Reconnecting"}
             <small>Clinic time</small>
           </button>
@@ -204,7 +204,7 @@ export default function ReceptionTodayPage() {
           onClick={() => navigate("/reception/reviews")}
         >
           <span>Needs Review</span>
-          <CheckSquare2 size={18} aria-hidden="true" />
+          <img src={reviewKpiIcon} alt="" aria-hidden="true" />
           <strong>{pendingReviews.length}</strong>
           <small>Requests awaiting action</small>
         </button>
@@ -214,7 +214,7 @@ export default function ReceptionTodayPage() {
           onClick={() => navigate("/reception/queue")}
         >
           <span>In Queue Now</span>
-          <ListOrdered size={18} aria-hidden="true" />
+          <img src={queueKpiIcon} alt="" aria-hidden="true" />
           <strong>{activeQueueEntries.length}</strong>
           <small>Waiting, called or in session</small>
         </button>
@@ -224,13 +224,13 @@ export default function ReceptionTodayPage() {
           onClick={() => openCheckIn()}
         >
           <span>Expected Arrivals</span>
-          <CalendarDays size={18} aria-hidden="true" />
+          <img src={calendarKpiIcon} alt="" aria-hidden="true" />
           <strong>{approvedArrivals.length}</strong>
           <small>Approved, not checked in</small>
         </button>
         <div className="today-kpi">
           <span>Needs Response</span>
-          <MessageSquare size={18} aria-hidden="true" />
+          <img src={messageKpiIcon} alt="" aria-hidden="true" />
           <strong>{FOLLOW_UPS["needs-response"].length}</strong>
           <small>Replies and document follow-ups</small>
         </div>
@@ -324,7 +324,7 @@ export default function ReceptionTodayPage() {
               <h2>Queue Now</h2>
               <p>A clear view of doctors and machines</p>
             </div>
-            <ListFilter size={20} aria-hidden="true" />
+            <img src={queuePanelIcon} alt="" aria-hidden="true" />
           </header>
 
           <div className="today-resource-list">
@@ -428,7 +428,7 @@ export default function ReceptionTodayPage() {
         <section className="today-panel today-followups-panel">
           <header>
             <h2>Follow-ups</h2>
-            <MessageSquare size={22} aria-hidden="true" />
+            <img src={messagePanelIcon} alt="" aria-hidden="true" />
           </header>
 
           <div className="today-followup-tabs" role="tablist" aria-label="Follow-up categories">
