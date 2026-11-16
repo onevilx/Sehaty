@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "../../i18n";
 
 const mocks = vi.hoisted(() => ({
   useReceptionReviews: vi.fn(),
@@ -34,7 +35,8 @@ import ReceptionMessagesPage from "./ReceptionMessagesPage";
 
 afterEach(cleanup);
 
-beforeEach(() => {
+beforeEach(async () => {
+  await i18n.changeLanguage("en");
   vi.clearAllMocks();
   mocks.socket.connected = true;
   mocks.useReceptionReviews.mockReturnValue({
@@ -142,6 +144,29 @@ describe("ReceptionMessagesPage", () => {
     ).toBeDisabled();
   });
 
+  it("opens the quick replies popup and inserts a reply into the draft", () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Quick replies" }));
+
+    const popup = screen.getByRole("dialog", { name: "Quick replies" });
+    expect(popup).toBeInTheDocument();
+    expect(
+      within(popup).getByText("Choose a reply to add to your draft."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(popup).getByRole("button", {
+        name: "We’ve received your documents.",
+      }),
+    );
+
+    expect(screen.queryByRole("dialog", { name: "Quick replies" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Write a reply…" })).toHaveValue(
+      "We’ve received your documents.",
+    );
+  });
+
   it("links a backend-backed conversation using its real booking id", async () => {
     mocks.useReceptionReviews.mockReturnValue({
       bookings: [
@@ -170,5 +195,30 @@ describe("ReceptionMessagesPage", () => {
       "href",
       "/reception/reviews/real-booking-id",
     );
+  });
+
+  it("renders the Messages workspace in Arabic", async () => {
+    await i18n.changeLanguage("ar");
+
+    renderPage();
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "الرسائل" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("searchbox", { name: "البحث في المحادثات" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "تحتاج إلى رد" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("تفاصيل الحجز")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "ردود سريعة" }));
+    expect(
+      screen.getByRole("dialog", { name: "ردود سريعة" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "تسلّمنا وثائقك." }),
+    ).toBeInTheDocument();
   });
 });
