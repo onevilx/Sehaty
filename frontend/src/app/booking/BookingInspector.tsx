@@ -1,3 +1,8 @@
+import {
+  usePatientTranslation,
+  patientStatus,
+  patientMessage,
+} from "../../i18n/patient";
 import { useEffect, useRef } from "react";
 import { SButton } from "../../components/ui/SButton";
 import BookingDraftForm from "./BookingDraftForm";
@@ -23,6 +28,8 @@ export default function BookingInspector({
   narrow,
   onChooseAnotherTime,
 }: BookingInspectorProps) {
+  const { text } = usePatientTranslation();
+
   const submitted = workspace.booking && workspace.booking.status !== "DRAFT";
   const ownHold = workspace.active && Boolean(workspace.token);
   const pendingAssociation = Boolean(
@@ -41,18 +48,36 @@ export default function BookingInspector({
   }, [workspace.reviewing, submitted, ownHold]);
   if (!workspace.resource) return null;
   return (
-    <aside className="booking-inspector" aria-label="Your booking">
-      <h2 className="booking-inspector-heading">Your booking</h2>
+    <aside className="booking-inspector" aria-label={text("Your booking")}>
+      <h2 className="booking-inspector-heading">{text("Your booking")}</h2>
+      {/* The mobile dialog hides the page behind it from assistive technology. */}
+      {narrow && workspace.error && (
+        <p role="alert" className="booking-message booking-error">
+          {patientMessage(workspace.error)}
+        </p>
+      )}
+      {narrow && workspace.notice && (
+        <p role="status" className="booking-message">
+          {patientMessage(workspace.notice)}
+        </p>
+      )}
+      {narrow && workspace.busy && (
+        <p role="status" className="booking-message">
+          {patientMessage(workspace.busy)}
+        </p>
+      )}
       {workspace.hold?.status === "ACTIVE" && (
         <div className="booking-hold-summary">
           <div>
-            <span>Temporarily held for you</span>
-            <strong role="timer" aria-label="Hold time remaining">
+            <span>{text("Temporarily held for you")}</span>
+            <strong role="timer" aria-label={text("Hold time remaining")}>
               {String(Math.floor(workspace.remaining / 60)).padStart(2, "0")}:
               {String(workspace.remaining % 60).padStart(2, "0")}
             </strong>
           </div>
-          <h3>{workspace.resource.name}</h3>
+          <h3>
+            <bdi>{workspace.resource.name}</bdi>
+          </h3>
           {workspace.selected && <p>{dateTime(workspace.selected.startAt)}</p>}
         </div>
       )}
@@ -64,27 +89,35 @@ export default function BookingInspector({
             </div>
             <h2>
               {workspace.booking?.status === "SUBMITTED"
-                ? "Your request is submitted."
-                : `Booking status: ${workspace.booking?.status.replace(/_/g, " ").toLowerCase()}`}
+                ? text("Your request is submitted.")
+                : text("Booking status: {{status}}", {
+                    status: patientStatus(workspace.booking?.status || ""),
+                  })}
             </h2>
             <p>
-              Your saved request and documents are available in My Appointments.
-              Reception approval is a separate step.
+              {text(
+                "Your saved request and documents are available in My Appointments. Reception approval is a separate step.",
+              )}
             </p>
             <div className="patient-info-box">
-              <strong>{workspace.resource.name}</strong>
+              <strong>
+                <bdi>{workspace.resource.name}</bdi>
+              </strong>
               {workspace.booking?.slot && (
                 <p>{dateTime(workspace.booking.slot.startAt)}</p>
               )}
-              <p>Reference: {workspace.booking?.id}</p>
+              <p>
+                {text("Reference:")} <bdi>{workspace.booking?.id}</bdi>
+              </p>
             </div>
           </>
         ) : pendingAssociation ? (
           <>
-            <h2>Finish securing your draft.</h2>
+            <h2>{text("Finish securing your draft.")}</h2>
             <p>
-              The Slot hold was acquired, but its association with your draft
-              could not be confirmed. Retry using the same hold, or release it.
+              {text(
+                "The Slot hold was acquired, but its association with your draft could not be confirmed. Retry using the same hold, or release it.",
+              )}
             </p>
             <SButton
               className="patient-button"
@@ -92,27 +125,34 @@ export default function BookingInspector({
               disabled={Boolean(workspace.busy)}
               onClick={() => void workspace.retryAttach()}
             >
-              Retry draft association
+              {text("Retry draft association")}
             </SButton>
           </>
         ) : workspace.reviewing && ownHold ? (
           <>
-            <h2>Review your request</h2>
+            <h2>{text("Review your request")}</h2>
             <div className="patient-info-box">
-              <strong>{workspace.resource.name}</strong>
+              <strong>
+                <bdi>{workspace.resource.name}</bdi>
+              </strong>
               {workspace.selected && (
                 <p>{dateTime(workspace.selected.startAt)}</p>
               )}
-              <p>{workspace.clinic?.name}</p>
-              <p>{workspace.reason.trim() || "No booking reason provided."}</p>
+              <p>
+                <bdi>{workspace.clinic?.name}</bdi>
+              </p>
+              <p>
+                {workspace.reason.trim() || text("No booking reason provided.")}
+              </p>
             </div>
             {workspace.documents.map((doc) => (
               <div className="booking-file-summary" key={doc.id}>
                 <strong>
-                  {getDocumentLabel(doc.docType)} ·{" "}
-                  {doc.status.toLowerCase().replace(/_/g, " ")}
+                  {getDocumentLabel(doc.docType)} · {patientStatus(doc.status)}
                 </strong>
-                <p>{doc.fileName}</p>
+                <p>
+                  <bdi>{doc.fileName}</bdi>
+                </p>
               </div>
             ))}
             <SButton
@@ -121,11 +161,12 @@ export default function BookingInspector({
               disabled={Boolean(workspace.busy)}
               onClick={() => workspace.setReviewing(false)}
             >
-              Adjust information and documents
+              {text("Adjust information and documents")}
             </SButton>
             <p className="booking-small patient-secondary">
-              Submitting sends a request for Reception review. Approval comes
-              later.
+              {text(
+                "Submitting sends a request for Reception review. Approval comes later.",
+              )}
             </p>
           </>
         ) : (
@@ -137,36 +178,40 @@ export default function BookingInspector({
                 </div>
                 <h2>
                   {workspace.booking
-                    ? "Choose another time."
-                    : "Your visit starts here."}
+                    ? text("Choose another time.")
+                    : text("Your visit starts here.")}
                 </h2>
                 <p>
                   {workspace.booking
-                    ? "Your draft and uploaded documents are safe. Select an available time to get a new hold."
-                    : "Choose an available time. Once held, you’ll have five minutes to add documents and send your request."}
+                    ? text(
+                        "Your draft and uploaded documents are safe. Select an available time to get a new hold.",
+                      )
+                    : text(
+                        "Choose an available time. Once held, you’ll have five minutes to add documents and send your request.",
+                      )}
                 </p>
                 {!workspace.booking && (
                   <ul className="booking-guidance">
                     <li>
                       <img src={clockIcon} alt="" />
-                      Choose a time and secure a five-minute hold.
+                      {text("Choose a time and secure a five-minute hold.")}
                     </li>
                     <li>
                       <img src={documentIcon} alt="" />
-                      Add the required documents.
+                      {text("Add the required documents.")}
                     </li>
                     <li>
                       <img src={checkIcon} alt="" />
-                      Review and submit for Reception.
+                      {text("Review and submit for Reception.")}
                     </li>
                   </ul>
                 )}
                 {workspace.selected && (
                   <div className="patient-info-box">
-                    <strong>Selected time</strong>
+                    <strong>{text("Selected time")}</strong>
                     <p>{dateTime(workspace.selected.startAt)}</p>
                     <p className="booking-small">
-                      This selection is not a hold yet.
+                      {text("This selection is not a hold yet.")}
                     </p>
                   </div>
                 )}

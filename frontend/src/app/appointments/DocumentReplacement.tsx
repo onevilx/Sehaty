@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useId, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { SButton } from "../../components/ui/SButton";
@@ -18,6 +19,8 @@ export default function DocumentReplacement({
   onReplaced,
   onRefresh,
 }: DocumentReplacementProps) {
+  const { text } = usePatientTranslation();
+
   const request = useAuthenticatedRequest();
   const inputId = useId();
   const busy = useRef(false);
@@ -35,7 +38,9 @@ export default function DocumentReplacement({
     try {
       validateUpload(file);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Choose a valid file.");
+      setError(
+        cause instanceof Error ? cause.message : text("Choose a valid file."),
+      );
       return;
     }
     busy.current = true;
@@ -55,7 +60,7 @@ export default function DocumentReplacement({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Could not replace the document.",
+          : text("Could not replace the document."),
       );
     } finally {
       busy.current = false;
@@ -66,17 +71,23 @@ export default function DocumentReplacement({
   return (
     <div className="patient-document-replacement">
       <p>
-        The replacement will be sent to reception for review. No new booking
-        submission is needed.
+        {text(
+          "The replacement will be sent to reception for review. No new booking submission is needed.",
+        )}
       </p>
       {!hasVersion ? (
         <p role="alert">
-          Document version unavailable. Refresh documents before replacing this
-          file.
+          {text(
+            "Document version unavailable. Refresh documents before replacing this file.",
+          )}
         </p>
       ) : (
         <>
-          <label htmlFor={inputId}>Replacement for {document.fileName}</label>
+          <label htmlFor={inputId}>
+            {text("Replacement for {{fileName}}", {
+              fileName: document.fileName,
+            })}
+          </label>
           <input
             id={inputId}
             type="file"
@@ -88,7 +99,7 @@ export default function DocumentReplacement({
             }}
           />
           <p className="patient-secondary">
-            PDF, JPEG, PNG or DOCX; maximum 10 MiB.
+            {text("PDF, JPEG, PNG or DOCX; maximum 10 MiB.")}
           </p>
           <SButton
             className="patient-button"
@@ -96,14 +107,16 @@ export default function DocumentReplacement({
             loading={pending}
             onClick={() => void replace()}
           >
-            {pending ? "Sending replacement…" : "Send replacement"}
+            {pending ? text("Sending replacement…") : text("Send replacement")}
           </SButton>
         </>
       )}
       {error && (
         <p role="alert">
-          {error} Refresh documents before retrying if the request outcome is
-          uncertain.
+          {patientMessage(error)}{" "}
+          {text(
+            "Refresh documents before retrying if the request outcome is uncertain.",
+          )}
         </p>
       )}
       <SButton
@@ -112,7 +125,7 @@ export default function DocumentReplacement({
         disabled={pending}
         onClick={onRefresh}
       >
-        Refresh documents
+        {text("Refresh documents")}
       </SButton>
     </div>
   );

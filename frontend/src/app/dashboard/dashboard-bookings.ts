@@ -1,4 +1,5 @@
 import type { PatientBooking } from "../appointments/types";
+import { patientText } from "../../i18n/patient";
 
 const ACTIVE_STATUSES = [
   "SUBMITTED",
@@ -10,9 +11,9 @@ const ACTIVE_STATUSES = [
 
 export function getPatientGreeting(now: number) {
   const hour = new Date(now).getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return patientText("Good morning");
+  if (hour < 18) return patientText("Good afternoon");
+  return patientText("Good evening");
 }
 
 function appointmentStart(booking: PatientBooking) {

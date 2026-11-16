@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { Link } from "react-router";
 import { AppCard } from "../../components/ui/AppCard";
 import { SButtonLink } from "../../components/ui/SButton";
@@ -28,6 +29,8 @@ export default function DashboardVisit({
   documents,
   documentsLoading,
 }: DashboardVisitProps) {
+  const { text, locale } = usePatientTranslation();
+
   const clinic = useDashboardClinic(booking.resourceId);
   const statusInfo = getBookingStatusInfo(booking.status);
   const reviewing =
@@ -43,9 +46,12 @@ export default function DashboardVisit({
         padding: "var(--home-card-padding, 28px)",
       }}
     >
-      <article className="patient-home-visit" aria-label="Your next visit">
+      <article
+        className="patient-home-visit"
+        aria-label={text("Your next visit")}
+      >
         <header className="patient-home-section-heading">
-          <p className="patient-secondary">Your visit request</p>
+          <p className="patient-secondary">{text("Your visit request")}</p>
           <AppointmentStatusBadge status={booking.status} />
         </header>
         <div className="patient-home-visit-grid">
@@ -66,20 +72,22 @@ export default function DashboardVisit({
               )}
               <p>
                 {resourceName ||
-                  "Resource details are available in your appointment."}
+                  text("Resource details are available in your appointment.")}
               </p>
             </div>
             {booking.slot && (
               <div className="patient-home-time">
                 <strong>
-                  {new Intl.DateTimeFormat(undefined, {
+                  {new Intl.DateTimeFormat(locale, {
                     hour: "2-digit",
                     minute: "2-digit",
                     hourCycle: "h23",
                   }).format(new Date(booking.slot.startAt))}
                 </strong>
                 <div>
-                  <p className="patient-secondary">Requested date &amp; time</p>
+                  <p className="patient-secondary">
+                    {text("Requested date & time")}
+                  </p>
                   <time dateTime={booking.slot.startAt}>
                     {formatAppointmentDate(booking.slot.startAt)}
                   </time>
@@ -91,23 +99,26 @@ export default function DashboardVisit({
               <p className="patient-secondary">
                 {clinic
                   ? [clinic.name, clinic.address].filter(Boolean).join(" · ")
-                  : "Open visit details for location information."}
+                  : text("Open visit details for location information.")}
               </p>
             </div>
           </div>
-          <aside className="patient-home-progress" aria-label="Visit status">
+          <aside
+            className="patient-home-progress"
+            aria-label={text("Visit status")}
+          >
             <h3>{statusInfo.title}</h3>
             <p className="patient-secondary">{statusInfo.message}</p>
             {reviewing && (
               <div className="patient-home-review-progress">
                 <span>
                   <img src={checkIcon} width="18" height="18" alt="" />
-                  Request sent
+                  {text("Request sent")}
                 </span>
                 <span>
                   {booking.status === "IN_REVIEW"
-                    ? "In review"
-                    : "Waiting for reception"}
+                    ? text("In review")
+                    : text("Waiting for reception")}
                 </span>
               </div>
             )}
@@ -118,13 +129,14 @@ export default function DashboardVisit({
           style={{ borderRadius: "12px", minHeight: "52px" }}
           to={appointmentDetailsPath(booking.id)}
         >
-          View visit details
+          {text("View visit details")}
         </SButtonLink>
         <div className="patient-home-divider" />
         <header className="patient-home-section-heading">
-          <h3>Updates for this request</h3>
+          <h3>{text("Updates for this request")}</h3>
           <small className="patient-reference">
-            Request …{booking.id.slice(-8)}
+            {text("Request …")}
+            <bdi>{booking.id.slice(-8)}</bdi>
           </small>
         </header>
         <DashboardVisitDocuments
@@ -137,10 +149,12 @@ export default function DashboardVisit({
         <div className="patient-home-location">
           <img src={queueIcon} width="20" height="20" alt="" />
           {checkedIn ? (
-            <Link to="/queue">Open live queue</Link>
+            <Link to={`/queue?bookingId=${encodeURIComponent(booking.id)}`}>
+              {text("Open live queue")}
+            </Link>
           ) : (
             <p className="patient-secondary">
-              Follow your turn after check-in.
+              {text("Follow your turn after check-in.")}
             </p>
           )}
         </div>

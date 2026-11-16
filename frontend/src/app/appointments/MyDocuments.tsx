@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { useMyDocuments } from "./useMyDocuments";
 import DocumentFileCard from "./DocumentFileCard";
 import { useState } from "react";
@@ -19,6 +20,8 @@ export default function MyDocuments({
   resourceNames,
   onOpenBooking,
 }: MyDocumentsProps) {
+  const { text } = usePatientTranslation();
+
   const { i18n } = useTranslation();
   const { results, failed, loading, refresh } = useMyDocuments(bookings);
 
@@ -46,21 +49,26 @@ export default function MyDocuments({
       <header className="patient-document-heading">
         <div>
           <h2 id="my-documents-heading">
-            Your files, connected to your visits.
+            {text("Your files, connected to your visits.")}
           </h2>
           <p className="patient-secondary">
-            View uploaded files and open the visit they belong to.
+            {text("View uploaded files and open the visit they belong to.")}
           </p>
         </div>
         {!loading && (
           <span>
-            {files.length} documents{failed.length > 0 ? " loaded" : ""}
+            {text(
+              failed.length > 0
+                ? "Loaded documents: {{count}}"
+                : "Documents: {{count}}",
+              { count: files.length },
+            )}
           </span>
         )}
       </header>
       <div className="patient-document-controls">
         <FormField
-          label="Search files or appointments"
+          label={text("Search files or appointments")}
           htmlFor="patient-document-search"
         >
           <div className="patient-search-field">
@@ -72,19 +80,19 @@ export default function MyDocuments({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search files or appointments"
+              placeholder={text("Search files or appointments")}
             />
           </div>
         </FormField>
         <div
           className="patient-document-filters"
           role="group"
-          aria-label="Filter document types"
+          aria-label={text("Filter document types")}
         >
           {[
-            ["ALL", "All"],
-            ["ID", "Identity"],
-            ["REFERRAL", "Referral"],
+            ["ALL", text("All")],
+            ["ID", text("Identity")],
+            ["REFERRAL", text("Referral")],
           ].map(([value, label]) => (
             <SButton
               className="patient-button"
@@ -100,10 +108,10 @@ export default function MyDocuments({
         <div className="patient-document-filter-summary">
           <span>
             {docType === "ALL"
-              ? "All documents"
+              ? text("All documents")
               : docType === "ID"
-                ? "Identity documents"
-                : "Referrals"}
+                ? text("Identity documents")
+                : text("Referrals")}
           </span>
           <SButton
             className="patient-button"
@@ -113,28 +121,30 @@ export default function MyDocuments({
               setDocType("ALL");
             }}
           >
-            Clear
+            {text("Clear")}
           </SButton>
         </div>
       </div>
       {loading ? (
         <div role="status">
-          <InlineState type="loading" title="Loading your documents…" />
+          <InlineState type="loading" title={text("Loading your documents…")} />
         </div>
       ) : (
         <>
           {failed.length > 0 && (
             <div role="alert" className="patient-partial-error">
               <p>
-                Documents for {failed.length} appointment(s) could not be
-                loaded. Other files remain available.
+                {text(
+                  "Documents for {{count}} appointment(s) could not be loaded. Other files remain available.",
+                  { count: failed.length },
+                )}
               </p>
               <SButton
                 className="patient-button"
                 variant="secondary"
                 onClick={refresh}
               >
-                Retry failed document loads
+                {text("Retry failed document loads")}
               </SButton>
             </div>
           )}
@@ -143,21 +153,21 @@ export default function MyDocuments({
               type="empty"
               title={
                 files.length > 0
-                  ? "No matching documents"
+                  ? text("No matching documents")
                   : failed.length
-                    ? "No documents could be displayed"
-                    : "No documents uploaded yet"
+                    ? text("No documents could be displayed")
+                    : text("No documents uploaded yet")
               }
               message={
                 files.length > 0
-                  ? "Try a different search or clear the filters."
-                  : "Files uploaded for your bookings will appear here."
+                  ? text("Try a different search or clear the filters.")
+                  : text("Files uploaded for your bookings will appear here.")
               }
             />
           ) : (
             <ul
               className="patient-file-list"
-              aria-label="Your booking documents"
+              aria-label={text("Your booking documents")}
             >
               {visible.map(({ booking, document }) => (
                 <DocumentFileCard

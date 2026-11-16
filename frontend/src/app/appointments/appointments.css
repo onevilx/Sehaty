@@ -524,3 +524,18 @@
   width: 100%;
   min-width: 0;
 }
+
+/* User-provided names and identifiers keep their own direction inside Arabic UI. */
+.patient-appointments bdi {
+  unicode-bidi: isolate;
+}
+
+.patient-appointments [role="timer"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.patient-appointments input[type="search"],
+.patient-appointments textarea {
+  text-align: start;
+}

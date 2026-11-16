@@ -1,3 +1,5 @@
+import { usePatientTranslation } from "../../i18n/patient";
+import { Link } from "react-router";
 import type { PatientBooking } from "./types";
 import { AppCard } from "../../components/ui/AppCard";
 import AppointmentStatusBadge from "./AppointmentStatusBadge";
@@ -21,6 +23,8 @@ export default function AppointmentDetails({
   onBack,
   onRefresh,
 }: AppointmentDetailsProps) {
+  const { text } = usePatientTranslation();
+
   return (
     <AppCard
       style={{
@@ -33,11 +37,11 @@ export default function AppointmentDetails({
     >
       <aside
         className="patient-detail"
-        aria-label="Selected appointment details"
+        aria-label={text("Selected appointment details")}
         key={booking.id}
       >
         <button className="patient-mobile-back" onClick={onBack}>
-          ← Back to appointments
+          {text("← Back to appointments")}
         </button>
         <AppointmentStatusBadge status={booking.status} />
         <h2>{getBookingStatusInfo(booking.status).title}</h2>
@@ -46,7 +50,7 @@ export default function AppointmentDetails({
         </p>
         <h3>{resourceName || getBookingTypeLabel(booking)}</h3>
         <div className="patient-info-box">
-          <p className="patient-secondary">Requested time</p>
+          <p className="patient-secondary">{text("Requested time")}</p>
           {booking.slot ? (
             <p>
               <time dateTime={booking.slot.startAt}>
@@ -58,22 +62,32 @@ export default function AppointmentDetails({
               </time>
             </p>
           ) : (
-            <p>No appointment time selected.</p>
+            <p>{text("No appointment time selected.")}</p>
           )}
           <p className="patient-secondary">
-            Reception can help with location details.
+            {text("Reception can help with location details.")}
           </p>
         </div>
-        <h3>Booking reason</h3>
-        <p>{booking.reason || "No booking reason provided."}</p>
-        <p className="patient-reference">Booking reference: {booking.id}</p>
+        <h3>{text("Booking reason")}</h3>
+        <p>{booking.reason || text("No booking reason provided.")}</p>
+        <p className="patient-reference">
+          {text("Booking reference:")} <bdi>{booking.id}</bdi>
+        </p>
         {booking.status === "DRAFT" && (
           <a
             className="patient-document-link"
             href={`/book?resourceId=${encodeURIComponent(booking.resourceId)}&bookingId=${encodeURIComponent(booking.id)}`}
           >
-            Continue this draft
+            {text("Continue this draft")}
           </a>
+        )}
+        {["APPROVED", "IN_QUEUE", "IN_PROGRESS"].includes(booking.status) && (
+          <Link
+            className="patient-document-link"
+            to={`/queue?bookingId=${encodeURIComponent(booking.id)}`}
+          >
+            {text("Open live queue")}
+          </Link>
         )}
         <AppointmentDocuments
           bookingId={booking.id}

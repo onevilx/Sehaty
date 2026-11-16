@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { Link } from "react-router";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
 import { getDocumentLabel } from "./booking-labels";
@@ -14,6 +15,8 @@ export default function BookingActions({
   narrow,
   onChooseAnotherTime,
 }: BookingActionsProps) {
+  const { text } = usePatientTranslation();
+
   const submitted = workspace.booking && workspace.booking.status !== "DRAFT";
   const ownHold = workspace.active && Boolean(workspace.token);
   const pendingAssociation = Boolean(
@@ -29,9 +32,9 @@ export default function BookingActions({
             className="booking-primary"
             block
           >
-            View Appointment
+            {text("View Appointment")}
           </SButtonLink>
-          <Link to="/dashboard">Back to Home</Link>
+          <Link to="/dashboard">{text("Back to Home")}</Link>
         </>
       ) : ownHold ? (
         <>
@@ -49,11 +52,14 @@ export default function BookingActions({
                 : workspace.review())
             }
           >
-            {workspace.reviewing ? "Submit Booking Request" : "Review Request"}
+            {workspace.reviewing
+              ? text("Submit Booking Request")
+              : text("Review Request")}
           </SButton>
           {workspace.missing.length > 0 && (
             <p className="booking-small">
-              Still needed: {workspace.missing.map(getDocumentLabel).join(", ")}
+              {text("Still needed:")}{" "}
+              {workspace.missing.map(getDocumentLabel).join(", ")}
             </p>
           )}
         </>
@@ -68,7 +74,7 @@ export default function BookingActions({
           }
           onClick={() => void workspace.acquire()}
         >
-          Reserve selected time
+          {text("Reserve selected time")}
         </SButton>
       ) : null}
       {narrow &&
@@ -81,7 +87,7 @@ export default function BookingActions({
             variant="secondary"
             onClick={() => onChooseAnotherTime()}
           >
-            Choose another time
+            {text("Choose another time")}
           </SButton>
         )}
       {!submitted && workspace.token && (
@@ -92,13 +98,15 @@ export default function BookingActions({
           onClick={() => {
             if (
               window.confirm(
-                "Release this time? Your saved draft and documents will be kept.",
+                text(
+                  "Release this time? Your saved draft and documents will be kept.",
+                ),
               )
             )
               void workspace.release();
           }}
         >
-          Release hold to change time
+          {text("Release hold to change time")}
         </SButton>
       )}
     </footer>

@@ -1,0 +1,29 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="176" height="176" viewBox="0 0 176 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Editable artwork /talai" clip-path="url(#clip0_0_6654)">
+<path id="Vector" d="M160 0H16C7.16344 0 0 7.16344 0 16V160C0 168.837 7.16344 176 16 176H160C168.837 176 176 168.837 176 160V16C176 7.16344 168.837 0 160 0Z" fill="#F5F5EE"/>
+<path id="Vector_2" d="M24 176V76C24 59.0261 30.7428 42.7475 42.7452 30.7452C54.7475 18.7428 71.0261 12 88 12C104.974 12 121.253 18.7428 133.255 30.7452C145.257 42.7475 152 59.0261 152 76V176" fill="#E8F1E4"/>
+<path id="Vector_3" d="M140 47C148.837 47 156 39.8366 156 31C156 22.1634 148.837 15 140 15C131.163 15 124 22.1634 124 31C124 39.8366 131.163 47 140 47Z" fill="#DDEC94"/>
+<path id="Vector_4" d="M13 176C17 136 38 119 71 115H105C138 119 159 136 163 176" fill="white"/>
+<path id="Vector_5" d="M72 111H104L116 176H60L72 111Z" fill="#197B61"/>
+<path id="Vector_6" d="M75 95V116C81 126 95 126 101 116V95" fill="#C28C66"/>
+<path id="Vector_7" d="M59 84C62.3137 84 65 79.5228 65 74C65 68.4772 62.3137 64 59 64C55.6863 64 53 68.4772 53 74C53 79.5228 55.6863 84 59 84Z" fill="#E2B48C"/>
+<path id="Vector_8" d="M117 84C120.314 84 123 79.5228 123 74C123 68.4772 120.314 64 117 64C113.686 64 111 68.4772 111 74C111 79.5228 113.686 84 117 84Z" fill="#E2B48C"/>
+<path id="Vector_9" d="M60 58C60 38 72 29 88 29C104 29 116 38 116 58V80C116 98 104 110 88 110C72 110 60 98 60 80V58Z" fill="#E2B48C"/>
+<path id="Vector_10" d="M57 65C54 43 60 31 77 26C93 19 113 28 119 43L120 67L111 55L106 40C96 48 80 51 65 47L57 65Z" fill="#3A4537"/>
+<g id="Group">
+<path id="Vector_11" d="M75 73.5C76.1046 73.5 77 72.3807 77 71C77 69.6193 76.1046 68.5 75 68.5C73.8954 68.5 73 69.6193 73 71C73 72.3807 73.8954 73.5 75 73.5Z" fill="#19372E"/>
+<path id="Vector_12" d="M102 73.5C103.105 73.5 104 72.3807 104 71C104 69.6193 103.105 68.5 102 68.5C100.895 68.5 100 69.6193 100 71C100 72.3807 100.895 73.5 102 73.5Z" fill="#19372E"/>
+</g>
+<g id="Group_2">
+<path id="Vector_13" d="M88 74V84H93M81 93C85 96 92 96 96 92" stroke-width="1.6" stroke-linecap="round" stroke="#C28C66"/>
+</g>
+<path id="Vector_14" d="M68 116L51 124L63 146L75 130L70 176H39L42 140M108 116L125 124L113 146L101 130L106 176H137L134 140" fill="white" stroke-width="1.4" stroke-linejoin="round" stroke="#D3DED4"/>
+<path id="Vector_15" d="M77 121C84 126 93 126 99 121" stroke-width="2" stroke="#DDEC94"/>
+<path id="Vector_16" d="M119 151H134V158H119V151Z" fill="#E8F1E4"/>
+</g>
+<defs>
+<clipPath id="clip0_0_6654">
+<rect width="176" height="176" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { Link } from "react-router";
 import { SButton } from "../../components/ui/SButton";
 import type { BookingDocumentGroup } from "../appointments/types";
@@ -17,6 +18,8 @@ export default function DashboardDocuments({
   failedCount,
   onRetry,
 }: DashboardDocumentsProps) {
+  const { text } = usePatientTranslation();
+
   const corrections = results.flatMap(({ booking, documents }) =>
     documents
       .filter(
@@ -28,18 +31,19 @@ export default function DashboardDocuments({
 
   return (
     <section
-      aria-label="Document alerts"
+      aria-label={text("Document alerts")}
       className="patient-home-document-alerts"
     >
-      {loading && <p role="status">Checking document updates…</p>}
+      {loading && <p role="status">{text("Checking document updates…")}</p>}
       {failedCount > 0 && (
         <div role="alert" className="patient-home-attention">
           <p>
-            Some document updates could not be checked. Your appointments remain
-            available.
+            {text(
+              "Some document updates could not be checked. Your appointments remain available.",
+            )}
           </p>
           <SButton variant="secondary" onClick={onRetry}>
-            Retry document updates
+            {text("Retry document updates")}
           </SButton>
         </div>
       )}
@@ -51,20 +55,24 @@ export default function DashboardDocuments({
           <div>
             <h2>
               {document.docType === "ID"
-                ? "Your identity document needs updating."
-                : "A document needs updating."}
+                ? text("Your identity document needs updating.")
+                : text("A document needs updating.")}
             </h2>
             <p>
               {document.correctionReason ||
-                "Reception requested a replacement. Open your appointment to review the details."}
+                text(
+                  "Reception requested a replacement. Open your appointment to review the details.",
+                )}
             </p>
-            <p className="patient-secondary">{document.fileName}</p>
+            <p className="patient-secondary">
+              <bdi>{document.fileName}</bdi>
+            </p>
           </div>
           <Link
             className="patient-home-primary"
             to={appointmentDetailsPath(booking.id)}
           >
-            Replace document
+            {text("Replace document")}
           </Link>
         </div>
       ))}

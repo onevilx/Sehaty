@@ -11,6 +11,8 @@ import { LoginPage, RegisterPage } from "./auth/AuthPage";
 import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";
 import DashboardPage from "./dashboard/DashboardPage";
+import SearchPage from "./search/SearchPage";
+import PatientQueuePage from "./patient-queue/PatientQueuePage";
 
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
@@ -174,28 +176,18 @@ export const router = createBrowserRouter([
         path: "/documents",
         element: <AppointmentsPage initialTab="documents" />,
       },
-      // Dev 2 — Search & Resources
+      // Patient Find Care uses the Resources API.
       {
         path: "/search",
-        element: (
-          <DevStub
-            dev={2}
-            page="Search & Discovery"
-            specId="pt2"
-            description="Search doctors and machines with filters for type, availability, and speciality."
-          />
-        ),
+        Component: SearchPage,
       },
-      // Dev 4 — Queue & Chat
+      // Patient queue reads Dev4's private booking queue-status contract.
       {
         path: "/queue",
         element: (
-          <DevStub
-            dev={4}
-            page="Live Queue & ETA"
-            specId="pt7"
-            description="Real-time queue position, ETA countdown, and 'YOU ARE NEXT' alert. Powered by WS /queue/:resourceId."
-          />
+          <RequireRole role="patient">
+            <PatientQueuePage />
+          </RequireRole>
         ),
       },
       {

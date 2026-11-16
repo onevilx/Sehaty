@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { useEffect, useRef, useState } from "react";
 import { SButton } from "../../components/ui/SButton";
 import { addDays, todayInZone, weekStart } from "./booking-time";
@@ -19,6 +20,8 @@ export default function BookingCalendar({
   narrow,
   onSelectSlot,
 }: BookingCalendarProps) {
+  const { text } = usePatientTranslation();
+
   const [mobileDay, setMobileDay] = useState("");
   const dayStrip = useRef<HTMLDivElement>(null);
   const time = (value: string) =>
@@ -68,7 +71,10 @@ export default function BookingCalendar({
   }, [mobileDay, narrow]);
   if (!workspace.resource || !workspace.clinic) return null;
   return (
-    <section className="booking-calendar" aria-label="Weekly availability">
+    <section
+      className="booking-calendar"
+      aria-label={text("Weekly availability")}
+    >
       <div className="booking-week-heading">
         <h2>
           {dateLabel(workspace.week, { day: "numeric", month: "short" })} –{" "}
@@ -80,7 +86,7 @@ export default function BookingCalendar({
         </h2>
         <div className="booking-week-actions">
           <button
-            aria-label="Previous week"
+            aria-label={text("Previous week")}
             onClick={() => workspace.setWeek(addDays(workspace.week, -7))}
           >
             <img src={previousIcon} alt="" />
@@ -92,10 +98,10 @@ export default function BookingCalendar({
               )
             }
           >
-            Today
+            {text("Today")}
           </button>
           <button
-            aria-label="Next week"
+            aria-label={text("Next week")}
             onClick={() => workspace.setWeek(addDays(workspace.week, 7))}
           >
             <img src={nextIcon} alt="" />
@@ -103,12 +109,12 @@ export default function BookingCalendar({
         </div>
       </div>
       <p className="patient-secondary booking-small">
-        Clinic time · {workspace.clinic?.timezone}
+        {text("Clinic time ·")} {workspace.clinic?.timezone}
       </p>
       <div
         className="booking-day-pickers"
         role="group"
-        aria-label="Choose a day"
+        aria-label={text("Choose a day")}
         ref={dayStrip}
       >
         {dates.map((date) => (
@@ -134,7 +140,9 @@ export default function BookingCalendar({
             })}
           </h3>
           <p className="booking-small patient-secondary">
-            {workspace.days[mobileDay]?.slots.length ?? 0} time options
+            {text("Time options: {{count}}", {
+              count: workspace.days[mobileDay]?.slots.length ?? 0,
+            })}
           </p>
         </div>
       )}
@@ -148,22 +156,22 @@ export default function BookingCalendar({
               aria-label={date}
             >
               {!day || day.loading ? (
-                <p className="booking-small">Loading…</p>
+                <p className="booking-small">{text("Loading…")}</p>
               ) : day.error ? (
                 <div>
-                  <p className="booking-small">Times unavailable.</p>
+                  <p className="booking-small">{text("Times unavailable.")}</p>
                   <button
                     className="booking-text-button"
                     onClick={workspace.refreshCalendar}
                   >
-                    Retry
+                    {text("Retry")}
                   </button>
                 </div>
               ) : day.slots.length === 0 ? (
                 <p className="booking-no-times">
-                  No times.
+                  {text("No times.")}
                   <br />
-                  Try another day.
+                  {text("Try another day.")}
                 </p>
               ) : (
                 day.slots.map((slot) => {
@@ -171,14 +179,14 @@ export default function BookingCalendar({
                   const heldHere =
                     ownHold && workspace.hold?.slotId === slot.id;
                   const label = heldHere
-                    ? "Held for you"
+                    ? text("Held for you")
                     : past
-                      ? "Past"
+                      ? text("Past")
                       : {
-                          AVAILABLE: "Available",
-                          HELD: "On hold",
-                          BOOKED: "Booked",
-                          BLOCKED: "Blocked",
+                          AVAILABLE: text("Available"),
+                          HELD: text("On hold"),
+                          BOOKED: text("Booked"),
+                          BLOCKED: text("Blocked"),
                         }[slot.status];
                   return (
                     <button
@@ -204,20 +212,22 @@ export default function BookingCalendar({
         })}
       </div>
       <div className="booking-legend">
-        <span>Available</span>
-        <span>On hold</span>
-        <span>Booked</span>
-        <span>Blocked</span>
+        <span>{text("Available")}</span>
+        <span>{text("On hold")}</span>
+        <span>{text("Booked")}</span>
+        <span>{text("Blocked")}</span>
       </div>
       <SButton
         className="patient-button"
         variant="ghost"
         onClick={workspace.refreshCalendar}
       >
-        Refresh availability
+        {text("Refresh availability")}
       </SButton>
       <p className="booking-small patient-secondary">
-        Your five-minute countdown begins only after the hold is confirmed.
+        {text(
+          "Your five-minute countdown begins only after the hold is confirmed.",
+        )}
       </p>
     </section>
   );

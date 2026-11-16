@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { FormField } from "../../components/ui/FormField";
@@ -9,6 +10,8 @@ interface ResourcePickerProps {
 }
 
 export default function ResourcePicker({ onSelect }: ResourcePickerProps) {
+  const { text } = usePatientTranslation();
+
   const request = useAuthenticatedRequest();
   const [resources, setResources] = useState<Resource[]>([]);
   const [page, setPage] = useState(1);
@@ -43,7 +46,7 @@ export default function ResourcePicker({ onSelect }: ResourcePickerProps) {
           setError(
             cause instanceof Error
               ? cause.message
-              : "Resources could not be loaded.",
+              : text("Resources could not be loaded."),
           );
       })
       .finally(() => {
@@ -56,20 +59,20 @@ export default function ResourcePicker({ onSelect }: ResourcePickerProps) {
   }, [request, page, retry]);
   return (
     <section className="booking-resource-picker">
-      <h2>Choose a doctor or medical machine</h2>
-      <p>Select a resource to view its weekly availability.</p>
+      <h2>{text("Choose a doctor or medical machine")}</h2>
+      <p>{text("Select a resource to view its weekly availability.")}</p>
       {error && (
         <div role="alert">
-          <p>{error}</p>
+          <p>{patientMessage(error)}</p>
           <SButton
             variant="secondary"
             onClick={() => setRetry((value) => value + 1)}
           >
-            Retry resources
+            {text("Retry resources")}
           </SButton>
         </div>
       )}
-      <FormField label="Resource" htmlFor="booking-resource">
+      <FormField label={text("Resource")} htmlFor="booking-resource">
         <select
           id="booking-resource"
           defaultValue=""
@@ -78,18 +81,18 @@ export default function ResourcePicker({ onSelect }: ResourcePickerProps) {
             if (event.target.value) onSelect(event.target.value);
           }}
         >
-          <option value="">Select a resource</option>
+          <option value="">{text("Select a resource")}</option>
           {resources.map((resource) => (
             <option key={resource.id} value={resource.id}>
               {resource.name} ·{" "}
-              {resource.type === "DOCTOR" ? "Doctor" : "Machine"}
+              {resource.type === "DOCTOR" ? text("Doctor") : text("Machine")}
             </option>
           ))}
         </select>
       </FormField>
-      {busy && <p role="status">Loading resources…</p>}
+      {busy && <p role="status">{text("Loading resources…")}</p>}
       {!busy && !error && resources.length === 0 && (
-        <p>No online resources are available yet.</p>
+        <p>{text("No online resources are available yet.")}</p>
       )}
       {resources.length < total && (
         <SButton
@@ -97,7 +100,7 @@ export default function ResourcePicker({ onSelect }: ResourcePickerProps) {
           disabled={busy}
           onClick={() => setPage((value) => value + 1)}
         >
-          Load more resources
+          {text("Load more resources")}
         </SButton>
       )}
     </section>
