@@ -398,5 +398,11 @@
   "Estimated wait": "مدة الانتظار التقديرية",
   "Waiting time is an estimate and can change. It is not an appointment countdown.": "مدة الانتظار تقديرية وقد تتغير. ليست عدًا تنازليًا لموعدك.",
   "Last updated: {{time}}": "آخر تحديث: {{time}}",
-  "Appointment": "الموعد"
+  "Appointment": "الموعد",
+  "Home": "الرئيسية",
+  "Visits": "المواعيد",
+  "Messages": "الرسائل",
+  "Profile": "حسابي",
+  "Notifications": "الإشعارات",
+  "Patient navigation": "التنقل في مساحة المريض"
 }

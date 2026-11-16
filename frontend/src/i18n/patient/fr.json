@@ -398,5 +398,11 @@
   "Estimated wait": "Attente estimée",
   "Waiting time is an estimate and can change. It is not an appointment countdown.": "Le temps d’attente est une estimation et peut changer. Ce n’est pas un compte à rebours du rendez-vous.",
   "Last updated: {{time}}": "Dernière actualisation : {{time}}",
-  "Appointment": "Rendez-vous"
+  "Appointment": "Rendez-vous",
+  "Home": "Accueil",
+  "Visits": "Rendez-vous",
+  "Messages": "Messages",
+  "Profile": "Profil",
+  "Notifications": "Notifications",
+  "Patient navigation": "Navigation patient"
 }
