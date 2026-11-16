@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientStatus } from "../../i18n/patient";
 import { FormField } from "../../components/ui/FormField";
 import { SButton } from "../../components/ui/SButton";
 import PatientDocumentLink from "../appointments/PatientDocumentLink";
@@ -11,14 +12,18 @@ interface BookingDraftFormProps {
 }
 
 export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
+  const { text } = usePatientTranslation();
+
   const ownHold = workspace.active && Boolean(workspace.token);
   if (!workspace.booking) return null;
   return (
     <>
       <FormField
-        label="Reason for your appointment (optional)"
+        label={text("Reason for your appointment (optional)")}
         htmlFor="booking-reason"
-        hint="Up to 1000 characters. Save your information before leaving."
+        hint={text(
+          "Up to 1000 characters. Save your information before leaving.",
+        )}
       >
         <textarea
           id="booking-reason"
@@ -36,27 +41,31 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
         disabled={Boolean(workspace.busy)}
         onClick={() => void workspace.save()}
       >
-        Save information
+        {text("Save information")}
       </SButton>
-      <h2>Documents for your visit</h2>
+      <h2>{text("Documents for your visit")}</h2>
       {workspace.required?.map((docType) => (
         <div className="booking-document-card" key={docType}>
           <div className="booking-document-heading">
             <img src={documentIcon} alt="" />
             <div>
               <h3>{getDocumentLabel(docType)}</h3>
-              <p className="booking-small patient-secondary">Required</p>
+              <p className="booking-small patient-secondary">
+                {text("Required")}
+              </p>
             </div>
           </div>
           {workspace.documents
             .filter((doc) => doc.docType === docType)
             .map((doc) => (
               <div className="booking-uploaded-file" key={doc.id}>
-                <p>{doc.fileName}</p>
+                <p>
+                  <bdi>{doc.fileName}</bdi>
+                </p>
                 <p className="booking-small">
                   {doc.deleting
-                    ? "Removal pending"
-                    : doc.status.toLowerCase().replace(/_/g, " ")}
+                    ? text("Removal pending")
+                    : patientStatus(doc.status)}
                 </p>
                 <PatientDocumentLink
                   bookingId={workspace.booking!.id}
@@ -69,20 +78,28 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
                   disabled={Boolean(workspace.busy) || !ownHold}
                   onClick={() => {
                     if (
-                      window.confirm(`Remove ${doc.fileName} from this draft?`)
+                      window.confirm(
+                        text("Remove {{fileName}} from this draft?", {
+                          fileName: doc.fileName,
+                        }),
+                      )
                     )
                       void workspace.remove(doc.id);
                   }}
                 >
-                  {doc.deleting ? "Retry removing file" : "Remove file"}
+                  {doc.deleting
+                    ? text("Retry removing file")
+                    : text("Remove file")}
                 </SButton>
               </div>
             ))}
           {!workspace.documents.some((doc) => doc.docType === docType) && (
-            <p className="patient-secondary">No file added yet.</p>
+            <p className="patient-secondary">{text("No file added yet.")}</p>
           )}
           <FormField
-            label={`Upload ${getDocumentLabel(docType)}`}
+            label={text("Upload {{docType}}", {
+              docType: getDocumentLabel(docType),
+            })}
             htmlFor={`upload-${docType}`}
           >
             <input
@@ -100,7 +117,7 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
         </div>
       ))}
       <p className="booking-small patient-secondary">
-        PDF, JPEG, PNG or DOCX. 10 MiB maximum per file.
+        {text("PDF, JPEG, PNG or DOCX. 10 MiB maximum per file.")}
       </p>
     </>
   );

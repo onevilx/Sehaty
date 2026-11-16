@@ -3,6 +3,8 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import en from "./locales/en.json";
 import ar from "./locales/ar.json";
+import patientEn from "./patient/en.json";
+import patientAr from "./patient/ar.json";
 
 function syncDirection(language: string) {
   const locale =
@@ -15,7 +17,10 @@ void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en: { translation: en }, ar: { translation: ar } },
+    resources: {
+      en: { translation: en, patient: patientEn },
+      ar: { translation: ar, patient: patientAr },
+    },
     supportedLngs: ["en", "ar"],
     nonExplicitSupportedLngs: true,
     fallbackLng: "en",

@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import type { PatientBooking } from "./types";
 import AppointmentStatusBadge from "./AppointmentStatusBadge";
 import {
@@ -17,6 +18,8 @@ export default function AppointmentCard({
   isSelected,
   onSelect,
 }: AppointmentCardProps) {
+  const { text } = usePatientTranslation();
+
   return (
     <button
       className="patient-appointment-card"
@@ -36,15 +39,17 @@ export default function AppointmentCard({
             {formatAppointmentDate(booking.slot.startAt)}
           </time>
         ) : (
-          "No appointment time selected."
+          text("No appointment time selected.")
         )}
       </p>
       <p className="patient-secondary">
         {getBookingStatusInfo(booking.status).message}
       </p>
       <div className="patient-card-footer">
-        <span>…{booking.id.slice(-8)}</span>
-        <span>View details</span>
+        <span>
+          …<bdi>{booking.id.slice(-8)}</bdi>
+        </span>
+        <span>{text("View details")}</span>
       </div>
     </button>
   );

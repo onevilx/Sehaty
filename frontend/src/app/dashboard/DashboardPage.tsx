@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,8 @@ import "../appointments/appointments.css";
 import "./dashboard.css";
 
 export default function DashboardPage() {
+  const { text } = usePatientTranslation();
+
   const { user } = useAuth();
   const { i18n } = useTranslation();
   const { bookings, resourceNames, loading, error, refresh } =
@@ -62,39 +65,44 @@ export default function DashboardPage() {
       <header className="patient-home-heading">
         <div>
           <h1 id="patient-home-heading">
-            {getPatientGreeting(now)}
-            {user?.full_name ? `, ${user.full_name.split(" ")[0]}` : ""}.
+            {user?.full_name
+              ? text("{{greeting}}, {{name}}.", {
+                  greeting: getPatientGreeting(now),
+                  name: user.full_name.split(" ")[0],
+                })
+              : getPatientGreeting(now)}
           </h1>
           <p className="patient-secondary">
-            Your care, with a clearer next step.
+            {text("Your care, with a clearer next step.")}
           </p>
         </div>
         <Link className="patient-home-search" to="/search">
           <img src={searchIcon} width="15.5" height="15.5" alt="" />
-          Search for care, a doctor or a service
+          {text("Search for care, a doctor or a service")}
         </Link>
       </header>
       <div className="patient-home-toolbar">
         <p className="patient-secondary">
-          Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+          {text("Times shown in")}{" "}
+          {Intl.DateTimeFormat().resolvedOptions().timeZone}.
         </p>
         <SButton
           variant="secondary"
           disabled={loading}
           onClick={refreshDashboard}
         >
-          Refresh dashboard
+          {text("Refresh dashboard")}
         </SButton>
       </div>
       {loading ? (
-        <InlineState type="loading" title="Loading your dashboard…" />
+        <InlineState type="loading" title={text("Loading your dashboard…")} />
       ) : error ? (
         <div role="alert">
           <InlineState
             type="error"
-            title="Could not load your dashboard"
-            message={error}
-            action={{ label: "Try again", onClick: refreshDashboard }}
+            title={text("Could not load your dashboard")}
+            message={patientMessage(error)}
+            action={{ label: text("Try again"), onClick: refreshDashboard }}
           />
         </div>
       ) : (
@@ -114,32 +122,34 @@ export default function DashboardPage() {
             />
           ) : (
             <div className="patient-home-empty">
-              <h2>No upcoming appointments</h2>
+              <h2>{text("No upcoming appointments")}</h2>
               <p className="patient-secondary">
                 {drafts.length
-                  ? "Continue a saved draft below, or start a new booking."
-                  : "Choose a doctor or medical machine to get started."}
+                  ? text(
+                      "Continue a saved draft below, or start a new booking.",
+                    )
+                  : text("Choose a doctor or medical machine to get started.")}
               </p>
               <Link className="patient-home-primary" to="/book">
-                Book appointment
+                {text("Book appointment")}
               </Link>
-              <Link to="/appointments">View all requests</Link>
+              <Link to="/appointments">{text("View all requests")}</Link>
             </div>
           )}
           <DashboardBookingList
-            title="Other appointments"
+            title={text("Other appointments")}
             bookings={otherVisits}
             resourceNames={resourceNames}
             emptyMessage="No other upcoming appointments."
           />
           <DashboardBookingList
-            title="Saved drafts"
+            title={text("Saved drafts")}
             bookings={drafts}
             resourceNames={resourceNames}
             emptyMessage="No saved drafts."
           />
           <DashboardBookingList
-            title="Past visits"
+            title={text("Past visits")}
             bookings={completed}
             resourceNames={resourceNames}
             emptyMessage="No completed visits yet."

@@ -1,3 +1,8 @@
+import {
+  usePatientTranslation,
+  patientMessage,
+  patientStatus,
+} from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { SButton } from "../../components/ui/SButton";
@@ -16,6 +21,8 @@ export default function AppointmentDocuments({
   bookingId,
   bookingStatus,
 }: AppointmentDocumentsProps) {
+  const { text } = usePatientTranslation();
+
   const request = useAuthenticatedRequest();
   const [documents, setDocuments] = useState<PatientDocument[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +46,7 @@ export default function AppointmentDocuments({
           setError(
             cause instanceof Error
               ? cause.message
-              : "Could not load documents.",
+              : text("Could not load documents."),
           );
       })
       .finally(() => {
@@ -54,30 +61,30 @@ export default function AppointmentDocuments({
   return (
     <section
       className="patient-documents"
-      aria-label="Documents for this visit"
+      aria-label={text("Documents for this visit")}
     >
-      <h3>Documents for this visit</h3>
+      <h3>{text("Documents for this visit")}</h3>
       <p className="patient-secondary">
-        These files are available to view or download.
+        {text("These files are available to view or download.")}
       </p>
       {loading ? (
-        <p role="status">Loading documents…</p>
+        <p role="status">{text("Loading documents…")}</p>
       ) : (
         <>
           {error && (
             <div role="alert">
-              <p>{error}</p>
+              <p>{patientMessage(error)}</p>
               <SButton
                 className="patient-button"
                 variant="secondary"
                 onClick={() => setReload((value) => value + 1)}
               >
-                Retry documents
+                {text("Retry documents")}
               </SButton>
             </div>
           )}
           {!error && documents.length === 0 && (
-            <p>No documents uploaded for this visit.</p>
+            <p>{text("No documents uploaded for this visit.")}</p>
           )}
           {documents.map((doc) => (
             <div className="patient-info-box" key={doc.id}>
@@ -86,19 +93,24 @@ export default function AppointmentDocuments({
                 <div>
                   <h4>
                     {doc.docType === "ID"
-                      ? "Identity document"
+                      ? text("Identity document")
                       : doc.docType === "REFERRAL"
-                        ? "Referral"
+                        ? text("Referral")
                         : doc.docType}
                   </h4>
-                  <p>{doc.fileName}</p>
+                  <p>
+                    <bdi>{doc.fileName}</bdi>
+                  </p>
                   <p className="patient-secondary">
-                    {doc.status.replace(/_/g, " ").toLowerCase()}
+                    {patientStatus(doc.status)}
                   </p>
                 </div>
               </div>
               {doc.correctionReason && (
-                <p>Reception’s correction request: {doc.correctionReason}</p>
+                <p>
+                  {text("Reception’s correction request:")}{" "}
+                  <bdi>{doc.correctionReason}</bdi>
+                </p>
               )}
               <PatientDocumentLink
                 bookingId={bookingId}

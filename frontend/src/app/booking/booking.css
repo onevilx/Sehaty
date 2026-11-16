@@ -505,3 +505,8 @@
     min-width: 0;
   }
 }
+
+/* Only directional week arrows mirror; document and resource icons do not. */
+[dir="rtl"] .booking-week-actions img {
+  transform: scaleX(-1);
+}
