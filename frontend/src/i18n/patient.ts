@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
 import i18n from "./index";
 import en from "./patient/en.json";
-import fr from "./patient/fr.json";
 import ar from "./patient/ar.json";
 
 type TextValues = Record<string, string | number>;
 const messageKeys = new Map(
-  [en, fr, ar].flatMap((dictionary) =>
+  [en, ar].flatMap((dictionary) =>
     Object.entries(dictionary).map(([key, value]) => [value, key] as const),
   ),
 );
@@ -35,7 +34,7 @@ export function usePatientTranslation() {
   return { text: patientText, locale: patientLocale() };
 }
 
-/** Translate known messages; do not expose raw English server internals in AR/FR. */
+/** Translate known messages; use a localized fallback for unknown Arabic errors. */
 export function patientMessage(message: string): string {
   const key = messageKeys.get(message);
   if (key) return patientText(key);
