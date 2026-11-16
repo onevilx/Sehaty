@@ -1,0 +1,202 @@
+/* Figma patient mobile header and five-item navigation; never changes staff shells. */
+.patient-mobile-topbar,
+.patient-mobile-nav {
+  display: none;
+}
+
+.patient-mobile-language {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #d3ded4;
+}
+
+.patient-mobile-language select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #d3ded4;
+  border-radius: 8px;
+  background: white;
+  color: #104f46;
+  font: inherit;
+}
+
+@media (max-width: 700px) {
+  .shell-role-patient {
+    --patient-mobile-nav-height: calc(
+      92px + max(0px, env(safe-area-inset-bottom) - 22px)
+    );
+    --font-body: "Space Grotesk", sans-serif;
+    --font-heading: "Space Grotesk", sans-serif;
+    font-family: var(--font-body);
+  }
+
+  [dir="rtl"] .shell-role-patient {
+    --font-body: "Tajawal", sans-serif;
+    --font-heading: "Tajawal", sans-serif;
+  }
+
+  .shell-role-patient .shell-mobile-bar,
+  .shell-role-patient .shell-header {
+    display: none;
+  }
+
+  .shell-role-patient .doctor-content {
+    padding: 20px 16px calc(var(--patient-mobile-nav-height) + 24px);
+  }
+
+  .patient-mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding-inline: 16px;
+    background: white;
+    color: #104f46;
+  }
+
+  .patient-mobile-brand {
+    position: relative;
+    display: block;
+    width: 128px;
+    height: 44px;
+    overflow: hidden;
+  }
+
+  .patient-mobile-brand-ar {
+    width: 105px;
+  }
+
+  /* Scale the existing complete logo without changing the SVG root geometry. */
+  .patient-mobile-brand img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+
+  .patient-mobile-bell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .patient-mobile-unread {
+    position: absolute;
+    top: 7px;
+    inset-inline-end: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #197b61;
+  }
+
+  .patient-mobile-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: var(--patient-mobile-nav-height);
+    padding: 6px 12px max(22px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    border-top: 1px solid #d3ded4;
+    background: white;
+    font:
+      400 12px/18px "Space Grotesk",
+      sans-serif;
+  }
+
+  .patient-mobile-nav[dir="rtl"] {
+    font-family: "Tajawal", sans-serif;
+  }
+
+  .patient-mobile-nav > a,
+  .patient-mobile-nav > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 63px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #486255;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .patient-mobile-nav-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .patient-mobile-bell img {
+    max-width: none;
+  }
+
+  /* Use the downloaded SVG geometry with semantic selected/unselected color. */
+  .patient-mobile-nav-art {
+    display: block;
+    background: currentColor;
+    mask-image: var(--patient-mobile-icon);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+  }
+
+  .patient-mobile-nav [aria-current="page"],
+  .patient-mobile-nav .active,
+  .patient-mobile-profile[data-state="open"] {
+    color: #104f46;
+    font-weight: 700;
+  }
+
+  .patient-mobile-nav [aria-current="page"] .patient-mobile-nav-icon,
+  .patient-mobile-nav .active .patient-mobile-nav-icon,
+  .patient-mobile-profile[data-state="open"] .patient-mobile-nav-icon {
+    background: #e8f1e4;
+  }
+
+  .patient-mobile-nav :focus-visible,
+  .patient-mobile-topbar :focus-visible {
+    outline: 2px solid #197b61;
+    outline-offset: 2px;
+  }
+
+  /* This dialog is portalled outside the patient shell. Keep actions above nav. */
+  body:has(.shell-role-patient) .booking-drawer {
+    bottom: calc(92px + max(0px, env(safe-area-inset-bottom) - 22px));
+    height: min(
+      750px,
+      calc(100dvh - 172px - max(0px, env(safe-area-inset-bottom) - 22px))
+    );
+    max-height: calc(
+      100dvh - 172px - max(0px, env(safe-area-inset-bottom) - 22px)
+    );
+  }
+
+  .shell-role-patient .booking-drawer-trigger {
+    bottom: calc(var(--patient-mobile-nav-height) + 12px);
+  }
+}

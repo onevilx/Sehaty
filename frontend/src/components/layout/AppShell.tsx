@@ -15,6 +15,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { useNotifications } from "../../notifications/NotificationProvider";
 import { SAvatar } from "../ui/SAvatar";
 import { ShellIcon } from "./ShellIcon";
+import { PatientMobileChrome } from "./PatientMobileChrome";
 import { AdminNavigation, adminRouteLabel } from "./AdminNavigation";
 import logoEn from "../../assets/brand/sehaty-logo-en-dark.svg";
 import logoAr from "../../assets/brand/sehaty-logo-ar-dark.svg";
@@ -82,12 +83,14 @@ function Utility({
   children,
   wide = false,
   count,
+  side,
 }: {
   title: string;
   trigger: ReactNode;
   children: ReactNode | ((dismiss: () => void) => ReactNode);
   wide?: boolean;
   count?: number;
+  side?: "top" | "bottom";
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -98,7 +101,7 @@ function Utility({
         <Popover.Content
           className={`doctor-theme shell-popup${wide ? " shell-popup-wide" : ""}`}
           dir={i18n.dir()}
-          side={i18n.dir() === "rtl" ? "left" : "right"}
+          side={side ?? (i18n.dir() === "rtl" ? "left" : "right")}
           align="end"
           sideOffset={16}
           collisionPadding={12}
@@ -346,6 +349,67 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
       setSigningOut(false);
     }
   };
+  const renderAccountMenu = (trigger: ReactNode, mobile = false) => (
+    <Utility
+      title={user?.full_name || roleLabel}
+      trigger={trigger}
+      side={mobile ? "top" : undefined}
+    >
+      {(dismiss) => (
+        <>
+          <p className="shell-account-role">{roleLabel}</p>
+          <Popover.Close asChild>
+            <Link className="shell-menu-action" to="/profile">
+              <ShellIcon name="account" />
+              {t("nav.profile")}
+            </Link>
+          </Popover.Close>
+          <Popover.Close asChild>
+            <Link className="shell-menu-action" to="/settings">
+              <ShellIcon name="settings" />
+              {t("nav.settings")}
+            </Link>
+          </Popover.Close>
+          <button
+            className="shell-menu-action"
+            disabled={signingOut}
+            onClick={() => void signOut()}
+          >
+            <ShellIcon name="logout" />
+            {t("shell.signOut")}
+          </button>
+          {logoutFailed && <p role="alert">{t("common.actionFailed")}</p>}
+
+          {mobile && (
+            <label className="patient-mobile-language">
+              {t("doctor.language")}
+              <select
+                value={currentLanguage}
+                onChange={(event) => {
+                  void i18n.changeLanguage(event.target.value);
+                  dismiss();
+                }}
+              >
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+              </select>
+            </label>
+          )}
+        </>
+      )}
+    </Utility>
+  );
+  const renderNotificationsMenu = (trigger: ReactNode, mobile = false) => (
+    <Utility
+      title={t("notifications.title")}
+      count={unreadCount}
+      wide
+      trigger={trigger}
+      side={mobile ? "bottom" : undefined}
+    >
+      <NotificationsPreview />
+    </Utility>
+  );
   const sidebar = (mobile = false) => (
     <div
       className={`doctor-sidebar shell-sidebar${mobile ? " shell-sidebar-drawer" : ""}`}
@@ -485,50 +549,24 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             </RadioGroup.Root>
           )}
         </Utility>
-        <Utility
-          title={user?.full_name || roleLabel}
-          trigger={
-            <button
-              className="shell-nav-item doctor-sidebar-user shell-account"
-              aria-label={t("shell.account")}
-              title={user?.full_name}
-            >
-              <SAvatar
-                initials={initials}
-                src={user?.avatar_url}
-                alt={user?.full_name}
-                style={{ background: "#f5f5ee", color: "#104f46" }}
-              />
-              <span className="doctor-nav-label">
-                <strong>{user?.full_name}</strong>
-                <small>{roleLabel}</small>
-              </span>
-            </button>
-          }
-        >
-          <p className="shell-account-role">{roleLabel}</p>
-          <Popover.Close asChild>
-            <Link className="shell-menu-action" to="/profile">
-              <ShellIcon name="account" />
-              {t("nav.profile")}
-            </Link>
-          </Popover.Close>
-          <Popover.Close asChild>
-            <Link className="shell-menu-action" to="/settings">
-              <ShellIcon name="settings" />
-              {t("nav.settings")}
-            </Link>
-          </Popover.Close>
+        {renderAccountMenu(
           <button
-            className="shell-menu-action"
-            disabled={signingOut}
-            onClick={() => void signOut()}
+            className="shell-nav-item doctor-sidebar-user shell-account"
+            aria-label={t("shell.account")}
+            title={user?.full_name}
           >
-            <ShellIcon name="logout" />
-            {t("shell.signOut")}
-          </button>
-          {logoutFailed && <p role="alert">{t("common.actionFailed")}</p>}
-        </Utility>
+            <SAvatar
+              initials={initials}
+              src={user?.avatar_url}
+              alt={user?.full_name}
+              style={{ background: "#f5f5ee", color: "#104f46" }}
+            />
+            <span className="doctor-nav-label">
+              <strong>{user?.full_name}</strong>
+              <small>{roleLabel}</small>
+            </span>
+          </button>,
+        )}
       </div>
     </div>
   );
@@ -542,6 +580,15 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
       </a>
       <aside className="shell-desktop-sidebar">{sidebar()}</aside>
       <div className="doctor-main">
+        {role === "patient" && (
+          <PatientMobileChrome
+            unreadCount={unreadCount}
+            renderAccount={(trigger) => renderAccountMenu(trigger, true)}
+            renderNotifications={(trigger) =>
+              renderNotificationsMenu(trigger, true)
+            }
+          />
+        )}
         <Dialog.Root open={drawer} onOpenChange={setDrawer}>
           <div className="shell-mobile-bar">
             <Link to={home} aria-label="Sehaty">

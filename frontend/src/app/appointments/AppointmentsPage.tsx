@@ -85,7 +85,7 @@ export default function AppointmentsPage({
     return (
       <>
         <div
-          className="patient-filters"
+          className="patient-filters patient-desktop-filters"
           role="group"
           aria-label={text("Filter appointments")}
         >
@@ -109,6 +109,29 @@ export default function AppointmentsPage({
             </button>
           ))}
         </div>
+        <label className="patient-mobile-category">
+          <span className="shell-sr-only">{text("Filter appointments")}</span>
+          <select
+            value={group}
+            onChange={(event) => {
+              setGroup(Number(event.target.value));
+              setMobileDetail(false);
+            }}
+          >
+            {APPOINTMENT_GROUPS.map((category, index) => (
+              <option key={category.label} value={index}>
+                {text(category.label)} ·{" "}
+                {
+                  bookings.filter(
+                    (booking) =>
+                      !category.statuses ||
+                      category.statuses.includes(booking.status),
+                  ).length
+                }
+              </option>
+            ))}
+          </select>
+        </label>
         {visible.length === 0 ? (
           <InlineState
             type="empty"
@@ -155,7 +178,7 @@ export default function AppointmentsPage({
   }
   return (
     <section
-      className="patient-appointments"
+      className="patient-appointments patient-appointments-page"
       aria-labelledby="appointments-heading"
       dir={i18n.dir()}
     >
@@ -164,7 +187,7 @@ export default function AppointmentsPage({
           <h1 id="appointments-heading">{text("My appointments")}</h1>
           <p>{text("Your requests, visits and documents, together.")}</p>
         </div>
-        <div className="patient-file-actions">
+        <div className="patient-file-actions patient-page-actions">
           <a className="patient-book-appointment" href="/book">
             {text("Book appointment")}
           </a>

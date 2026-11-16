@@ -398,5 +398,11 @@
   "Estimated wait": "Estimated wait",
   "Waiting time is an estimate and can change. It is not an appointment countdown.": "Waiting time is an estimate and can change. It is not an appointment countdown.",
   "Last updated: {{time}}": "Last updated: {{time}}",
-  "Appointment": "Appointment"
+  "Appointment": "Appointment",
+  "Home": "Home",
+  "Visits": "Visits",
+  "Messages": "Messages",
+  "Profile": "Profile",
+  "Notifications": "Notifications",
+  "Patient navigation": "Patient navigation"
 }
