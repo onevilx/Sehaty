@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientStatus } from "../../i18n/patient";
 import type { PatientBooking, PatientDocument } from "./types";
 import { SButton } from "../../components/ui/SButton";
 import documentIcon from "../../assets/patient/document.svg";
@@ -18,6 +19,8 @@ export default function DocumentFileCard({
   locale,
   onOpenBooking,
 }: DocumentFileCardProps) {
+  const { text } = usePatientTranslation();
+
   return (
     <li className="patient-file-card">
       <div className="patient-file-overview">
@@ -26,12 +29,14 @@ export default function DocumentFileCard({
           <small>{getDocumentFileFormat(document.mimeType)}</small>
         </div>
         <div>
-          <h3>{document.fileName}</h3>
+          <h3>
+            <bdi>{document.fileName}</bdi>
+          </h3>
           <p className="patient-secondary">
             {document.docType === "ID"
-              ? "Identity document"
+              ? text("Identity document")
               : document.docType === "REFERRAL"
-                ? "Referral"
+                ? text("Referral")
                 : document.docType}
           </p>
         </div>
@@ -39,29 +44,30 @@ export default function DocumentFileCard({
           <h3>
             {resourceNames[booking.resourceId] ||
               (booking.type === "consultation"
-                ? "Doctor consultation"
-                : "Medical machine appointment")}
+                ? text("Doctor consultation")
+                : text("Medical machine appointment"))}
           </h3>
-          <p className="patient-secondary">Request …{booking.id.slice(-8)}</p>
+          <p className="patient-secondary">
+            {text("Request …")}
+            <bdi>{booking.id.slice(-8)}</bdi>
+          </p>
         </div>
         <div>
-          <p>
-            {document.status
-              .replace(/_/g, " ")
-              .toLowerCase()
-              .replace(/^./, (letter) => letter.toUpperCase())}
-          </p>
+          <p>{patientStatus(document.status)}</p>
           <p className="patient-secondary">
             {document.createdAt
               ? new Intl.DateTimeFormat(locale, {
                   dateStyle: "medium",
                 }).format(new Date(document.createdAt))
-              : "Upload date unavailable"}
+              : text("Upload date unavailable")}
           </p>
         </div>
       </div>
       {document.correctionReason && (
-        <p>Reception’s correction request: {document.correctionReason}</p>
+        <p>
+          {text("Reception’s correction request:")}{" "}
+          <bdi>{document.correctionReason}</bdi>
+        </p>
       )}
       <div className="patient-file-actions">
         <PatientDocumentLink
@@ -74,7 +80,7 @@ export default function DocumentFileCard({
           variant="secondary"
           onClick={() => onOpenBooking(booking.id)}
         >
-          Open related appointment
+          {text("Open related appointment")}
         </SButton>
       </div>
     </li>

@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { getBookingStatusInfo } from "./appointment-presentation";
 
@@ -8,6 +9,8 @@ interface AppointmentStatusBadgeProps {
 export default function AppointmentStatusBadge({
   status,
 }: AppointmentStatusBadgeProps) {
+  usePatientTranslation();
+
   const awaitingReview = status === "SUBMITTED" || status === "IN_REVIEW";
   return (
     <StatusBadge

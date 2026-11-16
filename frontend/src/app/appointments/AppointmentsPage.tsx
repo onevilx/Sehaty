@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InlineState } from "../../components/ui/InlineState";
@@ -16,6 +17,8 @@ interface AppointmentsPageProps {
 export default function AppointmentsPage({
   initialTab = "appointments",
 }: AppointmentsPageProps) {
+  const { text } = usePatientTranslation();
+
   const { bookings, resourceNames, loading, error, refresh } =
     usePatientBookings();
   const [group, setGroup] = useState(0);
@@ -41,7 +44,7 @@ export default function AppointmentsPage({
     if (loading)
       return (
         <div role="status">
-          <InlineState type="loading" title="Loading appointments…" />
+          <InlineState type="loading" title={text("Loading appointments…")} />
         </div>
       );
     if (error)
@@ -49,10 +52,10 @@ export default function AppointmentsPage({
         <div role="alert">
           <InlineState
             type="error"
-            title="Could not load appointments"
-            message={error}
+            title={text("Could not load appointments")}
+            message={patientMessage(error)}
             action={{
-              label: "Try again",
+              label: text("Try again"),
               onClick: refresh,
             }}
           />
@@ -75,8 +78,8 @@ export default function AppointmentsPage({
       return (
         <InlineState
           type="empty"
-          title="No appointments yet"
-          message="Your bookings and saved drafts will appear here."
+          title={text("No appointments yet")}
+          message={text("Your bookings and saved drafts will appear here.")}
         />
       );
     return (
@@ -84,7 +87,7 @@ export default function AppointmentsPage({
         <div
           className="patient-filters"
           role="group"
-          aria-label="Filter appointments"
+          aria-label={text("Filter appointments")}
         >
           {APPOINTMENT_GROUPS.map((category, index) => (
             <button
@@ -95,7 +98,7 @@ export default function AppointmentsPage({
                 setMobileDetail(false);
               }}
             >
-              {category.label} ·{" "}
+              {text(category.label)} ·{" "}
               {
                 bookings.filter(
                   (booking) =>
@@ -109,8 +112,10 @@ export default function AppointmentsPage({
         {visible.length === 0 ? (
           <InlineState
             type="empty"
-            title="No appointments in this category"
-            message="Choose another category to see your other requests."
+            title={text("No appointments in this category")}
+            message={text(
+              "Choose another category to see your other requests.",
+            )}
           />
         ) : (
           <div
@@ -118,7 +123,7 @@ export default function AppointmentsPage({
           >
             <ul
               className="patient-appointment-list"
-              aria-label="Your appointments"
+              aria-label={text("Your appointments")}
             >
               {visible.map((booking) => (
                 <li key={booking.id}>
@@ -156,12 +161,12 @@ export default function AppointmentsPage({
     >
       <header className="patient-page-heading">
         <div>
-          <h1 id="appointments-heading">My appointments</h1>
-          <p>Your requests, visits and documents, together.</p>
+          <h1 id="appointments-heading">{text("My appointments")}</h1>
+          <p>{text("Your requests, visits and documents, together.")}</p>
         </div>
         <div className="patient-file-actions">
           <a className="patient-book-appointment" href="/book">
-            Book appointment
+            {text("Book appointment")}
           </a>
           <SButton
             className="patient-button"
@@ -169,25 +174,26 @@ export default function AppointmentsPage({
             disabled={loading}
             onClick={refresh}
           >
-            Refresh
+            {text("Refresh")}
           </SButton>
         </div>
       </header>
       <p className="patient-timezone">
-        Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+        {text("Times shown in")}{" "}
+        {Intl.DateTimeFormat().resolvedOptions().timeZone}.
       </p>
-      <nav className="patient-main-tabs" aria-label="Appointment pages">
+      <nav className="patient-main-tabs" aria-label={text("Appointment pages")}>
         <button
           aria-pressed={tab === "appointments"}
           onClick={() => setTab("appointments")}
         >
-          My Appointments
+          {text("My Appointments")}
         </button>
         <button
           aria-pressed={tab === "documents"}
           onClick={() => setTab("documents")}
         >
-          My Documents
+          {text("My Documents")}
         </button>
       </nav>
       {renderContent()}

@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="176" height="176" viewBox="0 0 176 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Editable artwork /ultrasound" clip-path="url(#clip0_0_6475)">
+<path id="Vector" d="M160 0H16C7.16344 0 0 7.16344 0 16V160C0 168.837 7.16344 176 16 176H160C168.837 176 176 168.837 176 160V16C176 7.16344 168.837 0 160 0Z" fill="#F5F5EE"/>
+<path id="Vector_2" d="M17 176V93C17 74.1696 24.4803 56.1105 37.7954 42.7954C51.1105 29.4803 69.1696 22 88 22C106.83 22 124.889 29.4803 138.205 42.7954C151.52 56.1105 159 74.1696 159 93V176" fill="#E8F1E4"/>
+<path id="Vector_3" d="M137 45C145.284 45 152 38.2843 152 30C152 21.7157 145.284 15 137 15C128.716 15 122 21.7157 122 30C122 38.2843 128.716 45 137 45Z" fill="#DDEC94"/>
+<path id="Vector_4" d="M89 163C122.137 163 149 159.866 149 156C149 152.134 122.137 149 89 149C55.8629 149 29 152.134 29 156C29 159.866 55.8629 163 89 163Z" fill="#D3DED4"/>
+<g id="Group">
+<path id="Vector_5" d="M64 105H116L111 147H70L64 105Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_6" d="M113 33H62C58.134 33 55 36.134 55 40V77C55 80.866 58.134 84 62 84H113C116.866 84 120 80.866 120 77V40C120 36.134 116.866 33 113 33Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_7" d="M110 39H65C62.7909 39 61 40.7909 61 43V72C61 74.2091 62.7909 76 65 76H110C112.209 76 114 74.2091 114 72V43C114 40.7909 112.209 39 110 39Z" fill="#104F46" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_8" d="M70 65C81.3333 45 93 45 105 65C92.3333 57 80.6667 57 70 65Z" fill="#D3DED4"/>
+<path id="Vector_9" d="M77 63C84.3333 56.3333 91.3333 56.3333 98 63" stroke-width="1.5" stroke-linejoin="round" stroke="#DDEC94"/>
+<path id="Vector_10" d="M82 84V94H99V84" fill="#E8F1E4" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_11" d="M51 97L116 96L130 113H44L51 97Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<g id="Vector_12">
+<path d="M60 103H95ZM58 108H105Z" fill="black"/>
+<path d="M60 103H95M58 108H105" stroke-width="2" stroke-linejoin="round" stroke="#D3DED4"/>
+</g>
+<path id="Vector_13" d="M116 109C117.657 109 119 107.657 119 106C119 104.343 117.657 103 116 103C114.343 103 113 104.343 113 106C113 107.657 114.343 109 116 109Z" fill="#197B61" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_14" d="M119 65C148 66 142 123 134 123H129" stroke-width="1.6" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_15" d="M128 119H126C123.791 119 122 120.791 122 123V134C122 136.209 123.791 138 126 138H128C130.209 138 132 136.209 132 134V123C132 120.791 130.209 119 128 119Z" fill="#197B61" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_16" d="M71 147H77M77 147H106M77 147V155M106 147H111M106 147V155" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_17" d="M77 160C79.2091 160 81 158.209 81 156C81 153.791 79.2091 152 77 152C74.7909 152 73 153.791 73 156C73 158.209 74.7909 160 77 160Z" fill="#104F46" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+<path id="Vector_18" d="M106 160C108.209 160 110 158.209 110 156C110 153.791 108.209 152 106 152C103.791 152 102 153.791 102 156C102 158.209 103.791 160 106 160Z" fill="#104F46" stroke-width="2" stroke-linejoin="round" stroke="#104F46"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_6475">
+<rect width="176" height="176" fill="white"/>
+</clipPath>
+</defs>
+</svg>

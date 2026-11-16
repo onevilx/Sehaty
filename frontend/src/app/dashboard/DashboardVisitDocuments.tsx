@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientStatus } from "../../i18n/patient";
 import { Link } from "react-router";
 import documentIcon from "../../assets/dashboard/document.svg";
 import correctionIcon from "../../assets/dashboard/document-correction.svg";
@@ -18,21 +19,23 @@ export default function DashboardVisitDocuments({
   documents,
   loading,
 }: DashboardVisitDocumentsProps) {
+  const { text } = usePatientTranslation();
+
   return (
     <section
       className="patient-home-section"
-      aria-label="Documents for your next visit"
+      aria-label={text("Documents for your next visit")}
     >
-      <h3>Documents</h3>
+      <h3>{text("Documents")}</h3>
       {loading ? (
-        <p role="status">Loading documents…</p>
+        <p role="status">{text("Loading documents…")}</p>
       ) : !documents ? (
         <p className="patient-secondary">
-          Document updates unavailable. Open visit details to retry.
+          {text("Document updates unavailable. Open visit details to retry.")}
         </p>
       ) : documents.length === 0 ? (
         <p className="patient-secondary">
-          No documents uploaded for this visit.
+          {text("No documents uploaded for this visit.")}
         </p>
       ) : (
         <ul className="patient-home-list">
@@ -49,18 +52,22 @@ export default function DashboardVisitDocuments({
                 <div>
                   <h4>
                     {document.docType === "ID"
-                      ? "Identity document"
+                      ? text("Identity document")
                       : document.docType === "REFERRAL"
-                        ? "Referral"
+                        ? text("Referral")
                         : document.docType}
                   </h4>
-                  <p className="patient-secondary">{document.fileName}</p>
-                  <p>{document.status.toLowerCase().replace(/_/g, " ")}</p>
+                  <p className="patient-secondary">
+                    <bdi>{document.fileName}</bdi>
+                  </p>
+                  <p>{patientStatus(document.status)}</p>
                 </div>
                 {correction &&
                 bookingStatus === "IN_REVIEW" &&
                 !document.deleting ? (
-                  <Link to={appointmentDetailsPath(bookingId)}>Replace</Link>
+                  <Link to={appointmentDetailsPath(bookingId)}>
+                    {text("Replace")}
+                  </Link>
                 ) : (
                   <PatientDocumentLink
                     bookingId={bookingId}

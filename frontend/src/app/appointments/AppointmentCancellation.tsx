@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useRef, useState } from "react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
@@ -31,6 +32,8 @@ export default function AppointmentCancellation({
   booking,
   onRefresh,
 }: AppointmentCancellationProps) {
+  const { text } = usePatientTranslation();
+
   const request = useAuthenticatedRequest();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -71,7 +74,7 @@ export default function AppointmentCancellation({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Could not cancel this appointment.",
+          : text("Could not cancel this appointment."),
       );
     } finally {
       busy.current = false;
@@ -82,9 +85,11 @@ export default function AppointmentCancellation({
   return (
     <section
       className="patient-cancellation"
-      aria-label="Appointment cancellation"
+      aria-label={text("Appointment cancellation")}
     >
-      {unavailable && <p className="patient-secondary">{unavailable}</p>}
+      {unavailable && (
+        <p className="patient-secondary">{patientMessage(unavailable)}</p>
+      )}
       <AlertDialog.Root
         open={open}
         onOpenChange={(next) => {
@@ -98,22 +103,26 @@ export default function AppointmentCancellation({
           className="patient-cancel-trigger"
           disabled={Boolean(unavailable)}
         >
-          Cancel appointment
+          {text("Cancel appointment")}
         </AlertDialog.Trigger>
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="patient-confirm-overlay" />
           <AlertDialog.Content className="doctor-theme patient-appointments patient-confirm-dialog">
-            <AlertDialog.Title>Cancel this appointment?</AlertDialog.Title>
+            <AlertDialog.Title>
+              {text("Cancel this appointment?")}
+            </AlertDialog.Title>
             <AlertDialog.Description>
-              Your booking will be marked cancelled. Its history and uploaded
-              documents will be preserved. You will need another booking if you
-              want an appointment later.
+              {text(
+                "Your booking will be marked cancelled. Its history and uploaded documents will be preserved. You will need another booking if you want an appointment later.",
+              )}
             </AlertDialog.Description>
-            {unavailable && <p role="status">{unavailable}</p>}
+            {unavailable && <p role="status">{patientMessage(unavailable)}</p>}
             {error && (
               <p role="alert">
-                {error} Refresh appointments to check the current status before
-                retrying.
+                {patientMessage(error)}{" "}
+                {text(
+                  "Refresh appointments to check the current status before retrying.",
+                )}
               </p>
             )}
             <div className="patient-confirm-actions">
@@ -121,7 +130,7 @@ export default function AppointmentCancellation({
                 className="patient-keep-trigger"
                 disabled={pending}
               >
-                Keep appointment
+                {text("Keep appointment")}
               </AlertDialog.Cancel>
               <SButton
                 variant="destructive"
@@ -129,7 +138,7 @@ export default function AppointmentCancellation({
                 disabled={Boolean(unavailable)}
                 onClick={() => void cancel()}
               >
-                {pending ? "Cancelling…" : "Confirm cancellation"}
+                {pending ? text("Cancelling…") : text("Confirm cancellation")}
               </SButton>
               {error && (
                 <SButton
@@ -140,7 +149,7 @@ export default function AppointmentCancellation({
                     onRefresh();
                   }}
                 >
-                  Refresh appointments
+                  {text("Refresh appointments")}
                 </SButton>
               )}
             </div>
