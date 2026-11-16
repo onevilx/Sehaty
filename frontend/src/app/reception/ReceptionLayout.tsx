@@ -1,6 +1,11 @@
 import { useState } from "react";
+import * as Popover from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useLocation } from "react-router";
 
+import sehatyLogoAr from "../../assets/brand/sehaty-logo-ar-dark.svg";
+import selectedCheckIcon from "../../assets/admin-clinic-settings/check.svg";
+import closeIcon from "../../assets/admin-clinic-settings/close.svg";
 import breadcrumbRightIcon from "../../assets/reception/figma-icons/breadcrumb-right.svg";
 import clinicIcon from "../../assets/reception/figma-icons/header-clinic.svg";
 import messagesIcon from "../../assets/reception/figma-icons/nav-messages.svg?raw";
@@ -18,53 +23,53 @@ import { useAuth } from "../../auth/AuthContext";
 import "./reception.css";
 
 interface ReceptionNavItem {
-  label: string;
+  labelKey: "today" | "reviews" | "queue" | "messages" | "visits";
   path: string;
   icon: string;
 }
 
 const RECEPTION_NAV: ReceptionNavItem[] = [
-  { label: "Today", path: "/reception", icon: todayIcon },
+  { labelKey: "today", path: "/reception", icon: todayIcon },
   {
-    label: "Review Inbox",
+    labelKey: "reviews",
     path: "/reception/reviews",
     icon: reviewIcon,
   },
   {
-    label: "Live Queue",
+    labelKey: "queue",
     path: "/reception/queue",
     icon: queueIcon,
   },
   {
-    label: "Messages",
+    labelKey: "messages",
     path: "/reception/messages",
     icon: messagesIcon,
   },
   {
-    label: "Visits & Patients",
+    labelKey: "visits",
     path: "/reception/visits",
     icon: visitsIcon,
   },
 ];
 
-function getReceptionPageLabel(pathname: string) {
+function getReceptionPageKey(pathname: string): ReceptionNavItem["labelKey"] {
   if (pathname.startsWith("/reception/queue")) {
-    return "Live Queue";
+    return "queue";
   }
 
   if (pathname.startsWith("/reception/reviews")) {
-    return "Review Inbox";
+    return "reviews";
   }
 
   if (pathname.startsWith("/reception/messages")) {
-    return "Messages";
+    return "messages";
   }
 
   if (pathname.startsWith("/reception/visits")) {
-    return "Visits & Patients";
+    return "visits";
   }
 
-  return "Today";
+  return "today";
 }
 
 function getInitials(name: string) {
@@ -77,29 +82,46 @@ function getInitials(name: string) {
 }
 
 export function ReceptionLayout() {
+  const { t, i18n } = useTranslation("reception");
   const { user } = useAuth();
   const location = useLocation();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const pageLabel = getReceptionPageLabel(location.pathname);
-  const displayName = user?.full_name ?? "Reception";
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const pageKey = getReceptionPageKey(location.pathname);
+  const pageLabel = t(`layout.nav.${pageKey}`);
+  const displayName = user?.full_name ?? t("layout.role");
+  const currentLanguage = (
+    i18n.resolvedLanguage ||
+    i18n.language ||
+    "en"
+  ).split("-")[0];
+  const isArabic = currentLanguage === "ar";
+
+  const changeLanguage = (language: "en" | "ar") => {
+    void i18n.changeLanguage(language);
+    setIsLanguageOpen(false);
+  };
 
   return (
     <div
       className={`reception-shell${
         isSidebarCollapsed ? " sidebar-collapsed" : ""
       }`}
+      dir={isArabic ? "rtl" : "ltr"}
     >
       <aside className="reception-sidebar">
         <div className="reception-sidebar-header">
           <div className="reception-brand">
-            <img src={sehatyLogo} alt="Sehaty" />
+            <img src={isArabic ? sehatyLogoAr : sehatyLogo} alt="Sehaty" />
           </div>
 
           <button
             type="button"
             className="reception-sidebar-toggle"
             aria-label={
-              isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
+              isSidebarCollapsed
+                ? t("layout.actions.expandSidebar")
+                : t("layout.actions.collapseSidebar")
             }
             aria-expanded={!isSidebarCollapsed}
             onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
@@ -118,18 +140,20 @@ export function ReceptionLayout() {
 
         <div className="reception-role-context">
           <span className="reception-role-marker" aria-hidden="true" />
-          <span>Reception</span>
+          <span>{t("layout.role")}</span>
         </div>
 
-        <nav aria-label="Reception navigation">
+        <nav aria-label={t("layout.role")}>
           {RECEPTION_NAV.map((item) => {
+            const label = t(`layout.nav.${item.labelKey}`);
+
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 end={item.path === "/reception"}
-                aria-label={isSidebarCollapsed ? item.label : undefined}
-                title={isSidebarCollapsed ? item.label : undefined}
+                aria-label={isSidebarCollapsed ? label : undefined}
+                title={isSidebarCollapsed ? label : undefined}
                 className={({ isActive }) =>
                   isActive ? "reception-nav-link active" : "reception-nav-link"
                 }
@@ -139,7 +163,7 @@ export function ReceptionLayout() {
                   aria-hidden="true"
                   dangerouslySetInnerHTML={{ __html: item.icon }}
                 />
-                <span>{item.label}</span>
+                <span>{label}</span>
               </NavLink>
             );
           })}
@@ -153,40 +177,107 @@ export function ReceptionLayout() {
           <NavLink
             to="/notifications"
             className="reception-utility-link"
-            aria-label="Notifications"
-            title={isSidebarCollapsed ? "Notifications" : undefined}
+            aria-label={t("layout.utilities.notifications")}
+            title={
+              isSidebarCollapsed
+                ? t("layout.utilities.notifications")
+                : undefined
+            }
           >
             <img src={notificationsIcon} alt="" aria-hidden="true" />
-            <span>Notifications</span>
+            <span>{t("layout.utilities.notifications")}</span>
             <strong>2</strong>
           </NavLink>
 
-          <button
-            type="button"
-            className="reception-utility-link"
-            aria-label="Language"
-            title={isSidebarCollapsed ? "Language" : undefined}
-          >
-            <img src={languageIcon} alt="" aria-hidden="true" />
-            <span>Language</span>
-            <small>EN</small>
-          </button>
+          <Popover.Root open={isLanguageOpen} onOpenChange={setIsLanguageOpen}>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                className="reception-utility-link"
+                aria-label={t("layout.utilities.language")}
+                title={
+                  isSidebarCollapsed
+                    ? t("layout.utilities.language")
+                    : undefined
+                }
+              >
+                <img src={languageIcon} alt="" aria-hidden="true" />
+                <span>{t("layout.utilities.language")}</span>
+                <small>{currentLanguage.toUpperCase()}</small>
+              </button>
+            </Popover.Trigger>
+
+            <Popover.Portal>
+              <Popover.Content
+                className="reception-language-popup"
+                side={isArabic ? "left" : "right"}
+                align="end"
+                sideOffset={12}
+                collisionPadding={16}
+                dir={isArabic ? "rtl" : "ltr"}
+                aria-label={t("language.title")}
+              >
+                <div className="reception-language-header">
+                  <h2>{t("language.title")}</h2>
+                  <Popover.Close asChild>
+                    <button
+                      type="button"
+                      className="reception-language-close"
+                      aria-label={t("language.close")}
+                    >
+                      <img src={closeIcon} alt="" aria-hidden="true" />
+                    </button>
+                  </Popover.Close>
+                </div>
+
+                <button
+                  type="button"
+                  className={`reception-language-option${
+                    currentLanguage === "en" ? " selected" : ""
+                  }`}
+                  onClick={() => changeLanguage("en")}
+                >
+                  <span lang="en">{t("language.english")}</span>
+                  <small>EN</small>
+                  {currentLanguage === "en" ? (
+                    <img src={selectedCheckIcon} alt="" aria-hidden="true" />
+                  ) : null}
+                </button>
+
+                <button
+                  type="button"
+                  className={`reception-language-option${
+                    currentLanguage === "ar" ? " selected" : ""
+                  }`}
+                  onClick={() => changeLanguage("ar")}
+                >
+                  <span lang="ar">{t("language.arabic")}</span>
+                  <small>AR</small>
+                  {currentLanguage === "ar" ? (
+                    <img src={selectedCheckIcon} alt="" aria-hidden="true" />
+                  ) : null}
+                </button>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
 
           <NavLink
             to="/settings"
             className="reception-utility-link"
-            aria-label="Settings"
-            title={isSidebarCollapsed ? "Settings" : undefined}
+            aria-label={t("layout.utilities.settings")}
+            title={
+              isSidebarCollapsed ? t("layout.utilities.settings") : undefined
+            }
           >
             <img src={settingsIcon} alt="" aria-hidden="true" />
-            <span>Settings</span>
+            <span>{t("layout.utilities.settings")}</span>
           </NavLink>
 
           <div className="reception-account">
             <span>{getInitials(displayName)}</span>
             <div>
               <strong>{displayName}</strong>
-              <small>Reception</small>
+              <small>{t("layout.role")}</small>
             </div>
           </div>
         </div>
@@ -196,13 +287,18 @@ export function ReceptionLayout() {
         <header className="reception-header">
           <div className="reception-clinic">
             <img src={clinicIcon} alt="" aria-hidden="true" />
-            <span className="reception-clinic-name">Maârif Medical</span>
+            <span className="reception-clinic-name">
+              {t("layout.clinicName")}
+            </span>
           </div>
 
           <span className="reception-header-divider" aria-hidden="true" />
 
-          <div className="reception-breadcrumb" aria-label="Breadcrumb">
-            <span>Reception</span>
+          <div
+            className="reception-breadcrumb"
+            aria-label={t("layout.breadcrumbLabel")}
+          >
+            <span>{t("layout.role")}</span>
             <img src={breadcrumbRightIcon} alt="" aria-hidden="true" />
             <span>{pageLabel}</span>
           </div>
@@ -210,13 +306,13 @@ export function ReceptionLayout() {
 
         <div
           className={
-            pageLabel === "Live Queue"
+            pageKey === "queue"
               ? "reception-content reception-content-queue"
-              : pageLabel === "Visits & Patients"
+              : pageKey === "visits"
                 ? "reception-content reception-content-visits"
-                : pageLabel === "Today"
+                : pageKey === "today"
                   ? "reception-content reception-content-today"
-                  : pageLabel === "Messages"
+                  : pageKey === "messages"
                     ? "reception-content reception-content-messages"
                     : "reception-content"
           }

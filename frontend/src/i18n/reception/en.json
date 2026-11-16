@@ -1,0 +1,139 @@
+{
+  "layout": {
+    "role": "Reception",
+    "clinicName": "Maârif Medical",
+    "breadcrumbLabel": "Breadcrumb",
+    "nav": {
+      "today": "Today",
+      "reviews": "Review Inbox",
+      "queue": "Live Queue",
+      "messages": "Messages",
+      "visits": "Visits & Patients"
+    },
+    "utilities": {
+      "notifications": "Notifications",
+      "language": "Language",
+      "settings": "Settings"
+    },
+    "actions": {
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar"
+    }
+  },
+  "language": {
+    "title": "Language",
+    "close": "Close language menu",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "messages": {
+    "eyebrow": "PATIENT COMMUNICATION",
+    "title": "Messages",
+    "subtitle": "Stay connected with patients about their visits.",
+    "connection": {
+      "connected": "Live updates connected",
+      "reconnecting": "Reconnecting",
+      "disconnected": "Connection lost"
+    },
+    "inbox": {
+      "label": "Conversation inbox",
+      "title": "Inbox",
+      "subtitle": "Booking conversations",
+      "needsReply": "{{count}} need reply",
+      "searchPlaceholder": "Search conversations",
+      "searchLabel": "Search conversations",
+      "filtersLabel": "Conversation filters",
+      "filters": {
+        "all": "All",
+        "reply": "Needs reply",
+        "waiting": "Waiting on patient",
+        "documents": "Document follow-ups"
+      },
+      "unread": "Unread conversation",
+      "emptyTitle": "No matching conversations",
+      "emptyDescription": "Try another patient, booking reference or resource.",
+      "clearSearch": "Clear search"
+    },
+    "conversation": {
+      "label": "Conversation",
+      "collapseContext": "Collapse booking context",
+      "openContext": "Open booking context",
+      "loadingTitle": "Loading conversation",
+      "loadingDescription": "Preparing the selected booking context.",
+      "unavailableTitle": "Conversation unavailable",
+      "reconnectingDraft": "Reconnecting. Your draft stays here.",
+      "disconnectedDraft": "Connection lost. You can keep drafting.",
+      "noMessagesTitle": "No messages yet",
+      "noMessagesDescription": "Messages linked to this booking will appear here.",
+      "chooseTitle": "Choose a conversation",
+      "chooseDescription": "Open a booking conversation from the inbox to read or reply."
+    },
+    "composer": {
+      "quickReplies": "Quick replies",
+      "clearDraft": "Clear draft",
+      "placeholder": "Write a reply…",
+      "privacy": "Only this patient can see your reply.",
+      "send": "Send reply"
+    },
+    "quickReplies": {
+      "title": "Quick replies",
+      "description": "Choose a reply to add to your draft.",
+      "close": "Close quick replies",
+      "receivedDocuments": "We’ve received your documents.",
+      "bookingReviewed": "Your booking is being reviewed.",
+      "clearerDocument": "Please upload a clearer document.",
+      "updatedDocument": "Thank you. We’ll review the updated document."
+    },
+    "context": {
+      "label": "Booking context",
+      "title": "Booking context",
+      "visitTime": "Visit time",
+      "viewAppointment": "View appointment",
+      "sampleUnavailable": "This Figma sample is not linked to a backend booking",
+      "requiredDocuments": "Required documents",
+      "openDocumentReview": "Open document review",
+      "empty": "Select a conversation to see its linked appointment."
+    },
+    "bookingStatus": {
+      "IN_REVIEW": "In review",
+      "SUBMITTED": "Submitted",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "visitType": {
+      "consultation": "Consultation",
+      "machine": "Machine visit"
+    },
+    "documentStatus": {
+      "none": "No document submitted",
+      "CORRECTION_REQUIRED": "Correction requested",
+      "PENDING_REVIEW": "Replacement received",
+      "APPROVED": "Accepted",
+      "REJECTED": "Rejected",
+      "default": "Pending review"
+    },
+    "fallback": {
+      "visitTime": "Not available yet",
+      "unknownPatient": "Unknown patient",
+      "unassignedResource": "Resource not assigned",
+      "requiredDocument": "Required document"
+    },
+    "latestMessage": {
+      "correctionRequested": "Reception requested a document correction.",
+      "replacementReady": "A replacement document is ready for review.",
+      "bookingConversation": "Booking conversation"
+    },
+    "samples": {
+      "linaMessage": "I’ve uploaded a clearer copy.",
+      "omarMessage": "Do you need anything else from me?",
+      "meryemMessage": "Reception: Please add your medical referral.",
+      "nadiaMessage": "Reception: We’ll update you here.",
+      "adamMessage": "Thank you. I’ve attached my ID.",
+      "ecgMachine": "ECG Machine",
+      "ultrasoundMachine": "Ultrasound Machine",
+      "identityDocument": "Identity document",
+      "medicalReferral": "Medical referral",
+      "missing": "Missing"
+    }
+  }
+}
