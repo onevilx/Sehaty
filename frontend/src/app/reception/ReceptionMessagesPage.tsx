@@ -6,9 +6,14 @@ import {
   PanelRightOpen,
   Search,
 } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import type { TFunction } from "i18next";
 
+import quickReplyCloseIcon from "../../assets/reception/figma-icons/quick-reply-close.svg";
+import quickReplyTemplateIcon from "../../assets/reception/figma-icons/quick-reply-template.svg";
 import { useSocket } from "../../hooks/useSocket";
 import {
   type StaffReviewBooking,
@@ -38,115 +43,128 @@ interface ReceptionConversation {
   documentStatus: string;
 }
 
-const SAMPLE_CONVERSATIONS: ReceptionConversation[] = [
-  {
-    id: "lina",
-    bookingId: null,
-    reference: "SH-0930",
-    patientName: "Lina Mansouri",
-    initials: "LM",
-    resourceName: "Youssef Talai",
-    visitType: "Consultation",
-    visitTime: "Not available yet",
-    bookingStatus: "In review",
-    latestMessage: "I’ve uploaded a clearer copy.",
-    latestTime: "09:42",
-    needsReply: true,
-    waitingOnPatient: false,
-    documentFollowUp: true,
-    unread: true,
-    documentName: "Identity document",
-    documentStatus: "Replacement received",
-  },
-  {
-    id: "omar",
-    bookingId: null,
-    reference: "SH-1015",
-    patientName: "Omar Bennani",
-    initials: "OB",
-    resourceName: "ECG Machine",
-    visitType: "Machine visit",
-    visitTime: "Today · 10:15",
-    bookingStatus: "In review",
-    latestMessage: "Do you need anything else from me?",
-    latestTime: "09:34",
-    needsReply: true,
-    waitingOnPatient: false,
-    documentFollowUp: false,
-    unread: true,
-    documentName: "Identity document",
-    documentStatus: "Accepted",
-  },
-  {
-    id: "meryem",
-    bookingId: null,
-    reference: "SH-1030",
-    patientName: "Meryem Alaoui",
-    initials: "MA",
-    resourceName: "Ultrasound Machine",
-    visitType: "Machine visit",
-    visitTime: "Not available yet",
-    bookingStatus: "In review",
-    latestMessage: "Reception: Please add your medical referral.",
-    latestTime: "09:18",
-    needsReply: false,
-    waitingOnPatient: true,
-    documentFollowUp: true,
-    unread: false,
-    documentName: "Medical referral",
-    documentStatus: "Missing",
-  },
-  {
-    id: "nadia",
-    bookingId: null,
-    reference: "SH-1100",
-    patientName: "Nadia El Amrani",
-    initials: "NE",
-    resourceName: "Abderrahmane Abdoullah",
-    visitType: "Consultation",
-    visitTime: "Not available yet",
-    bookingStatus: "In review",
-    latestMessage: "Reception: We’ll update you here.",
-    latestTime: "08:56",
-    needsReply: false,
-    waitingOnPatient: true,
-    documentFollowUp: false,
-    unread: false,
-    documentName: "Identity document",
-    documentStatus: "Accepted",
-  },
-  {
-    id: "adam",
-    bookingId: null,
-    reference: "SH-1130",
-    patientName: "Adam Idrissi",
-    initials: "AI",
-    resourceName: "Abderrahmane Sebban",
-    visitType: "Consultation",
-    visitTime: "Not available yet",
-    bookingStatus: "Submitted",
-    latestMessage: "Thank you. I’ve attached my ID.",
-    latestTime: "08:41",
-    needsReply: false,
-    waitingOnPatient: false,
-    documentFollowUp: true,
-    unread: false,
-    documentName: "Identity document",
-    documentStatus: "Pending review",
-  },
-];
+const FILTERS: MessageFilter[] = ["all", "reply", "waiting", "documents"];
+const QUICK_REPLY_KEYS = [
+  "receivedDocuments",
+  "bookingReviewed",
+  "clearerDocument",
+  "updatedDocument",
+] as const;
 
-const FILTERS: Array<{ value: MessageFilter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "reply", label: "Needs reply" },
-  { value: "waiting", label: "Waiting on patient" },
-  { value: "documents", label: "Document follow-ups" },
-];
+function createSampleConversations(t: TFunction<"reception">) {
+  const unavailable = t("messages.fallback.visitTime");
+  const inReview = t("messages.bookingStatus.IN_REVIEW");
+  const consultation = t("messages.visitType.consultation");
+  const machineVisit = t("messages.visitType.machine");
+  const identityDocument = t("messages.samples.identityDocument");
 
-function formatVisitTime(startAt: string | null) {
-  if (!startAt) return "Not available yet";
+  return [
+    {
+      id: "lina",
+      bookingId: null,
+      reference: "SH-0930",
+      patientName: "Lina Mansouri",
+      initials: "LM",
+      resourceName: "Youssef Talai",
+      visitType: consultation,
+      visitTime: unavailable,
+      bookingStatus: inReview,
+      latestMessage: t("messages.samples.linaMessage"),
+      latestTime: "09:42",
+      needsReply: true,
+      waitingOnPatient: false,
+      documentFollowUp: true,
+      unread: true,
+      documentName: identityDocument,
+      documentStatus: t("messages.documentStatus.PENDING_REVIEW"),
+    },
+    {
+      id: "omar",
+      bookingId: null,
+      reference: "SH-1015",
+      patientName: "Omar Bennani",
+      initials: "OB",
+      resourceName: t("messages.samples.ecgMachine"),
+      visitType: machineVisit,
+      visitTime: "10:15",
+      bookingStatus: inReview,
+      latestMessage: t("messages.samples.omarMessage"),
+      latestTime: "09:34",
+      needsReply: true,
+      waitingOnPatient: false,
+      documentFollowUp: false,
+      unread: true,
+      documentName: identityDocument,
+      documentStatus: t("messages.documentStatus.APPROVED"),
+    },
+    {
+      id: "meryem",
+      bookingId: null,
+      reference: "SH-1030",
+      patientName: "Meryem Alaoui",
+      initials: "MA",
+      resourceName: t("messages.samples.ultrasoundMachine"),
+      visitType: machineVisit,
+      visitTime: unavailable,
+      bookingStatus: inReview,
+      latestMessage: t("messages.samples.meryemMessage"),
+      latestTime: "09:18",
+      needsReply: false,
+      waitingOnPatient: true,
+      documentFollowUp: true,
+      unread: false,
+      documentName: t("messages.samples.medicalReferral"),
+      documentStatus: t("messages.samples.missing"),
+    },
+    {
+      id: "nadia",
+      bookingId: null,
+      reference: "SH-1100",
+      patientName: "Nadia El Amrani",
+      initials: "NE",
+      resourceName: "Abderrahmane Abdoullah",
+      visitType: consultation,
+      visitTime: unavailable,
+      bookingStatus: inReview,
+      latestMessage: t("messages.samples.nadiaMessage"),
+      latestTime: "08:56",
+      needsReply: false,
+      waitingOnPatient: true,
+      documentFollowUp: false,
+      unread: false,
+      documentName: identityDocument,
+      documentStatus: t("messages.documentStatus.APPROVED"),
+    },
+    {
+      id: "adam",
+      bookingId: null,
+      reference: "SH-1130",
+      patientName: "Adam Idrissi",
+      initials: "AI",
+      resourceName: "Abderrahmane Sebban",
+      visitType: consultation,
+      visitTime: unavailable,
+      bookingStatus: t("messages.bookingStatus.SUBMITTED"),
+      latestMessage: t("messages.samples.adamMessage"),
+      latestTime: "08:41",
+      needsReply: false,
+      waitingOnPatient: false,
+      documentFollowUp: true,
+      unread: false,
+      documentName: identityDocument,
+      documentStatus: t("messages.documentStatus.default"),
+    },
+  ] satisfies ReceptionConversation[];
+}
 
-  return new Intl.DateTimeFormat(undefined, {
+function formatVisitTime(
+  startAt: string | null,
+  locale: string,
+  t: TFunction<"reception">,
+) {
+  if (!startAt) return t("messages.fallback.visitTime");
+
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -154,24 +172,32 @@ function formatVisitTime(startAt: string | null) {
   }).format(new Date(startAt));
 }
 
-function formatBookingStatus(status: StaffReviewBooking["status"]) {
-  if (status === "IN_REVIEW") return "In review";
-  if (status === "SUBMITTED") return "Submitted";
-  if (status === "APPROVED") return "Approved";
-  return "Rejected";
+function formatBookingStatus(
+  status: StaffReviewBooking["status"],
+  t: TFunction<"reception">,
+) {
+  return t(`messages.bookingStatus.${status}`);
 }
 
-function formatDocumentStatus(status: string | undefined) {
-  if (!status) return "No document submitted";
-  if (status === "CORRECTION_REQUIRED") return "Correction requested";
-  if (status === "PENDING_REVIEW") return "Replacement received";
-  if (status === "APPROVED") return "Accepted";
-  if (status === "REJECTED") return "Rejected";
-  return "Pending review";
+function formatDocumentStatus(
+  status: string | undefined,
+  t: TFunction<"reception">,
+) {
+  if (!status) return t("messages.documentStatus.none");
+  if (
+    ["CORRECTION_REQUIRED", "PENDING_REVIEW", "APPROVED", "REJECTED"].includes(
+      status,
+    )
+  ) {
+    return t(`messages.documentStatus.${status}`);
+  }
+  return t("messages.documentStatus.default");
 }
 
 function conversationFromBooking(
   booking: StaffReviewBooking,
+  t: TFunction<"reception">,
+  locale: string,
 ): ReceptionConversation {
   const document = booking.documents[0];
   const needsReply = booking.documents.some(
@@ -185,23 +211,27 @@ function conversationFromBooking(
     id: booking.id,
     bookingId: booking.id,
     reference: booking.id.slice(0, 8).toUpperCase(),
-    patientName: booking.patientName ?? "Unknown patient",
-    initials: (booking.patientName ?? "Unknown patient")
+    patientName: booking.patientName ?? t("messages.fallback.unknownPatient"),
+    initials: (booking.patientName ?? t("messages.fallback.unknownPatient"))
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join(""),
-    resourceName: booking.resourceName ?? "Resource not assigned",
-    visitType: booking.type === "machine" ? "Machine visit" : "Consultation",
-    visitTime: formatVisitTime(booking.slotStartAt),
-    bookingStatus: formatBookingStatus(booking.status),
+    resourceName:
+      booking.resourceName ?? t("messages.fallback.unassignedResource"),
+    visitType:
+      booking.type === "machine"
+        ? t("messages.visitType.machine")
+        : t("messages.visitType.consultation"),
+    visitTime: formatVisitTime(booking.slotStartAt, locale, t),
+    bookingStatus: formatBookingStatus(booking.status, t),
     latestMessage: waitingOnPatient
-      ? "Reception requested a document correction."
+      ? t("messages.latestMessage.correctionRequested")
       : needsReply
-        ? "A replacement document is ready for review."
-        : "Booking conversation",
-    latestTime: new Intl.DateTimeFormat(undefined, {
+        ? t("messages.latestMessage.replacementReady")
+        : t("messages.latestMessage.bookingConversation"),
+    latestTime: new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date(booking.createdAt)),
@@ -209,20 +239,29 @@ function conversationFromBooking(
     waitingOnPatient,
     documentFollowUp: booking.documents.length > 0,
     unread: needsReply,
-    documentName: document?.docType ?? "Required document",
-    documentStatus: formatDocumentStatus(document?.status),
+    documentName: document?.docType ?? t("messages.fallback.requiredDocument"),
+    documentStatus: formatDocumentStatus(document?.status, t),
   };
 }
 
 export default function ReceptionMessagesPage() {
+  const { t, i18n } = useTranslation("reception");
   const socket = useSocket();
   const { bookings, isLoading, errorMessage } = useReceptionReviews();
+  const locale =
+    (i18n.resolvedLanguage || i18n.language || "en").split("-")[0] === "ar"
+      ? "ar-MA"
+      : "en-MA";
+  const sampleConversations = useMemo(
+    () => createSampleConversations(t),
+    [i18n.resolvedLanguage, t],
+  );
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MessageFilter>("all");
-  const [selectedId, setSelectedId] = useState(
-    SAMPLE_CONVERSATIONS[0]?.id ?? "",
-  );
+  const [selectedId, setSelectedId] = useState("lina");
   const [isContextOpen, setIsContextOpen] = useState(true);
+  const [isQuickRepliesOpen, setIsQuickRepliesOpen] = useState(false);
+  const [draft, setDraft] = useState("");
   const [connectionState, setConnectionState] =
     useState<MessageConnectionState>(
       socket.connected ? "connected" : "reconnecting",
@@ -250,9 +289,9 @@ export default function ReceptionMessagesPage() {
   const availableConversations = useMemo(
     () =>
       bookings.length > 0
-        ? bookings.map(conversationFromBooking)
-        : SAMPLE_CONVERSATIONS,
-    [bookings],
+        ? bookings.map((booking) => conversationFromBooking(booking, t, locale))
+        : sampleConversations,
+    [bookings, locale, sampleConversations, t],
   );
 
   useEffect(() => {
@@ -297,18 +336,24 @@ export default function ReceptionMessagesPage() {
   ).length;
   const connectionLabel =
     connectionState === "connected"
-      ? "Live updates connected"
+      ? t("messages.connection.connected")
       : connectionState === "reconnecting"
-        ? "Reconnecting"
-        : "Connection lost";
+        ? t("messages.connection.reconnecting")
+        : t("messages.connection.disconnected");
+  const isArabic = locale === "ar-MA";
+
+  const useQuickReply = (replyKey: (typeof QUICK_REPLY_KEYS)[number]) => {
+    setDraft(t(`messages.quickReplies.${replyKey}`));
+    setIsQuickRepliesOpen(false);
+  };
 
   return (
     <section className="messages-page">
       <header className="messages-page-heading">
         <div>
-          <p className="messages-page-eyebrow">PATIENT COMMUNICATION</p>
-          <h1>Messages</h1>
-          <p>Stay connected with patients about their visits.</p>
+          <p className="messages-page-eyebrow">{t("messages.eyebrow")}</p>
+          <h1>{t("messages.title")}</h1>
+          <p>{t("messages.subtitle")}</p>
         </div>
 
         <div
@@ -323,14 +368,17 @@ export default function ReceptionMessagesPage() {
       <div
         className={`messages-workspace${isContextOpen ? "" : " context-collapsed"}`}
       >
-        <aside className="messages-inbox" aria-label="Conversation inbox">
+        <aside
+          className="messages-inbox"
+          aria-label={t("messages.inbox.label")}
+        >
           <div className="messages-inbox-header">
             <div className="messages-inbox-title">
               <div>
-                <h2>Inbox</h2>
-                <p>Booking conversations</p>
+                <h2>{t("messages.inbox.title")}</h2>
+                <p>{t("messages.inbox.subtitle")}</p>
               </div>
-              <span>{replyCount} need reply</span>
+              <span>{t("messages.inbox.needsReply", { count: replyCount })}</span>
             </div>
 
             <label className="messages-search">
@@ -339,22 +387,25 @@ export default function ReceptionMessagesPage() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search conversations"
-                aria-label="Search conversations"
+                placeholder={t("messages.inbox.searchPlaceholder")}
+                aria-label={t("messages.inbox.searchLabel")}
               />
               <ChevronDown size={16} aria-hidden="true" />
             </label>
 
-            <div className="messages-filters" aria-label="Conversation filters">
+            <div
+              className="messages-filters"
+              aria-label={t("messages.inbox.filtersLabel")}
+            >
               {FILTERS.map((option) => (
                 <button
-                  key={option.value}
+                  key={option}
                   type="button"
-                  className={filter === option.value ? "active" : ""}
-                  aria-pressed={filter === option.value}
-                  onClick={() => setFilter(option.value)}
+                  className={filter === option ? "active" : ""}
+                  aria-pressed={filter === option}
+                  onClick={() => setFilter(option)}
                 >
-                  {option.label}
+                  {t(`messages.inbox.filters.${option}`)}
                 </button>
               ))}
             </div>
@@ -383,7 +434,7 @@ export default function ReceptionMessagesPage() {
                       <strong>{conversation.patientName}</strong>
                       <time>{conversation.latestTime}</time>
                       {conversation.unread ? (
-                        <i aria-label="Unread conversation" />
+                        <i aria-label={t("messages.inbox.unread")} />
                       ) : null}
                     </span>
                     <span className="messages-row-reference">
@@ -398,25 +449,28 @@ export default function ReceptionMessagesPage() {
               ))
             ) : (
               <div className="messages-empty-state">
-                <strong>No matching conversations</strong>
-                <p>Try another patient, booking reference or resource.</p>
+                <strong>{t("messages.inbox.emptyTitle")}</strong>
+                <p>{t("messages.inbox.emptyDescription")}</p>
                 <button type="button" onClick={() => setQuery("")}>
-                  Clear search
+                  {t("messages.inbox.clearSearch")}
                 </button>
               </div>
             )}
           </div>
         </aside>
 
-        <section className="messages-conversation" aria-label="Conversation">
+        <section
+          className="messages-conversation"
+          aria-label={t("messages.conversation.label")}
+        >
           {isLoading ? (
             <div className="messages-conversation-state" role="status">
-              <strong>Loading conversation</strong>
-              <span>Preparing the selected booking context.</span>
+              <strong>{t("messages.conversation.loadingTitle")}</strong>
+              <span>{t("messages.conversation.loadingDescription")}</span>
             </div>
           ) : errorMessage ? (
             <div className="messages-conversation-state error" role="alert">
-              <strong>Conversation unavailable</strong>
+              <strong>{t("messages.conversation.unavailableTitle")}</strong>
               <span>{errorMessage}</span>
             </div>
           ) : selectedConversation ? (
@@ -440,8 +494,8 @@ export default function ReceptionMessagesPage() {
                   onClick={() => setIsContextOpen((isOpen) => !isOpen)}
                   aria-label={
                     isContextOpen
-                      ? "Collapse booking context"
-                      : "Open booking context"
+                      ? t("messages.conversation.collapseContext")
+                      : t("messages.conversation.openContext")
                   }
                   aria-pressed={isContextOpen}
                 >
@@ -459,22 +513,119 @@ export default function ReceptionMessagesPage() {
                   role="status"
                 >
                   {connectionState === "reconnecting"
-                    ? "Reconnecting. Your draft stays here."
-                    : "Connection lost. You can keep drafting."}
+                    ? t("messages.conversation.reconnectingDraft")
+                    : t("messages.conversation.disconnectedDraft")}
                 </div>
               ) : null}
 
               <div className="messages-history-state">
-                <strong>No messages yet</strong>
-                <span>
-                  Messages linked to this booking will appear here.
-                </span>
+                <strong>{t("messages.conversation.noMessagesTitle")}</strong>
+                <span>{t("messages.conversation.noMessagesDescription")}</span>
+              </div>
+
+              <div className="messages-composer">
+                <div className="messages-composer-toolbar">
+                  <Dialog.Root
+                    open={isQuickRepliesOpen}
+                    onOpenChange={setIsQuickRepliesOpen}
+                  >
+                    <Dialog.Trigger asChild>
+                      <button
+                        type="button"
+                        className="messages-quick-replies-trigger"
+                      >
+                        <span>{t("messages.composer.quickReplies")}</span>
+                        <img
+                          src={quickReplyTemplateIcon}
+                          alt=""
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </Dialog.Trigger>
+
+                    <Dialog.Portal>
+                      <Dialog.Overlay className="messages-quick-replies-overlay" />
+                      <Dialog.Content
+                        className="messages-quick-replies-popup"
+                        dir={isArabic ? "rtl" : "ltr"}
+                      >
+                        <div className="messages-quick-replies-header">
+                          <Dialog.Title>
+                            {t("messages.quickReplies.title")}
+                          </Dialog.Title>
+                          <Dialog.Close asChild>
+                            <button
+                              type="button"
+                              aria-label={t("messages.quickReplies.close")}
+                            >
+                              <img
+                                src={quickReplyCloseIcon}
+                                alt=""
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </Dialog.Close>
+                        </div>
+
+                        <Dialog.Description>
+                          {t("messages.quickReplies.description")}
+                        </Dialog.Description>
+
+                        <div className="messages-quick-replies-divider" />
+
+                        <div className="messages-quick-replies-list">
+                          {QUICK_REPLY_KEYS.map((replyKey) => (
+                            <button
+                              key={replyKey}
+                              type="button"
+                              onClick={() => useQuickReply(replyKey)}
+                            >
+                              <img
+                                src={quickReplyTemplateIcon}
+                                alt=""
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {t(`messages.quickReplies.${replyKey}`)}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </Dialog.Content>
+                    </Dialog.Portal>
+                  </Dialog.Root>
+
+                  {draft ? (
+                    <button
+                      type="button"
+                      className="messages-clear-draft"
+                      onClick={() => setDraft("")}
+                    >
+                      {t("messages.composer.clearDraft")}
+                    </button>
+                  ) : null}
+                </div>
+
+                <textarea
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder={t("messages.composer.placeholder")}
+                  aria-label={t("messages.composer.placeholder")}
+                  rows={1}
+                />
+
+                <div className="messages-composer-actions">
+                  <small>{t("messages.composer.privacy")}</small>
+                  <button type="button" disabled>
+                    {t("messages.composer.send")}
+                  </button>
+                </div>
               </div>
             </>
           ) : (
             <div className="messages-conversation-placeholder">
-              <h2>Choose a conversation</h2>
-              <p>Open a booking conversation from the inbox to read or reply.</p>
+              <h2>{t("messages.conversation.chooseTitle")}</h2>
+              <p>{t("messages.conversation.chooseDescription")}</p>
             </div>
           )}
         </section>
@@ -482,14 +633,14 @@ export default function ReceptionMessagesPage() {
         {isContextOpen ? (
           <aside
             className="messages-booking-context"
-            aria-label="Booking context"
+            aria-label={t("messages.context.label")}
           >
             <div className="messages-context-heading">
-              <h2>Booking context</h2>
+              <h2>{t("messages.context.title")}</h2>
               <button
                 type="button"
                 onClick={() => setIsContextOpen(false)}
-                aria-label="Collapse booking context"
+                aria-label={t("messages.conversation.collapseContext")}
               >
                 <PanelRightClose size={18} aria-hidden="true" />
               </button>
@@ -505,7 +656,7 @@ export default function ReceptionMessagesPage() {
                 </div>
 
                 <div className="messages-visit-time">
-                  <small>Visit time</small>
+                  <small>{t("messages.context.visitTime")}</small>
                   <strong>{selectedConversation.visitTime}</strong>
                 </div>
 
@@ -519,24 +670,24 @@ export default function ReceptionMessagesPage() {
                     to={`/reception/reviews/${selectedConversation.bookingId}`}
                   >
                     <ArrowRight size={17} aria-hidden="true" />
-                    View appointment
+                    {t("messages.context.viewAppointment")}
                   </Link>
                 ) : (
                   <button
                     type="button"
                     className="messages-context-action"
                     disabled
-                    title="This Figma sample is not linked to a backend booking"
+                    title={t("messages.context.sampleUnavailable")}
                   >
                     <ArrowRight size={17} aria-hidden="true" />
-                    View appointment
+                    {t("messages.context.viewAppointment")}
                   </button>
                 )}
 
                 <div className="messages-context-divider" />
 
                 <div className="messages-documents">
-                  <h3>Required documents</h3>
+                  <h3>{t("messages.context.requiredDocuments")}</h3>
                   <div className="messages-document-card">
                     <span>
                       <FileText size={17} aria-hidden="true" />
@@ -552,23 +703,23 @@ export default function ReceptionMessagesPage() {
                     to={`/reception/reviews/${selectedConversation.bookingId}`}
                   >
                     <FileText size={17} aria-hidden="true" />
-                    Open document review
+                    {t("messages.context.openDocumentReview")}
                   </Link>
                 ) : (
                   <button
                     type="button"
                     className="messages-context-action"
                     disabled
-                    title="This Figma sample is not linked to a backend booking"
+                    title={t("messages.context.sampleUnavailable")}
                   >
                     <FileText size={17} aria-hidden="true" />
-                    Open document review
+                    {t("messages.context.openDocumentReview")}
                   </button>
                 )}
               </div>
             ) : (
               <div className="messages-context-empty">
-                Select a conversation to see its linked appointment.
+                {t("messages.context.empty")}
               </div>
             )}
           </aside>
