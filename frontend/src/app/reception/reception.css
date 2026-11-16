@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap");
 
 .reception-shell {
   --reception-forest: #104f46;
@@ -35,6 +35,20 @@
 .reception-shell select,
 .reception-shell textarea {
   font-family: "Space Grotesk", sans-serif;
+}
+
+.reception-shell[dir="rtl"],
+.reception-shell[dir="rtl"] h1,
+.reception-shell[dir="rtl"] h2,
+.reception-shell[dir="rtl"] h3,
+.reception-shell[dir="rtl"] h4,
+.reception-shell[dir="rtl"] h5,
+.reception-shell[dir="rtl"] h6,
+.reception-shell[dir="rtl"] button,
+.reception-shell[dir="rtl"] input,
+.reception-shell[dir="rtl"] select,
+.reception-shell[dir="rtl"] textarea {
+  font-family: "Tajawal", sans-serif;
 }
 
 .reception-sidebar {
@@ -1129,6 +1143,11 @@
   object-position: left center;
 }
 
+.reception-shell[dir="rtl"] .reception-brand img {
+  width: 131px;
+  object-position: right center;
+}
+
 .reception-sidebar-toggle {
   display: grid;
   width: 44px;
@@ -1245,6 +1264,117 @@
   font-size: 14px;
 }
 
+.reception-language-popup {
+  z-index: 100;
+  display: flex;
+  width: 304px;
+  height: 204px;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 16px rgb(16 79 70 / 12%);
+  color: #19372e;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.reception-language-popup[dir="rtl"] {
+  font-family: "Tajawal", sans-serif;
+}
+
+.reception-language-header {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.reception-language-header h2 {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: #19372e;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.reception-language-popup[dir="rtl"] .reception-language-header h2 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.reception-language-close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reception-language-close:hover,
+.reception-language-close:focus-visible {
+  background: #f5f5ee;
+}
+
+.reception-language-close img,
+.reception-language-option img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.reception-language-option {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #19372e;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reception-language-option:hover,
+.reception-language-option:focus-visible,
+.reception-language-option.selected {
+  background: #f5f5ee;
+}
+
+.reception-language-option > span {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 26px;
+  text-align: start;
+}
+
+.reception-language-option > span[lang="ar"] {
+  font-family: "Tajawal", sans-serif;
+  font-size: 18px;
+  line-height: 32px;
+}
+
+.reception-language-option small {
+  color: #486255;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
 .reception-account > span {
   display: grid;
   place-items: center;
@@ -1311,6 +1441,10 @@
 .reception-breadcrumb {
   gap: 12px;
   font-weight: 500;
+}
+
+.reception-shell[dir="rtl"] .reception-breadcrumb > img {
+  transform: scaleX(-1);
 }
 
 .reception-content {
@@ -5104,7 +5238,7 @@ button.today-kpi {
 
 .messages-inbox,
 .messages-conversation {
-  border-right: 1px solid var(--reception-border);
+  border-inline-end: 1px solid var(--reception-border);
 }
 
 .messages-inbox {
@@ -5243,7 +5377,7 @@ button.today-kpi {
   background: var(--reception-surface);
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -5485,6 +5619,10 @@ button.today-kpi {
   gap: 6px;
 }
 
+.messages-history-state {
+  flex: 1;
+}
+
 .messages-conversation-state strong,
 .messages-history-state strong {
   color: var(--reception-forest);
@@ -5519,6 +5657,233 @@ button.today-kpi {
   color: var(--reception-muted);
   font-size: 13px;
   line-height: 20px;
+}
+
+.messages-composer {
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 11px;
+  border-top: 1px solid var(--reception-border);
+  background: var(--reception-surface);
+}
+
+.messages-composer-toolbar {
+  display: flex;
+  min-height: 25px;
+  align-items: center;
+  gap: 8px;
+}
+
+.messages-quick-replies-trigger,
+.messages-clear-draft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reception-jade);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.messages-quick-replies-trigger img {
+  width: 15px;
+  height: 15px;
+}
+
+.messages-clear-draft {
+  margin-inline-start: auto;
+  color: var(--reception-muted);
+}
+
+.messages-composer textarea {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  max-height: 84px;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--reception-border);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--reception-canvas);
+  color: var(--reception-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.messages-composer textarea:focus {
+  border-color: var(--reception-jade);
+  box-shadow: 0 0 0 2px rgb(25 123 97 / 12%);
+}
+
+.messages-composer textarea::placeholder {
+  color: var(--reception-muted);
+}
+
+.messages-composer-actions {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.messages-composer-actions small {
+  min-width: 0;
+  flex: 1;
+  color: var(--reception-muted);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.messages-composer-actions button {
+  min-width: 83px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--reception-forest);
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.messages-composer-actions button:disabled {
+  background: #d3ded4;
+  color: #486255;
+  cursor: not-allowed;
+}
+
+.messages-quick-replies-overlay {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  background: rgb(16 79 70 / 8%);
+}
+
+.messages-quick-replies-popup {
+  position: fixed;
+  z-index: 111;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(393px, calc(100vw - 32px));
+  min-height: 330px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #d3ded4;
+  border-radius: 13px;
+  outline: 0;
+  background: #ffffff;
+  box-shadow: 0 8px 12px rgb(16 79 70 / 18%);
+  color: #19372e;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.messages-quick-replies-popup[dir="rtl"] {
+  font-family: "Tajawal", sans-serif;
+}
+
+.messages-quick-replies-header {
+  display: flex;
+  height: 39px;
+  align-items: center;
+  gap: 8px;
+}
+
+.messages-quick-replies-header h2 {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: #104f46;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.messages-quick-replies-header button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #d3ded4;
+  border-radius: 8px;
+  background: #f5f5ee;
+  cursor: pointer;
+}
+
+.messages-quick-replies-header img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.messages-quick-replies-popup > p {
+  width: 100%;
+  margin: 0;
+  color: #486255;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.messages-quick-replies-divider {
+  width: 100%;
+  height: 1px;
+  background: #d3ded4;
+}
+
+.messages-quick-replies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.messages-quick-replies-list button {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f5ee;
+  color: #104f46;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.messages-quick-replies-list button:hover,
+.messages-quick-replies-list button:focus-visible {
+  background: #e8f1e4;
+}
+
+.messages-quick-replies-list img {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+
+.messages-quick-replies-list span {
+  min-width: 0;
+  flex: 1;
 }
 
 .messages-booking-context {
@@ -5636,7 +6001,7 @@ button.today-kpi {
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
-  text-align: left;
+  text-align: start;
   text-decoration: none;
 }
 
@@ -5697,6 +6062,28 @@ button.today-kpi {
 
 .messages-context-empty {
   padding: 16px;
+}
+
+.reception-shell[dir="rtl"] .messages-page-eyebrow {
+  font-size: 13px;
+}
+
+.reception-shell[dir="rtl"] .messages-search > svg:last-child {
+  margin-inline-start: auto;
+}
+
+.reception-shell[dir="rtl"] .messages-row-reference small,
+.reception-shell[dir="rtl"] .messages-conversation-identity b,
+.reception-shell[dir="rtl"] .messages-booking-summary b,
+.reception-shell[dir="rtl"] .messages-row-heading time {
+  direction: ltr;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.reception-shell[dir="rtl"] .messages-context-toggle svg,
+.reception-shell[dir="rtl"] .messages-context-heading button svg,
+.reception-shell[dir="rtl"] .messages-context-action .lucide-arrow-right {
+  transform: scaleX(-1);
 }
 
 @media (max-width: 1050px) {

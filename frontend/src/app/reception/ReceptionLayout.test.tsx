@@ -1,6 +1,13 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "../../i18n";
 
 vi.mock("../../auth/AuthContext", () => ({
   useAuth: () => ({
@@ -13,6 +20,10 @@ vi.mock("../../auth/AuthContext", () => ({
 import { ReceptionLayout } from "./ReceptionLayout";
 
 afterEach(cleanup);
+
+beforeEach(async () => {
+  await i18n.changeLanguage("en");
+});
 
 describe("ReceptionLayout", () => {
   it("collapses and expands the reception sidebar", () => {
@@ -37,5 +48,37 @@ describe("ReceptionLayout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(shell).not.toHaveClass("sidebar-collapsed");
+  });
+
+  it("opens the Figma language popup and switches the reception shell to Arabic", async () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/reception/messages"]}>
+        <ReceptionLayout />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+
+    expect(
+      screen.getByRole("dialog", { name: "Language" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /English\s*EN/ }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /العربية\s*AR/ }));
+
+    await waitFor(() => {
+      expect(document.documentElement.dir).toBe("rtl");
+      expect(container.querySelector(".reception-shell")).toHaveAttribute(
+        "dir",
+        "rtl",
+      );
+    });
+
+    expect(screen.getByRole("link", { name: "الرسائل" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "اللغة" })).toHaveTextContent(
+      "AR",
+    );
   });
 });

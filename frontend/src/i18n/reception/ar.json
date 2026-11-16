@@ -1,0 +1,139 @@
+{
+  "layout": {
+    "role": "الاستقبال",
+    "clinicName": "المركز الطبي المعاريف",
+    "breadcrumbLabel": "مسار التنقل",
+    "nav": {
+      "today": "اليوم",
+      "reviews": "صندوق المراجعة",
+      "queue": "قائمة الانتظار المباشرة",
+      "messages": "الرسائل",
+      "visits": "الزيارات والمرضى"
+    },
+    "utilities": {
+      "notifications": "الإشعارات",
+      "language": "اللغة",
+      "settings": "الإعدادات"
+    },
+    "actions": {
+      "collapseSidebar": "طي الشريط الجانبي",
+      "expandSidebar": "توسيع الشريط الجانبي"
+    }
+  },
+  "language": {
+    "title": "اللغة",
+    "close": "إغلاق قائمة اللغة",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "messages": {
+    "eyebrow": "التواصل مع المرضى",
+    "title": "الرسائل",
+    "subtitle": "ابقَ على تواصل مع المرضى بشأن زياراتهم.",
+    "connection": {
+      "connected": "التحديثات المباشرة متصلة",
+      "reconnecting": "جارٍ إعادة الاتصال",
+      "disconnected": "انقطع الاتصال"
+    },
+    "inbox": {
+      "label": "صندوق المحادثات",
+      "title": "صندوق الوارد",
+      "subtitle": "محادثات الحجوزات",
+      "needsReply": "{{count}} تحتاج إلى رد",
+      "searchPlaceholder": "البحث في المحادثات",
+      "searchLabel": "البحث في المحادثات",
+      "filtersLabel": "مرشحات المحادثات",
+      "filters": {
+        "all": "الكل",
+        "reply": "تحتاج إلى رد",
+        "waiting": "بانتظار المريض",
+        "documents": "متابعة الوثائق"
+      },
+      "unread": "محادثة غير مقروءة",
+      "emptyTitle": "لا توجد محادثات مطابقة",
+      "emptyDescription": "جرّب اسم مريض أو مرجع حجز أو مورداً آخر.",
+      "clearSearch": "مسح البحث"
+    },
+    "conversation": {
+      "label": "المحادثة",
+      "collapseContext": "طي تفاصيل الحجز",
+      "openContext": "فتح تفاصيل الحجز",
+      "loadingTitle": "جارٍ تحميل المحادثة",
+      "loadingDescription": "جارٍ تجهيز تفاصيل الحجز المحدد.",
+      "unavailableTitle": "المحادثة غير متاحة",
+      "reconnectingDraft": "جارٍ إعادة الاتصال. ستبقى مسودتك هنا.",
+      "disconnectedDraft": "انقطع الاتصال. يمكنك متابعة كتابة المسودة.",
+      "noMessagesTitle": "لا توجد رسائل بعد",
+      "noMessagesDescription": "ستظهر هنا الرسائل المرتبطة بهذا الحجز.",
+      "chooseTitle": "اختر محادثة",
+      "chooseDescription": "افتح محادثة حجز من صندوق الوارد لقراءتها أو الرد عليها."
+    },
+    "composer": {
+      "quickReplies": "ردود سريعة",
+      "clearDraft": "مسح المسودة",
+      "placeholder": "اكتب ردًا…",
+      "privacy": "هذا المريض وحده يمكنه رؤية ردك.",
+      "send": "إرسال الرد"
+    },
+    "quickReplies": {
+      "title": "ردود سريعة",
+      "description": "اختر ردًا لإضافته إلى مسودتك.",
+      "close": "إغلاق الردود السريعة",
+      "receivedDocuments": "تسلّمنا وثائقك.",
+      "bookingReviewed": "نعمل على مراجعة طلب زيارتك.",
+      "clearerDocument": "يُرجى رفع نسخة أوضح من الوثيقة.",
+      "updatedDocument": "شكرًا. سنراجع الوثيقة المحدّثة."
+    },
+    "context": {
+      "label": "تفاصيل الحجز",
+      "title": "تفاصيل الحجز",
+      "visitTime": "موعد الزيارة",
+      "viewAppointment": "عرض الموعد",
+      "sampleUnavailable": "هذا المثال من التصميم غير مرتبط بحجز في الخادم",
+      "requiredDocuments": "الوثائق المطلوبة",
+      "openDocumentReview": "فتح مراجعة الوثائق",
+      "empty": "اختر محادثة لعرض الموعد المرتبط بها."
+    },
+    "bookingStatus": {
+      "IN_REVIEW": "قيد المراجعة",
+      "SUBMITTED": "تم الإرسال",
+      "APPROVED": "مقبول",
+      "REJECTED": "مرفوض"
+    },
+    "visitType": {
+      "consultation": "استشارة",
+      "machine": "زيارة جهاز"
+    },
+    "documentStatus": {
+      "none": "لم يتم إرسال أي وثيقة",
+      "CORRECTION_REQUIRED": "طُلب التصحيح",
+      "PENDING_REVIEW": "تم استلام البديل",
+      "APPROVED": "مقبولة",
+      "REJECTED": "مرفوضة",
+      "default": "بانتظار المراجعة"
+    },
+    "fallback": {
+      "visitTime": "غير متاح بعد",
+      "unknownPatient": "مريض غير معروف",
+      "unassignedResource": "لم يتم تعيين مورد",
+      "requiredDocument": "وثيقة مطلوبة"
+    },
+    "latestMessage": {
+      "correctionRequested": "طلب قسم الاستقبال تصحيح وثيقة.",
+      "replacementReady": "وثيقة بديلة جاهزة للمراجعة.",
+      "bookingConversation": "محادثة الحجز"
+    },
+    "samples": {
+      "linaMessage": "لقد رفعت نسخة أوضح.",
+      "omarMessage": "هل تحتاجون إلى أي شيء آخر مني؟",
+      "meryemMessage": "الاستقبال: يرجى إضافة الإحالة الطبية.",
+      "nadiaMessage": "الاستقبال: سنطلعك على المستجدات هنا.",
+      "adamMessage": "شكراً. لقد أرفقت بطاقة هويتي.",
+      "ecgMachine": "جهاز تخطيط القلب",
+      "ultrasoundMachine": "جهاز الموجات فوق الصوتية",
+      "identityDocument": "وثيقة الهوية",
+      "medicalReferral": "الإحالة الطبية",
+      "missing": "مفقودة"
+    }
+  }
+}

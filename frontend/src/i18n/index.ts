@@ -5,6 +5,8 @@ import en from "./locales/en.json";
 import ar from "./locales/ar.json";
 import patientEn from "./patient/en.json";
 import patientAr from "./patient/ar.json";
+import receptionEn from "./reception/en.json";
+import receptionAr from "./reception/ar.json";
 
 function syncDirection(language: string) {
   const locale =
@@ -18,8 +20,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: en, patient: patientEn },
-      ar: { translation: ar, patient: patientAr },
+      en: { translation: en, patient: patientEn, reception: receptionEn },
+      ar: { translation: ar, patient: patientAr, reception: receptionAr },
     },
     supportedLngs: ["en", "ar"],
     nonExplicitSupportedLngs: true,
