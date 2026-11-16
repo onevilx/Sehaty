@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
@@ -32,7 +26,7 @@ import type {
 } from "../../auth/types";
 import "./auth-login.css";
 
-export type LoginLanguage = "en" | "fr" | "ar";
+export type LoginLanguage = "en" | "ar";
 
 interface RequestedLocation {
   pathname?: string;
@@ -69,47 +63,13 @@ const LOGIN_COPY = {
     credentialsError: "Incorrect email or password.",
     unknownError: "Unable to sign in. Please try again.",
     oauthDenied: "Google or 42 sign-in was cancelled.",
-    oauthFailed:
-      "We couldn't complete Google or 42 sign-in. Please try again.",
+    oauthFailed: "We couldn't complete Google or 42 sign-in. Please try again.",
     twoFactorHeading: "Two-factor authentication",
     twoFactorContext: "Enter the code we sent to your email.",
     twoFactorPrompt: "Enter your 6-digit code",
     twoFactorVerify: "Verify",
     twoFactorBack: "Use a different account",
     twoFactorError: "Incorrect code. Please try again.",
-  },
-  fr: {
-    back: "Retour à Sehaty",
-    heading: "Bon retour.",
-    context: "Votre espace Sehaty vous attend.",
-    email: "E-mail",
-    emailPlaceholder: "you@example.com",
-    password: "Mot de passe",
-    showPassword: "Afficher le mot de passe",
-    hidePassword: "Masquer le mot de passe",
-    forgotPassword: "Mot de passe oublié ?",
-    signIn: "Se connecter",
-    or: "ou",
-    google: "Continuer avec Google",
-    fortytwo: "Continuer avec 42",
-    noAccount: "Nouveau sur Sehaty ?",
-    createAccount: "Créer un compte",
-    tagline: "Le soin a un côté humain.",
-    contact: "Contact",
-    privacy: "Confidentialité",
-    terms: "Conditions",
-    selectLanguage: "Choisir la langue",
-    credentialsError: "E-mail ou mot de passe incorrect.",
-    unknownError: "Connexion impossible. Veuillez réessayer.",
-    oauthDenied: "La connexion avec Google ou 42 a été annulée.",
-    oauthFailed:
-      "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
-    twoFactorHeading: "Authentification à deux facteurs",
-    twoFactorContext: "Entrez le code envoyé à votre adresse e-mail.",
-    twoFactorPrompt: "Entrez votre code à 6 chiffres",
-    twoFactorVerify: "Vérifier",
-    twoFactorBack: "Utiliser un autre compte",
-    twoFactorError: "Code incorrect. Veuillez réessayer.",
   },
   ar: {
     back: "العودة إلى الرئيسية",
@@ -151,21 +111,17 @@ const LANGUAGE_OPTIONS: Array<{
   label: string;
 }> = [
   { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
   { code: "ar", label: "العربية" },
 ];
 
 export function initialLanguage(): LoginLanguage {
   if (typeof navigator === "undefined") return "en";
   const language = navigator.language.slice(0, 2).toLowerCase();
-  if (language === "ar" || language === "fr") return language;
+  if (language === "ar") return language;
   return "en";
 }
 
-function destinationFor(
-  roles: string[],
-  locationState: unknown,
-): string {
+function destinationFor(roles: string[], locationState: unknown): string {
   const requested = (locationState as LoginRouteState | null)?.from;
   if (requested?.pathname) {
     return `${requested.pathname}${requested.search ?? ""}${requested.hash ?? ""}`;
@@ -222,7 +178,11 @@ export function LanguageMenu({
       </button>
 
       {open && (
-        <div className="auth-login-language-menu" role="listbox" aria-label={label}>
+        <div
+          className="auth-login-language-menu"
+          role="listbox"
+          aria-label={label}
+        >
           {LANGUAGE_OPTIONS.map((option) => (
             <button
               type="button"
@@ -275,10 +235,34 @@ function FortytwoProviderMark() {
   return (
     <span className="auth-login-fortytwo-tile" aria-hidden="true">
       <span className="auth-login-fortytwo-mark">
-        <img className="auth-login-fortytwo-mask" src={fortytwoMask} width="15.8133" height="19.8854" alt="" />
-        <img className="auth-login-fortytwo-a" src={fortytwoA} width="5.11628" height="5.11628" alt="" />
-        <img className="auth-login-fortytwo-b" src={fortytwoB} width="10.2326" height="15.814" alt="" />
-        <img className="auth-login-fortytwo-c" src={fortytwoC} width="5.11628" height="5.11628" alt="" />
+        <img
+          className="auth-login-fortytwo-mask"
+          src={fortytwoMask}
+          width="15.8133"
+          height="19.8854"
+          alt=""
+        />
+        <img
+          className="auth-login-fortytwo-a"
+          src={fortytwoA}
+          width="5.11628"
+          height="5.11628"
+          alt=""
+        />
+        <img
+          className="auth-login-fortytwo-b"
+          src={fortytwoB}
+          width="10.2326"
+          height="15.814"
+          alt=""
+        />
+        <img
+          className="auth-login-fortytwo-c"
+          src={fortytwoC}
+          width="5.11628"
+          height="5.11628"
+          alt=""
+        />
       </span>
     </span>
   );
@@ -303,7 +287,11 @@ function ProviderButton({
       onClick={onClick}
     >
       <span className="auth-login-provider-slot">
-        {provider === "google" ? <GoogleProviderMark /> : <FortytwoProviderMark />}
+        {provider === "google" ? (
+          <GoogleProviderMark />
+        ) : (
+          <FortytwoProviderMark />
+        )}
       </span>
       <span className="auth-login-provider-label">{label}</span>
       <span className="auth-login-provider-slot" aria-hidden="true" />
@@ -380,15 +368,19 @@ function CredentialsForm({
   copy,
   onTwoFactorRequired,
 }: {
-  copy: (typeof LOGIN_COPY)["en"];
+  copy: (typeof LOGIN_COPY)[LoginLanguage];
   onTwoFactorRequired: (challenge: TwoFactorRequiredResponse) => void;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [oauthProvider, setOAuthProvider] = useState<OAuthProvider | null>(null);
-  const [oauthErrorMessage, setOAuthErrorMessage] = useState<string | null>(null);
+  const [oauthProvider, setOAuthProvider] = useState<OAuthProvider | null>(
+    null,
+  );
+  const [oauthErrorMessage, setOAuthErrorMessage] = useState<string | null>(
+    null,
+  );
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -487,7 +479,11 @@ function CredentialsForm({
         />
       </div>
 
-      {errorMessage && <p className="auth-login-alert" role="alert">{errorMessage}</p>}
+      {errorMessage && (
+        <p className="auth-login-alert" role="alert">
+          {errorMessage}
+        </p>
+      )}
 
       <Link className="auth-login-forgot" to="/forgot-password">
         {copy.forgotPassword}
@@ -499,7 +495,9 @@ function CredentialsForm({
         disabled={isLoading || !email || !password}
         aria-busy={isLoading || undefined}
       >
-        {isLoading && <span className="auth-login-spinner" aria-hidden="true" />}
+        {isLoading && (
+          <span className="auth-login-spinner" aria-hidden="true" />
+        )}
         <span>{copy.signIn}</span>
       </button>
 
@@ -510,7 +508,9 @@ function CredentialsForm({
       </div>
 
       {oauthErrorMessage && (
-        <p className="auth-login-alert" role="alert">{oauthErrorMessage}</p>
+        <p className="auth-login-alert" role="alert">
+          {oauthErrorMessage}
+        </p>
       )}
 
       <div className="auth-login-providers">
@@ -536,7 +536,7 @@ function TwoFactorForm({
   challengeId,
   onBack,
 }: {
-  copy: (typeof LOGIN_COPY)["en"];
+  copy: (typeof LOGIN_COPY)[LoginLanguage];
   challengeId: string;
   onBack: () => void;
 }) {
@@ -597,7 +597,9 @@ function TwoFactorForm({
           <input
             // A fixed six-cell verification code intentionally uses the index.
             key={index}
-            ref={(input) => { inputs.current[index] = input; }}
+            ref={(input) => {
+              inputs.current[index] = input;
+            }}
             value={digit}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
@@ -612,7 +614,11 @@ function TwoFactorForm({
           />
         ))}
       </div>
-      {errorMessage && <p className="auth-login-alert" role="alert">{errorMessage}</p>}
+      {errorMessage && (
+        <p className="auth-login-alert" role="alert">
+          {errorMessage}
+        </p>
+      )}
       <button
         className="auth-login-submit"
         type="submit"
@@ -620,7 +626,11 @@ function TwoFactorForm({
       >
         {copy.twoFactorVerify}
       </button>
-      <button className="auth-login-two-factor-back" type="button" onClick={onBack}>
+      <button
+        className="auth-login-two-factor-back"
+        type="button"
+        onClick={onBack}
+      >
         {copy.twoFactorBack}
       </button>
     </form>
@@ -672,12 +682,8 @@ export default function LoginPage() {
             <span>{copy.back}</span>
             {arabic && <img src={backArrowAr} width="14" height="11" alt="" />}
           </Link>
-          <h1>
-            {twoFactorChallenge ? copy.twoFactorHeading : copy.heading}
-          </h1>
-          <p>
-            {twoFactorChallenge ? copy.twoFactorContext : copy.context}
-          </p>
+          <h1>{twoFactorChallenge ? copy.twoFactorHeading : copy.heading}</h1>
+          <p>{twoFactorChallenge ? copy.twoFactorContext : copy.context}</p>
         </div>
 
         {twoFactorChallenge ? (
