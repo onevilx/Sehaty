@@ -1,3 +1,4 @@
+import { usePatientTranslation } from "../../i18n/patient";
 import { Link } from "react-router";
 import AppointmentStatusBadge from "../appointments/AppointmentStatusBadge";
 import {
@@ -23,14 +24,16 @@ export default function DashboardBookingList({
   resourceNames,
   emptyMessage,
 }: DashboardBookingListProps) {
+  const { text, locale } = usePatientTranslation();
+
   return (
     <section className="patient-home-section" aria-label={title}>
       <header className="patient-home-section-heading">
         <h2>{title}</h2>
-        <Link to="/appointments">View all appointments</Link>
+        <Link to="/appointments">{text("View all appointments")}</Link>
       </header>
       {bookings.length === 0 ? (
-        <p className="patient-secondary">{emptyMessage}</p>
+        <p className="patient-secondary">{text(emptyMessage)}</p>
       ) : (
         <ul className="patient-home-list">
           {bookings.slice(0, 3).map((booking) => (
@@ -41,12 +44,12 @@ export default function DashboardBookingList({
                   dateTime={booking.slot.startAt}
                 >
                   <strong>
-                    {new Intl.DateTimeFormat(undefined, {
+                    {new Intl.DateTimeFormat(locale, {
                       day: "numeric",
                     }).format(new Date(booking.slot.startAt))}
                   </strong>
                   <span>
-                    {new Intl.DateTimeFormat(undefined, {
+                    {new Intl.DateTimeFormat(locale, {
                       month: "short",
                     }).format(new Date(booking.slot.startAt))}
                   </span>
@@ -63,7 +66,7 @@ export default function DashboardBookingList({
                 <p>
                   {booking.slot
                     ? formatAppointmentDate(booking.slot.startAt)
-                    : "No appointment time selected."}
+                    : text("No appointment time selected.")}
                 </p>
               </div>
               <AppointmentStatusBadge status={booking.status} />
@@ -74,7 +77,9 @@ export default function DashboardBookingList({
                     : appointmentDetailsPath(booking.id)
                 }
               >
-                {booking.status === "DRAFT" ? "Continue draft" : "View details"}
+                {booking.status === "DRAFT"
+                  ? text("Continue draft")
+                  : text("View details")}
               </Link>
             </li>
           ))}

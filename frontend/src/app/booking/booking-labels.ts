@@ -1,7 +1,9 @@
+import { patientText } from "../../i18n/patient";
+
 export function getDocumentLabel(type: string) {
   return type === "ID"
-    ? "Identity document"
+    ? patientText("Identity document")
     : type === "REFERRAL"
-      ? "Referral"
+      ? patientText("Referral")
       : type;
 }

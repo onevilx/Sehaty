@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { SButton } from "../../components/ui/SButton";
@@ -14,6 +15,8 @@ export default function PatientDocumentLink({
   documentId,
   fileName,
 }: PatientDocumentLinkProps) {
+  const { text } = usePatientTranslation();
+
   const request = useAuthenticatedRequest();
   const [link, setLink] = useState<{ url: string; expiresAt: number } | null>(
     null,
@@ -73,7 +76,9 @@ export default function PatientDocumentLink({
     } catch (cause) {
       if (!controller.signal.aborted)
         setError(
-          cause instanceof Error ? cause.message : "Could not open document.",
+          cause instanceof Error
+            ? cause.message
+            : text("Could not open document."),
         );
     } finally {
       if (!controller.signal.aborted) setBusy(false);
@@ -109,7 +114,7 @@ export default function PatientDocumentLink({
         setError(
           cause instanceof Error
             ? cause.message
-            : "Download failed. Please try again.",
+            : text("Download failed. Please try again."),
         );
     } finally {
       if (!controller.signal.aborted) setDownloading(false);
@@ -127,7 +132,7 @@ export default function PatientDocumentLink({
             rel="noopener noreferrer"
             referrerPolicy="no-referrer"
           >
-            Open document securely ↗
+            {text("Open document securely ↗")}
           </a>
         ) : (
           <SButton
@@ -137,7 +142,7 @@ export default function PatientDocumentLink({
             disabled={downloading}
             onClick={() => void prepareLink()}
           >
-            {busy ? "Preparing preview…" : "View document"}
+            {busy ? text("Preparing preview…") : text("View document")}
           </SButton>
         )}
         <SButton
@@ -147,10 +152,10 @@ export default function PatientDocumentLink({
           disabled={busy}
           onClick={() => void download()}
         >
-          Download
+          {text("Download")}
         </SButton>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{patientMessage(error)}</p>}
     </div>
   );
 }

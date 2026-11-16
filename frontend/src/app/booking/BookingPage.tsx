@@ -1,3 +1,4 @@
+import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,7 @@ export default function BookingPage() {
 }
 
 function BookingWorkspace() {
+  const { text } = usePatientTranslation();
   const [params, setParams] = useSearchParams();
   const { i18n } = useTranslation();
   const workspace = useBookingWorkspace(
@@ -50,65 +52,74 @@ function BookingWorkspace() {
       aria-labelledby="booking-title"
     >
       <Link className="booking-back" to="/search">
-        ← Back to Find Care
+        {text("← Back to Find Care")}
       </Link>
       <header className="booking-page-heading">
         <div>
           <h1 id="booking-title">
             {narrow
-              ? "Choose your time."
-              : "A time for you. A clearer next step."}
+              ? text("Choose your time.")
+              : text("A time for you. A clearer next step.")}
           </h1>
           <p>
             {narrow
-              ? "Once held, prepare and send your request."
-              : "Choose a time, then add documents and send your request during the hold."}
+              ? text("Once held, prepare and send your request.")
+              : text(
+                  "Choose a time, then add documents and send your request during the hold.",
+                )}
           </p>
         </div>
         {workspace.resource && (
           <div className="booking-resource">
-            <strong>{workspace.resource.name}</strong>
+            <strong>
+              <bdi>{workspace.resource.name}</bdi>
+            </strong>
             <span>
               {workspace.resource.type === "DOCTOR"
-                ? "Doctor"
-                : "Medical machine"}
+                ? text("Doctor")
+                : text("Medical machine")}
             </span>
           </div>
         )}
       </header>
       {workspace.error && (
         <div role="alert" className="booking-message booking-error">
-          <p>{workspace.error}</p>
+          <p>{patientMessage(workspace.error)}</p>
           {!workspace.resource && (
             <SButton
               className="patient-button"
               variant="secondary"
               onClick={workspace.retry}
             >
-              Try again
+              {text("Try again")}
             </SButton>
           )}
         </div>
       )}
       {workspace.notice && (
         <p role="status" className="booking-message">
-          {workspace.notice}
+          {patientMessage(workspace.notice)}
         </p>
       )}
       {workspace.busy && (
         <p role="status" className="booking-message">
-          {workspace.busy}
+          {patientMessage(workspace.busy)}
         </p>
       )}
       {workspace.loading ? (
-        <InlineState type="loading" title="Loading your booking workspace…" />
+        <InlineState
+          type="loading"
+          title={text("Loading your booking workspace…")}
+        />
       ) : !workspace.resource ? (
         <ResourcePicker onSelect={(id) => setParams({ resourceId: id })} />
       ) : (
         <>
           {workspace.resource.status !== "ONLINE" && (
             <p className="booking-message" role="status">
-              This resource is not accepting booking requests right now.
+              {text(
+                "This resource is not accepting booking requests right now.",
+              )}
             </p>
           )}
           <div className="booking-columns">
