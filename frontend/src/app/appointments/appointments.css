@@ -395,6 +395,76 @@
 }
 /* Responsive layout: mobile and narrow screens */
 
+.patient-mobile-category {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .patient-appointments-page {
+    display: flex;
+    flex-direction: column;
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .patient-appointments-page > * {
+    order: 3;
+  }
+
+  /* One action group: move it below content without duplicating buttons/state. */
+  .patient-appointments-page .patient-page-heading {
+    display: contents;
+  }
+
+  .patient-appointments-page .patient-page-heading > div:first-child {
+    order: 0;
+    width: 100%;
+  }
+
+  .patient-appointments-page .patient-page-heading h1 {
+    font-size: 28px;
+    line-height: 40px;
+    margin-bottom: 20px;
+  }
+
+  .patient-appointments-page .patient-main-tabs {
+    order: 1;
+    margin: 20px 0 28px;
+  }
+
+  .patient-appointments-page .patient-desktop-filters {
+    display: none;
+  }
+
+  .patient-appointments-page .patient-mobile-category {
+    display: block;
+    order: 2;
+    margin-bottom: 20px;
+  }
+
+  .patient-mobile-category select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--patient-border);
+    border-radius: 10px;
+    background: var(--patient-canvas);
+    color: var(--patient-brand);
+    font: inherit;
+    text-align: center;
+  }
+
+  .patient-appointments-page > .patient-timezone {
+    order: 5;
+    margin-top: 20px !important;
+  }
+
+  .patient-appointments-page .patient-page-actions {
+    order: 6;
+    margin-top: 16px;
+  }
+}
+
 @media (max-width: 900px) {
   .patient-appointments {
     padding: 0;
