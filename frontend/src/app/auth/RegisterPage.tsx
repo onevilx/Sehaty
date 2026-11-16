@@ -72,31 +72,6 @@ const REGISTER_COPY: Record<LoginLanguage, RegisterCopy> = {
     selectLanguage: "Select language",
     unknownError: "Unable to create your account. Please try again.",
   },
-  fr: {
-    back: "Retour à Sehaty",
-    heading: "Votre parcours de soins commence ici.",
-    context: "Créez un compte patient pour vos visites.",
-    fullName: "Nom complet",
-    fullNamePlaceholder: "Votre nom complet",
-    email: "E-mail",
-    emailPlaceholder: "vous@exemple.com",
-    password: "Mot de passe",
-    showPassword: "Afficher le mot de passe",
-    hidePassword: "Masquer le mot de passe",
-    passwordHint: "Utilisez un mot de passe fort et unique.",
-    weakPassword: "Ajoutez un chiffre ou un symbole.",
-    fairPassword: "Ajoutez encore un mot pour le renforcer.",
-    strongPassword: "Mot de passe solide.",
-    createAccount: "Créer un compte",
-    haveAccount: "Vous avez déjà un compte ?",
-    signIn: "Se connecter",
-    tagline: "Le soin a un côté humain.",
-    contact: "Contact",
-    privacy: "Confidentialité",
-    terms: "Conditions",
-    selectLanguage: "Choisir la langue",
-    unknownError: "Création du compte impossible. Veuillez réessayer.",
-  },
   ar: {
     back: "العودة إلى الرئيسية",
     heading: "تبدأ رعايتك من هنا.",
@@ -249,7 +224,9 @@ function RegisterForm({
         type="submit"
         disabled={isLoading || !fullName.trim() || !email.trim() || !password}
       >
-        {isLoading && <span className="auth-login-spinner" aria-hidden="true" />}
+        {isLoading && (
+          <span className="auth-login-spinner" aria-hidden="true" />
+        )}
         <span>{copy.createAccount}</span>
       </button>
     </form>
@@ -302,8 +279,7 @@ export default function RegisterPage() {
         <RegisterForm key={language} copy={copy} arabic={arabic} />
 
         <p className="auth-register-signin">
-          <span>{copy.haveAccount}</span>{" "}
-          <Link to="/login">{copy.signIn}</Link>
+          <span>{copy.haveAccount}</span> <Link to="/login">{copy.signIn}</Link>
         </p>
       </main>
 
