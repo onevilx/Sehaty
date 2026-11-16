@@ -1167,7 +1167,7 @@
 }
 
 .reception-shell.sidebar-collapsed .reception-role-context > span:last-child,
-.reception-shell.sidebar-collapsed .reception-nav-link > span,
+.reception-shell.sidebar-collapsed .reception-nav-link > span:not(.reception-nav-icon),
 .reception-shell.sidebar-collapsed .reception-utility-link > span,
 .reception-shell.sidebar-collapsed .reception-utility-link > strong,
 .reception-shell.sidebar-collapsed .reception-utility-link > small,
