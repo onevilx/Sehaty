@@ -1,18 +1,18 @@
-import {
-  Bell,
-  Building2,
-  ChevronRight,
-  ClipboardCheck,
-  Languages,
-  ListOrdered,
-  MessageSquare,
-  Settings,
-  Sun,
-  UsersRound,
-  type LucideIcon,
-} from "lucide-react";
+import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 
+import breadcrumbRightIcon from "../../assets/reception/figma-icons/breadcrumb-right.svg";
+import clinicIcon from "../../assets/reception/figma-icons/header-clinic.svg";
+import messagesIcon from "../../assets/reception/figma-icons/nav-messages.svg?raw";
+import queueIcon from "../../assets/reception/figma-icons/nav-queue.svg?raw";
+import reviewIcon from "../../assets/reception/figma-icons/nav-review.svg?raw";
+import todayIcon from "../../assets/reception/figma-icons/nav-today.svg?raw";
+import visitsIcon from "../../assets/reception/figma-icons/nav-visits.svg?raw";
+import sidebarCollapseIcon from "../../assets/reception/figma-icons/sidebar-collapse.svg";
+import sidebarExpandIcon from "../../assets/reception/figma-icons/sidebar-expand.svg";
+import languageIcon from "../../assets/reception/figma-icons/utility-language.svg";
+import notificationsIcon from "../../assets/reception/figma-icons/utility-notifications.svg";
+import settingsIcon from "../../assets/reception/figma-icons/utility-settings.svg";
 import sehatyLogo from "../../assets/reception/sehaty-logo.png";
 import { useAuth } from "../../auth/AuthContext";
 import "./reception.css";
@@ -20,30 +20,30 @@ import "./reception.css";
 interface ReceptionNavItem {
   label: string;
   path: string;
-  icon: LucideIcon;
+  icon: string;
 }
 
 const RECEPTION_NAV: ReceptionNavItem[] = [
-  { label: "Today", path: "/reception", icon: Sun },
+  { label: "Today", path: "/reception", icon: todayIcon },
   {
     label: "Review Inbox",
     path: "/reception/reviews",
-    icon: ClipboardCheck,
+    icon: reviewIcon,
   },
   {
     label: "Live Queue",
     path: "/reception/queue",
-    icon: ListOrdered,
+    icon: queueIcon,
   },
   {
     label: "Messages",
     path: "/reception/messages",
-    icon: MessageSquare,
+    icon: messagesIcon,
   },
   {
     label: "Visits & Patients",
     path: "/reception/visits",
-    icon: UsersRound,
+    icon: visitsIcon,
   },
 ];
 
@@ -79,14 +79,41 @@ function getInitials(name: string) {
 export function ReceptionLayout() {
   const { user } = useAuth();
   const location = useLocation();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const pageLabel = getReceptionPageLabel(location.pathname);
   const displayName = user?.full_name ?? "Reception";
 
   return (
-    <div className="reception-shell">
+    <div
+      className={`reception-shell${
+        isSidebarCollapsed ? " sidebar-collapsed" : ""
+      }`}
+    >
       <aside className="reception-sidebar">
-        <div className="reception-brand">
-          <img src={sehatyLogo} alt="Sehaty" />
+        <div className="reception-sidebar-header">
+          <div className="reception-brand">
+            <img src={sehatyLogo} alt="Sehaty" />
+          </div>
+
+          <button
+            type="button"
+            className="reception-sidebar-toggle"
+            aria-label={
+              isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
+            }
+            aria-expanded={!isSidebarCollapsed}
+            onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+          >
+            <img
+              src={
+                isSidebarCollapsed
+                  ? sidebarExpandIcon
+                  : sidebarCollapseIcon
+              }
+              alt=""
+              aria-hidden="true"
+            />
+          </button>
         </div>
 
         <div className="reception-role-context">
@@ -96,18 +123,22 @@ export function ReceptionLayout() {
 
         <nav aria-label="Reception navigation">
           {RECEPTION_NAV.map((item) => {
-            const Icon = item.icon;
-
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 end={item.path === "/reception"}
+                aria-label={isSidebarCollapsed ? item.label : undefined}
+                title={isSidebarCollapsed ? item.label : undefined}
                 className={({ isActive }) =>
                   isActive ? "reception-nav-link active" : "reception-nav-link"
                 }
               >
-                <Icon size={20} aria-hidden="true" />
+                <span
+                  className="reception-nav-icon"
+                  aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: item.icon }}
+                />
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -119,20 +150,35 @@ export function ReceptionLayout() {
         <div className="reception-sidebar-utilities">
           <div className="reception-utility-divider" />
 
-          <NavLink to="/notifications" className="reception-utility-link">
-            <Bell size={20} aria-hidden="true" />
+          <NavLink
+            to="/notifications"
+            className="reception-utility-link"
+            aria-label="Notifications"
+            title={isSidebarCollapsed ? "Notifications" : undefined}
+          >
+            <img src={notificationsIcon} alt="" aria-hidden="true" />
             <span>Notifications</span>
             <strong>2</strong>
           </NavLink>
 
-          <button type="button" className="reception-utility-link">
-            <Languages size={20} aria-hidden="true" />
+          <button
+            type="button"
+            className="reception-utility-link"
+            aria-label="Language"
+            title={isSidebarCollapsed ? "Language" : undefined}
+          >
+            <img src={languageIcon} alt="" aria-hidden="true" />
             <span>Language</span>
             <small>EN</small>
           </button>
 
-          <NavLink to="/settings" className="reception-utility-link">
-            <Settings size={20} aria-hidden="true" />
+          <NavLink
+            to="/settings"
+            className="reception-utility-link"
+            aria-label="Settings"
+            title={isSidebarCollapsed ? "Settings" : undefined}
+          >
+            <img src={settingsIcon} alt="" aria-hidden="true" />
             <span>Settings</span>
           </NavLink>
 
@@ -149,7 +195,7 @@ export function ReceptionLayout() {
       <main className="reception-main">
         <header className="reception-header">
           <div className="reception-clinic">
-            <Building2 size={20} aria-hidden="true" />
+            <img src={clinicIcon} alt="" aria-hidden="true" />
             <span className="reception-clinic-name">Maârif Medical</span>
           </div>
 
@@ -157,7 +203,7 @@ export function ReceptionLayout() {
 
           <div className="reception-breadcrumb" aria-label="Breadcrumb">
             <span>Reception</span>
-            <ChevronRight size={20} aria-hidden="true" />
+            <img src={breadcrumbRightIcon} alt="" aria-hidden="true" />
             <span>{pageLabel}</span>
           </div>
         </header>
