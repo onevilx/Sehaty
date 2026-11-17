@@ -17,6 +17,7 @@ describe('AdminUsersController authorization', () => {
   const usersService = {
     listUsers: jest.fn(),
     findUserById: jest.fn(),
+    updateUserRoles: jest.fn(),
   };
 
   const jwtService = {
@@ -132,6 +133,49 @@ describe('AdminUsersController authorization', () => {
       });
 
     expect(usersService.findUserById).toHaveBeenCalledWith(userId);
+  });
+
+  it('allows an admin to replace a user role set', async () => {
+    const roleId = '9707b2e4-5c61-46c0-9b14-03c9a6ad507e';
+
+    jwtService.verifyAsync.mockResolvedValue({
+      sub: 'admin-1',
+      email: 'admin@example.com',
+      roles: ['admin'],
+    });
+    usersService.updateUserRoles.mockResolvedValue({
+      id: userId,
+      roles: ['admin'],
+    });
+
+    await request(app.getHttpServer())
+      .patch(`/admin/users/${userId}/roles`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ role_ids: [roleId] })
+      .expect(200)
+      .expect({ id: userId, roles: ['admin'] });
+
+    expect(usersService.updateUserRoles).toHaveBeenCalledWith(userId, {
+      role_ids: [roleId],
+    });
+  });
+
+  it('forbids a patient from replacing user roles', async () => {
+    jwtService.verifyAsync.mockResolvedValue({
+      sub: 'patient-1',
+      email: 'patient@example.com',
+      roles: ['patient'],
+    });
+
+    await request(app.getHttpServer())
+      .patch(`/admin/users/${userId}/roles`)
+      .set('Authorization', 'Bearer patient-token')
+      .send({
+        role_ids: ['9707b2e4-5c61-46c0-9b14-03c9a6ad507e'],
+      })
+      .expect(403);
+
+    expect(usersService.updateUserRoles).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid user id before calling the service', async () => {

@@ -29,7 +29,6 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -79,7 +78,7 @@ export default function AdminUsersPage() {
     return () => {
       active = false;
     };
-  }, [authenticatedRequest, page, search, refreshVersion]);
+  }, [authenticatedRequest, page, search]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -298,9 +297,6 @@ export default function AdminUsersPage() {
           userId={selectedUserId}
           onClose={() => {
             setSelectedUserId(null);
-          }}
-          onUserChanged={() => {
-            setRefreshVersion((current) => current + 1);
           }}
         />
       )}

@@ -31,9 +31,7 @@ interface RegisterCopy {
   password: string;
   showPassword: string;
   hidePassword: string;
-  passwordHint: string;
   weakPassword: string;
-  fairPassword: string;
   strongPassword: string;
   createAccount: string;
   haveAccount: string;
@@ -58,9 +56,8 @@ const REGISTER_COPY: Record<LoginLanguage, RegisterCopy> = {
     password: "Password",
     showPassword: "Show password",
     hidePassword: "Hide password",
-    passwordHint: "Use a strong, unique password.",
-    weakPassword: "Add a number or symbol to make this stronger.",
-    fairPassword: "Add one more word to make this stronger.",
+    weakPassword:
+      "Weak password. Use uppercase letters, numbers, and symbols to make it stronger.",
     strongPassword: "Strong password.",
     createAccount: "Create account",
     haveAccount: "Already have an account?",
@@ -83,9 +80,8 @@ const REGISTER_COPY: Record<LoginLanguage, RegisterCopy> = {
     password: "كلمة المرور",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",
-    passwordHint: "استخدم كلمة مرور قوية لا تستعملها لحساب آخر.",
-    weakPassword: "أضف رقماً أو رمزاً لجعلها أقوى.",
-    fairPassword: "أضف كلمة أخرى لجعلها أقوى.",
+    weakPassword:
+      "كلمة المرور ضعيفة. استخدم أحرفًا كبيرة وأرقامًا ورموزًا لجعلها أقوى.",
     strongPassword: "كلمة مرور قوية.",
     createAccount: "إنشاء حساب",
     haveAccount: "لديك حساب؟",
@@ -132,10 +128,8 @@ function RegisterForm({
   const passwordMessage = strength
     ? strength === "strong"
       ? copy.strongPassword
-      : strength === "fair"
-        ? copy.fairPassword
-        : copy.weakPassword
-    : copy.passwordHint;
+      : copy.weakPassword
+    : "";
 
   function clearError() {
     if (errorMessage) setErrorMessage(null);

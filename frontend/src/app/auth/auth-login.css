@@ -363,20 +363,6 @@ body:has(.auth-login-page)::after {
   text-align: start;
 }
 
-.auth-login-forgot {
-  width: 100%;
-  color: var(--auth-forest) !important;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 24px;
-  text-align: end;
-}
-
-.auth-login-page[dir="rtl"] .auth-login-forgot {
-  font-size: 17px;
-  text-align: start;
-}
-
 .auth-login-submit {
   position: relative;
   display: flex;
@@ -543,7 +529,6 @@ body:has(.auth-login-page)::after {
 }
 
 .auth-login-register-link a:hover,
-.auth-login-forgot:hover,
 .auth-login-back:hover,
 .auth-login-footer a:hover {
   color: var(--auth-jade) !important;
