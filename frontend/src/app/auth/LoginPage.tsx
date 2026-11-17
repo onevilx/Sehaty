@@ -20,6 +20,7 @@ import patientRoom from "../../assets/landing/room-patient.svg";
 import compactSymbol from "../../assets/landing/symbol-compact.svg";
 import { ApiError, startOAuthLogin } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
+import { getPostLoginDestination } from "../../auth/role-routing";
 import type {
   OAuthProvider,
   TwoFactorRequiredResponse,
@@ -27,16 +28,6 @@ import type {
 import "./auth-login.css";
 
 export type LoginLanguage = "en" | "ar";
-
-interface RequestedLocation {
-  pathname?: string;
-  search?: string;
-  hash?: string;
-}
-
-interface LoginRouteState {
-  from?: RequestedLocation;
-}
 
 const LOGIN_COPY = {
   en: {
@@ -48,7 +39,6 @@ const LOGIN_COPY = {
     password: "Password",
     showPassword: "Show password",
     hidePassword: "Hide password",
-    forgotPassword: "Forgot password?",
     signIn: "Sign in",
     or: "or",
     google: "Continue with Google",
@@ -80,7 +70,6 @@ const LOGIN_COPY = {
     password: "كلمة المرور",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",
-    forgotPassword: "نسيت كلمة المرور؟",
     signIn: "تسجيل الدخول",
     or: "أو",
     google: "المتابعة باستخدام Google",
@@ -119,16 +108,6 @@ export function initialLanguage(): LoginLanguage {
   const language = navigator.language.slice(0, 2).toLowerCase();
   if (language === "ar") return language;
   return "en";
-}
-
-function destinationFor(roles: string[], locationState: unknown): string {
-  const requested = (locationState as LoginRouteState | null)?.from;
-  if (requested?.pathname) {
-    return `${requested.pathname}${requested.search ?? ""}${requested.hash ?? ""}`;
-  }
-  if (roles.includes("admin")) return "/admin";
-  if (roles.includes("doctor")) return "/doctor";
-  return "/dashboard";
 }
 
 export function LanguageMenu({
@@ -332,7 +311,7 @@ export function LoginInput({
       <div className="auth-login-input-wrap">
         <input
           id={inputId}
-          type={password && !showPassword ? "password" : type}
+          type={password && showPassword ? "text" : type}
           dir={direction}
           value={value}
           placeholder={placeholder}
@@ -435,7 +414,9 @@ function CredentialsForm({
         onTwoFactorRequired(result);
         return;
       }
-      navigate(destinationFor(result.roles, location.state), { replace: true });
+      navigate(getPostLoginDestination(result.roles, location.state), {
+        replace: true,
+      });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setErrorMessage(copy.credentialsError);
@@ -484,10 +465,6 @@ function CredentialsForm({
           {errorMessage}
         </p>
       )}
-
-      <Link className="auth-login-forgot" to="/forgot-password">
-        {copy.forgotPassword}
-      </Link>
 
       <button
         className="auth-login-submit"
@@ -558,7 +535,9 @@ function TwoFactorForm({
         challenge_id: challengeId,
         code,
       });
-      navigate(destinationFor(user.roles, location.state), { replace: true });
+      navigate(getPostLoginDestination(user.roles, location.state), {
+        replace: true,
+      });
     } catch (error) {
       setDigits(Array(6).fill(""));
       if (error instanceof ApiError || error instanceof Error) {

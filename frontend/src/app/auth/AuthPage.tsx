@@ -35,7 +35,6 @@ const STRINGS = {
       password: "Password",
       show: "Show",
       hide: "Hide",
-      forgotPassword: "Forgot password?",
       signIn: "Sign in",
       or: "or",
       google: "Continue with Google",
@@ -97,7 +96,6 @@ const STRINGS = {
       password: "كلمة المرور",
       show: "إظهار",
       hide: "إخفاء",
-      forgotPassword: "نسيت كلمة المرور؟",
       signIn: "تسجيل الدخول",
       or: "أو",
       google: "المتابعة عبر Google",
@@ -1380,40 +1378,17 @@ function CredentialsForm({ s, onTwoFactorRequired }: CredFormProps) {
           error={errorMessage ?? undefined}
         />
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
+        <PasswordField
+          label={s.login.password}
+          value={password}
+          onChange={(value) => {
+            setPassword(value);
+            clearError();
           }}
-        >
-          <PasswordField
-            label={s.login.password}
-            value={password}
-            onChange={(value) => {
-              setPassword(value);
-              clearError();
-            }}
-            disabled={isLoading}
-            showLabel={s.login.show}
-            hideLabel={s.login.hide}
-          />
-
-          <div style={{ textAlign: "end" }}>
-            <a
-              href="/forgot-password"
-              style={{
-                fontFamily: F.plex,
-                fontSize: "15px",
-                color: "var(--forest)",
-                textDecoration: "underline",
-                textUnderlineOffset: "3px",
-              }}
-            >
-              {s.login.forgotPassword}
-            </a>
-          </div>
-        </div>
+          disabled={isLoading}
+          showLabel={s.login.show}
+          hideLabel={s.login.hide}
+        />
       </div>
 
       <div
