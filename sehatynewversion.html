@@ -267,7 +267,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <a href="#pb1">pb1</a> Landing<br>
 <a href="#pb2">pb2</a> Log in<br>
 <a href="#pb3">pb3</a> Register<br>
-<a href="#pb4">pb4</a> Forgot / reset password<br>
 <a href="#pb5">pb5</a> OAuth handoff &amp; callback<br>
 <a href="#pb6">pb6</a> 2FA challenge<br>
 <a href="#pb7">pb7</a> 2FA enrolment<br>
@@ -972,7 +971,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <div class="field"><label for="pb2p">Password</label><div style="position:relative"><input class="input" id="pb2p" type="password" autocomplete="current-password" value="••••••••••" style="padding-inline-end:36px"><button class="iconbtn" type="button" aria-label="Show password" style="position:absolute;inset-inline-end:3px;top:3px"><i class="ph-duotone ph-eye"></i></button></div></div>
 <div style="display:flex;align-items:center;gap:10px">
 <label class="radio" style="font-size:13px"><input type="checkbox" style="position:absolute;opacity:0"><span class="dot" style="border-radius:0"></span>Keep me signed in</label>
-<a href="#pb4" style="margin-inline-start:auto;font-size:13px">Forgot your password?</a>
 </div>
 <button class="btn btn-primary btn-block" type="button">Sign in</button>
 </div>
@@ -1007,34 +1005,6 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <p style="font-size:13px;margin:16px 0 0;text-align:center">Already have an account? <a href="#pb2">Sign in</a></p>
 </div>
 <p class="note">Consent is an explicit unchecked box that names what is stored &mdash; required by the Privacy Policy and by the data-protection minor. Password strength is advisory, the rule is a hard minimum, and both are validated server-side too. A verification email follows; until it is confirmed the account can browse and draft a booking but not submit one, with a persistent banner offering to resend.</p>
-</div>
-
-<div class="scr" id="pb4" style="width:610px">
-<div class="scr-lb"><a class="scr-id" href="#pb4">pb4</a><span class="scr-nm">Password reset</span><span class="scr-sub">request &rarr; sent &rarr; new password</span></div>
-<div class="paper" style="padding:26px 30px;display:grid;gap:14px">
-<div class="panel" style="background:var(--color-bg);padding:0">
-<h4 style="margin:0 0 4px">Forgot your password?</h4>
-<p class="mut" style="font-size:13px;margin:0 0 12px">Enter your email and we will send you a link valid for 30 minutes.</p>
-<div class="field"><label for="pb4a">Email</label><input class="input" id="pb4a" type="email" placeholder="you@example.ma"></div>
-<button class="btn btn-primary btn-block" type="button">Send reset link</button>
-<a href="#pb2" style="display:block;text-align:center;font-size:13px;margin-top:10px">Back to sign in</a>
-</div>
-<div class="rule-b"></div>
-<div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--color-accent-100);border-radius:0">
-<i class="ph-duotone ph-envelope-simple-open" style="font-size:22px;color:var(--color-accent-700)"></i>
-<div style="font-size:13px"><b>Check your inbox.</b><div class="mut">If an account exists for that address, a reset link is on its way. Nothing arrived? <a href="#pb4">Send again in 0:42</a></div></div>
-</div>
-<div class="rule-b"></div>
-<div>
-<h4 style="margin:0 0 4px">Choose a new password</h4>
-<div style="display:grid;gap:11px;margin-top:10px">
-<div class="field"><label for="pb4b">New password</label><input class="input" id="pb4b" type="password" value="••••••••••••"></div>
-<div class="field"><label for="pb4c">Repeat it</label><input class="input" id="pb4c" type="password" value="•••••••" aria-invalid="true" style="border-color:var(--color-accent-2-600)"><div style="font-size:11.5px;margin-top:4px;color:var(--color-accent-2-700);display:flex;gap:5px;align-items:center"><i class="ph-duotone ph-warning-circle"></i>The two passwords do not match.</div></div>
-<button class="btn btn-primary btn-block" type="button">Save and sign in</button>
-</div>
-</div>
-</div>
-<p class="note">Three states of one route, shown stacked. The response is identical whether or not the address exists. Using the link signs all other sessions out and writes a security notification (<a href="#pt10">pt10</a>). If 2FA is on, the reset still requires the second factor.</p>
 </div>
 
 <div class="scr" id="pb5" style="width:610px">
@@ -3811,7 +3781,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 </div>
 <div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--color-surface);border-radius:0">
 <i class="ph-duotone ph-hand-palm" style="font-size:20px"></i>
-<div style="flex:1;font-size:12.5px"><b>Too many attempts.</b> <span class="mut">For your security, try again in <b class="num">14:52</b>. If this was not you, <a href="#pb4">reset your password</a>.</span></div>
+<div style="flex:1;font-size:12.5px"><b>Too many attempts.</b> <span class="mut">For your security, try again in <b class="num">14:52</b>.</span></div>
 </div>
 </div>
 <p class="note">The error summary is focusable, announced as an alert on submit, and each item links to its field. Field messages say what to do, not what went wrong. Conflicts &mdash; the slot race, the double-booking, the stale edit &mdash; are treated as first-class states with recovery built in, because a hold-based booking system will hit them daily.</p>
@@ -4259,7 +4229,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <thead><tr><th style="width:32%">Requirement</th><th style="width:12%">Status</th><th>Where</th></tr></thead>
 <tbody>
 <tr><td>Clear, responsive, accessible frontend on all devices</td><td><span class="tag tag-accent">Covered</span></td><td>Breakpoints and touch sizing in <a href="#s8">08</a>; WCAG behaviour stated on every component in <a href="#s1">01</a></td></tr>
-<tr><td>Email + password sign-up and sign-in</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pb2">pb2</a>, <a href="#pb3">pb3</a>, <a href="#pb4">pb4</a></td></tr>
+<tr><td>Email + password sign-up and sign-in</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pb2">pb2</a>, <a href="#pb3">pb3</a></td></tr>
 <tr><td>All forms validated front and back</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#ds2">ds2</a>, <a href="#st4">st4</a> &mdash; server verdict merges into the same message slot</td></tr>
 <tr><td>Privacy Policy and Terms of Service, accessible, relevant, not placeholders</td><td><span class="tag tag-accent">Covered</span></td><td><a href="#pb8">pb8</a>, <a href="#pb9">pb9</a>; footer links on <a href="#pb1">pb1</a> and in every signed-in rail</td></tr>
 <tr><td>Multiple users simultaneously, concurrent actions, live updates across clients</td><td><span class="tag tag-accent">Covered</span></td><td>Slot holds <a href="#pt4c">pt4c</a>; race recovery <a href="#st4">st4</a>; two receptionists <a href="#rc5">rc5</a>; live queue <a href="#pt7">pt7</a> + <a href="#rc3">rc3</a></td></tr>
@@ -4368,7 +4338,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--color-neutral-300);pad
 <table class="table" style="font-size:13px">
 <thead><tr><th style="width:16%">Developer</th><th style="width:20%">Domain</th><th style="width:24%">Screens</th><th>Owns</th></tr></thead>
 <tbody>
-<tr><td><b>Dev 1</b></td><td>Identity, access &amp; profiles</td><td><a href="#pb2">pb2</a>, <a href="#pb3">pb3</a>, <a href="#pb4">pb4</a>, <a href="#pb5">pb5</a>, <a href="#pb6">pb6</a>, <a href="#pb7">pb7</a>, <a href="#pt11">pt11</a>, <a href="#pt12">pt12</a>, <a href="#ad2">ad2</a>, <a href="#ad3">ad3</a></td><td class="mut">Login, registration, password reset, OAuth handoff &amp; 2FA, patient profile &amp; family circle, account/security settings, plus the user and role/permission CRUD that enforces RBAC everywhere else. Owns the session/JWT and RBAC contract every other dev reads.</td></tr>
+<tr><td><b>Dev 1</b></td><td>Identity, access &amp; profiles</td><td><a href="#pb2">pb2</a>, <a href="#pb3">pb3</a>, <a href="#pb5">pb5</a>, <a href="#pb6">pb6</a>, <a href="#pb7">pb7</a>, <a href="#pt11">pt11</a>, <a href="#pt12">pt12</a>, <a href="#ad2">ad2</a>, <a href="#ad3">ad3</a></td><td class="mut">Login, registration, OAuth handoff &amp; 2FA, patient profile &amp; family circle, account/security settings, plus the user and role/permission CRUD that enforces RBAC everywhere else. Owns the session/JWT and RBAC contract every other dev reads.</td></tr>
 <tr><td><b>Dev 2</b></td><td>Clinic, resources &amp; search</td><td><a href="#pt2">pt2</a>, <a href="#pt3">pt3</a>, <a href="#ad4">ad4</a>, <a href="#ad5">ad5</a>, <a href="#adx6">adx6</a>, <a href="#ds14">ds14</a></td><td class="mut">Care search &amp; discovery, resource detail, organizations &amp; clinic members, doctors/machines CRUD, schedule &amp; exception management, and the shared slot/period picker. Owns slot generation and hold-lock concurrency.</td></tr>
 <tr><td><b>Dev 3</b></td><td>Booking &amp; documents</td><td><a href="#pt1">pt1</a>, <a href="#pt4a">pt4a</a>, <a href="#pt4b">pt4b</a>, <a href="#pt4c">pt4c</a>, <a href="#pt4d">pt4d</a>, <a href="#pt4e">pt4e</a>, <a href="#pt4f">pt4f</a>, <a href="#pt5">pt5</a>, <a href="#pt6">pt6</a></td><td class="mut">Patient dashboard, the five-step booking wizard, document locker and upload rules, and the appointments list/detail. Owns the booking state machine and the document-rules engine.</td></tr>
 <tr><td><b>Dev 4</b></td><td>Reception, chat &amp; live queue</td><td><a href="#pt7">pt7</a>, <a href="#pt8">pt8</a>, <a href="#pt9">pt9</a>, <a href="#rc1">rc1</a>, <a href="#rc2">rc2</a>, <a href="#rc3">rc3</a>, <a href="#rc4">rc4</a>, <a href="#rc5">rc5</a>, <a href="#dr1">dr1</a>, <a href="#dr2">dr2</a>, <a href="#dr3">dr3</a>, <a href="#rs4">rs4</a>, <a href="#rs5">rs5</a></td><td class="mut">Live queue &amp; ETA, check-in pass, patient&ndash;reception chat, the full reception desk (review, queue manager, kiosk, chat inbox) and the doctor suite (queue board, consultation, availability, tablet). Owns the WebSocket queue/ETA broadcast every live screen reads.</td></tr>

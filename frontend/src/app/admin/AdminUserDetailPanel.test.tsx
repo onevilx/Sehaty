@@ -1,83 +1,47 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "../../api/api-client";
 import type { AdminUserDetail } from "./admin-users.types";
 import AdminUserDetailPanel from "./AdminUserDetailPanel";
 
 const mocks = vi.hoisted(() => ({
   authenticatedRequest: vi.fn(),
   onClose: vi.fn(),
-  onUserChanged: vi.fn(),
 }));
 
 vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.authenticatedRequest,
 }));
 
-const patient: AdminUserDetail = {
+const receptionist: AdminUserDetail = {
   id: "user-1",
   email: "sara@example.com",
   full_name: "Sara Benali",
   avatar_url: null,
   locale: "en",
   twofa_enabled: false,
-  roles: ["patient"],
+  roles: ["receptionist"],
   created_at: "2026-11-01T10:00:00.000Z",
-  connected_accounts: [],
-  clinic_memberships: [],
-};
-
-const doctor: AdminUserDetail = {
-  ...patient,
-  roles: ["doctor"],
+  connected_accounts: ["google"],
   clinic_memberships: [
     {
-      id: "membership-1",
-      staff_role: "DOCTOR",
+      id: "member-1",
+      staff_role: "RECEPTIONIST",
       clinic: {
         id: "clinic-main",
-        name: "Sehaty Clinic",
+        name: "Sehaty — Maârif, Casablanca",
       },
-    },
-  ],
-};
-
-const receptionist: AdminUserDetail = {
-  ...doctor,
-  roles: ["receptionist"],
-  clinic_memberships: [
-    {
-      ...doctor.clinic_memberships[0],
-      staff_role: "RECEPTIONIST",
     },
   ],
 };
 
 function renderPanel() {
   return render(
-    <AdminUserDetailPanel
-      userId="user-1"
-      onClose={mocks.onClose}
-      onUserChanged={mocks.onUserChanged}
-    />,
+    <AdminUserDetailPanel userId="user-1" onClose={mocks.onClose} />,
   );
 }
 
-describe("AdminUserDetailPanel role management", () => {
+describe("AdminUserDetailPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -86,141 +50,35 @@ describe("AdminUserDetailPanel role management", () => {
     cleanup();
   });
 
-  it("promotes a patient to doctor and refreshes the user", async () => {
-    mocks.authenticatedRequest
-      .mockResolvedValueOnce(patient)
-      .mockResolvedValueOnce({ id: "membership-1" })
-      .mockResolvedValueOnce(doctor);
+  it("shows account roles and clinic membership without editing controls", async () => {
+    mocks.authenticatedRequest.mockResolvedValueOnce(receptionist);
 
     renderPanel();
 
-    const roleSelect = await screen.findByLabelText("Staff role");
-    fireEvent.change(roleSelect, {
-      target: { value: "DOCTOR" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Save role" }),
+    expect(await screen.findByText("sara@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Roles").nextElementSibling).toHaveTextContent(
+      "receptionist",
     );
-
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
-        "/clinic/members",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            email: "sara@example.com",
-            staffRole: "DOCTOR",
-          }),
-        },
-      );
-    });
-
-    expect(mocks.authenticatedRequest).toHaveBeenLastCalledWith(
+    expect(
+      screen.getByText("Clinic membership").nextElementSibling,
+    ).toHaveTextContent("Sehaty — Maârif, Casablanca — RECEPTIONIST");
+    expect(screen.queryByLabelText("Staff role")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save role" }),
+    ).not.toBeInTheDocument();
+    expect(mocks.authenticatedRequest).toHaveBeenCalledTimes(1);
+    expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
       "/admin/users/user-1",
     );
-    expect(mocks.onUserChanged).toHaveBeenCalledTimes(1);
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "User role updated successfully.",
-    );
-    expect(roleSelect).toHaveValue("DOCTOR");
   });
 
-  it("changes an existing staff membership role", async () => {
-    mocks.authenticatedRequest
-      .mockResolvedValueOnce(doctor)
-      .mockResolvedValueOnce({ id: "membership-1" })
-      .mockResolvedValueOnce(receptionist);
+  it("closes the read-only details panel", async () => {
+    mocks.authenticatedRequest.mockResolvedValueOnce(receptionist);
 
     renderPanel();
 
-    const roleSelect = await screen.findByLabelText("Staff role");
-    fireEvent.change(roleSelect, {
-      target: { value: "RECEPTIONIST" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Save role" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
 
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
-        "/clinic/members/membership-1",
-        {
-          method: "PATCH",
-          body: JSON.stringify({
-            staffRole: "RECEPTIONIST",
-          }),
-        },
-      );
-    });
-
-    expect(mocks.onUserChanged).toHaveBeenCalledTimes(1);
-    expect(roleSelect).toHaveValue("RECEPTIONIST");
-  });
-
-  it("demotes a staff member back to patient", async () => {
-    mocks.authenticatedRequest
-      .mockResolvedValueOnce(receptionist)
-      .mockResolvedValueOnce({ removed: true })
-      .mockResolvedValueOnce(patient);
-
-    renderPanel();
-
-    const roleSelect = await screen.findByLabelText("Staff role");
-    fireEvent.change(roleSelect, {
-      target: { value: "PATIENT" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Save role" }),
-    );
-
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
-        "/clinic/members/membership-1",
-        { method: "DELETE" },
-      );
-    });
-
-    expect(mocks.onUserChanged).toHaveBeenCalledTimes(1);
-    expect(roleSelect).toHaveValue("PATIENT");
-  });
-
-  it("shows final-admin protection errors without refreshing", async () => {
-    const admin: AdminUserDetail = {
-      ...doctor,
-      email: "admin@sehaty.test",
-      roles: ["admin"],
-      clinic_memberships: [
-        {
-          ...doctor.clinic_memberships[0],
-          staff_role: "ADMIN",
-        },
-      ],
-    };
-
-    mocks.authenticatedRequest
-      .mockResolvedValueOnce(admin)
-      .mockRejectedValueOnce(
-        new ApiError(
-          "Cannot remove or demote the final clinic admin",
-          409,
-        ),
-      );
-
-    renderPanel();
-
-    const roleSelect = await screen.findByLabelText("Staff role");
-    fireEvent.change(roleSelect, {
-      target: { value: "DOCTOR" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Save role" }),
-    );
-
-    expect(
-      await screen.findByText(
-        "Cannot remove or demote the final clinic admin",
-      ),
-    ).toBeInTheDocument();
-    expect(mocks.onUserChanged).not.toHaveBeenCalled();
+    expect(mocks.onClose).toHaveBeenCalledTimes(1);
   });
 });

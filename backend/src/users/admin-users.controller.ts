@@ -3,6 +3,8 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
+  Body,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -11,6 +13,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UsersService } from './users.service';
+import { UpdateUserRolesDto } from './dto/update-user-roles.dto';
 
 @Controller('admin/users')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -29,5 +32,13 @@ export class AdminUsersController {
     userId: string,
   ) {
     return this.usersService.findUserById(userId);
+  }
+
+  @Patch(':id/roles')
+  updateUserRoles(
+    @Param('id', ParseUUIDPipe) userId: string,
+    @Body() dto: UpdateUserRolesDto,
+  ) {
+    return this.usersService.updateUserRoles(userId, dto);
   }
 }
