@@ -7,7 +7,7 @@ import {
   Search,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
@@ -15,10 +15,12 @@ import type { TFunction } from "i18next";
 import quickReplyCloseIcon from "../../assets/reception/figma-icons/quick-reply-close.svg";
 import quickReplyTemplateIcon from "../../assets/reception/figma-icons/quick-reply-template.svg";
 import { useSocket } from "../../hooks/useSocket";
+import { ChatMessageHistory } from "./ChatMessageHistory";
 import {
   type StaffReviewBooking,
   useReceptionReviews,
 } from "./useReceptionReviews";
+import { useReceptionChat } from "./useReceptionChat";
 
 type MessageFilter = "all" | "reply" | "waiting" | "documents";
 type MessageConnectionState = "connected" | "reconnecting" | "disconnected";
@@ -262,6 +264,7 @@ export default function ReceptionMessagesPage() {
   const [isContextOpen, setIsContextOpen] = useState(true);
   const [isQuickRepliesOpen, setIsQuickRepliesOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const typingStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [connectionState, setConnectionState] =
     useState<MessageConnectionState>(
       socket.connected ? "connected" : "reconnecting",
@@ -331,6 +334,17 @@ export default function ReceptionMessagesPage() {
     availableConversations.find(
       (conversation) => conversation.id === selectedId,
     ) ?? null;
+  const {
+    currentUserId,
+    messages,
+    isLoadingHistory,
+    isSending,
+    chatError,
+    isPatientTyping,
+    sendMessage,
+    sendTyping,
+    clearChatError,
+  } = useReceptionChat(selectedConversation?.bookingId ?? null);
   const replyCount = availableConversations.filter(
     (conversation) => conversation.needsReply,
   ).length;
@@ -342,9 +356,42 @@ export default function ReceptionMessagesPage() {
         : t("messages.connection.disconnected");
   const isArabic = locale === "ar-MA";
 
+  useEffect(() => {
+    setDraft("");
+    clearChatError();
+
+    return () => {
+      if (typingStopRef.current) clearTimeout(typingStopRef.current);
+    };
+  }, [clearChatError, selectedConversation?.bookingId]);
+
+  const updateDraft = (value: string) => {
+    setDraft(value);
+    sendTyping(value.trim().length > 0);
+
+    if (typingStopRef.current) clearTimeout(typingStopRef.current);
+    typingStopRef.current = setTimeout(() => sendTyping(false), 1_200);
+  };
+
   const useQuickReply = (replyKey: (typeof QUICK_REPLY_KEYS)[number]) => {
-    setDraft(t(`messages.quickReplies.${replyKey}`));
+    const reply = t(`messages.quickReplies.${replyKey}`);
+    updateDraft(reply);
     setIsQuickRepliesOpen(false);
+  };
+
+  const sendCurrentDraft = async () => {
+    const sent = await sendMessage(draft);
+
+    if (sent) {
+      setDraft("");
+      sendTyping(false);
+      if (typingStopRef.current) clearTimeout(typingStopRef.current);
+    }
+  };
+
+  const submitReply = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await sendCurrentDraft();
   };
 
   return (
@@ -421,6 +468,7 @@ export default function ReceptionMessagesPage() {
                     conversation.id === selectedId ? " selected" : ""
                   }`}
                   onClick={() => {
+                    sendTyping(false);
                     setSelectedId(conversation.id);
                     setIsContextOpen(true);
                   }}
@@ -518,12 +566,35 @@ export default function ReceptionMessagesPage() {
                 </div>
               ) : null}
 
-              <div className="messages-history-state">
-                <strong>{t("messages.conversation.noMessagesTitle")}</strong>
-                <span>{t("messages.conversation.noMessagesDescription")}</span>
-              </div>
+              {selectedConversation.bookingId ? (
+                <ChatMessageHistory
+                  bookingId={selectedConversation.bookingId}
+                  currentUserId={currentUserId}
+                  patientName={selectedConversation.patientName}
+                  messages={messages}
+                  isLoading={isLoadingHistory}
+                  isPatientTyping={isPatientTyping}
+                />
+              ) : (
+                <div className="messages-history-state">
+                  <strong>{t("messages.conversation.noMessagesTitle")}</strong>
+                  <span>{t("messages.conversation.sampleDescription")}</span>
+                </div>
+              )}
 
-              <div className="messages-composer">
+              {chatError ? (
+                <div className="messages-send-error" role="alert">
+                  <span>{chatError}</span>
+                  <button type="button" onClick={() => void sendCurrentDraft()}>
+                    {t("messages.conversation.retry")}
+                  </button>
+                  <button type="button" onClick={clearChatError}>
+                    {t("messages.conversation.dismissError")}
+                  </button>
+                </div>
+              ) : null}
+
+              <form className="messages-composer" onSubmit={submitReply}>
                 <div className="messages-composer-toolbar">
                   <Dialog.Root
                     open={isQuickRepliesOpen}
@@ -599,7 +670,10 @@ export default function ReceptionMessagesPage() {
                     <button
                       type="button"
                       className="messages-clear-draft"
-                      onClick={() => setDraft("")}
+                      onClick={() => {
+                        setDraft("");
+                        sendTyping(false);
+                      }}
                     >
                       {t("messages.composer.clearDraft")}
                     </button>
@@ -608,7 +682,7 @@ export default function ReceptionMessagesPage() {
 
                 <textarea
                   value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
+                  onChange={(event) => updateDraft(event.target.value)}
                   placeholder={t("messages.composer.placeholder")}
                   aria-label={t("messages.composer.placeholder")}
                   rows={1}
@@ -616,11 +690,21 @@ export default function ReceptionMessagesPage() {
 
                 <div className="messages-composer-actions">
                   <small>{t("messages.composer.privacy")}</small>
-                  <button type="button" disabled>
-                    {t("messages.composer.send")}
+                  <button
+                    type="submit"
+                    disabled={
+                      !selectedConversation.bookingId ||
+                      !draft.trim() ||
+                      connectionState !== "connected" ||
+                      isSending
+                    }
+                  >
+                    {isSending
+                      ? t("messages.composer.sending")
+                      : t("messages.composer.send")}
                   </button>
                 </div>
-              </div>
+              </form>
             </>
           ) : (
             <div className="messages-conversation-placeholder">
