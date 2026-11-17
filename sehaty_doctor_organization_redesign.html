@@ -9990,7 +9990,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             <a href="#pb1">pb1</a> Landing<br />
             <a href="#pb2">pb2</a> Log in<br />
             <a href="#pb3">pb3</a> Register<br />
-            <a href="#pb4">pb4</a> Forgot / reset password<br />
             <a href="#pb5">pb5</a> OAuth handoff &amp; callback<br />
             <a href="#pb6">pb6</a> 2FA challenge<br />
             <a href="#pb7">pb7</a> 2FA enrolment<br />
@@ -12874,11 +12873,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                       style="position: absolute; opacity: 0"
                     /><span class="dot" style=""></span>Keep me signed in</label
                   >
-                  <a
-                    href="#pb4"
-                    style="margin-inline-start: auto; font-size: 13px"
-                    >Forgot your password?</a
-                  >
                 </div>
                 <button class="btn btn-primary btn-block" type="button">
                   Sign in
@@ -13050,126 +13044,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
               follows; until it is confirmed the account can browse and draft a
               booking but not submit one, with a persistent banner offering to
               resend.
-            </p>
-          </div>
-
-          <div class="scr" id="pb4" style="width: 610px">
-            <div class="scr-lb">
-              <a class="scr-id" href="#pb4">pb4</a
-              ><span class="scr-nm">Password reset</span
-              ><span class="scr-sub"
-                >request &rarr; sent &rarr; new password</span
-              >
-            </div>
-            <div
-              class="paper"
-              style="padding: 26px 30px; display: grid; gap: 14px"
-            >
-              <div
-                class="panel"
-                style="background: var(--color-bg); padding: 0"
-              >
-                <h4 style="margin: 0 0 4px">Forgot your password?</h4>
-                <p class="mut" style="font-size: 13px; margin: 0 0 12px">
-                  Enter your email and we will send you a link valid for 30
-                  minutes.
-                </p>
-                <div class="field">
-                  <label for="pb4a">Email</label
-                  ><input
-                    class="input"
-                    id="pb4a"
-                    type="email"
-                    placeholder="you@example.ma"
-                  />
-                </div>
-                <button class="btn btn-primary btn-block" type="button">
-                  Send reset link
-                </button>
-                <a
-                  href="#pb2"
-                  style="
-                    display: block;
-                    text-align: center;
-                    font-size: 13px;
-                    margin-top: 10px;
-                  "
-                  >Back to sign in</a
-                >
-              </div>
-              <div class="rule-b"></div>
-              <div
-                style="
-                  display: flex;
-                  gap: 11px;
-                  align-items: flex-start;
-                  padding: 12px 14px;
-                  background: var(--color-accent-100);
-                "
-              >
-                <i
-                  class="ph-duotone ph-envelope-simple-open"
-                  style="font-size: 22px; color: var(--color-accent-700)"
-                ></i>
-                <div style="font-size: 13px">
-                  <b>Check your inbox.</b>
-                  <div class="mut">
-                    If an account exists for that address, a reset link is on
-                    its way. Nothing arrived?
-                    <a href="#pb4">Send again in 0:42</a>
-                  </div>
-                </div>
-              </div>
-              <div class="rule-b"></div>
-              <div>
-                <h4 style="margin: 0 0 4px">Choose a new password</h4>
-                <div style="display: grid; gap: 11px; margin-top: 10px">
-                  <div class="field">
-                    <label for="pb4b">New password</label
-                    ><input
-                      class="input"
-                      id="pb4b"
-                      type="password"
-                      value="••••••••••••"
-                    />
-                  </div>
-                  <div class="field">
-                    <label for="pb4c">Repeat it</label
-                    ><input
-                      class="input"
-                      id="pb4c"
-                      type="password"
-                      value="•••••••"
-                      aria-invalid="true"
-                      style="border-color: var(--color-accent-2-600)"
-                    />
-                    <div
-                      style="
-                        font-size: 11.5px;
-                        margin-top: 4px;
-                        color: var(--color-accent-2-700);
-                        display: flex;
-                        gap: 5px;
-                        align-items: center;
-                      "
-                    >
-                      <i class="ph-duotone ph-warning-circle"></i>The two
-                      passwords do not match.
-                    </div>
-                  </div>
-                  <button class="btn btn-primary btn-block" type="button">
-                    Save and sign in
-                  </button>
-                </div>
-              </div>
-            </div>
-            <p class="note">
-              Three states of one route, shown stacked. The response is
-              identical whether or not the address exists. Using the link signs
-              all other sessions out and writes a security notification (<a
-                href="#pt10"
-                >pt10</a
-              >). If 2FA is on, the reset still requires the second factor.
             </p>
           </div>
 
@@ -28717,9 +28591,8 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                 <div style="flex: 1; font-size: 12.5px">
                   <b>Too many attempts.</b>
                   <span class="mut"
-                    >For your security, try again in <b class="num">14:52</b>.
-                    If this was not you,
-                    <a href="#pb4">reset your password</a>.</span
+                    >For your security, try again in
+                    <b class="num">14:52</b>.</span
                   >
                 </div>
               </div>
@@ -30991,8 +30864,7 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                       <td>Email + password sign-up and sign-in</td>
                       <td><span class="tag tag-accent">Covered</span></td>
                       <td>
-                        <a href="#pb2">pb2</a>, <a href="#pb3">pb3</a>,
-                        <a href="#pb4">pb4</a>
+                        <a href="#pb2">pb2</a>, <a href="#pb3">pb3</a>
                       </td>
                     </tr>
                     <tr>
@@ -31496,14 +31368,14 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
                     <td>Identity, access &amp; profiles</td>
                     <td>
                       <a href="#pb2">pb2</a>, <a href="#pb3">pb3</a>,
-                      <a href="#pb4">pb4</a>, <a href="#pb5">pb5</a>,
+                      <a href="#pb5">pb5</a>,
                       <a href="#pb6">pb6</a>, <a href="#pb7">pb7</a>,
                       <a href="#pt11">pt11</a>, <a href="#pt12">pt12</a>,
                       <a href="#ad2">ad2</a>, <a href="#ad3">ad3</a>
                     </td>
                     <td class="mut">
-                      Login, registration, password reset, OAuth handoff &amp;
-                      2FA, patient profile &amp; family circle, account/security
+                      Login, registration, OAuth handoff &amp; 2FA, patient
+                      profile &amp; family circle, account/security
                       settings, plus the user and role/permission CRUD that
                       enforces RBAC everywhere else. Owns the session/JWT and
                       RBAC contract every other dev reads.
@@ -43409,11 +43281,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             "Built for patients",
             "Create a patient account to book for yourself or someone in your Family Circle.",
           ],
-          pb4: [
-            "key",
-            "Regain access safely",
-            "Reset links expire after 30 minutes. A successful reset ends other sessions.",
-          ],
           pb5: [
             "fingerprint",
             "A clear identity handoff",
@@ -43855,7 +43722,6 @@ body[data-doctor-theme=dark] #canvas #ad4 .d2-main { background: #1C2826 !import
             "Book appointment": ["احجز موعدًا"],
             "Welcome back": ["مرحبًا بعودتك"],
             "Create your account": ["أنشئ حسابك"],
-            "Password reset": ["إعادة تعيين كلمة المرور"],
             "Why are you coming in?": ["ما سبب زيارتك؟"],
             "You are in the queue": ["أنت في قائمة الانتظار"],
             "Your profile": ["ملفك الشخصي"],

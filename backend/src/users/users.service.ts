@@ -1,14 +1,16 @@
 import {
   BadRequestException,
   Injectable,
-  NotFoundException,
+  ConflictException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { AvatarStorageService } from '../storage/avatar-storage.service';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
+import { UpdateUserRolesDto } from './dto/update-user-roles.dto';
 
 @Injectable()
 export class UsersService {
@@ -357,5 +359,103 @@ export class UsersService {
       })),
       created_at: user.createdAt,
     };
+  }
+  async updateUserRoles(userId: string, dto: UpdateUserRolesDto) {
+    try {
+      await this.prisma.$transaction(
+        async (tx) => {
+          const user = await tx.user.findUnique({
+            where: {
+              id: userId,
+            },
+            select: {
+              id: true,
+              userRoles: {
+                select: {
+                  role: {
+                    select: {
+                      id: true,
+                      name: true,
+                    },
+                  },
+                },
+              },
+            },
+          });
+
+          if (!user) {
+            throw new NotFoundException('User not found');
+          }
+          const requestedRoles = await tx.role.findMany({
+            where: {
+              id: {
+                in: dto.role_ids,
+              },
+            },
+            select: {
+              id: true,
+              name: true,
+            },
+          });
+          if (requestedRoles.length !== dto.role_ids.length) {
+            const foundRoleIds = new Set(requestedRoles.map((role) => role.id));
+            const unknownRoleIds = dto.role_ids.filter(
+              (roleId) => !foundRoleIds.has(roleId),
+            );
+            throw new BadRequestException(
+              `Unknown role IDs: ${unknownRoleIds.join(', ')}`,
+            );
+          }
+
+          const currentAdminRole = user.userRoles.find(
+            ({ role }) => role.name === 'admin',
+          );
+          const willRemainAdmin = requestedRoles.some(
+            (role) => role.name === 'admin',
+          );
+
+          if (currentAdminRole && !willRemainAdmin) {
+            const adminCount = await tx.userRole.count({
+              where: {
+                roleId: currentAdminRole.role.id,
+              },
+            });
+            if (adminCount <= 1) {
+              throw new ConflictException(
+                'Cannot remove the final application admin',
+              );
+            }
+          }
+          await tx.userRole.deleteMany({
+            where: {
+              userId,
+            },
+          });
+          await tx.userRole.createMany({
+            data: requestedRoles.map((role) => ({
+              userId,
+              roleId: role.id,
+            })),
+          });
+          await tx.refreshSession.deleteMany({
+            where: {
+              userId,
+            },
+          });
+        },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        },
+      );
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2034'
+      ) {
+        throw new ConflictException('Roles changed concurrently. Please retry');
+      }
+      throw error;
+    }
+    return this.findUserById(userId);
   }
 }
