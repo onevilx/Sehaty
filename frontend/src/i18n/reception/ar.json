@@ -12,8 +12,7 @@
     },
     "utilities": {
       "notifications": "الإشعارات",
-      "language": "اللغة",
-      "settings": "الإعدادات"
+      "language": "اللغة"
     },
     "actions": {
       "collapseSidebar": "طي الشريط الجانبي",
@@ -25,6 +24,30 @@
     "close": "إغلاق قائمة اللغة",
     "english": "English",
     "arabic": "العربية"
+  },
+  "account": {
+    "open": "فتح قائمة الحساب",
+    "menuLabel": "قائمة الحساب",
+    "close": "إغلاق قائمة الحساب",
+    "profile": "ملفي الشخصي",
+    "settings": "إعدادات الحساب",
+    "logout": "تسجيل الخروج",
+    "profileDialog": {
+      "title": "ملفي الشخصي",
+      "close": "إغلاق الملف الشخصي",
+      "clinicContext": "سياق العيادة",
+      "back": "رجوع",
+      "settings": "إعدادات الحساب"
+    },
+    "logoutDialog": {
+      "title": "تسجيل الخروج من صحتي؟",
+      "description": "ستحتاج إلى تسجيل الدخول مجددًا للوصول إلى مساحة عملك.",
+      "close": "إغلاق تأكيد تسجيل الخروج",
+      "cancel": "إلغاء",
+      "confirm": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج…",
+      "error": "تعذر تسجيل خروجك. يُرجى المحاولة مرة أخرى."
+    }
   },
   "messages": {
     "eyebrow": "التواصل مع المرضى",
@@ -63,8 +86,13 @@
       "unavailableTitle": "المحادثة غير متاحة",
       "reconnectingDraft": "جارٍ إعادة الاتصال. ستبقى مسودتك هنا.",
       "disconnectedDraft": "انقطع الاتصال. يمكنك متابعة كتابة المسودة.",
+      "loadingHistory": "جارٍ تحميل الرسائل",
+      "loadingHistoryDescription": "جارٍ استعادة أحدث رسائل هذا الحجز.",
       "noMessagesTitle": "لا توجد رسائل بعد",
       "noMessagesDescription": "ستظهر هنا الرسائل المرتبطة بهذا الحجز.",
+      "sampleDescription": "معاينة التصميم هذه غير مرتبطة بمحادثة حجز حقيقية.",
+      "dismissError": "إغلاق",
+      "retry": "إعادة المحاولة",
       "chooseTitle": "اختر محادثة",
       "chooseDescription": "افتح محادثة حجز من صندوق الوارد لقراءتها أو الرد عليها."
     },
@@ -73,7 +101,16 @@
       "clearDraft": "مسح المسودة",
       "placeholder": "اكتب ردًا…",
       "privacy": "هذا المريض وحده يمكنه رؤية ردك.",
-      "send": "إرسال الرد"
+      "send": "إرسال الرد",
+      "sending": "جارٍ الإرسال…"
+    },
+    "history": {
+      "today": "اليوم",
+      "reception": "الاستقبال",
+      "patient": "{{name}}",
+      "patientTyping": "المريض يكتب الآن…",
+      "documentRequest": "طلب وثيقة",
+      "openDocumentReview": "فتح مراجعة الوثيقة"
     },
     "quickReplies": {
       "title": "ردود سريعة",
