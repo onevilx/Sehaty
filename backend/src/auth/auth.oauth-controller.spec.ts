@@ -91,6 +91,9 @@ describe('AuthController OAuth flow', () => {
     authService.loginWithOAuth.mockResolvedValue({
       refreshToken: 'refresh-token',
       expiresAt: new Date('2026-01-08T00:00:00.000Z'),
+      publicResponse: {
+        user: { roles: ['patient'] },
+      },
     });
 
     await controller.completeOAuth(
@@ -129,6 +132,47 @@ describe('AuthController OAuth flow', () => {
     expect(response.redirect).toHaveBeenCalledWith(
       302,
       'https://localhost/dashboard',
+    );
+  });
+
+  it.each([
+    [['admin'], '/admin'],
+    [['receptionist'], '/reception'],
+    [['doctor'], '/doctor'],
+  ])('redirects the %s OAuth role to %s', async (roles, path) => {
+    const profile = {
+      provider: OAuthProvider.FORTY_TWO,
+      providerAccountId: 'forty-two-user-1',
+      email: 'staff@example.com',
+      fullName: 'OAuth Staff',
+      avatarUrl: null,
+    };
+
+    oauthService.getProfileFromAuthorizationCode.mockResolvedValue(profile);
+    authService.loginWithOAuth.mockResolvedValue({
+      refreshToken: 'refresh-token',
+      expiresAt: new Date('2026-01-08T00:00:00.000Z'),
+      publicResponse: {
+        user: { roles },
+      },
+    });
+
+    await controller.completeOAuth(
+      OAuthProvider.FORTY_TWO,
+      'authorization-code',
+      'secure-state',
+      undefined,
+      {
+        cookies: {
+          oauth_state_42: 'secure-state',
+        },
+      } as unknown as Request,
+      response as unknown as Response,
+    );
+
+    expect(response.redirect).toHaveBeenCalledWith(
+      302,
+      `https://localhost${path}`,
     );
   });
 

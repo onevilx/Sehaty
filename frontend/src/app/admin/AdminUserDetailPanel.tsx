@@ -5,12 +5,11 @@ import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { InlineState } from "../../components/ui/InlineState";
 import { SAvatar } from "../../components/ui/SAvatar";
 import { SButton } from "../../components/ui/SButton";
-import type { AdminUserDetail, ManagedUserRole } from "./admin-users.types";
+import type { AdminUserDetail } from "./admin-users.types";
 
 interface AdminUserDetailPanelProps {
   userId: string;
   onClose: () => void;
-  onUserChanged: () => void;
 }
 
 function getInitials(name: string): string {
@@ -24,16 +23,12 @@ function getInitials(name: string): string {
 
 export default function AdminUserDetailPanel({
   userId,
-  onUserChanged,
   onClose,
 }: AdminUserDetailPanelProps) {
   const authenticatedRequest = useAuthenticatedRequest();
   const [user, setUser] = useState<AdminUserDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [selectedRole, setSelectedRole] = useState<ManagedUserRole>("PATIENT");
-  const [isSavingRole, setIsSavingRole] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,15 +38,12 @@ export default function AdminUserDetailPanel({
       setErrorMessage(null);
 
       try {
-        const response = await authenticatedRequest<AdminUserDetail>(
+        const userResponse = await authenticatedRequest<AdminUserDetail>(
           `/admin/users/${userId}`,
         );
 
         if (active) {
-          setUser(response);
-          setSelectedRole(
-            response.clinic_memberships[0]?.staff_role ?? "PATIENT",
-          );
+          setUser(userResponse);
         }
       } catch (error) {
         if (!active) {
@@ -78,86 +70,6 @@ export default function AdminUserDetailPanel({
       active = false;
     };
   }, [authenticatedRequest, userId]);
-
-  async function saveRole() {
-    if (!user || isSavingRole) {
-      return;
-    }
-
-    const membership = user.clinic_memberships[0];
-
-    const currentRole: ManagedUserRole =
-      membership?.staff_role ?? "PATIENT";
-
-    if (selectedRole === currentRole) {
-      return;
-    }
-
-    setIsSavingRole(true);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
-    try {
-      if (selectedRole === "PATIENT") {
-        if (membership) {
-          await authenticatedRequest(
-            `/clinic/members/${membership.id}`,
-            {
-              method: "DELETE",
-            },
-          );
-        }
-      } else if (membership) {
-        await authenticatedRequest(
-          `/clinic/members/${membership.id}`,
-          {
-            method: "PATCH",
-            body: JSON.stringify({
-              staffRole: selectedRole,
-            }),
-          },
-        );
-      } else {
-        await authenticatedRequest(
-          "/clinic/members",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              email: user.email,
-              staffRole: selectedRole,
-            }),
-          },
-        );
-      }
-
-      const updatedUser =
-        await authenticatedRequest<AdminUserDetail>(
-          `/admin/users/${userId}`,
-        );
-
-      setUser(updatedUser);
-      setSelectedRole(
-        updatedUser.clinic_memberships[0]
-          ?.staff_role ?? "PATIENT",
-      );
-      setSuccessMessage(
-        "User role updated successfully.",
-      );
-      onUserChanged();
-    } catch (error) {
-      if (error instanceof ApiError) {
-        setErrorMessage(error.message);
-      } else if (error instanceof Error) {
-        setErrorMessage(error.message);
-      } else {
-        setErrorMessage(
-          "Unable to update the user role.",
-        );
-      }
-    } finally {
-      setIsSavingRole(false);
-    }
-  }
 
   return (
     <section
@@ -263,72 +175,6 @@ export default function AdminUserDetailPanel({
             </dd>
           </dl>
 
-          <div
-            style={{
-              marginTop: "20px",
-              paddingTop: "16px",
-              borderTop:
-                "1px solid var(--color-divider)",
-            }}
-          >
-            <label htmlFor="admin-user-role">
-              Staff role
-            </label>
-
-            <div
-              style={{
-                display: "flex",
-                gap: "8px",
-                marginTop: "8px",
-              }}
-            >
-              <select
-                id="admin-user-role"
-                value={selectedRole}
-                disabled={isSavingRole}
-                onChange={(event) => {
-                  setSelectedRole(
-                    event.target
-                      .value as ManagedUserRole,
-                  );
-                  setErrorMessage(null);
-                  setSuccessMessage(null);
-                }}
-              >
-                <option value="PATIENT">
-                  Patient
-                </option>
-                <option value="DOCTOR">
-                  Doctor
-                </option>
-                <option value="RECEPTIONIST">
-                  Receptionist
-                </option>
-                <option value="ADMIN">
-                  Admin
-                </option>
-              </select>
-
-              <SButton
-                type="button"
-                loading={isSavingRole}
-                disabled={
-                  selectedRole ===
-                  (user.clinic_memberships[0]
-                    ?.staff_role ?? "PATIENT")
-                }
-                onClick={saveRole}
-              >
-                Save role
-              </SButton>
-            </div>
-
-            {successMessage && (
-              <p role="status">
-                {successMessage}
-              </p>
-            )}
-          </div>
         </div>
       )}
     </section>
