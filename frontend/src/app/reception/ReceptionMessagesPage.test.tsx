@@ -12,6 +12,10 @@ import i18n from "../../i18n";
 
 const mocks = vi.hoisted(() => ({
   useReceptionReviews: vi.fn(),
+  useReceptionChat: vi.fn(),
+  sendMessage: vi.fn(),
+  sendTyping: vi.fn(),
+  clearChatError: vi.fn(),
   socket: {
     connected: true,
     on: vi.fn(),
@@ -25,6 +29,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("./useReceptionReviews", () => ({
   useReceptionReviews: mocks.useReceptionReviews,
+}));
+
+vi.mock("./useReceptionChat", () => ({
+  useReceptionChat: mocks.useReceptionChat,
 }));
 
 vi.mock("../../hooks/useSocket", () => ({
@@ -43,6 +51,18 @@ beforeEach(async () => {
     bookings: [],
     isLoading: false,
     errorMessage: null,
+  });
+  mocks.sendMessage.mockResolvedValue(true);
+  mocks.useReceptionChat.mockReturnValue({
+    currentUserId: "reception-user",
+    messages: [],
+    isLoadingHistory: false,
+    isSending: false,
+    chatError: null,
+    isPatientTyping: false,
+    sendMessage: mocks.sendMessage,
+    sendTyping: mocks.sendTyping,
+    clearChatError: mocks.clearChatError,
   });
 });
 
@@ -195,6 +215,61 @@ describe("ReceptionMessagesPage", () => {
       "href",
       "/reception/reviews/real-booking-id",
     );
+    expect(mocks.useReceptionChat).toHaveBeenCalledWith("real-booking-id");
+  });
+
+  it("sends a reply through the selected booking chat", async () => {
+    mocks.useReceptionReviews.mockReturnValue({
+      bookings: [
+        {
+          id: "real-booking-id",
+          patientId: "patient-1",
+          resourceId: "resource-1",
+          slotId: "slot-1",
+          type: "consultation",
+          status: "IN_REVIEW",
+          createdAt: "2026-11-14T09:30:00.000Z",
+          patientName: "Real Patient",
+          resourceName: "Dr Real",
+          slotStartAt: "2026-11-14T10:00:00.000Z",
+          documents: [],
+        },
+      ],
+      isLoading: false,
+      errorMessage: null,
+    });
+
+    renderPage();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Write a reply…" }), {
+      target: { value: "Your booking is ready." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
+
+    expect(mocks.sendTyping).toHaveBeenCalledWith(true);
+    expect(mocks.sendMessage).toHaveBeenCalledWith("Your booking is ready.");
+  });
+
+  it("shows chat errors with retry and dismiss actions", () => {
+    mocks.useReceptionChat.mockReturnValue({
+      currentUserId: "reception-user",
+      messages: [],
+      isLoadingHistory: false,
+      isSending: false,
+      chatError: "The reply could not be sent.",
+      isPatientTyping: false,
+      sendMessage: mocks.sendMessage,
+      sendTyping: mocks.sendTyping,
+      clearChatError: mocks.clearChatError,
+    });
+
+    renderPage();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The reply could not be sent.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(mocks.clearChatError).toHaveBeenCalled();
   });
 
   it("renders the Messages workspace in Arabic", async () => {
