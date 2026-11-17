@@ -12,8 +12,7 @@
     },
     "utilities": {
       "notifications": "Notifications",
-      "language": "Language",
-      "settings": "Settings"
+      "language": "Language"
     },
     "actions": {
       "collapseSidebar": "Collapse sidebar",
@@ -25,6 +24,30 @@
     "close": "Close language menu",
     "english": "English",
     "arabic": "العربية"
+  },
+  "account": {
+    "open": "Open account menu",
+    "menuLabel": "Account menu",
+    "close": "Close account menu",
+    "profile": "My Profile",
+    "settings": "Account Settings",
+    "logout": "Log Out",
+    "profileDialog": {
+      "title": "My Profile",
+      "close": "Close profile",
+      "clinicContext": "Clinic context",
+      "back": "Back",
+      "settings": "Account Settings"
+    },
+    "logoutDialog": {
+      "title": "Sign out of Sehaty?",
+      "description": "You’ll need to sign in again to access your workspace.",
+      "close": "Close sign out confirmation",
+      "cancel": "Cancel",
+      "confirm": "Sign Out",
+      "signingOut": "Signing out…",
+      "error": "We couldn’t sign you out. Please try again."
+    }
   },
   "messages": {
     "eyebrow": "PATIENT COMMUNICATION",
@@ -63,8 +86,13 @@
       "unavailableTitle": "Conversation unavailable",
       "reconnectingDraft": "Reconnecting. Your draft stays here.",
       "disconnectedDraft": "Connection lost. You can keep drafting.",
+      "loadingHistory": "Loading messages",
+      "loadingHistoryDescription": "Recovering the latest messages for this booking.",
       "noMessagesTitle": "No messages yet",
       "noMessagesDescription": "Messages linked to this booking will appear here.",
+      "sampleDescription": "This design preview is not connected to a real booking conversation.",
+      "dismissError": "Dismiss",
+      "retry": "Try again",
       "chooseTitle": "Choose a conversation",
       "chooseDescription": "Open a booking conversation from the inbox to read or reply."
     },
@@ -73,7 +101,16 @@
       "clearDraft": "Clear draft",
       "placeholder": "Write a reply…",
       "privacy": "Only this patient can see your reply.",
-      "send": "Send reply"
+      "send": "Send reply",
+      "sending": "Sending…"
+    },
+    "history": {
+      "today": "Today",
+      "reception": "Reception",
+      "patient": "{{name}}",
+      "patientTyping": "Patient is typing…",
+      "documentRequest": "Document request",
+      "openDocumentReview": "Open document review"
     },
     "quickReplies": {
       "title": "Quick replies",

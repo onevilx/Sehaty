@@ -1,0 +1,182 @@
+import { FileText } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+
+import type { ChatMessage } from "./chat-types";
+
+interface ChatMessageHistoryProps {
+  bookingId: string;
+  currentUserId: string | null;
+  patientName: string;
+  messages: ChatMessage[];
+  isLoading: boolean;
+  isPatientTyping: boolean;
+}
+
+interface MessageGroup {
+  key: string;
+  label: string;
+  messages: ChatMessage[];
+}
+
+function groupMessages(
+  messages: ChatMessage[],
+  locale: string,
+  todayLabel: string,
+): MessageGroup[] {
+  const groups = new Map<string, MessageGroup>();
+  const todayKey = new Date().toDateString();
+
+  for (const message of messages) {
+    const sentAt = new Date(message.sentAt);
+    const key = sentAt.toDateString();
+    const formattedDate = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      year:
+        sentAt.getFullYear() === new Date().getFullYear()
+          ? undefined
+          : "numeric",
+    }).format(sentAt);
+    const label =
+      key === todayKey ? `${todayLabel}, ${formattedDate}` : formattedDate;
+
+    const group = groups.get(key) ?? { key, label, messages: [] };
+    group.messages.push(message);
+    groups.set(key, group);
+  }
+
+  return [...groups.values()];
+}
+
+export function ChatMessageHistory({
+  bookingId,
+  currentUserId,
+  patientName,
+  messages,
+  isLoading,
+  isPatientTyping,
+}: ChatMessageHistoryProps) {
+  const { t, i18n } = useTranslation("reception");
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const locale =
+    (i18n.resolvedLanguage || i18n.language || "en").startsWith("ar")
+      ? "ar-MA"
+      : "en-MA";
+  const groups = useMemo(
+    () => groupMessages(messages, locale, t("messages.history.today")),
+    [locale, messages, t],
+  );
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages.length, isPatientTyping]);
+
+  if (isLoading) {
+    return (
+      <div className="messages-history-state" role="status">
+        <strong>{t("messages.conversation.loadingHistory")}</strong>
+        <span>{t("messages.conversation.loadingHistoryDescription")}</span>
+      </div>
+    );
+  }
+
+  if (messages.length === 0) {
+    return (
+      <div className="messages-history-state">
+        <strong>{t("messages.conversation.noMessagesTitle")}</strong>
+        <span>{t("messages.conversation.noMessagesDescription")}</span>
+        {isPatientTyping ? (
+          <span className="messages-typing-indicator" role="status">
+            {t("messages.history.patientTyping")}
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="messages-history" aria-live="polite">
+      <div className="messages-history-list">
+        {groups.map((group) => (
+          <section className="messages-day-group" key={group.key}>
+            <div className="messages-date-separator">
+              <span />
+              <time>{group.label}</time>
+              <span />
+            </div>
+
+            {group.messages.map((message) => {
+              const isOutgoing = message.senderId === currentUserId;
+
+              if (message.kind === "system") {
+                return (
+                  <article className="messages-system-event" key={message.id}>
+                    <strong>{message.text}</strong>
+                    <time>
+                      {new Intl.DateTimeFormat(locale, {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      }).format(new Date(message.sentAt))}
+                    </time>
+                  </article>
+                );
+              }
+
+              if (message.kind === "doc_request") {
+                return (
+                  <article className="messages-document-request" key={message.id}>
+                    <div>
+                      <FileText size={16} aria-hidden="true" />
+                      <strong>{t("messages.history.documentRequest")}</strong>
+                    </div>
+                    <p>{message.text}</p>
+                    <Link to={`/reception/reviews/${bookingId}`}>
+                      {t("messages.history.openDocumentReview")}
+                    </Link>
+                    <time>
+                      {new Intl.DateTimeFormat(locale, {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      }).format(new Date(message.sentAt))}
+                    </time>
+                  </article>
+                );
+              }
+
+              return (
+                <article
+                  className={`messages-message ${isOutgoing ? "outgoing" : "incoming"}`}
+                  key={message.id}
+                >
+                  <div className="messages-message-bubble">
+                    <strong>
+                      {isOutgoing
+                        ? t("messages.history.reception")
+                        : t("messages.history.patient", { name: patientName })}
+                    </strong>
+                    <p>{message.text}</p>
+                    <time>
+                      {new Intl.DateTimeFormat(locale, {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      }).format(new Date(message.sentAt))}
+                    </time>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
+
+        {isPatientTyping ? (
+          <div className="messages-typing-indicator" role="status">
+            {t("messages.history.patientTyping")}
+          </div>
+        ) : null}
+        <div ref={endRef} />
+      </div>
+    </div>
+  );
+}
