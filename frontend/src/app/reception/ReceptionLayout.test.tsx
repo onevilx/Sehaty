@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +15,7 @@ vi.mock("../../auth/AuthContext", () => ({
     user: {
       full_name: "Development Receptionist",
     },
+    logout: vi.fn(),
   }),
 }));
 
@@ -39,9 +41,21 @@ describe("ReceptionLayout", () => {
     });
 
     expect(shell).not.toHaveClass("sidebar-collapsed");
+    expect(container.querySelector(".reception-brand-full")).toBeVisible();
+    expect(
+      container.querySelector(".reception-brand-symbol"),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector(".reception-role-context")).toBeVisible();
     fireEvent.click(collapseButton);
 
     expect(shell).toHaveClass("sidebar-collapsed");
+    expect(
+      container.querySelector(".reception-brand-full"),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector(".reception-brand-symbol")).toBeVisible();
+    expect(
+      container.querySelector(".reception-role-context"),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Expand sidebar" }),
     ).toBeInTheDocument();
@@ -80,5 +94,68 @@ describe("ReceptionLayout", () => {
     expect(screen.getByRole("button", { name: "اللغة" })).toHaveTextContent(
       "AR",
     );
+    expect(
+      screen.getByRole("button", { name: "فتح قائمة الحساب" }),
+    ).toBeInTheDocument();
+  });
+
+  it("moves profile settings and sign out into the Figma account popup", async () => {
+    render(
+      <MemoryRouter initialEntries={["/reception"]}>
+        <ReceptionLayout />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.queryByRole("link", { name: "Account Settings" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
+
+    expect(
+      screen.getByRole("dialog", { name: "Account menu" }),
+    ).toBeInTheDocument();
+    const accountSettingsLink = screen.getByRole("link", {
+      name: "Account Settings",
+    });
+
+    expect(accountSettingsLink).toHaveAttribute("href", "/settings");
+    expect(
+      accountSettingsLink.querySelector(".reception-account-settings-icon"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "My Profile" }));
+
+    const profileDialog = await screen.findByRole("dialog", {
+      name: "My Profile",
+    });
+    const profile = within(profileDialog);
+
+    expect(profile.getByText("Development Receptionist")).toBeInTheDocument();
+    expect(profile.getByText("Clinic context")).toBeInTheDocument();
+    expect(profile.getByText("Maârif Medical")).toBeInTheDocument();
+    expect(
+      profile.getByRole("link", { name: "Account Settings" }),
+    ).toHaveAttribute("href", "/settings");
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("dialog", { name: "Account menu" }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Log Out" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("alertdialog", { name: "Sign out of Sehaty?" }),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Sign Out" }),
+    ).toBeInTheDocument();
   });
 });
