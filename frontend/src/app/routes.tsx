@@ -66,17 +66,6 @@ export const router = createBrowserRouter([
         path: "/register",
         Component: RegisterPage,
       },
-      {
-        path: "/forgot-password",
-        element: (
-          <DevStub
-            dev={1}
-            page="Password reset"
-            specId="pb4"
-            description="Request → sent → new password. Three states of one route."
-          />
-        ),
-      },
     ],
   },
 
@@ -150,57 +139,34 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole role="patient" />,
         children: [
+          { path: "/dashboard", Component: DashboardPage },
+          { path: "/book", Component: BookingPage },
+          { path: "/appointments", Component: AppointmentsPage },
           {
             path: "/visits",
             element: <AppointmentsPage initialTab="visits" />,
           },
           { path: "/visits/:bookingId", Component: VisitSummaryPage },
+          {
+            path: "/documents",
+            element: <AppointmentsPage initialTab="documents" />,
+          },
+          // Patient Find Care uses the Resources API.
+          { path: "/search", Component: SearchPage },
+          // Patient queue reads Dev4's private booking queue-status contract.
+          { path: "/queue", Component: PatientQueuePage },
+          {
+            path: "/chat",
+            element: (
+              <DevStub
+                dev={4}
+                page="Chat with Reception"
+                specId="pt9"
+                description="Per-booking chat thread with reception for document validation. Supports file attachments."
+              />
+            ),
+          },
         ],
-      },
-      {
-        path: "/dashboard",
-        element: (
-          <RequireRole role="patient" redirectTo="/">
-            <DashboardPage />
-          </RequireRole>
-        ),
-      },
-      {
-        path: "/book",
-        Component: BookingPage,
-      },
-      {
-        path: "/appointments",
-        Component: AppointmentsPage,
-      },
-      {
-        path: "/documents",
-        element: <AppointmentsPage initialTab="documents" />,
-      },
-      // Patient Find Care uses the Resources API.
-      {
-        path: "/search",
-        Component: SearchPage,
-      },
-      // Patient queue reads Dev4's private booking queue-status contract.
-      {
-        path: "/queue",
-        element: (
-          <RequireRole role="patient">
-            <PatientQueuePage />
-          </RequireRole>
-        ),
-      },
-      {
-        path: "/chat",
-        element: (
-          <DevStub
-            dev={4}
-            page="Chat with Reception"
-            specId="pt9"
-            description="Per-booking chat thread with reception for document validation. Supports file attachments."
-          />
-        ),
       },
       // Dev 5 — Notifications
       { path: "/notifications", Component: NotificationCenter },

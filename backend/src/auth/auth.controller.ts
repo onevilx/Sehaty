@@ -84,6 +84,13 @@ export class AuthController {
     return new URL(path, frontendUrl).toString();
   }
 
+  private getOAuthSuccessPath(roles: readonly string[]): string {
+    if (roles.includes('admin')) return '/admin';
+    if (roles.includes('receptionist')) return '/reception';
+    if (roles.includes('doctor')) return '/doctor';
+    return '/dashboard';
+  }
+
   private redirectOAuthFailure(response: Response, reason: string): void {
     const loginUrl = new URL(this.getFrontendUrl('/login'));
 
@@ -147,7 +154,12 @@ export class AuthController {
       );
       const result = await this.authService.loginWithOAuth(profile);
       this.setRefreshCookie(response, result.refreshToken, result.expiresAt);
-      response.redirect(HttpStatus.FOUND, this.getFrontendUrl('/dashboard'));
+      response.redirect(
+        HttpStatus.FOUND,
+        this.getFrontendUrl(
+          this.getOAuthSuccessPath(result.publicResponse.user.roles),
+        ),
+      );
     } catch {
       this.redirectOAuthFailure(response, 'oauth_failed');
     }
