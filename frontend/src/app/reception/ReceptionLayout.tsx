@@ -1,9 +1,12 @@
 import { useState } from "react";
+import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
 import sehatyLogoAr from "../../assets/brand/sehaty-logo-ar-dark.svg";
+import sehatyLogoEn from "../../assets/brand/sehaty-logo-en-dark.svg";
+import sehatySymbol from "../../assets/brand/sehaty-symbol-dark.svg";
 import selectedCheckIcon from "../../assets/admin-clinic-settings/check.svg";
 import closeIcon from "../../assets/admin-clinic-settings/close.svg";
 import breadcrumbRightIcon from "../../assets/reception/figma-icons/breadcrumb-right.svg";
@@ -17,8 +20,9 @@ import sidebarCollapseIcon from "../../assets/reception/figma-icons/sidebar-coll
 import sidebarExpandIcon from "../../assets/reception/figma-icons/sidebar-expand.svg";
 import languageIcon from "../../assets/reception/figma-icons/utility-language.svg";
 import notificationsIcon from "../../assets/reception/figma-icons/utility-notifications.svg";
-import settingsIcon from "../../assets/reception/figma-icons/utility-settings.svg";
-import sehatyLogo from "../../assets/reception/sehaty-logo.png";
+import accountIcon from "../../assets/shell/account.svg";
+import accountSettingsIcon from "../../assets/shell/account-settings.svg";
+import logoutIcon from "../../assets/shell/logout.svg";
 import { useAuth } from "../../auth/AuthContext";
 import "./reception.css";
 
@@ -83,23 +87,41 @@ function getInitials(name: string) {
 
 export function ReceptionLayout() {
   const { t, i18n } = useTranslation("reception");
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const pageKey = getReceptionPageKey(location.pathname);
   const pageLabel = t(`layout.nav.${pageKey}`);
   const displayName = user?.full_name ?? t("layout.role");
-  const currentLanguage = (
-    i18n.resolvedLanguage ||
-    i18n.language ||
-    "en"
-  ).split("-")[0];
+  const currentLanguage = (i18n.resolvedLanguage || i18n.language).split(
+    "-",
+  )[0];
   const isArabic = currentLanguage === "ar";
 
   const changeLanguage = (language: "en" | "ar") => {
     void i18n.changeLanguage(language);
     setIsLanguageOpen(false);
+  };
+
+  const signOut = async () => {
+    setIsSigningOut(true);
+    setLogoutFailed(false);
+
+    try {
+      await logout();
+      navigate("/login");
+    } catch {
+      setLogoutFailed(true);
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   return (
@@ -112,7 +134,17 @@ export function ReceptionLayout() {
       <aside className="reception-sidebar">
         <div className="reception-sidebar-header">
           <div className="reception-brand">
-            <img src={isArabic ? sehatyLogoAr : sehatyLogo} alt="Sehaty" />
+            {isSidebarCollapsed ? (
+              <span className="reception-brand-symbol" aria-hidden="true">
+                <img src={sehatySymbol} alt="" />
+              </span>
+            ) : (
+              <img
+                className="reception-brand-full"
+                src={isArabic ? sehatyLogoAr : sehatyLogoEn}
+                alt="Sehaty"
+              />
+            )}
           </div>
 
           <button
@@ -127,21 +159,19 @@ export function ReceptionLayout() {
             onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
           >
             <img
-              src={
-                isSidebarCollapsed
-                  ? sidebarExpandIcon
-                  : sidebarCollapseIcon
-              }
+              src={isSidebarCollapsed ? sidebarExpandIcon : sidebarCollapseIcon}
               alt=""
               aria-hidden="true"
             />
           </button>
         </div>
 
-        <div className="reception-role-context">
-          <span className="reception-role-marker" aria-hidden="true" />
-          <span>{t("layout.role")}</span>
-        </div>
+        {!isSidebarCollapsed ? (
+          <div className="reception-role-context">
+            <span className="reception-role-marker" aria-hidden="true" />
+            <span>{t("layout.role")}</span>
+          </div>
+        ) : null}
 
         <nav aria-label={t("layout.role")}>
           {RECEPTION_NAV.map((item) => {
@@ -261,27 +291,232 @@ export function ReceptionLayout() {
             </Popover.Portal>
           </Popover.Root>
 
-          <NavLink
-            to="/settings"
-            className="reception-utility-link"
-            aria-label={t("layout.utilities.settings")}
-            title={
-              isSidebarCollapsed ? t("layout.utilities.settings") : undefined
-            }
-          >
-            <img src={settingsIcon} alt="" aria-hidden="true" />
-            <span>{t("layout.utilities.settings")}</span>
-          </NavLink>
+          <div className="reception-account-anchor">
+            <Popover.Root
+              modal
+              open={isAccountOpen}
+              onOpenChange={setIsAccountOpen}
+            >
+              <Popover.Trigger asChild>
+                <button
+                  type="button"
+                  className="reception-account"
+                  aria-label={t("account.open")}
+                  title={isSidebarCollapsed ? t("account.open") : undefined}
+                >
+                  <span>{getInitials(displayName)}</span>
+                  <div>
+                    <strong>{displayName}</strong>
+                    <small>{t("layout.role")}</small>
+                  </div>
+                </button>
+              </Popover.Trigger>
 
-          <div className="reception-account">
-            <span>{getInitials(displayName)}</span>
-            <div>
-              <strong>{displayName}</strong>
-              <small>{t("layout.role")}</small>
-            </div>
+              <Popover.Portal>
+                <Popover.Content
+                  className="reception-account-popup"
+                  side={isArabic ? "left" : "right"}
+                  align="end"
+                  sideOffset={12}
+                  collisionPadding={16}
+                  dir={isArabic ? "rtl" : "ltr"}
+                  aria-label={t("account.menuLabel")}
+                >
+                  <div className="reception-account-popup-identity">
+                    <span className="reception-account-popup-avatar">
+                      {getInitials(displayName)}
+                    </span>
+                    <div>
+                      <strong>{displayName}</strong>
+                      <small>{t("layout.role")}</small>
+                    </div>
+                    <Popover.Close asChild>
+                      <button
+                        type="button"
+                        className="reception-account-popup-close"
+                        aria-label={t("account.close")}
+                      >
+                        <img src={closeIcon} alt="" aria-hidden="true" />
+                      </button>
+                    </Popover.Close>
+                  </div>
+
+                  <div className="reception-account-popup-divider" />
+
+                  <div className="reception-account-popup-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAccountOpen(false);
+                        setIsProfileOpen(true);
+                      }}
+                    >
+                      <img src={accountIcon} alt="" aria-hidden="true" />
+                      <span>{t("account.profile")}</span>
+                    </button>
+
+                    <Popover.Close asChild>
+                      <NavLink to="/settings">
+                        <img
+                          className="reception-account-settings-icon"
+                          src={accountSettingsIcon}
+                          alt=""
+                          aria-hidden="true"
+                        />
+                        <span>{t("account.settings")}</span>
+                      </NavLink>
+                    </Popover.Close>
+
+                    <div className="reception-account-popup-divider" />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAccountOpen(false);
+                        setIsLogoutOpen(true);
+                      }}
+                    >
+                      <img src={logoutIcon} alt="" aria-hidden="true" />
+                      <span>{t("account.logout")}</span>
+                    </button>
+                  </div>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+
+            <Popover.Root
+              modal
+              open={isProfileOpen}
+              onOpenChange={setIsProfileOpen}
+            >
+              <Popover.Anchor asChild>
+                <span
+                  className="reception-profile-popup-anchor"
+                  aria-hidden="true"
+                />
+              </Popover.Anchor>
+
+              <Popover.Portal>
+                <Popover.Content
+                  className="reception-profile-popup"
+                  side={isArabic ? "left" : "right"}
+                  align="end"
+                  sideOffset={12}
+                  collisionPadding={16}
+                  dir={isArabic ? "rtl" : "ltr"}
+                  aria-label={t("account.profileDialog.title")}
+                  onCloseAutoFocus={(event) => event.preventDefault()}
+                >
+                  <div className="reception-profile-popup-header">
+                    <h2>{t("account.profileDialog.title")}</h2>
+                    <Popover.Close asChild>
+                      <button
+                        type="button"
+                        aria-label={t("account.profileDialog.close")}
+                      >
+                        <img src={closeIcon} alt="" aria-hidden="true" />
+                      </button>
+                    </Popover.Close>
+                  </div>
+
+                  <div className="reception-profile-popup-identity">
+                    <span>{getInitials(displayName)}</span>
+                    <div>
+                      <strong>{displayName}</strong>
+                      <small>{t("layout.role")}</small>
+                    </div>
+                  </div>
+
+                  <div className="reception-profile-popup-divider" />
+
+                  <div className="reception-profile-popup-clinic">
+                    <small>{t("account.profileDialog.clinicContext")}</small>
+                    <strong>{t("layout.clinicName")}</strong>
+                  </div>
+
+                  <div className="reception-profile-popup-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        setIsAccountOpen(true);
+                      }}
+                    >
+                      {t("account.profileDialog.back")}
+                    </button>
+                    <Popover.Close asChild>
+                      <NavLink to="/settings">
+                        {t("account.profileDialog.settings")}
+                      </NavLink>
+                    </Popover.Close>
+                  </div>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
           </div>
         </div>
       </aside>
+
+      <AlertDialog.Root
+        open={isLogoutOpen}
+        onOpenChange={(open) => {
+          if (!isSigningOut) {
+            setIsLogoutOpen(open);
+            setLogoutFailed(false);
+          }
+        }}
+      >
+        <AlertDialog.Portal>
+          <AlertDialog.Overlay className="reception-logout-overlay" />
+          <AlertDialog.Content
+            className="reception-logout-dialog"
+            dir={isArabic ? "rtl" : "ltr"}
+          >
+            <div className="reception-logout-dialog-header">
+              <span>
+                <img src={logoutIcon} alt="" aria-hidden="true" />
+              </span>
+              <AlertDialog.Cancel asChild>
+                <button
+                  type="button"
+                  aria-label={t("account.logoutDialog.close")}
+                  disabled={isSigningOut}
+                >
+                  <img src={closeIcon} alt="" aria-hidden="true" />
+                </button>
+              </AlertDialog.Cancel>
+            </div>
+
+            <AlertDialog.Title>
+              {t("account.logoutDialog.title")}
+            </AlertDialog.Title>
+            <AlertDialog.Description>
+              {t("account.logoutDialog.description")}
+            </AlertDialog.Description>
+
+            {logoutFailed ? (
+              <p className="reception-logout-error" role="alert">
+                {t("account.logoutDialog.error")}
+              </p>
+            ) : null}
+
+            <div className="reception-logout-dialog-actions">
+              <AlertDialog.Cancel disabled={isSigningOut}>
+                {t("account.logoutDialog.cancel")}
+              </AlertDialog.Cancel>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => void signOut()}
+              >
+                {isSigningOut
+                  ? t("account.logoutDialog.signingOut")
+                  : t("account.logoutDialog.confirm")}
+              </button>
+            </div>
+          </AlertDialog.Content>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
 
       <main className="reception-main">
         <header className="reception-header">
