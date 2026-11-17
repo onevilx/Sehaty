@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useAuth } from "../../auth/AuthContext";
+import { getDefaultWorkspace } from "../../auth/role-routing";
 import ProfileAvatarSection from "../profile/ProfileAvatarSection";
 
 type AccountSection = "profile" | "security" | "preferences";
@@ -10,18 +11,6 @@ type AccountSection = "profile" | "security" | "preferences";
 interface AccountSettingsShellProps {
   activeSection: AccountSection;
   children: ReactNode;
-}
-
-function getWorkspacePath(roles: string[]): string {
-  if (roles.includes("admin")) {
-    return "/admin";
-  }
-
-  if (roles.includes("doctor")) {
-    return "/doctor";
-  }
-
-  return "/dashboard";
 }
 
 export default function AccountSettingsShell({
@@ -50,7 +39,7 @@ export default function AccountSettingsShell({
       <header className="account-page-heading">
         <Link
           className="account-back-button"
-          to={getWorkspacePath(user.roles)}
+          to={getDefaultWorkspace(user.roles)}
         >
           {t("account.backToWorkspace")}
         </Link>

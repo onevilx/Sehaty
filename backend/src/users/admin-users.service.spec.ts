@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AvatarStorageService } from '../storage/avatar-storage.service';
 import { UsersService } from './users.service';
@@ -11,6 +11,17 @@ describe('UsersService admin user management', () => {
       findMany: jest.fn(),
       count: jest.fn(),
       findUnique: jest.fn(),
+    },
+    role: {
+      findMany: jest.fn(),
+    },
+    userRole: {
+      count: jest.fn(),
+      deleteMany: jest.fn(),
+      createMany: jest.fn(),
+    },
+    refreshSession: {
+      deleteMany: jest.fn(),
     },
     $transaction: jest.fn(),
   };
@@ -36,9 +47,13 @@ describe('UsersService admin user management', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    prisma.$transaction.mockImplementation(
-      async (operations: Promise<unknown>[]) => Promise.all(operations),
-    );
+    prisma.$transaction.mockImplementation(async (input: unknown) => {
+      if (typeof input === 'function') {
+        return input(prisma);
+      }
+
+      return Promise.all(input as Promise<unknown>[]);
+    });
 
     service = new UsersService(
       prisma as unknown as PrismaService,
@@ -161,5 +176,86 @@ describe('UsersService admin user management', () => {
     await expect(service.findUserById('missing-user')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  it('replaces user roles and revokes refresh sessions transactionally', async () => {
+    const patientRoleId = '08ee104e-b76e-4f25-bb26-a1b534df8117';
+    const adminRoleId = '1c50206b-a056-427c-a2a1-04ad1ee4a43c';
+
+    prisma.user.findUnique
+      .mockResolvedValueOnce({
+        id: 'user-1',
+        userRoles: [
+          {
+            role: {
+              id: patientRoleId,
+              name: 'patient',
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        ...storedUser,
+        userRoles: [
+          { role: { name: 'patient' } },
+          { role: { name: 'admin' } },
+        ],
+        accounts: [],
+        clinicMemberships: [],
+      });
+    prisma.role.findMany.mockResolvedValue([
+      { id: patientRoleId, name: 'patient' },
+      { id: adminRoleId, name: 'admin' },
+    ]);
+    prisma.userRole.deleteMany.mockResolvedValue({ count: 1 });
+    prisma.userRole.createMany.mockResolvedValue({ count: 2 });
+    prisma.refreshSession.deleteMany.mockResolvedValue({ count: 1 });
+
+    const result = await service.updateUserRoles('user-1', {
+      role_ids: [patientRoleId, adminRoleId],
+    });
+
+    expect(prisma.userRole.deleteMany).toHaveBeenCalledWith({
+      where: { userId: 'user-1' },
+    });
+    expect(prisma.userRole.createMany).toHaveBeenCalledWith({
+      data: [
+        { userId: 'user-1', roleId: patientRoleId },
+        { userId: 'user-1', roleId: adminRoleId },
+      ],
+    });
+    expect(prisma.refreshSession.deleteMany).toHaveBeenCalledWith({
+      where: { userId: 'user-1' },
+    });
+    expect(result.roles).toEqual(['patient', 'admin']);
+  });
+
+  it('does not allow removal of the final application admin', async () => {
+    const adminRoleId = '1c50206b-a056-427c-a2a1-04ad1ee4a43c';
+    const doctorRoleId = '2a1d0dcc-cfe8-49e1-8050-3343ae5fc2c8';
+
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      userRoles: [
+        {
+          role: {
+            id: adminRoleId,
+            name: 'admin',
+          },
+        },
+      ],
+    });
+    prisma.role.findMany.mockResolvedValue([
+      { id: doctorRoleId, name: 'doctor' },
+    ]);
+    prisma.userRole.count.mockResolvedValue(1);
+
+    await expect(
+      service.updateUserRoles('user-1', {
+        role_ids: [doctorRoleId],
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(prisma.userRole.deleteMany).not.toHaveBeenCalled();
   });
 });
