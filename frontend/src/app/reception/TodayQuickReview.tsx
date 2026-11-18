@@ -1,5 +1,7 @@
 import { FileText, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import type { TFunction } from "i18next";
 
 import { useBookingReview } from "./useBookingReview";
 
@@ -8,10 +10,14 @@ interface TodayQuickReviewProps {
   onClose: () => void;
 }
 
-function formatDateTime(value: string | null) {
-  if (!value) return "Requested time pending";
+function formatDateTime(
+  value: string | null,
+  locale: string,
+  t: TFunction<"reception">,
+) {
+  if (!value) return t("today.quickReview.timePending");
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -22,24 +28,38 @@ function formatDateTime(value: string | null) {
   }).format(new Date(value));
 }
 
-function formatLabel(value: string) {
-  return value
+function formatLabel(
+  value: string,
+  t: TFunction<"reception">,
+) {
+  const fallback = value
     .toLowerCase()
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+
+  return t(`today.labels.${value.toLowerCase()}`, { defaultValue: fallback });
 }
 
-function getDocumentState(status: string) {
+function getDocumentState(status: string, t: TFunction<"reception">) {
   if (status === "APPROVED") {
-    return { label: "Accepted", className: "accepted" };
+    return {
+      label: t("today.quickReview.documentState.accepted"),
+      className: "accepted",
+    };
   }
 
   if (status === "CORRECTION_REQUIRED") {
-    return { label: "Needs correction", className: "correction" };
+    return {
+      label: t("today.quickReview.documentState.correction"),
+      className: "correction",
+    };
   }
 
-  return { label: "Pending review", className: "pending" };
+  return {
+    label: t("today.quickReview.documentState.pending"),
+    className: "pending",
+  };
 }
 
 function getInitials(name: string) {
@@ -55,9 +75,14 @@ export function TodayQuickReview({
   bookingId,
   onClose,
 }: TodayQuickReviewProps) {
+  const { t, i18n } = useTranslation("reception");
   const { review, isLoading, errorMessage } = useBookingReview(bookingId);
+  const locale = (i18n.language || "en").startsWith("ar")
+    ? "ar-MA"
+    : "en-GB";
 
-  const patientName = review?.patient?.fullName ?? "Patient";
+  const patientName =
+    review?.patient?.fullName ?? t("today.fallback.patient");
   const allDocumentsAccepted =
     Boolean(review?.documents.length) &&
     review?.documents.every((document) => document.status === "APPROVED");
@@ -75,11 +100,13 @@ export function TodayQuickReview({
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header>
-          <h2 id="today-quick-review-title">Quick Review</h2>
+          <h2 id="today-quick-review-title">
+            {t("today.quickReview.title")}
+          </h2>
           <button
             type="button"
             className="today-icon-button"
-            aria-label="Close quick review"
+            aria-label={t("today.quickReview.close")}
             onClick={onClose}
           >
             <X size={20} aria-hidden="true" />
@@ -88,11 +115,13 @@ export function TodayQuickReview({
 
         <div className="today-quick-review-scroll">
           {isLoading ? (
-            <p className="today-panel-state">Loading booking details…</p>
+            <p className="today-panel-state">
+              {t("today.quickReview.loading")}
+            </p>
           ) : errorMessage || !review ? (
             <div className="today-quick-review-error" role="alert">
-              <strong>Booking details could not be loaded</strong>
-              <p>{errorMessage ?? "This review is unavailable."}</p>
+              <strong>{t("today.quickReview.errorTitle")}</strong>
+              <p>{errorMessage ?? t("today.quickReview.errorDescription")}</p>
             </div>
           ) : (
             <>
@@ -107,34 +136,36 @@ export function TodayQuickReview({
 
                 <div className="today-quick-visit">
                   <strong>{review.resource.name}</strong>
-                  <span>{formatLabel(review.booking.type)}</span>
-                  <time>{formatDateTime(review.slot?.startAt ?? null)}</time>
-                  <small>Maârif Medical</small>
-                  <em>{formatLabel(review.booking.status)}</em>
+                  <span>{formatLabel(review.booking.type, t)}</span>
+                  <time>
+                    {formatDateTime(review.slot?.startAt ?? null, locale, t)}
+                  </time>
+                  <small>{t("layout.clinicName")}</small>
+                  <em>{formatLabel(review.booking.status, t)}</em>
                 </div>
               </section>
 
               <section className="today-quick-documents">
-                <h3>Required documents</h3>
-                <p>Check each file before making the booking decision.</p>
+                <h3>{t("today.quickReview.documentsTitle")}</h3>
+                <p>{t("today.quickReview.documentsDescription")}</p>
 
                 {review.documents.length === 0 ? (
                   <div className="today-quick-document missing">
                     <FileText size={18} aria-hidden="true" />
                     <span>
-                      <strong>No documents uploaded</strong>
-                      <small>Required files must be reviewed in the full workspace.</small>
+                      <strong>{t("today.quickReview.noDocuments")}</strong>
+                      <small>{t("today.quickReview.noDocumentsHelp")}</small>
                     </span>
                   </div>
                 ) : (
                   review.documents.map((document) => {
-                    const state = getDocumentState(document.status);
+                    const state = getDocumentState(document.status, t);
 
                     return (
                       <div key={document.id} className="today-quick-document">
                         <FileText size={18} aria-hidden="true" />
                         <span>
-                          <strong>{formatLabel(document.docType)}</strong>
+                          <strong>{formatLabel(document.docType, t)}</strong>
                           <small>{document.fileName}</small>
                           {document.correctionReason && (
                             <small className="today-quick-correction-reason">
@@ -152,16 +183,16 @@ export function TodayQuickReview({
               <div className="today-quick-readiness">
                 <p>
                   {hasCorrectionIssue
-                    ? "Approval is unavailable until the document issue is resolved."
+                    ? t("today.quickReview.readiness.correction")
                     : allDocumentsAccepted
-                      ? "Document checks are complete. Continue to the full review for the final decision."
-                      : "Complete the document checks before making the booking decision."}
+                      ? t("today.quickReview.readiness.complete")
+                      : t("today.quickReview.readiness.pending")}
                 </p>
                 <Link
                   className="today-primary-button"
                   to={`/reception/reviews/${review.booking.id}`}
                 >
-                  Open full review
+                  {t("today.quickReview.openFullReview")}
                 </Link>
               </div>
             </>

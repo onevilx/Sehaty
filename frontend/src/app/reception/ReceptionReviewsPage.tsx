@@ -1,6 +1,8 @@
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import type { TFunction } from "i18next";
 
 import { REVIEW_FILTERS, type ReviewFilter } from "./review-data";
 import {
@@ -10,10 +12,10 @@ import {
 
 type ReviewSort = "oldest" | "recent" | "appointment";
 
-const REVIEW_SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
-  { value: "oldest", label: "Oldest pending first" },
-  { value: "recent", label: "Most recent" },
-  { value: "appointment", label: "Visit date, where available" },
+const REVIEW_SORT_OPTIONS: Array<{ value: ReviewSort; labelKey: string }> = [
+  { value: "oldest", labelKey: "reviews.sort.oldest" },
+  { value: "recent", labelKey: "reviews.sort.recent" },
+  { value: "appointment", labelKey: "reviews.sort.appointment" },
 ];
 
 function getInitials(name: string | null) {
@@ -27,10 +29,10 @@ function getInitials(name: string | null) {
     .join("");
 }
 
-function formatAppointment(startAt: string | null) {
-  if (!startAt) return "Visit time not provided";
+function formatAppointment(startAt: string | null, locale: string, fallback: string) {
+  if (!startAt) return fallback;
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -38,17 +40,18 @@ function formatAppointment(startAt: string | null) {
   }).format(new Date(startAt));
 }
 
-function formatSubmittedAge(createdAt: string) {
+function formatSubmittedAge(createdAt: string, t: TFunction<"reception">) {
   const elapsedMinutes = Math.max(
     0,
     Math.floor((Date.now() - new Date(createdAt).getTime()) / 60_000),
   );
 
-  if (elapsedMinutes < 1) return "Sent just now";
-  if (elapsedMinutes < 60) return `Sent ${elapsedMinutes} min`;
+  if (elapsedMinutes < 1) return t("reviews.sentNow");
+  if (elapsedMinutes < 60)
+    return t("reviews.sentMinutes", { count: elapsedMinutes });
 
   const elapsedHours = Math.floor(elapsedMinutes / 60);
-  return `Sent ${elapsedHours} h`;
+  return t("reviews.sentHours", { count: elapsedHours });
 }
 
 function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> {
@@ -76,37 +79,28 @@ function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> 
   return "in-review";
 }
 
-function getDocumentNote(booking: StaffReviewBooking) {
+function getDocumentNote(booking: StaffReviewBooking, t: TFunction<"reception">) {
   const workflow = getWorkflow(booking);
 
-  if (workflow === "completed") return "Decision recorded · Read-only";
+  if (workflow === "completed") return t("reviews.notes.completed");
 
   const correction = booking.documents.find(
     (document) => document.status === "CORRECTION_REQUIRED",
   );
 
   if (correction) {
-    return correction.correctionReason ?? "Waiting for a replacement document";
+    return correction.correctionReason ?? t("reviews.notes.replacement");
   }
 
-  if (workflow === "ready") return "All required documents checked";
-  if (booking.status === "SUBMITTED") return "Required documents need review";
+  if (workflow === "ready") return t("reviews.notes.ready");
+  if (booking.status === "SUBMITTED") return t("reviews.notes.required");
 
-  return "Document review in progress";
-}
-
-function getStatusLabel(status: StaffReviewBooking["status"]) {
-  if (status === "IN_REVIEW") return "In review";
-  if (status === "SUBMITTED") return "Submitted";
-  if (status === "APPROVED") return "Approved";
-  return "Rejected";
-}
-
-function formatVisitType(type: string) {
-  return type === "machine" ? "Machine booking" : "Consultation";
+  return t("reviews.notes.inProgress");
 }
 
 export default function ReceptionReviewsPage() {
+  const { t, i18n } = useTranslation("reception");
+  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-MA";
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
   const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
@@ -192,22 +186,24 @@ export default function ReceptionReviewsPage() {
     <section className="review-inbox">
       <header className="review-inbox-heading">
         <div>
-          <h1>Review Inbox</h1>
-          <p>Review booking requests and verify required documents.</p>
+          <h1>{t("reviews.title")}</h1>
+          <p>{t("reviews.subtitle")}</p>
         </div>
 
-        <div className="review-connection-status">✓ Connected</div>
+        <div className="review-connection-status">
+          ✓ {t("reviews.connected")}
+        </div>
       </header>
 
       <div className="review-work-summary">
-        <span>{awaitingAction} awaiting action</span>
-        <span>Document follow-ups</span>
-        <span>Booking decisions</span>
+        <span>{t("reviews.awaitingAction", { count: awaitingAction })}</span>
+        <span>{t("reviews.documentFollowUps")}</span>
+        <span>{t("reviews.bookingDecisions")}</span>
       </div>
 
       <div className="review-search-and-order">
         <label className="review-search-field">
-          <span>Find a request</span>
+          <span>{t("reviews.search.label")}</span>
 
           <span className="review-search">
             <Search size={20} aria-hidden="true" />
@@ -215,13 +211,14 @@ export default function ReceptionReviewsPage() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Patient name or booking reference"
+              placeholder={t("reviews.search.placeholder")}
+              aria-label={t("reviews.search.placeholder")}
             />
           </span>
         </label>
 
         <div className="review-order-controls" ref={sortMenuRef}>
-          <span className="review-order-label">Sort requests</span>
+          <span className="review-order-label">{t("reviews.sort.label")}</span>
 
           <button
             type="button"
@@ -231,8 +228,11 @@ export default function ReceptionReviewsPage() {
             onClick={() => setIsSortOpen((current) => !current)}
           >
             <span>
-              {REVIEW_SORT_OPTIONS.find((option) => option.value === sortOrder)
-                ?.label ?? "Oldest pending first"}
+              {t(
+                REVIEW_SORT_OPTIONS.find(
+                  (option) => option.value === sortOrder,
+                )?.labelKey ?? "reviews.sort.oldest",
+              )}
             </span>
             <ChevronDown size={16} aria-hidden="true" />
           </button>
@@ -241,9 +241,9 @@ export default function ReceptionReviewsPage() {
             <div
               className="review-sort-menu"
               role="menu"
-              aria-label="Sort requests"
+              aria-label={t("reviews.sort.label")}
             >
-              <strong>Sort requests</strong>
+              <strong>{t("reviews.sort.label")}</strong>
 
               {REVIEW_SORT_OPTIONS.map((option) => (
                 <button
@@ -257,12 +257,12 @@ export default function ReceptionReviewsPage() {
                     setIsSortOpen(false);
                   }}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </button>
               ))}
 
               <button type="button" onClick={() => setIsSortOpen(false)}>
-                Close
+                {t("reviews.sort.close")}
               </button>
             </div>
           )}
@@ -272,7 +272,7 @@ export default function ReceptionReviewsPage() {
             className="review-clear-filters"
             onClick={clearSearchAndFilters}
           >
-            Clear search &amp; filters
+            {t("reviews.clear")}
           </button>
         </div>
       </div>
@@ -280,7 +280,7 @@ export default function ReceptionReviewsPage() {
       <div
         className="review-filters"
         role="group"
-        aria-label="Filter review requests"
+        aria-label={t("reviews.filters.label")}
       >
         {REVIEW_FILTERS.map((filter) => {
           const isActive = activeFilter === filter.value;
@@ -293,7 +293,7 @@ export default function ReceptionReviewsPage() {
               aria-pressed={isActive}
               onClick={() => setActiveFilter(filter.value)}
             >
-              {filter.label}
+              {t(filter.labelKey)}
             </button>
           );
         })}
@@ -302,18 +302,18 @@ export default function ReceptionReviewsPage() {
       <div className="review-request-list">
         {isLoading ? (
           <div className="review-empty-state">
-            <strong>Loading review requests</strong>
-            <span>Please wait while the review inbox is updated.</span>
+            <strong>{t("reviews.states.loadingTitle")}</strong>
+            <span>{t("reviews.states.loadingDescription")}</span>
           </div>
         ) : errorMessage ? (
           <div className="review-empty-state" role="alert">
-            <strong>Unable to load review requests</strong>
+            <strong>{t("reviews.states.errorTitle")}</strong>
             <span>{errorMessage}</span>
           </div>
         ) : visibleRequests.length === 0 ? (
           <div className="review-empty-state">
-            <strong>No review requests found</strong>
-            <span>Try changing your search or selected filter.</span>
+            <strong>{t("reviews.states.emptyTitle")}</strong>
+            <span>{t("reviews.states.emptyDescription")}</span>
           </div>
         ) : (
           visibleRequests.map((request) => {
@@ -331,13 +331,13 @@ export default function ReceptionReviewsPage() {
                   </span>
 
                   <div className="review-patient-identity">
-                    <strong>{request.patientName ?? "Unknown patient"}</strong>
+                    <strong>{request.patientName ?? t("reviews.unknownPatient")}</strong>
                     <span>{request.id.slice(0, 8).toUpperCase()}</span>
                   </div>
 
                   <div className="review-resource-identity">
-                    <strong>{request.resourceName ?? "Unknown resource"}</strong>
-                    <span>{formatVisitType(request.type)}</span>
+                    <strong>{request.resourceName ?? t("reviews.unknownResource")}</strong>
+                    <span>{t(`reviews.visitType.${request.type === "machine" ? "machine" : "consultation"}`)}</span>
                   </div>
 
                   <span
@@ -345,7 +345,7 @@ export default function ReceptionReviewsPage() {
                       .toLowerCase()
                       .replace("_", "-")}`}
                   >
-                    {getStatusLabel(request.status)}
+                    {t(`reviews.status.${request.status}`)}
                   </span>
 
                   <button
@@ -353,23 +353,24 @@ export default function ReceptionReviewsPage() {
                     className="review-request-action"
                     onClick={() => navigate(`/reception/reviews/${request.id}`)}
                   >
-                    {completed ? "View review" : "Review"}
+                    {completed ? t("reviews.viewReview") : t("reviews.review")}
                   </button>
                 </div>
 
                 <div className="review-request-secondary">
                   <span className={workflow === "waiting" ? "attention" : ""}>
-                    {getDocumentNote(request)}
+                    {getDocumentNote(request, t)}
                   </span>
 
                   <strong>
-                    {checkedDocuments} of {request.documents.length}{" "}
-                    {request.documents.length === 1 ? "document" : "documents"}{" "}
-                    checked
+                    {t("reviews.documentsChecked", {
+                      checked: checkedDocuments,
+                      total: request.documents.length,
+                    })}
                   </strong>
 
-                  <span>{formatAppointment(request.slotStartAt)}</span>
-                  <span>{formatSubmittedAge(request.createdAt)}</span>
+                  <span>{formatAppointment(request.slotStartAt, locale, t("reviews.timeMissing"))}</span>
+                  <span>{formatSubmittedAge(request.createdAt, t)}</span>
                 </div>
               </article>
             );
