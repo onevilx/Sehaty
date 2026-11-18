@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import i18n from "../../i18n";
 import { useSocket } from "../../hooks/useSocket";
 import type {
   ApprovedArrival,
@@ -140,7 +141,9 @@ export function useReceptionQueue() {
       setBookings(bookingPage.items);
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to load live queue",
+        error instanceof Error
+          ? error.message
+          : i18n.t("queue.errorTitle", { ns: "reception" }),
       );
     } finally {
       setIsLoading(false);
@@ -213,7 +216,9 @@ export function useReceptionQueue() {
 
             return {
               ...entry,
-              patientName: booking?.patientName ?? "Patient",
+              patientName:
+                booking?.patientName ??
+                i18n.t("queue.fallback.patient", { ns: "reception" }),
               scheduledAt: booking?.slotStartAt ?? null,
             };
           }),
@@ -228,8 +233,12 @@ export function useReceptionQueue() {
         .filter((booking) => booking.status === "APPROVED")
         .map((booking) => ({
           id: booking.id,
-          patientName: booking.patientName ?? "Patient",
-          resourceName: booking.resourceName ?? "Unassigned resource",
+          patientName:
+            booking.patientName ??
+            i18n.t("queue.fallback.patient", { ns: "reception" }),
+          resourceName:
+            booking.resourceName ??
+            i18n.t("queue.fallback.resource", { ns: "reception" }),
           slotStartAt: booking.slotStartAt,
         })),
     [bookings],
@@ -247,7 +256,9 @@ export function useReceptionQueue() {
         await loadQueue();
       } catch (error) {
         setActionError(
-          error instanceof Error ? error.message : "Unable to check in patient",
+          error instanceof Error
+            ? error.message
+            : i18n.t("queue.errors.checkIn", { ns: "reception" }),
         );
       } finally {
         setCheckingInId(null);

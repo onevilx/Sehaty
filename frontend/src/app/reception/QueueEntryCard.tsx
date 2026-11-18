@@ -1,4 +1,5 @@
 import type { ReceptionQueueEntry } from "./queue-types";
+import { useTranslation } from "react-i18next";
 
 interface QueueEntryCardProps {
   entry: ReceptionQueueEntry;
@@ -6,21 +7,13 @@ interface QueueEntryCardProps {
   onSelect: (entryId: string) => void;
 }
 
-function getStatusLabel(status: ReceptionQueueEntry["status"]) {
-  if (status === "CALLED") return "Called";
-  if (status === "IN_PROGRESS") return "In progress";
-  return "Waiting";
-}
-
-function formatArrivalTime(enqueuedAt: string) {
-  const time = new Intl.DateTimeFormat("en-GB", {
+function formatArrivalTime(enqueuedAt: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
     timeZone: "Africa/Casablanca",
   }).format(new Date(enqueuedAt));
-
-  return `In ${time}`;
 }
 
 export function QueueEntryCard({
@@ -28,6 +21,8 @@ export function QueueEntryCard({
   isSelected,
   onSelect,
 }: QueueEntryCardProps) {
+  const { t, i18n } = useTranslation("reception");
+  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-GB";
   const statusClass = entry.status.toLowerCase().replace("_", "-");
 
   return (
@@ -47,11 +42,13 @@ export function QueueEntryCard({
 
       <span className="queue-entry-details">
         <span className="queue-entry-status">
-          {getStatusLabel(entry.status)}
+          {t(`queue.entryStatus.${entry.status}`)}
         </span>
 
         <time dateTime={entry.enqueuedAt}>
-          {formatArrivalTime(entry.enqueuedAt)}
+          {t("queue.checkedInAt", {
+            time: formatArrivalTime(entry.enqueuedAt, locale),
+          })}
         </time>
       </span>
     </button>

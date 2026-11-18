@@ -24,6 +24,10 @@ import accountIcon from "../../assets/shell/account.svg";
 import accountSettingsIcon from "../../assets/shell/account-settings.svg";
 import logoutIcon from "../../assets/shell/logout.svg";
 import { useAuth } from "../../auth/AuthContext";
+import {
+  type Notification,
+  useNotifications,
+} from "../../notifications/NotificationProvider";
 import "./reception.css";
 
 interface ReceptionNavItem {
@@ -85,12 +89,207 @@ function getInitials(name: string) {
     .join("");
 }
 
+function notificationKey(type: string) {
+  return type.replaceAll(".", "_");
+}
+
+function notificationDestination(notification: Notification) {
+  if (!notification.payload.bookingId) return null;
+
+  return `/reception/reviews/${encodeURIComponent(
+    notification.payload.bookingId,
+  )}`;
+}
+
+function formatNotificationTime(value: string, locale: string) {
+  const timestamp = new Date(value).getTime();
+  const elapsedMinutes = Math.round((timestamp - Date.now()) / 60_000);
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+
+  if (Math.abs(elapsedMinutes) < 60) {
+    return formatter.format(elapsedMinutes, "minute");
+  }
+
+  const elapsedHours = Math.round(elapsedMinutes / 60);
+  if (Math.abs(elapsedHours) < 24) {
+    return formatter.format(elapsedHours, "hour");
+  }
+
+  return formatter.format(Math.round(elapsedHours / 24), "day");
+}
+
+function ReceptionNotificationsPopup({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  const { t, i18n } = useTranslation("reception");
+  const navigate = useNavigate();
+  const {
+    items,
+    unreadCount,
+    loading,
+    error,
+    reload,
+    markRead,
+    markAllRead,
+  } = useNotifications();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
+  const locale = i18n.language.startsWith("ar") ? "ar-MA" : "en-MA";
+
+  const openNotification = async (notification: Notification) => {
+    setBusyId(notification.id);
+    setActionFailed(false);
+
+    try {
+      if (!notification.isRead) {
+        await markRead(notification.id);
+      }
+
+      const destination = notificationDestination(notification);
+      if (destination) navigate(destination);
+      onClose();
+    } catch {
+      setActionFailed(true);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const readAll = async () => {
+    setIsMarkingAll(true);
+    setActionFailed(false);
+
+    try {
+      await markAllRead();
+    } catch {
+      setActionFailed(true);
+    } finally {
+      setIsMarkingAll(false);
+    }
+  };
+
+  return (
+    <>
+      <header className="reception-notifications-header">
+        <h2>{t("notifications.title")}</h2>
+        <span className="reception-notifications-count" aria-hidden="true">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+        <Popover.Close asChild>
+          <button
+            type="button"
+            className="reception-notifications-close"
+            aria-label={t("notifications.close")}
+          >
+            <img src={closeIcon} alt="" aria-hidden="true" />
+          </button>
+        </Popover.Close>
+      </header>
+
+      {(error || actionFailed) && (
+        <div className="reception-notifications-error" role="alert">
+          <span>{t("notifications.error")}</span>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => {
+              setActionFailed(false);
+              void reload();
+            }}
+          >
+            {t("notifications.retry")}
+          </button>
+        </div>
+      )}
+
+      {loading && items.length === 0 ? (
+        <p className="reception-notifications-state" role="status">
+          {t("notifications.loading")}
+        </p>
+      ) : items.length === 0 ? (
+        !error && (
+          <div className="reception-notifications-empty">
+            <img src={notificationsIcon} alt="" aria-hidden="true" />
+            <strong>{t("notifications.emptyTitle")}</strong>
+            <p>{t("notifications.emptyDescription")}</p>
+          </div>
+        )
+      ) : (
+        <ul className="reception-notifications-list">
+          {items.slice(0, 3).map((notification) => {
+            const key = notificationKey(notification.type);
+
+            return (
+              <li
+                key={notification.id}
+                className={notification.isRead ? "" : "is-unread"}
+              >
+                <button
+                  type="button"
+                  disabled={busyId === notification.id}
+                  onClick={() => void openNotification(notification)}
+                >
+                  <span className="reception-notification-copy">
+                    <strong>
+                      {t(`notifications.types.${key}.title`, {
+                        defaultValue: t("notifications.defaultTitle"),
+                      })}
+                    </strong>
+                    <span>
+                      {notification.payload.reason ||
+                        t(`notifications.types.${key}.description`, {
+                          defaultValue: t("notifications.defaultDescription"),
+                        })}
+                    </span>
+                    <small>
+                      {formatNotificationTime(notification.createdAt, locale)}
+                      {" · "}
+                      {t(
+                        notification.isRead
+                          ? "notifications.read"
+                          : "notifications.unread",
+                      )}
+                    </small>
+                  </span>
+                  <span className="reception-notification-symbol">
+                    <img src={notificationsIcon} alt="" aria-hidden="true" />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <div className="reception-notifications-actions">
+        <Popover.Close asChild>
+          <button type="button">{t("notifications.done")}</button>
+        </Popover.Close>
+        <button
+          type="button"
+          className="primary"
+          disabled={loading || isMarkingAll || unreadCount === 0}
+          onClick={() => void readAll()}
+        >
+          {isMarkingAll
+            ? t("notifications.markingAll")
+            : t("notifications.markAll")}
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function ReceptionLayout() {
   const { t, i18n } = useTranslation("reception");
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -104,6 +303,7 @@ export function ReceptionLayout() {
     "-",
   )[0];
   const isArabic = currentLanguage === "ar";
+  const { unreadCount } = useNotifications();
 
   const changeLanguage = (language: "en" | "ar") => {
     void i18n.changeLanguage(language);
@@ -204,20 +404,46 @@ export function ReceptionLayout() {
         <div className="reception-sidebar-utilities">
           <div className="reception-utility-divider" />
 
-          <NavLink
-            to="/notifications"
-            className="reception-utility-link"
-            aria-label={t("layout.utilities.notifications")}
-            title={
-              isSidebarCollapsed
-                ? t("layout.utilities.notifications")
-                : undefined
-            }
+          <Popover.Root
+            modal
+            open={isNotificationsOpen}
+            onOpenChange={setIsNotificationsOpen}
           >
-            <img src={notificationsIcon} alt="" aria-hidden="true" />
-            <span>{t("layout.utilities.notifications")}</span>
-            <strong>2</strong>
-          </NavLink>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                className="reception-utility-link reception-notification-trigger"
+                aria-label={t("notifications.open", { count: unreadCount })}
+                title={
+                  isSidebarCollapsed
+                    ? t("layout.utilities.notifications")
+                    : undefined
+                }
+              >
+                <img src={notificationsIcon} alt="" aria-hidden="true" />
+                <span>{t("layout.utilities.notifications")}</span>
+                {unreadCount > 0 ? (
+                  <strong>{unreadCount > 99 ? "99+" : unreadCount}</strong>
+                ) : null}
+              </button>
+            </Popover.Trigger>
+
+            <Popover.Portal>
+              <Popover.Content
+                className="reception-notifications-popup"
+                side={isArabic ? "left" : "right"}
+                align="end"
+                sideOffset={12}
+                collisionPadding={16}
+                dir={isArabic ? "rtl" : "ltr"}
+                aria-label={t("notifications.title")}
+              >
+                <ReceptionNotificationsPopup
+                  onClose={() => setIsNotificationsOpen(false)}
+                />
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
 
           <Popover.Root open={isLanguageOpen} onOpenChange={setIsLanguageOpen}>
             <Popover.Trigger asChild>

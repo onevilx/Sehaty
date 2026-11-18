@@ -6,6 +6,7 @@ import {
   Search,
 } from "lucide-react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 import { PatientInspector } from "./PatientInspector";
 import { VisitInspector } from "./VisitInspector";
@@ -22,16 +23,16 @@ type VisitKind = "all" | "consultation" | "machine";
 type PatientSort = "recent" | "name";
 
 const PAGE_SIZE = 7;
-const STATUS_OPTIONS: Array<{ label: string; value: VisitBookingStatus | "all" }> = [
-  { label: "All statuses", value: "all" },
-  { label: "Submitted", value: "SUBMITTED" },
-  { label: "In review", value: "IN_REVIEW" },
-  { label: "Approved", value: "APPROVED" },
-  { label: "Rejected", value: "REJECTED" },
-  { label: "Cancelled", value: "CANCELLED" },
-  { label: "In queue", value: "IN_QUEUE" },
-  { label: "In progress", value: "IN_PROGRESS" },
-  { label: "Done", value: "DONE" },
+const STATUS_OPTIONS: Array<{ labelKey: string; value: VisitBookingStatus | "all" }> = [
+  { labelKey: "visits.status.all", value: "all" },
+  { labelKey: "visits.status.SUBMITTED", value: "SUBMITTED" },
+  { labelKey: "visits.status.IN_REVIEW", value: "IN_REVIEW" },
+  { labelKey: "visits.status.APPROVED", value: "APPROVED" },
+  { labelKey: "visits.status.REJECTED", value: "REJECTED" },
+  { labelKey: "visits.status.CANCELLED", value: "CANCELLED" },
+  { labelKey: "visits.status.IN_QUEUE", value: "IN_QUEUE" },
+  { labelKey: "visits.status.IN_PROGRESS", value: "IN_PROGRESS" },
+  { labelKey: "visits.status.DONE", value: "DONE" },
 ];
 
 function startOfWeek(value: Date) {
@@ -58,9 +59,9 @@ function dateKey(value: Date | string) {
   }).format(date);
 }
 
-function formatTime(value: string | null) {
+function formatTime(value: string | null, locale: string) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -68,39 +69,31 @@ function formatTime(value: string | null) {
   }).format(new Date(value));
 }
 
-function formatShortDate(value: string | null) {
-  if (!value) return "Unscheduled";
-  return new Intl.DateTimeFormat("en-GB", {
+function formatShortDate(value: string | null, locale: string, fallback: string) {
+  if (!value) return fallback;
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     timeZone: "Africa/Casablanca",
   }).format(new Date(value));
 }
 
-function humanize(value: string) {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word[0]?.toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
 function referenceForVisit(visit: ReceptionVisit) {
   return `SH-${visit.id.replaceAll("-", "").slice(0, 4).toUpperCase()}`;
 }
 
-function actionForStatus(status: VisitBookingStatus) {
-  if (status === "APPROVED") return "Check in";
-  if (status === "SUBMITTED" || status === "IN_REVIEW") return "Open review";
-  if (status === "IN_QUEUE") return "View queue";
-  return "View details";
+function actionKeyForStatus(status: VisitBookingStatus) {
+  if (status === "APPROVED") return "visits.actions.checkIn";
+  if (status === "SUBMITTED" || status === "IN_REVIEW") return "visits.actions.openReview";
+  if (status === "IN_QUEUE") return "visits.actions.viewQueue";
+  return "visits.actions.viewDetails";
 }
 
-function appointmentArrival(status: VisitBookingStatus) {
-  if (status === "IN_QUEUE") return "Waiting";
-  if (status === "IN_PROGRESS") return "In progress";
-  if (status === "DONE") return "Completed";
-  return "Not checked in";
+function arrivalKeyForStatus(status: VisitBookingStatus) {
+  if (status === "IN_QUEUE") return "visits.arrival.waiting";
+  if (status === "IN_PROGRESS") return "visits.arrival.inProgress";
+  if (status === "DONE") return "visits.arrival.completed";
+  return "visits.arrival.notCheckedIn";
 }
 
 function initials(name: string) {
@@ -139,7 +132,10 @@ function FilterMenu<T extends string>({
 }
 
 export default function ReceptionVisitsPage() {
+  const { t, i18n } = useTranslation("reception");
   const navigate = useNavigate();
+  const locale = i18n.resolvedLanguage === "ar" ? "ar-MA" : "en-GB";
+  const unscheduled = t("visits.fallback.unscheduled");
   const {
     visits,
     isLoading,
@@ -195,7 +191,7 @@ export default function ReceptionVisitsPage() {
 
       return {
         id: patientId,
-        name: ordered[0]?.patientName ?? "Patient",
+        name: ordered[0]?.patientName ?? t("visits.fallback.patient"),
         reference: `PT-${String(index + 1).padStart(4, "0")}`,
         contact: null,
         appointments: ordered,
@@ -203,7 +199,7 @@ export default function ReceptionVisitsPage() {
         latestActivity: ordered[0].status,
       };
     });
-  }, [visits]);
+  }, [t, visits]);
 
   const visibleVisits = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -287,32 +283,32 @@ export default function ReceptionVisitsPage() {
     <section className="visits-page">
       <header className="visits-heading">
         <div>
-          <span>RECEPTION OPERATIONS</span>
-          <h1>Visits &amp; Patients</h1>
-          <p>Find appointments and access patient information.</p>
+          <span>{t("visits.eyebrow")}</span>
+          <h1>{t("visits.title")}</h1>
+          <p>{t("visits.subtitle")}</p>
         </div>
-        <small>Clinic local time</small>
+        <small>{t("visits.localTime")}</small>
       </header>
 
-      <div className="visits-tabs" role="tablist" aria-label="Visits and patients">
+      <div className="visits-tabs" role="tablist" aria-label={t("visits.tabs.label")}>
         <button type="button" role="tab" aria-selected={tab === "appointments"} className={tab === "appointments" ? "active" : ""} onClick={() => { setTab("appointments"); setSearch(""); }}>
-          Appointments
+          {t("visits.tabs.appointments")}
         </button>
         <button type="button" role="tab" aria-selected={tab === "patients"} className={tab === "patients" ? "active" : ""} onClick={() => { setTab("patients"); setSearch(""); }}>
-          Patients
+          {t("visits.tabs.patients")}
         </button>
       </div>
 
       {tab === "appointments" ? (
         <>
-          <section className="visits-date-panel" aria-label="Appointment dates">
+          <section className="visits-date-panel" aria-label={t("visits.calendar.label")}>
             <div className="visits-week-toolbar">
-              <button type="button" className="visits-today" onClick={() => { setWeekStart(startOfWeek(today)); setSelectedDate(dateKey(today)); setScope("today"); }}>Today</button>
-              <button type="button" className="visits-icon-button" aria-label="Previous week" onClick={() => setWeekStart((current) => addDays(current, -7))}><ChevronLeft size={17} /></button>
-              <span>{formatShortDate(weekDays[0].toISOString())}–{formatShortDate(weekDays[6].toISOString())} {weekDays[6].getFullYear()}</span>
-              <button type="button" className="visits-icon-button" aria-label="Next week" onClick={() => setWeekStart((current) => addDays(current, 7))}><ChevronRight size={17} /></button>
+              <button type="button" className="visits-today" onClick={() => { setWeekStart(startOfWeek(today)); setSelectedDate(dateKey(today)); setScope("today"); }}>{t("visits.calendar.today")}</button>
+              <button type="button" className="visits-icon-button" aria-label={t("visits.calendar.previousWeek")} onClick={() => setWeekStart((current) => addDays(current, -7))}><ChevronLeft size={17} /></button>
+              <span>{formatShortDate(weekDays[0].toISOString(), locale, unscheduled)}–{formatShortDate(weekDays[6].toISOString(), locale, unscheduled)} {weekDays[6].getFullYear()}</span>
+              <button type="button" className="visits-icon-button" aria-label={t("visits.calendar.nextWeek")} onClick={() => setWeekStart((current) => addDays(current, 7))}><ChevronRight size={17} /></button>
               <label className="visits-date-picker">
-                Pick a date
+                {t("visits.calendar.pickDate")}
                 <input type="date" value={selectedDate} onChange={(event) => { const value = event.target.value; setSelectedDate(value); setWeekStart(startOfWeek(new Date(`${value}T12:00:00`))); setScope("today"); }} />
               </label>
             </div>
@@ -321,7 +317,7 @@ export default function ReceptionVisitsPage() {
                 const key = dateKey(day);
                 return (
                   <button key={key} type="button" className={selectedDate === key ? "active" : ""} onClick={() => { setSelectedDate(key); setScope("today"); }}>
-                    <span>{new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(day)}</span>
+                    <span>{new Intl.DateTimeFormat(locale, { weekday: "short" }).format(day)}</span>
                     <strong>{day.getDate()}</strong>
                   </button>
                 );
@@ -330,75 +326,75 @@ export default function ReceptionVisitsPage() {
             <div className="visits-appointment-filters">
               <label className="visits-search">
                 <Search size={16} aria-hidden="true" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Patient name or booking reference" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("visits.filters.appointmentSearch")} />
               </label>
-              <FilterMenu label="Appointment scope" value={scope} onChange={setScope} options={[{ label: "Today", value: "today" }, { label: "Upcoming", value: "upcoming" }, { label: "All appointments", value: "all" }, { label: "History", value: "history" }]} />
-              <FilterMenu label="Visit type" value={kind} onChange={setKind} options={[{ label: "All types", value: "all" }, { label: "Consultations", value: "consultation" }, { label: "Machine bookings", value: "machine" }]} />
-              <FilterMenu label="Resource" value={resource} onChange={setResource} options={[{ label: "All resources", value: "all" }, ...resources.map((name) => ({ label: name, value: name }))]} />
-              <FilterMenu label="Booking status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
-              <button type="button" className="visits-clear" onClick={clearFilters}>Clear filters</button>
+              <FilterMenu label={t("visits.filters.scopeLabel")} value={scope} onChange={setScope} options={[{ label: t("visits.filters.today"), value: "today" }, { label: t("visits.filters.upcoming"), value: "upcoming" }, { label: t("visits.filters.allAppointments"), value: "all" }, { label: t("visits.filters.history"), value: "history" }]} />
+              <FilterMenu label={t("visits.filters.typeLabel")} value={kind} onChange={setKind} options={[{ label: t("visits.filters.allTypes"), value: "all" }, { label: t("visits.filters.consultations"), value: "consultation" }, { label: t("visits.filters.machineBookings"), value: "machine" }]} />
+              <FilterMenu label={t("visits.filters.resourceLabel")} value={resource} onChange={setResource} options={[{ label: t("visits.filters.allResources"), value: "all" }, ...resources.map((name) => ({ label: name, value: name }))]} />
+              <FilterMenu label={t("visits.filters.statusLabel")} value={status} onChange={setStatus} options={STATUS_OPTIONS.map((option) => ({ label: t(option.labelKey), value: option.value }))} />
+              <button type="button" className="visits-clear" onClick={clearFilters}>{t("visits.filters.clear")}</button>
             </div>
           </section>
 
           <section className="visits-register">
-            <header><h2>Appointment register</h2><span>Booking and arrival tracked separately</span></header>
+            <header><h2>{t("visits.appointments.title")}</h2><span>{t("visits.appointments.description")}</span></header>
             <div className="visits-table visits-appointments-table">
-              <div className="visits-table-head"><span>Time ↕</span><span>Patient ↕</span><span>Resource</span><span>Visit type</span><span>Booking status</span><span>Arrival / Queue</span><span>Action</span></div>
+              <div className="visits-table-head"><span>{t("visits.columns.time")} ↕</span><span>{t("visits.columns.patient")} ↕</span><span>{t("visits.columns.resource")}</span><span>{t("visits.columns.visitType")}</span><span>{t("visits.columns.bookingStatus")}</span><span>{t("visits.columns.arrivalQueue")}</span><span>{t("visits.columns.action")}</span></div>
               <div className="visits-table-body">
                 {isLoading ? (
-                  <div className="visits-table-state">Loading appointments…</div>
+                  <div className="visits-table-state">{t("visits.states.loadingAppointments")}</div>
                 ) : errorMessage ? (
-                  <div className="visits-table-state error" role="alert"><strong>Appointments could not be loaded</strong><span>{errorMessage}</span><button type="button" onClick={() => void refresh()}>Try again</button></div>
+                  <div className="visits-table-state error" role="alert"><strong>{t("visits.states.appointmentsError")}</strong><span>{errorMessage}</span><button type="button" onClick={() => void refresh()}>{t("visits.actions.tryAgain")}</button></div>
                 ) : visibleVisits.length === 0 ? (
-                  <div className="visits-table-state"><strong>No appointments found</strong><span>Try another date or clear the filters.</span></div>
+                  <div className="visits-table-state"><strong>{t("visits.states.noAppointments")}</strong><span>{t("visits.states.noAppointmentsDescription")}</span></div>
                 ) : visibleVisits.map((visit) => (
                   <div className="visits-table-row" key={visit.id} onClick={() => setSelectedVisitId(visit.id)}>
-                    <span className="visits-time"><strong>{formatTime(visit.slotStartAt)}</strong><small>{formatShortDate(visit.slotStartAt)}</small></span>
-                    <span className="visits-patient"><strong>{visit.patientName ?? "Patient"}</strong><small>{referenceForVisit(visit)}</small></span>
-                    <span>{visit.resourceName ?? "Unassigned"}</span>
-                    <span>{humanize(visit.type)}</span>
-                    <span><em className={`visits-status ${visit.status.toLowerCase().replaceAll("_", "-")}`}>{humanize(visit.status)}</em></span>
-                    <span className="visits-muted">{appointmentArrival(visit.status)}</span>
-                    <span><button type="button" className={visit.status === "APPROVED" ? "primary" : ""} disabled={checkingInId === visit.id} onClick={(event) => { event.stopPropagation(); handleVisitAction(visit); }}>{checkingInId === visit.id ? "Checking in…" : actionForStatus(visit.status)}</button></span>
+                    <span className="visits-time"><strong>{formatTime(visit.slotStartAt, locale)}</strong><small>{formatShortDate(visit.slotStartAt, locale, unscheduled)}</small></span>
+                    <span className="visits-patient"><strong>{visit.patientName ?? t("visits.fallback.patient")}</strong><small>{referenceForVisit(visit)}</small></span>
+                    <span>{visit.resourceName ?? t("visits.fallback.unassigned")}</span>
+                    <span>{t(`visits.visitType.${visit.type.toLowerCase()}`, { defaultValue: visit.type })}</span>
+                    <span><em className={`visits-status ${visit.status.toLowerCase().replaceAll("_", "-")}`}>{t(`visits.status.${visit.status}`)}</em></span>
+                    <span className="visits-muted">{t(arrivalKeyForStatus(visit.status))}</span>
+                    <span><button type="button" className={visit.status === "APPROVED" ? "primary" : ""} disabled={checkingInId === visit.id} onClick={(event) => { event.stopPropagation(); handleVisitAction(visit); }}>{checkingInId === visit.id ? t("visits.actions.checkingIn") : t(actionKeyForStatus(visit.status))}</button></span>
                   </div>
                 ))}
               </div>
             </div>
-            <footer>Authorized clinic records · Maârif Medical</footer>
+            <footer>{t("visits.authorizedRecords")}</footer>
           </section>
         </>
       ) : (
         <>
           <section className="visits-patient-toolbar">
-            <label className="visits-search"><Search size={16} aria-hidden="true" /><input value={search} onChange={(event) => { setSearch(event.target.value); setPatientPage(1); }} placeholder="Name, contact or patient reference" /></label>
-            <FilterMenu label="Sort patients" value={patientSort} onChange={(value) => { setPatientSort(value); setPatientPage(1); }} options={[{ label: "Recent activity", value: "recent" }, { label: "Patient name", value: "name" }]} />
-            <button type="button" className="visits-clear" onClick={clearFilters}>Clear</button>
+            <label className="visits-search"><Search size={16} aria-hidden="true" /><input value={search} onChange={(event) => { setSearch(event.target.value); setPatientPage(1); }} placeholder={t("visits.filters.patientSearch")} /></label>
+            <FilterMenu label={t("visits.filters.sortPatients")} value={patientSort} onChange={(value) => { setPatientSort(value); setPatientPage(1); }} options={[{ label: t("visits.filters.recentActivity"), value: "recent" }, { label: t("visits.filters.patientName"), value: "name" }]} />
+            <button type="button" className="visits-clear" onClick={clearFilters}>{t("visits.filters.clearShort")}</button>
           </section>
 
           <section className="visits-register">
-            <header><h2>Patient directory</h2><span>One record per patient</span></header>
+            <header><h2>{t("visits.patients.title")}</h2><span>{t("visits.patients.description")}</span></header>
             <div className="visits-table visits-patients-table">
-              <div className="visits-table-head"><span>Patient</span><span>Contact</span><span>Appointments</span><span>Next visit</span><span>Latest activity</span><span>Action</span></div>
+              <div className="visits-table-head"><span>{t("visits.columns.patient")}</span><span>{t("visits.columns.contact")}</span><span>{t("visits.columns.appointments")}</span><span>{t("visits.columns.nextVisit")}</span><span>{t("visits.columns.latestActivity")}</span><span>{t("visits.columns.action")}</span></div>
               <div className="visits-table-body">
                 {isLoading ? (
-                  <div className="visits-table-state">Loading patient directory…</div>
+                  <div className="visits-table-state">{t("visits.states.loadingPatients")}</div>
                 ) : errorMessage ? (
-                  <div className="visits-table-state error" role="alert"><strong>Patients could not be loaded</strong><span>{errorMessage}</span><button type="button" onClick={() => void refresh()}>Try again</button></div>
+                  <div className="visits-table-state error" role="alert"><strong>{t("visits.states.patientsError")}</strong><span>{errorMessage}</span><button type="button" onClick={() => void refresh()}>{t("visits.actions.tryAgain")}</button></div>
                 ) : pagedPatients.length === 0 ? (
-                  <div className="visits-table-state"><strong>No patients found</strong><span>Try another name or clear the search.</span></div>
+                  <div className="visits-table-state"><strong>{t("visits.states.noPatients")}</strong><span>{t("visits.states.noPatientsDescription")}</span></div>
                 ) : pagedPatients.map((patient) => (
                   <div className="visits-table-row" key={patient.id} onClick={() => setSelectedPatientId(patient.id)}>
                     <span className="visits-patient-with-avatar"><i>{initials(patient.name)}</i><span><strong>{patient.name}</strong><small>{patient.reference}</small></span></span>
                     <span>{patient.contact ?? "—"}</span>
                     <span><strong>{patient.appointments.length}</strong></span>
-                    <span>{patient.nextVisit ? `${formatTime(patient.nextVisit.slotStartAt)} · ${formatShortDate(patient.nextVisit.slotStartAt)}` : "—"}</span>
-                    <span>{humanize(patient.latestActivity)}</span>
-                    <span><button type="button" onClick={(event) => { event.stopPropagation(); setSelectedPatientId(patient.id); }}>View patient</button></span>
+                    <span>{patient.nextVisit ? `${formatTime(patient.nextVisit.slotStartAt, locale)} · ${formatShortDate(patient.nextVisit.slotStartAt, locale, unscheduled)}` : "—"}</span>
+                    <span>{t(`visits.status.${patient.latestActivity}`)}</span>
+                    <span><button type="button" onClick={(event) => { event.stopPropagation(); setSelectedPatientId(patient.id); }}>{t("visits.actions.viewPatient")}</button></span>
                   </div>
                 ))}
               </div>
             </div>
-            <footer className="visits-pagination"><span>Authorized clinic records · Maârif Medical</span><button type="button" aria-label="Previous patient page" disabled={patientPage === 1} onClick={() => setPatientPage((page) => page - 1)}><ChevronLeft size={16} /></button><strong>Page {patientPage} of {patientPageCount}</strong><button type="button" aria-label="Next patient page" disabled={patientPage === patientPageCount} onClick={() => setPatientPage((page) => page + 1)}><ChevronRight size={16} /></button></footer>
+            <footer className="visits-pagination"><span>{t("visits.authorizedRecords")}</span><button type="button" aria-label={t("visits.pagination.previous")} disabled={patientPage === 1} onClick={() => setPatientPage((page) => page - 1)}><ChevronLeft size={16} /></button><strong>{t("visits.pagination.page", { current: patientPage, total: patientPageCount })}</strong><button type="button" aria-label={t("visits.pagination.next")} disabled={patientPage === patientPageCount} onClick={() => setPatientPage((page) => page + 1)}><ChevronRight size={16} /></button></footer>
           </section>
         </>
       )}

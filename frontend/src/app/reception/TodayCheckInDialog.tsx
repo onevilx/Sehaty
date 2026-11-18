@@ -1,5 +1,6 @@
 import { Check, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { ApprovedArrival } from "./queue-types";
 
@@ -13,10 +14,14 @@ interface TodayCheckInDialogProps {
   onClose: () => void;
 }
 
-function formatArrivalTime(value: string | null) {
-  if (!value) return "Time pending";
+function formatArrivalTime(
+  value: string | null,
+  locale: string,
+  fallback: string,
+) {
+  if (!value) return fallback;
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -33,6 +38,10 @@ export function TodayCheckInDialog({
   onCheckIn,
   onClose,
 }: TodayCheckInDialogProps) {
+  const { t, i18n } = useTranslation("reception");
+  const locale = (i18n.language || "en").startsWith("ar")
+    ? "ar-MA"
+    : "en-GB";
   const [query, setQuery] = useState("");
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
     initialBookingId ?? null,
@@ -79,13 +88,13 @@ export function TodayCheckInDialog({
       >
         <header>
           <div>
-            <h2 id="today-checkin-title">Check in patient</h2>
-            <p>Find an approved appointment and verify the arrival.</p>
+            <h2 id="today-checkin-title">{t("today.checkIn.title")}</h2>
+            <p>{t("today.checkIn.description")}</p>
           </div>
           <button
             type="button"
             className="today-icon-button"
-            aria-label="Close check-in"
+            aria-label={t("today.checkIn.close")}
             onClick={onClose}
           >
             <X size={20} aria-hidden="true" />
@@ -97,15 +106,19 @@ export function TodayCheckInDialog({
           <input
             type="search"
             value={query}
-            placeholder="Search patient or booking reference"
+            placeholder={t("today.checkIn.searchPlaceholder")}
+            aria-label={t("today.checkIn.searchLabel")}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
 
-        <div className="today-checkin-results" aria-label="Approved arrivals">
+        <div
+          className="today-checkin-results"
+          aria-label={t("today.checkIn.resultsLabel")}
+        >
           {filteredArrivals.length === 0 ? (
             <p className="today-checkin-empty">
-              No approved arrivals match this search.
+              {t("today.checkIn.noMatches")}
             </p>
           ) : (
             filteredArrivals.map((arrival) => (
@@ -123,7 +136,13 @@ export function TodayCheckInDialog({
                   setPresenceConfirmed(false);
                 }}
               >
-                <span>{formatArrivalTime(arrival.slotStartAt)}</span>
+                <span>
+                  {formatArrivalTime(
+                    arrival.slotStartAt,
+                    locale,
+                    t("today.fallback.timePending"),
+                  )}
+                </span>
                 <span>
                   <strong>{arrival.patientName}</strong>
                   <small>{arrival.resourceName}</small>
@@ -138,14 +157,14 @@ export function TodayCheckInDialog({
 
         {selectedArrival && (
           <div className="today-checkin-verification">
-            <strong>Confirm arrival</strong>
+            <strong>{t("today.checkIn.confirmTitle")}</strong>
             <label>
               <input
                 type="checkbox"
                 checked={identityVerified}
                 onChange={(event) => setIdentityVerified(event.target.checked)}
               />
-              Patient identity and appointment verified
+              {t("today.checkIn.identityVerified")}
             </label>
             <label>
               <input
@@ -153,7 +172,7 @@ export function TodayCheckInDialog({
                 checked={presenceConfirmed}
                 onChange={(event) => setPresenceConfirmed(event.target.checked)}
               />
-              Patient is physically present at the clinic
+              {t("today.checkIn.presenceConfirmed")}
             </label>
           </div>
         )}
@@ -166,7 +185,7 @@ export function TodayCheckInDialog({
 
         <footer>
           <button type="button" className="today-secondary-button" onClick={onClose}>
-            Cancel
+            {t("today.checkIn.cancel")}
           </button>
           <button
             type="button"
@@ -179,8 +198,8 @@ export function TodayCheckInDialog({
             }}
           >
             {selectedBookingId && checkingInId === selectedBookingId
-              ? "Checking in…"
-              : "Confirm check-in"}
+              ? t("today.checkIn.checkingIn")
+              : t("today.checkIn.confirm")}
           </button>
         </footer>
       </section>

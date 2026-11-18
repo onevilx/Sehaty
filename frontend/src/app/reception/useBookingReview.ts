@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import i18n from "../../i18n";
 
 export interface StaffBookingDocument {
   id: string;
@@ -63,7 +64,9 @@ export function useBookingReview(bookingId: string | undefined) {
     async function loadReview() {
       if (!bookingId) {
         setReview(null);
-        setErrorMessage("A booking ID is required");
+        setErrorMessage(
+          i18n.t("bookingReview.errors.bookingIdRequired", { ns: "reception" }),
+        );
         setIsLoading(false);
         return;
       }
@@ -85,7 +88,7 @@ export function useBookingReview(bookingId: string | undefined) {
           setErrorMessage(
             error instanceof Error
               ? error.message
-              : "Unable to load this booking review",
+              : i18n.t("bookingReview.errors.loadReview", { ns: "reception" }),
           );
         }
       } finally {
