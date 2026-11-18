@@ -1,3 +1,11 @@
+import { SButton } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
@@ -28,9 +36,9 @@ function getInitials(name: string | null) {
 }
 
 function formatAppointment(startAt: string | null) {
-  if (!startAt) return "Visit time not provided";
+  if (!startAt) return receptionText("Visit time not provided");
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -44,14 +52,17 @@ function formatSubmittedAge(createdAt: string) {
     Math.floor((Date.now() - new Date(createdAt).getTime()) / 60_000),
   );
 
-  if (elapsedMinutes < 1) return "Sent just now";
-  if (elapsedMinutes < 60) return `Sent ${elapsedMinutes} min`;
+  if (elapsedMinutes < 1) return receptionText("Sent just now");
+  if (elapsedMinutes < 60)
+    return receptionText("Sent {{count}} min", { count: elapsedMinutes });
 
   const elapsedHours = Math.floor(elapsedMinutes / 60);
-  return `Sent ${elapsedHours} h`;
+  return receptionText("Sent {{count}} h", { count: elapsedHours });
 }
 
-function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> {
+function getWorkflow(
+  booking: StaffReviewBooking,
+): Exclude<ReviewFilter, "all"> {
   if (booking.status === "APPROVED" || booking.status === "REJECTED") {
     return "completed";
   }
@@ -79,40 +90,49 @@ function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> 
 function getDocumentNote(booking: StaffReviewBooking) {
   const workflow = getWorkflow(booking);
 
-  if (workflow === "completed") return "Decision recorded · Read-only";
+  if (workflow === "completed")
+    return receptionText("Decision recorded · Read-only");
 
   const correction = booking.documents.find(
     (document) => document.status === "CORRECTION_REQUIRED",
   );
 
   if (correction) {
-    return correction.correctionReason ?? "Waiting for a replacement document";
+    return (
+      correction.correctionReason ??
+      receptionText("Waiting for a replacement document")
+    );
   }
 
-  if (workflow === "ready") return "All required documents checked";
-  if (booking.status === "SUBMITTED") return "Required documents need review";
+  if (workflow === "ready")
+    return receptionText("All required documents checked");
+  if (booking.status === "SUBMITTED")
+    return receptionText("Required documents need review");
 
-  return "Document review in progress";
+  return receptionText("Document review in progress");
 }
 
 function getStatusLabel(status: StaffReviewBooking["status"]) {
-  if (status === "IN_REVIEW") return "In review";
-  if (status === "SUBMITTED") return "Submitted";
-  if (status === "APPROVED") return "Approved";
-  return "Rejected";
+  if (status === "IN_REVIEW") return receptionText("In review");
+  if (status === "SUBMITTED") return receptionText("Submitted");
+  if (status === "APPROVED") return receptionText("Approved");
+  return receptionText("Rejected");
 }
 
 function formatVisitType(type: string) {
-  return type === "machine" ? "Machine booking" : "Consultation";
+  return type === "machine"
+    ? receptionText("Machine booking")
+    : receptionText("Consultation");
 }
 
 export default function ReceptionReviewsPage() {
+  useReceptionTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
   const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortMenuRef = useRef<HTMLDivElement>(null);
-  const { bookings, isLoading, errorMessage } = useReceptionReviews();
+  const { bookings, isLoading, errorMessage, refresh } = useReceptionReviews();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -192,22 +212,28 @@ export default function ReceptionReviewsPage() {
     <section className="review-inbox">
       <header className="review-inbox-heading">
         <div>
-          <h1>Review Inbox</h1>
-          <p>Review booking requests and verify required documents.</p>
+          <h1>{receptionText("Review Inbox")}</h1>
+          <p>
+            {receptionText(
+              "Review booking requests and verify required documents.",
+            )}
+          </p>
         </div>
 
-        <div className="review-connection-status">✓ Connected</div>
+        <RefreshButton loading={isLoading} onClick={refresh} />
       </header>
 
       <div className="review-work-summary">
-        <span>{awaitingAction} awaiting action</span>
-        <span>Document follow-ups</span>
-        <span>Booking decisions</span>
+        <span>
+          {awaitingAction} {receptionText("awaiting action")}
+        </span>
+        <span>{receptionText("Document follow-ups")}</span>
+        <span>{receptionText("Booking decisions")}</span>
       </div>
 
       <div className="review-search-and-order">
         <label className="review-search-field">
-          <span>Find a request</span>
+          <span>{receptionText("Find a request")}</span>
 
           <span className="review-search">
             <Search size={20} aria-hidden="true" />
@@ -215,13 +241,15 @@ export default function ReceptionReviewsPage() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Patient name or booking reference"
+              placeholder={receptionText("Patient name or booking reference")}
             />
           </span>
         </label>
 
         <div className="review-order-controls" ref={sortMenuRef}>
-          <span className="review-order-label">Sort requests</span>
+          <span className="review-order-label">
+            {receptionText("Sort requests")}
+          </span>
 
           <button
             type="button"
@@ -231,8 +259,10 @@ export default function ReceptionReviewsPage() {
             onClick={() => setIsSortOpen((current) => !current)}
           >
             <span>
-              {REVIEW_SORT_OPTIONS.find((option) => option.value === sortOrder)
-                ?.label ?? "Oldest pending first"}
+              {receptionText(
+                REVIEW_SORT_OPTIONS.find((option) => option.value === sortOrder)
+                  ?.label ?? "Oldest pending first",
+              )}
             </span>
             <ChevronDown size={16} aria-hidden="true" />
           </button>
@@ -241,9 +271,9 @@ export default function ReceptionReviewsPage() {
             <div
               className="review-sort-menu"
               role="menu"
-              aria-label="Sort requests"
+              aria-label={receptionText("Sort requests")}
             >
-              <strong>Sort requests</strong>
+              <strong>{receptionText("Sort requests")}</strong>
 
               {REVIEW_SORT_OPTIONS.map((option) => (
                 <button
@@ -257,30 +287,31 @@ export default function ReceptionReviewsPage() {
                     setIsSortOpen(false);
                   }}
                 >
-                  {option.label}
+                  {receptionText(option.label)}
                 </button>
               ))}
 
               <button type="button" onClick={() => setIsSortOpen(false)}>
-                Close
+                {receptionText("Close")}
               </button>
             </div>
           )}
 
-          <button
+          <SButton
+            variant="secondary"
             type="button"
             className="review-clear-filters"
             onClick={clearSearchAndFilters}
           >
-            Clear search &amp; filters
-          </button>
+            {receptionText("Clear search & filters")}
+          </SButton>
         </div>
       </div>
 
       <div
         className="review-filters"
         role="group"
-        aria-label="Filter review requests"
+        aria-label={receptionText("Filter review requests")}
       >
         {REVIEW_FILTERS.map((filter) => {
           const isActive = activeFilter === filter.value;
@@ -293,7 +324,7 @@ export default function ReceptionReviewsPage() {
               aria-pressed={isActive}
               onClick={() => setActiveFilter(filter.value)}
             >
-              {filter.label}
+              {receptionText(filter.label)}
             </button>
           );
         })}
@@ -302,18 +333,22 @@ export default function ReceptionReviewsPage() {
       <div className="review-request-list">
         {isLoading ? (
           <div className="review-empty-state">
-            <strong>Loading review requests</strong>
-            <span>Please wait while the review inbox is updated.</span>
+            <strong>{receptionText("Loading review requests")}</strong>
+            <span>
+              {receptionText("Please wait while the review inbox is updated.")}
+            </span>
           </div>
         ) : errorMessage ? (
           <div className="review-empty-state" role="alert">
-            <strong>Unable to load review requests</strong>
-            <span>{errorMessage}</span>
+            <strong>{receptionText("Unable to load review requests")}</strong>
+            <span>{receptionError(errorMessage)}</span>
           </div>
         ) : visibleRequests.length === 0 ? (
           <div className="review-empty-state">
-            <strong>No review requests found</strong>
-            <span>Try changing your search or selected filter.</span>
+            <strong>{receptionText("No review requests found")}</strong>
+            <span>
+              {receptionText("Try changing your search or selected filter.")}
+            </span>
           </div>
         ) : (
           visibleRequests.map((request) => {
@@ -331,12 +366,17 @@ export default function ReceptionReviewsPage() {
                   </span>
 
                   <div className="review-patient-identity">
-                    <strong>{request.patientName ?? "Unknown patient"}</strong>
+                    <strong>
+                      {request.patientName ?? receptionText("Unknown patient")}
+                    </strong>
                     <span>{request.id.slice(0, 8).toUpperCase()}</span>
                   </div>
 
                   <div className="review-resource-identity">
-                    <strong>{request.resourceName ?? "Unknown resource"}</strong>
+                    <strong>
+                      {request.resourceName ??
+                        receptionText("Unknown resource")}
+                    </strong>
                     <span>{formatVisitType(request.type)}</span>
                   </div>
 
@@ -348,13 +388,16 @@ export default function ReceptionReviewsPage() {
                     {getStatusLabel(request.status)}
                   </span>
 
-                  <button
+                  <SButton
+                    variant="primary"
                     type="button"
                     className="review-request-action"
                     onClick={() => navigate(`/reception/reviews/${request.id}`)}
                   >
-                    {completed ? "View review" : "Review"}
-                  </button>
+                    {completed
+                      ? receptionText("View review")
+                      : receptionText("Review")}
+                  </SButton>
                 </div>
 
                 <div className="review-request-secondary">
@@ -363,9 +406,13 @@ export default function ReceptionReviewsPage() {
                   </span>
 
                   <strong>
-                    {checkedDocuments} of {request.documents.length}{" "}
-                    {request.documents.length === 1 ? "document" : "documents"}{" "}
-                    checked
+                    {receptionText(
+                      "{{checked}} of {{total}} documents checked",
+                      {
+                        checked: checkedDocuments,
+                        total: request.documents.length,
+                      },
+                    )}
                   </strong>
 
                   <span>{formatAppointment(request.slotStartAt)}</span>

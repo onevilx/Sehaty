@@ -1,3 +1,9 @@
+import {
+  receptionText,
+  receptionLocale,
+  receptionStatus,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import { Link } from "react-router";
@@ -13,16 +19,14 @@ interface QueuePatientQuickViewProps {
   onClose: () => void;
 }
 
-function formatStatus(status: ReceptionQueueEntry["status"]) {
-  if (status === "IN_PROGRESS") return "In progress";
-  if (status === "CALLED") return "Called";
-  return "Waiting";
+function formatStatus(status: string) {
+  return receptionStatus(status);
 }
 
 function formatClinicTime(value: string | null) {
-  if (!value) return "Not scheduled";
+  if (!value) return receptionText("Not scheduled");
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -45,6 +49,7 @@ export function QueuePatientQuickView({
   resource,
   onClose,
 }: QueuePatientQuickViewProps) {
+  useReceptionTranslation();
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -71,7 +76,11 @@ export function QueuePatientQuickView({
       >
         <header className="queue-quick-header">
           <h2 id="queue-quick-view-title">{entry.patientName}</h2>
-          <button type="button" aria-label="Close patient details" onClick={onClose}>
+          <button
+            type="button"
+            aria-label={receptionText("Close patient details")}
+            onClick={onClose}
+          >
             <X size={16} aria-hidden="true" />
           </button>
         </header>
@@ -86,11 +95,11 @@ export function QueuePatientQuickView({
 
         <dl className="queue-quick-times">
           <div>
-            <dt>Scheduled visit</dt>
+            <dt>{receptionText("Scheduled visit")}</dt>
             <dd>{formatClinicTime(entry.scheduledAt)}</dd>
           </div>
           <div>
-            <dt>Checked in</dt>
+            <dt>{receptionText("Checked in")}</dt>
             <dd>{formatClinicTime(entry.enqueuedAt)}</dd>
           </div>
         </dl>
@@ -100,7 +109,7 @@ export function QueuePatientQuickView({
           to={`/reception/reviews/${entry.bookingId}`}
           onClick={onClose}
         >
-          View Appointment
+          {receptionText("View Appointment")}
         </Link>
       </section>
     </div>

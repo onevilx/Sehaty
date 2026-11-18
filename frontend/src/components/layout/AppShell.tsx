@@ -134,7 +134,7 @@ function Utility({
   );
 }
 
-function NotificationsPreview() {
+export function NotificationsPreview() {
   const { t, i18n } = useTranslation();
   const { items, unreadCount, loading, error, reload, markAllRead } =
     useNotifications();

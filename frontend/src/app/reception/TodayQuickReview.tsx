@@ -1,3 +1,10 @@
+import {
+  receptionText,
+  receptionLocale,
+  receptionStatus,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { FileText, X } from "lucide-react";
 import { Link } from "react-router";
 
@@ -9,9 +16,9 @@ interface TodayQuickReviewProps {
 }
 
 function formatDateTime(value: string | null) {
-  if (!value) return "Requested time pending";
+  if (!value) return receptionText("Requested time pending");
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -23,11 +30,7 @@ function formatDateTime(value: string | null) {
 }
 
 function formatLabel(value: string) {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+  return receptionStatus(value);
 }
 
 function getDocumentState(status: string) {
@@ -55,9 +58,10 @@ export function TodayQuickReview({
   bookingId,
   onClose,
 }: TodayQuickReviewProps) {
+  useReceptionTranslation();
   const { review, isLoading, errorMessage } = useBookingReview(bookingId);
 
-  const patientName = review?.patient?.fullName ?? "Patient";
+  const patientName = review?.patient?.fullName ?? receptionText("Patient");
   const allDocumentsAccepted =
     Boolean(review?.documents.length) &&
     review?.documents.every((document) => document.status === "APPROVED");
@@ -75,11 +79,11 @@ export function TodayQuickReview({
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header>
-          <h2 id="today-quick-review-title">Quick Review</h2>
+          <h2 id="today-quick-review-title">{receptionText("Quick Review")}</h2>
           <button
             type="button"
             className="today-icon-button"
-            aria-label="Close quick review"
+            aria-label={receptionText("Close quick review")}
             onClick={onClose}
           >
             <X size={20} aria-hidden="true" />
@@ -88,11 +92,18 @@ export function TodayQuickReview({
 
         <div className="today-quick-review-scroll">
           {isLoading ? (
-            <p className="today-panel-state">Loading booking details…</p>
+            <p className="today-panel-state">
+              {receptionText("Loading booking details…")}
+            </p>
           ) : errorMessage || !review ? (
             <div className="today-quick-review-error" role="alert">
-              <strong>Booking details could not be loaded</strong>
-              <p>{errorMessage ?? "This review is unavailable."}</p>
+              <strong>
+                {receptionText("Booking details could not be loaded")}
+              </strong>
+              <p>
+                {receptionError(errorMessage) ||
+                  receptionText("This review is unavailable.")}
+              </p>
             </div>
           ) : (
             <>
@@ -115,15 +126,23 @@ export function TodayQuickReview({
               </section>
 
               <section className="today-quick-documents">
-                <h3>Required documents</h3>
-                <p>Check each file before making the booking decision.</p>
+                <h3>{receptionText("Required documents")}</h3>
+                <p>
+                  {receptionText(
+                    "Check each file before making the booking decision.",
+                  )}
+                </p>
 
                 {review.documents.length === 0 ? (
                   <div className="today-quick-document missing">
                     <FileText size={18} aria-hidden="true" />
                     <span>
-                      <strong>No documents uploaded</strong>
-                      <small>Required files must be reviewed in the full workspace.</small>
+                      <strong>{receptionText("No documents uploaded")}</strong>
+                      <small>
+                        {receptionText(
+                          "Required files must be reviewed in the full workspace.",
+                        )}
+                      </small>
                     </span>
                   </div>
                 ) : (
@@ -142,7 +161,9 @@ export function TodayQuickReview({
                             </small>
                           )}
                         </span>
-                        <em className={state.className}>{state.label}</em>
+                        <em className={state.className}>
+                          {receptionText(state.label)}
+                        </em>
                       </div>
                     );
                   })
@@ -152,16 +173,22 @@ export function TodayQuickReview({
               <div className="today-quick-readiness">
                 <p>
                   {hasCorrectionIssue
-                    ? "Approval is unavailable until the document issue is resolved."
+                    ? receptionText(
+                        "Approval is unavailable until the document issue is resolved.",
+                      )
                     : allDocumentsAccepted
-                      ? "Document checks are complete. Continue to the full review for the final decision."
-                      : "Complete the document checks before making the booking decision."}
+                      ? receptionText(
+                          "Document checks are complete. Continue to the full review for the final decision.",
+                        )
+                      : receptionText(
+                          "Complete the document checks before making the booking decision.",
+                        )}
                 </p>
                 <Link
                   className="today-primary-button"
                   to={`/reception/reviews/${review.booking.id}`}
                 >
-                  Open full review
+                  {receptionText("Open full review")}
                 </Link>
               </div>
             </>

@@ -1,3 +1,11 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import { SButton } from "../../components/ui/SButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { Check, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -14,9 +22,9 @@ interface TodayCheckInDialogProps {
 }
 
 function formatArrivalTime(value: string | null) {
-  if (!value) return "Time pending";
+  if (!value) return receptionText("Time pending");
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -33,6 +41,7 @@ export function TodayCheckInDialog({
   onCheckIn,
   onClose,
 }: TodayCheckInDialogProps) {
+  useReceptionTranslation();
   const [query, setQuery] = useState("");
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
     initialBookingId ?? null,
@@ -70,120 +79,154 @@ export function TodayCheckInDialog({
   if (!isOpen) return null;
 
   return (
-    <div className="today-checkin-backdrop" role="presentation">
-      <section
-        className="today-checkin-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="today-checkin-title"
-      >
-        <header>
-          <div>
-            <h2 id="today-checkin-title">Check in patient</h2>
-            <p>Find an approved appointment and verify the arrival.</p>
-          </div>
-          <button
-            type="button"
-            className="today-icon-button"
-            aria-label="Close check-in"
-            onClick={onClose}
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !checkingInId) onClose();
+      }}
+    >
+      <Dialog.Overlay className="today-checkin-backdrop">
+        <Dialog.Content asChild aria-describedby="today-checkin-description">
+          <section
+            className="today-checkin-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="today-checkin-title"
           >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </header>
-
-        <label className="today-checkin-search">
-          <Search size={18} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            placeholder="Search patient or booking reference"
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-
-        <div className="today-checkin-results" aria-label="Approved arrivals">
-          {filteredArrivals.length === 0 ? (
-            <p className="today-checkin-empty">
-              No approved arrivals match this search.
-            </p>
-          ) : (
-            filteredArrivals.map((arrival) => (
+            <header>
+              <div>
+                <Dialog.Title asChild>
+                  <h2 id="today-checkin-title">
+                    {receptionText("Check in patient")}
+                  </h2>
+                </Dialog.Title>
+                <Dialog.Description asChild>
+                  <p id="today-checkin-description">
+                    {receptionText(
+                      "Find an approved appointment and verify the arrival.",
+                    )}
+                  </p>
+                </Dialog.Description>
+              </div>
               <button
-                key={arrival.id}
                 type="button"
-                className={
-                  arrival.id === selectedBookingId
-                    ? "today-checkin-result selected"
-                    : "today-checkin-result"
-                }
-                onClick={() => {
-                  setSelectedBookingId(arrival.id);
-                  setIdentityVerified(false);
-                  setPresenceConfirmed(false);
+                className="today-icon-button"
+                aria-label={receptionText("Close check-in")}
+                onClick={onClose}
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </header>
+
+            <label className="today-checkin-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                placeholder={receptionText(
+                  "Search patient or booking reference",
+                )}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+
+            <div
+              className="today-checkin-results"
+              aria-label={receptionText("Approved arrivals")}
+            >
+              {filteredArrivals.length === 0 ? (
+                <p className="today-checkin-empty">
+                  {receptionText("No approved arrivals match this search.")}
+                </p>
+              ) : (
+                filteredArrivals.map((arrival) => (
+                  <button
+                    key={arrival.id}
+                    type="button"
+                    className={
+                      arrival.id === selectedBookingId
+                        ? "today-checkin-result selected"
+                        : "today-checkin-result"
+                    }
+                    onClick={() => {
+                      setSelectedBookingId(arrival.id);
+                      setIdentityVerified(false);
+                      setPresenceConfirmed(false);
+                    }}
+                  >
+                    <span>{formatArrivalTime(arrival.slotStartAt)}</span>
+                    <span>
+                      <strong>{arrival.patientName}</strong>
+                      <small>{arrival.resourceName}</small>
+                    </span>
+                    {arrival.id === selectedBookingId && (
+                      <Check size={18} aria-hidden="true" />
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
+
+            {selectedArrival && (
+              <div className="today-checkin-verification">
+                <strong>{receptionText("Confirm arrival")}</strong>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={identityVerified}
+                    onChange={(event) =>
+                      setIdentityVerified(event.target.checked)
+                    }
+                  />
+                  {receptionText("Patient identity and appointment verified")}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={presenceConfirmed}
+                    onChange={(event) =>
+                      setPresenceConfirmed(event.target.checked)
+                    }
+                  />
+                  {receptionText("Patient is physically present at the clinic")}
+                </label>
+              </div>
+            )}
+
+            {errorMessage && (
+              <p className="today-checkin-error" role="alert">
+                {receptionError(errorMessage)}
+              </p>
+            )}
+
+            <footer>
+              <SButton
+                variant="secondary"
+                type="button"
+                className="today-secondary-button"
+                onClick={onClose}
+              >
+                {receptionText("Cancel")}
+              </SButton>
+              <SButton
+                variant="primary"
+                type="button"
+                className="today-primary-button"
+                disabled={!canConfirm || checkingInId === selectedBookingId}
+                onClick={async () => {
+                  if (!selectedBookingId) return;
+                  await onCheckIn(selectedBookingId);
+                  onClose();
                 }}
               >
-                <span>{formatArrivalTime(arrival.slotStartAt)}</span>
-                <span>
-                  <strong>{arrival.patientName}</strong>
-                  <small>{arrival.resourceName}</small>
-                </span>
-                {arrival.id === selectedBookingId && (
-                  <Check size={18} aria-hidden="true" />
-                )}
-              </button>
-            ))
-          )}
-        </div>
-
-        {selectedArrival && (
-          <div className="today-checkin-verification">
-            <strong>Confirm arrival</strong>
-            <label>
-              <input
-                type="checkbox"
-                checked={identityVerified}
-                onChange={(event) => setIdentityVerified(event.target.checked)}
-              />
-              Patient identity and appointment verified
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={presenceConfirmed}
-                onChange={(event) => setPresenceConfirmed(event.target.checked)}
-              />
-              Patient is physically present at the clinic
-            </label>
-          </div>
-        )}
-
-        {errorMessage && (
-          <p className="today-checkin-error" role="alert">
-            {errorMessage}
-          </p>
-        )}
-
-        <footer>
-          <button type="button" className="today-secondary-button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="today-primary-button"
-            disabled={!canConfirm || checkingInId === selectedBookingId}
-            onClick={async () => {
-              if (!selectedBookingId) return;
-              await onCheckIn(selectedBookingId);
-              onClose();
-            }}
-          >
-            {selectedBookingId && checkingInId === selectedBookingId
-              ? "Checking in…"
-              : "Confirm check-in"}
-          </button>
-        </footer>
-      </section>
-    </div>
+                {selectedBookingId && checkingInId === selectedBookingId
+                  ? receptionText("Checking in…")
+                  : receptionText("Confirm check-in")}
+              </SButton>
+            </footer>
+          </section>
+        </Dialog.Content>
+      </Dialog.Overlay>
+    </Dialog.Root>
   );
 }
