@@ -49,6 +49,656 @@
       "error": "تعذر تسجيل خروجك. يُرجى المحاولة مرة أخرى."
     }
   },
+  "notifications": {
+    "title": "الإشعارات",
+    "open": "فتح الإشعارات ({{count}} غير مقروءة)",
+    "close": "إغلاق الإشعارات",
+    "done": "تم",
+    "markAll": "قراءة الكل",
+    "markingAll": "جارٍ تحديد الكل كمقروء…",
+    "read": "مقروء",
+    "unread": "غير مقروء",
+    "loading": "جارٍ تحميل الإشعارات…",
+    "error": "تعذر تحديث الإشعارات.",
+    "retry": "حاول مرة أخرى",
+    "emptyTitle": "لا توجد إشعارات جديدة",
+    "emptyDescription": "ستظهر تحديثات الاستقبال هنا.",
+    "defaultTitle": "تحديث في الاستقبال",
+    "defaultDescription": "يوجد تحديث جديد في مساحة عملك.",
+    "types": {
+      "booking_submitted": {
+        "title": "حجز جاهز للمراجعة",
+        "description": "أرسل مريض حجزًا لمراجعته في الاستقبال."
+      },
+      "booking_approved": {
+        "title": "تم قبول الحجز",
+        "description": "اكتملت الموافقة على الحجز بنجاح."
+      },
+      "booking_rejected": {
+        "title": "تم رفض الحجز",
+        "description": "أُغلقت مراجعة الحجز بالرفض."
+      },
+      "patient_checked_in": {
+        "title": "تم تسجيل وصول المريض",
+        "description": "انضم المريض إلى قائمة الانتظار المباشرة."
+      },
+      "patient_called": {
+        "title": "تم استدعاء المريض",
+        "description": "تم استدعاء المريض من قائمة الانتظار."
+      },
+      "consultation_started": {
+        "title": "بدأت الاستشارة",
+        "description": "المريض الآن مع فريق الرعاية."
+      },
+      "consultation_completed": {
+        "title": "اكتملت الاستشارة",
+        "description": "اكتملت استشارة المريض."
+      },
+      "queue_moved": {
+        "title": "تحدّثت قائمة الانتظار",
+        "description": "تغيّر ترتيب قائمة الانتظار المباشرة."
+      },
+      "document_correction_requested": {
+        "title": "طُلب تصحيح الوثيقة",
+        "description": "تحتاج وثيقة المريض إلى نسخة بديلة أوضح."
+      },
+      "document_replaced": {
+        "title": "تم استلام النسخة البديلة",
+        "description": "وثيقة مصححة جاهزة للمراجعة."
+      },
+      "document_accepted": {
+        "title": "تم قبول الوثيقة",
+        "description": "اجتازت الوثيقة المرسلة المراجعة."
+      },
+      "consultation_report_ready": {
+        "title": "ملخص الزيارة جاهز",
+        "description": "أصبح ملخص الزيارة المكتملة متاحًا."
+      }
+    }
+  },
+  "today": {
+    "title": "اليوم",
+    "subtitle": "نشاط العيادة اليوم، وخطوتك التالية بوضوح.",
+    "footer": "الخطوة الصحيحة، في الوقت المناسب.",
+    "connection": {
+      "connected": "متصل",
+      "reconnecting": "جارٍ إعادة الاتصال",
+      "clinicTime": "توقيت العيادة"
+    },
+    "kpis": {
+      "label": "ملخص عمليات اليوم",
+      "review": {
+        "title": "تحتاج إلى مراجعة",
+        "description": "طلبات تنتظر الإجراء"
+      },
+      "queue": {
+        "title": "في الانتظار الآن",
+        "description": "انتظار أو استدعاء أو جلسة جارية"
+      },
+      "arrivals": {
+        "title": "الوصول المتوقع",
+        "description": "معتمدة ولم يُسجّل وصولها"
+      },
+      "responses": {
+        "title": "تحتاج إلى رد",
+        "description": "ردود ومتابعة الوثائق"
+      }
+    },
+    "review": {
+      "title": "الطلبات للمراجعة",
+      "viewAll": "عرض جميع الطلبات",
+      "subtitle": "الطلبات ذات الأولوية · الأوقات المطلوبة",
+      "loading": "جارٍ تحميل طلبات المراجعة…",
+      "empty": "لا توجد طلبات تحتاج إلى مراجعة.",
+      "action": "مراجعة",
+      "quickReviewLabel": "مراجعة سريعة لـ {{patient}}",
+      "documentCorrection": "تحتاج الوثيقة إلى تصحيح",
+      "documentsNeedReview": "تحتاج الوثائق المطلوبة إلى مراجعة",
+      "filesChecked": "تم فحص {{accepted}} من {{total}} ملفات",
+      "sort": {
+        "label": "ترتيب الطلبات",
+        "priority": "الأولوية أولاً",
+        "oldest": "الأقدم انتظارًا",
+        "newest": "الأحدث إرسالًا"
+      }
+    },
+    "queue": {
+      "title": "الانتظار الآن",
+      "subtitle": "نشاط الأطباء والأجهزة في مكان واحد",
+      "loading": "جارٍ تحميل موارد الانتظار…",
+      "empty": "لا توجد موارد انتظار متاحة.",
+      "waiting": "في الانتظار",
+      "called": "تم استدعاء {{count}}",
+      "inProgress": "قيد الجلسة {{count}}",
+      "noActiveQueue": "لا توجد قائمة انتظار نشطة",
+      "pausedWarning": "متوقف مع وجود مرضى في الانتظار",
+      "open": "فتح قائمة الانتظار المباشرة"
+    },
+    "arrivals": {
+      "title": "الوصول المتوقع",
+      "viewAll": "عرض الكل",
+      "description": "مواعيد معتمدة لم يُسجّل حضورها بعد. أكّد وجود المريض عند وصوله.",
+      "empty": "لا توجد حالات وصول معتمدة في الانتظار."
+    },
+    "followUps": {
+      "title": "المتابعات",
+      "categories": "فئات المتابعة",
+      "needsResponse": "تحتاج إلى ردّنا",
+      "waiting": "بانتظار المريض",
+      "minutesAgo_zero": "الآن",
+      "minutesAgo_one": "منذ دقيقة",
+      "minutesAgo_two": "منذ دقيقتين",
+      "minutesAgo_few": "منذ {{count}} دقائق",
+      "minutesAgo_many": "منذ {{count}} دقيقة",
+      "minutesAgo_other": "منذ {{count}} دقيقة",
+      "integrationPending": "ربط الرسائل قيد الإعداد",
+      "openConversation": "فتح المحادثة",
+      "samples": {
+        "location": "سأل عن موقع العيادة.",
+        "preparation": "ردّ بشأن الاستعداد للزيارة.",
+        "identity": "بانتظار وثيقة هوية أوضح."
+      }
+    },
+    "checkIn": {
+      "open": "تسجيل وصول المريض",
+      "shortAction": "تسجيل الوصول",
+      "title": "تسجيل وصول المريض",
+      "description": "ابحث عن موعد معتمد وتحقق من وصول المريض.",
+      "close": "إغلاق تسجيل الوصول",
+      "searchPlaceholder": "البحث عن مريض أو مرجع حجز",
+      "searchLabel": "البحث عن مريض أو مرجع حجز",
+      "resultsLabel": "حالات الوصول المعتمدة",
+      "noMatches": "لا توجد حالات وصول معتمدة تطابق هذا البحث.",
+      "confirmTitle": "تأكيد الوصول",
+      "identityVerified": "تم التحقق من هوية المريض والموعد",
+      "presenceConfirmed": "المريض موجود فعليًا في العيادة",
+      "cancel": "إلغاء",
+      "checkingIn": "جارٍ تسجيل الوصول…",
+      "confirm": "تأكيد تسجيل الوصول"
+    },
+    "arrivalsDesk": {
+      "title": "مكتب الوصول وتسجيل الحضور",
+      "subtitle": "زيارات معتمدة · لم يُسجّل وصولها بعد",
+      "hide": "إخفاء حالات الوصول المعتمدة",
+      "view": "عرض حالات الوصول المعتمدة",
+      "loading": "جارٍ تحميل حالات الوصول المعتمدة…",
+      "empty": "لا يوجد مرضى معتمدون ينتظرون تسجيل الوصول."
+    },
+    "quickReview": {
+      "title": "مراجعة سريعة",
+      "close": "إغلاق المراجعة السريعة",
+      "loading": "جارٍ تحميل تفاصيل الحجز…",
+      "errorTitle": "تعذر تحميل تفاصيل الحجز",
+      "errorDescription": "هذه المراجعة غير متاحة.",
+      "timePending": "الوقت المطلوب قيد الانتظار",
+      "documentsTitle": "الوثائق المطلوبة",
+      "documentsDescription": "تحقق من كل ملف قبل اتخاذ قرار الحجز.",
+      "noDocuments": "لم تُرفع أي وثائق",
+      "noDocumentsHelp": "يجب مراجعة الملفات المطلوبة في مساحة المراجعة الكاملة.",
+      "openFullReview": "فتح المراجعة الكاملة",
+      "documentState": {
+        "accepted": "مقبولة",
+        "correction": "تحتاج إلى تصحيح",
+        "pending": "بانتظار المراجعة"
+      },
+      "readiness": {
+        "correction": "لا يمكن الموافقة حتى تُحل مشكلة الوثيقة.",
+        "complete": "اكتمل فحص الوثائق. تابع إلى المراجعة الكاملة لاتخاذ القرار النهائي.",
+        "pending": "أكمل فحص الوثائق قبل اتخاذ قرار الحجز."
+      }
+    },
+    "fallback": {
+      "patient": "المريض",
+      "resource": "المورد قيد التعيين",
+      "timePending": "الوقت قيد التعيين",
+      "timeNotAssigned": "لم يُحدّد الوقت"
+    },
+    "visitType": {
+      "consultation": "استشارة",
+      "machine": "جهاز"
+    },
+    "bookingStatus": {
+      "inReview": "قيد المراجعة",
+      "submitted": "مُرسل"
+    },
+    "resourceStatus": {
+      "online": "متصل",
+      "paused": "متوقف"
+    },
+    "resourceType": {
+      "doctor": "طبيب",
+      "machine": "جهاز"
+    },
+    "labels": {
+      "consultation": "استشارة",
+      "machine": "جهاز",
+      "submitted": "مُرسل",
+      "in_review": "قيد المراجعة",
+      "approved": "معتمد",
+      "rejected": "مرفوض"
+    }
+  },
+  "queue": {
+    "title": "قائمة الانتظار المباشرة",
+    "boardLabel": "قوائم انتظار الموارد",
+    "loading": "جارٍ تحميل قوائم انتظار العيادة…",
+    "errorTitle": "تعذر تحميل بيانات قائمة الانتظار",
+    "retry": "حاول مرة أخرى",
+    "fallback": {
+      "patient": "مريض",
+      "resource": "مورد غير معيّن"
+    },
+    "errors": {
+      "checkIn": "تعذر تسجيل وصول المريض"
+    },
+    "checkedInAt": "الوصول {{time}}",
+    "resourceTotals": "إجماليات قائمة انتظار المورد",
+    "patientsStillWaiting": "لا يزال هناك مرضى في الانتظار",
+    "noPatients": "لا يوجد مرضى في قائمة الانتظار",
+    "summary": {
+      "label": "ملخص قائمة الانتظار المباشرة",
+      "waiting": "في الانتظار",
+      "called": "تم استدعاؤهم",
+      "inProgress": "قيد الجلسة",
+      "activeResources": "موارد نشطة"
+    },
+    "filters": {
+      "label": "تصفية موارد قائمة الانتظار",
+      "all": "الكل",
+      "doctors": "الأطباء",
+      "machines": "الأجهزة"
+    },
+    "empty": {
+      "all": "لم يتم العثور على موارد نشطة.",
+      "doctor": "لم يتم العثور على موارد أطباء.",
+      "machine": "لم يتم العثور على موارد أجهزة."
+    },
+    "entryStatus": {
+      "WAITING": "في الانتظار",
+      "CALLED": "تم الاستدعاء",
+      "IN_PROGRESS": "قيد الجلسة"
+    },
+    "resourceType": {
+      "DOCTOR": "طبيب",
+      "MACHINE": "جهاز"
+    },
+    "resourceStatus": {
+      "ONLINE": "متصل",
+      "PAUSED": "متوقف",
+      "OFFLINE": "غير متصل"
+    },
+    "quickView": {
+      "close": "إغلاق تفاصيل المريض",
+      "scheduled": "موعد الزيارة",
+      "checkedIn": "وقت تسجيل الوصول",
+      "notScheduled": "لم يُحدّد الموعد",
+      "viewAppointment": "عرض الموعد"
+    },
+    "connection": {
+      "connected": "التحديثات المباشرة متصلة",
+      "reconnecting": "جارٍ الاتصال بالتحديثات المباشرة",
+      "disconnected": "انقطع اتصال التحديثات المباشرة",
+      "stale": "قد تكون معلومات قائمة الانتظار قديمة"
+    }
+  },
+  "reviews": {
+    "title": "صندوق المراجعة",
+    "subtitle": "راجع طلبات الحجز وتحقق من الوثائق المطلوبة.",
+    "connected": "متصل",
+    "awaitingAction_zero": "لا طلبات تنتظر الإجراء",
+    "awaitingAction_one": "طلب واحد ينتظر الإجراء",
+    "awaitingAction_two": "طلبان ينتظران الإجراء",
+    "awaitingAction_few": "{{count}} طلبات تنتظر الإجراء",
+    "awaitingAction_many": "{{count}} طلبًا ينتظر الإجراء",
+    "awaitingAction_other": "{{count}} طلب ينتظر الإجراء",
+    "documentFollowUps": "متابعة الوثائق",
+    "bookingDecisions": "قرارات الحجوزات",
+    "clear": "مسح البحث والمرشحات",
+    "unknownPatient": "مريض غير معروف",
+    "unknownResource": "مورد غير معروف",
+    "viewReview": "عرض المراجعة",
+    "review": "مراجعة",
+    "documentsChecked": "تم فحص {{checked}} من {{total}} وثائق",
+    "timeMissing": "لم يُحدّد وقت الزيارة",
+    "sentNow": "أُرسل الآن",
+    "sentMinutes_zero": "أُرسل الآن",
+    "sentMinutes_one": "أُرسل منذ دقيقة",
+    "sentMinutes_two": "أُرسل منذ دقيقتين",
+    "sentMinutes_few": "أُرسل منذ {{count}} دقائق",
+    "sentMinutes_many": "أُرسل منذ {{count}} دقيقة",
+    "sentMinutes_other": "أُرسل منذ {{count}} دقيقة",
+    "sentHours_one": "أُرسل منذ ساعة",
+    "sentHours_two": "أُرسل منذ ساعتين",
+    "sentHours_few": "أُرسل منذ {{count}} ساعات",
+    "sentHours_many": "أُرسل منذ {{count}} ساعة",
+    "sentHours_other": "أُرسل منذ {{count}} ساعة",
+    "search": {
+      "label": "البحث عن طلب",
+      "placeholder": "اسم المريض أو مرجع الحجز"
+    },
+    "sort": {
+      "label": "ترتيب الطلبات",
+      "oldest": "الأقدم انتظارًا أولاً",
+      "recent": "الأحدث",
+      "appointment": "تاريخ الزيارة عند توفره",
+      "close": "إغلاق"
+    },
+    "filters": {
+      "label": "تصفية طلبات المراجعة",
+      "all": "كل الطلبات",
+      "needsReview": "تحتاج إلى مراجعة",
+      "inReview": "قيد المراجعة",
+      "waiting": "بانتظار المريض",
+      "ready": "جاهزة للقرار",
+      "completed": "مكتملة"
+    },
+    "states": {
+      "loadingTitle": "جارٍ تحميل طلبات المراجعة",
+      "loadingDescription": "يرجى الانتظار أثناء تحديث صندوق المراجعة.",
+      "errorTitle": "تعذر تحميل طلبات المراجعة",
+      "emptyTitle": "لم يتم العثور على طلبات مراجعة",
+      "emptyDescription": "جرّب تغيير البحث أو المرشح المحدد."
+    },
+    "notes": {
+      "completed": "تم تسجيل القرار · للقراءة فقط",
+      "replacement": "بانتظار وثيقة بديلة",
+      "ready": "تم فحص كل الوثائق المطلوبة",
+      "required": "تحتاج الوثائق المطلوبة إلى مراجعة",
+      "inProgress": "مراجعة الوثائق جارية"
+    },
+    "status": {
+      "IN_REVIEW": "قيد المراجعة",
+      "SUBMITTED": "مُرسل",
+      "APPROVED": "معتمد",
+      "REJECTED": "مرفوض"
+    },
+    "visitType": {
+      "machine": "حجز جهاز",
+      "consultation": "استشارة"
+    }
+  },
+  "visits": {
+    "eyebrow": "عمليات الاستقبال",
+    "title": "الزيارات والمرضى",
+    "subtitle": "ابحث عن المواعيد واطّلع على معلومات المرضى.",
+    "localTime": "التوقيت المحلي للعيادة",
+    "clinicName": "مركز المعاريف الطبي",
+    "authorizedRecords": "سجلات العيادة المصرح بها · مركز المعاريف الطبي",
+    "tabs": {
+      "label": "الزيارات والمرضى",
+      "appointments": "المواعيد",
+      "patients": "المرضى"
+    },
+    "calendar": {
+      "label": "تواريخ المواعيد",
+      "today": "اليوم",
+      "previousWeek": "الأسبوع السابق",
+      "nextWeek": "الأسبوع التالي",
+      "pickDate": "اختر تاريخًا"
+    },
+    "filters": {
+      "appointmentSearch": "اسم المريض أو مرجع الحجز",
+      "patientSearch": "الاسم أو وسيلة الاتصال أو مرجع المريض",
+      "scopeLabel": "نطاق المواعيد",
+      "today": "اليوم",
+      "upcoming": "القادمة",
+      "allAppointments": "كل المواعيد",
+      "history": "السجل",
+      "typeLabel": "نوع الزيارة",
+      "allTypes": "كل الأنواع",
+      "consultations": "الاستشارات",
+      "machineBookings": "حجوزات الأجهزة",
+      "resourceLabel": "المورد",
+      "allResources": "كل الموارد",
+      "statusLabel": "حالة الحجز",
+      "sortPatients": "ترتيب المرضى",
+      "recentActivity": "أحدث نشاط",
+      "patientName": "اسم المريض",
+      "clear": "مسح المرشحات",
+      "clearShort": "مسح"
+    },
+    "appointments": {
+      "title": "سجل المواعيد",
+      "description": "تُتبع حالة الحجز والوصول كلٌ على حدة"
+    },
+    "patients": {
+      "title": "دليل المرضى",
+      "description": "سجل واحد لكل مريض"
+    },
+    "columns": {
+      "time": "الوقت",
+      "patient": "المريض",
+      "resource": "المورد",
+      "visitType": "نوع الزيارة",
+      "bookingStatus": "حالة الحجز",
+      "arrivalQueue": "الوصول / الانتظار",
+      "action": "الإجراء",
+      "contact": "التواصل",
+      "appointments": "المواعيد",
+      "nextVisit": "الزيارة التالية",
+      "latestActivity": "أحدث نشاط"
+    },
+    "states": {
+      "loadingAppointments": "جارٍ تحميل المواعيد…",
+      "appointmentsError": "تعذر تحميل المواعيد",
+      "noAppointments": "لم يتم العثور على مواعيد",
+      "noAppointmentsDescription": "جرّب تاريخًا آخر أو امسح المرشحات.",
+      "loadingPatients": "جارٍ تحميل دليل المرضى…",
+      "patientsError": "تعذر تحميل المرضى",
+      "noPatients": "لم يتم العثور على مرضى",
+      "noPatientsDescription": "جرّب اسمًا آخر أو امسح البحث.",
+      "appointmentDetailsError": "تعذر تحميل الموعد",
+      "loadingAppointmentDetails": "جارٍ تحميل تفاصيل الموعد…"
+    },
+    "errors": {
+      "checkIn": "تعذر تسجيل وصول المريض"
+    },
+    "actions": {
+      "checkIn": "تسجيل الوصول",
+      "checkingIn": "جارٍ تسجيل الوصول…",
+      "openReview": "فتح المراجعة",
+      "viewQueue": "عرض قائمة الانتظار",
+      "viewDetails": "عرض التفاصيل",
+      "viewPatient": "عرض المريض",
+      "tryAgain": "إعادة المحاولة"
+    },
+    "arrival": {
+      "waiting": "بانتظار دوره",
+      "inProgress": "قيد المعاينة",
+      "completed": "مكتملة",
+      "notCheckedIn": "لم يُسجل الوصول"
+    },
+    "status": {
+      "all": "كل الحالات",
+      "SUBMITTED": "تم الإرسال",
+      "IN_REVIEW": "قيد المراجعة",
+      "APPROVED": "مقبول",
+      "REJECTED": "مرفوض",
+      "CANCELLED": "ملغى",
+      "IN_QUEUE": "في قائمة الانتظار",
+      "IN_PROGRESS": "قيد المعاينة",
+      "DONE": "مكتمل"
+    },
+    "visitType": {
+      "consultation": "استشارة",
+      "machine": "حجز جهاز"
+    },
+    "fallback": {
+      "patient": "مريض",
+      "unassigned": "غير معيّن",
+      "unscheduled": "غير مجدول",
+      "notScheduled": "لم يُحدّد الموعد",
+      "notProvided": "غير متوفر"
+    },
+    "pagination": {
+      "previous": "صفحة المرضى السابقة",
+      "next": "صفحة المرضى التالية",
+      "page": "الصفحة {{current}} من {{total}}"
+    },
+    "patientInspector": {
+      "close": "إغلاق ملف المريض",
+      "eyebrow": "دليل المرضى",
+      "title": "ملف المريض",
+      "authorizedContact": "وسيلة التواصل المصرح بها",
+      "overview": "ملخص المواعيد",
+      "linkedBookings": "الحجوزات المرتبطة",
+      "nextVisit": "الزيارة التالية",
+      "help": "لكل زيارة وثائقها ومحادثتها الخاصة.",
+      "linkedAppointments": "المواعيد المرتبطة"
+    },
+    "visitInspector": {
+      "close": "إغلاق تفاصيل الموعد",
+      "eyebrow": "سجل الحجز",
+      "title": "تفاصيل الموعد",
+      "loadError": "تعذر تحميل الموعد",
+      "openPatient": "فتح ملف المريض المحدد",
+      "visitInformation": "معلومات الزيارة",
+      "scheduledVisit": "موعد الزيارة · توقيت العيادة المحلي",
+      "arrivalQueue": "الوصول وقائمة الانتظار",
+      "arrivalState": "حالة الوصول",
+      "checkInTime": "وقت تسجيل الوصول",
+      "recorded": "مسجل",
+      "viewQueue": "عرض قائمة الانتظار المرتبطة",
+      "requiredDocuments": "الوثائق المطلوبة",
+      "noDocuments": "لا توجد وثائق مرفقة بهذا الحجز.",
+      "openDocumentReview": "فتح مراجعة الوثائق",
+      "conversation": "محادثة الحجز",
+      "conversationHelp": "تبقى الردود والمتابعات مرتبطة بهذا الحجز.",
+      "openConversation": "فتح المحادثة"
+    },
+    "documentStatus": {
+      "PENDING_REVIEW": "بانتظار المراجعة",
+      "APPROVED": "مقبولة",
+      "REJECTED": "مرفوضة",
+      "CORRECTION_REQUIRED": "طُلب التصحيح"
+    },
+    "documentType": {
+      "IDENTITY": "وثيقة الهوية",
+      "MEDICAL_REFERRAL": "الإحالة الطبية"
+    }
+  },
+  "bookingReview": {
+    "back": "صندوق المراجعة",
+    "states": {
+      "loading": "جارٍ تحميل مراجعة الحجز…",
+      "notFound": "لم يتم العثور على مراجعة الحجز."
+    },
+    "fallback": {
+      "timeNotAssigned": "لم يُحدّد الوقت",
+      "unknownPatient": "مريض غير معروف"
+    },
+    "errors": {
+      "bookingIdRequired": "معرّف الحجز مطلوب",
+      "loadReview": "تعذر تحميل مراجعة هذا الحجز",
+      "preview": "تعذر تحميل معاينة هذه الوثيقة",
+      "acceptDocument": "تعذر قبول هذه الوثيقة",
+      "requestCorrection": "تعذر طلب تصحيح الوثيقة",
+      "approveBooking": "تعذر قبول هذا الحجز",
+      "rejectBooking": "تعذر رفض هذا الحجز"
+    },
+    "readiness": {
+      "approvedTitle": "تم قبول الحجز",
+      "rejectedTitle": "تم رفض الحجز",
+      "readyTitle": "جاهز للقرار",
+      "waitingTitle": "بانتظار المريض",
+      "progressTitle": "المراجعة جارية",
+      "completedMessage": "تم تسجيل قرار الحجز. أصبحت هذه المراجعة للقراءة فقط.",
+      "readyMessage": "تم قبول جميع الوثائق المطلوبة.",
+      "waitingMessage": "يلزم استلام وثيقة مصححة قبل القبول.",
+      "progressMessage": "تحقق من كل وثيقة مطلوبة قبل قبول الحجز."
+    },
+    "navigation": {
+      "label": "قائمة المراجعة",
+      "skip": "تخطي الآن",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "actions": {
+      "messagePatient": "مراسلة المريض",
+      "reject": "رفض",
+      "approve": "قبول الحجز",
+      "approving": "جارٍ القبول…",
+      "rejecting": "جارٍ الرفض…",
+      "confirmRejection": "تأكيد الرفض",
+      "cancel": "إلغاء",
+      "saving": "جارٍ الحفظ…",
+      "markAccepted": "وضع علامة مقبولة",
+      "requestCorrection": "طلب تصحيح",
+      "sending": "جارٍ الإرسال…",
+      "sendRequest": "إرسال الطلب"
+    },
+    "rejection": {
+      "label": "سبب رفض هذا الحجز",
+      "placeholder": "اشرح سبب تعذر قبول هذا الحجز."
+    },
+    "context": {
+      "title": "تفاصيل الزيارة",
+      "requested": "الموعد المطلوب · {{date}}",
+      "clinic": "مركز المعاريف الطبي"
+    },
+    "documents": {
+      "title": "الوثائق المطلوبة",
+      "checked": "تم فحص {{checked}} من {{total}} وثائق",
+      "noneSelected": "لم يتم اختيار وثيقة",
+      "noDocument": "لا توجد وثيقة"
+    },
+    "documentStatus": {
+      "accepted": "مقبولة",
+      "correction": "طُلب التصحيح",
+      "pending": "بانتظار المراجعة"
+    },
+    "documentType": {
+      "ID": "وثيقة الهوية",
+      "REFERRAL": "الإحالة الطبية",
+      "IDENTITY": "وثيقة الهوية",
+      "MEDICAL_REFERRAL": "الإحالة الطبية"
+    },
+    "fileType": {
+      "image": "صورة",
+      "file": "ملف"
+    },
+    "viewer": {
+      "expand": "تكبير",
+      "download": "تنزيل",
+      "zoomOut": "تصغير",
+      "zoomIn": "تكبير",
+      "fitWidth": "ملاءمة العرض",
+      "fitPage": "ملاءمة الصفحة",
+      "previousPage": "الصفحة السابقة",
+      "nextPage": "الصفحة التالية",
+      "rotate": "تدوير",
+      "loadingPreview": "جارٍ تحميل معاينة الوثيقة…",
+      "noDocument": "لا توجد وثيقة مرفقة بهذا الحجز.",
+      "unavailable": "معاينة الوثيقة غير متاحة.",
+      "loadingPdf": "جارٍ تحميل ملف PDF…",
+      "pdfError": "تعذر عرض ملف PDF.",
+      "previewAlt": "معاينة {{name}}",
+      "unsupported": "المعاينة غير متاحة لهذا النوع من الملفات",
+      "openDocument": "فتح الوثيقة"
+    },
+    "correction": {
+      "label": "لماذا تحتاج هذه الوثيقة إلى تصحيح؟",
+      "placeholder": "اشرح ما يجب على المريض استبداله أو تصحيحه."
+    },
+    "bookingStatus": {
+      "SUBMITTED": "تم الإرسال",
+      "IN_REVIEW": "قيد المراجعة",
+      "APPROVED": "مقبول",
+      "REJECTED": "مرفوض",
+      "IN_QUEUE": "في قائمة الانتظار",
+      "IN_PROGRESS": "قيد المعاينة",
+      "DONE": "مكتمل",
+      "CANCELLED": "ملغى"
+    },
+    "visitType": {
+      "consultation": "استشارة",
+      "machine": "حجز جهاز"
+    },
+    "connection": {
+      "connected": "متصل",
+      "reconnecting": "جارٍ إعادة الاتصال"
+    }
+  },
   "messages": {
     "eyebrow": "التواصل مع المرضى",
     "title": "الرسائل",

@@ -10,6 +10,10 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 
+const mocks = vi.hoisted(() => ({
+  notifications: {} as Record<string, unknown>,
+}));
+
 vi.mock("../../auth/AuthContext", () => ({
   useAuth: () => ({
     user: {
@@ -19,12 +23,26 @@ vi.mock("../../auth/AuthContext", () => ({
   }),
 }));
 
+vi.mock("../../notifications/NotificationProvider", () => ({
+  useNotifications: () => mocks.notifications,
+}));
+
 import { ReceptionLayout } from "./ReceptionLayout";
 
 afterEach(cleanup);
 
 beforeEach(async () => {
+  vi.clearAllMocks();
   await i18n.changeLanguage("en");
+  mocks.notifications = {
+    items: [],
+    unreadCount: 0,
+    loading: false,
+    error: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    markRead: vi.fn().mockResolvedValue(undefined),
+    markAllRead: vi.fn().mockResolvedValue(undefined),
+  };
 });
 
 describe("ReceptionLayout", () => {
@@ -157,5 +175,92 @@ describe("ReceptionLayout", () => {
     expect(
       screen.getByRole("button", { name: "Sign Out" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the live unread count and marks a selected notification as read", async () => {
+    const markRead = vi.fn().mockResolvedValue(undefined);
+    mocks.notifications = {
+      ...mocks.notifications,
+      unreadCount: 2,
+      markRead,
+      items: [
+        {
+          id: "notification-1",
+          userId: "receptionist-1",
+          type: "booking.submitted",
+          payload: { bookingId: "booking-1" },
+          isRead: false,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    };
+
+    render(
+      <MemoryRouter initialEntries={["/reception"]}>
+        <ReceptionLayout />
+      </MemoryRouter>,
+    );
+
+    const trigger = screen.getByRole("button", {
+      name: "Open notifications (2 unread)",
+    });
+    expect(trigger).toHaveTextContent("2");
+
+    fireEvent.click(trigger);
+    const popup = await screen.findByRole("dialog", {
+      name: "Notifications",
+    });
+    expect(within(popup).getByText("Booking ready for review")).toBeVisible();
+
+    fireEvent.click(
+      within(popup).getByRole("button", {
+        name: /Booking ready for review/,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(markRead).toHaveBeenCalledWith("notification-1");
+    });
+  });
+
+  it("marks all notifications as read and renders the popup in Arabic", async () => {
+    const markAllRead = vi.fn().mockResolvedValue(undefined);
+    mocks.notifications = {
+      ...mocks.notifications,
+      unreadCount: 1,
+      markAllRead,
+      items: [
+        {
+          id: "notification-1",
+          userId: "receptionist-1",
+          type: "patient.called",
+          payload: {},
+          isRead: false,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    };
+    await i18n.changeLanguage("ar");
+
+    render(
+      <MemoryRouter initialEntries={["/reception/messages"]}>
+        <ReceptionLayout />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "فتح الإشعارات (1 غير مقروءة)",
+      }),
+    );
+
+    const popup = await screen.findByRole("dialog", { name: "الإشعارات" });
+    expect(popup).toHaveAttribute("dir", "rtl");
+    expect(within(popup).getByText("تم استدعاء المريض")).toBeVisible();
+    expect(popup).toHaveTextContent("غير مقروء");
+
+    fireEvent.click(within(popup).getByRole("button", { name: "قراءة الكل" }));
+
+    await waitFor(() => expect(markAllRead).toHaveBeenCalledOnce());
   });
 });
