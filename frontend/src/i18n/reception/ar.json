@@ -68,14 +68,18 @@
       "filtersLabel": "مرشحات المحادثات",
       "filters": {
         "all": "الكل",
-        "reply": "تحتاج إلى رد",
+        "reply": "مستندات للمراجعة",
         "waiting": "بانتظار المريض",
         "documents": "متابعة الوثائق"
       },
       "unread": "محادثة غير مقروءة",
       "emptyTitle": "لا توجد محادثات مطابقة",
       "emptyDescription": "جرّب اسم مريض أو مرجع حجز أو مورداً آخر.",
-      "clearSearch": "مسح البحث"
+      "clearSearch": "مسح البحث",
+      "needsReviewCount": "{{count}} بانتظار مراجعة المستندات",
+      "bookingCreated": "تاريخ إنشاء الحجز",
+      "noBookingsTitle": "لا توجد محادثات حجوزات بعد",
+      "noBookingsDescription": "ستظهر طلبات الحجز هنا بعد إرسالها."
     },
     "conversation": {
       "label": "المحادثة",
@@ -156,8 +160,8 @@
       "requiredDocument": "وثيقة مطلوبة"
     },
     "latestMessage": {
-      "correctionRequested": "طلب قسم الاستقبال تصحيح وثيقة.",
-      "replacementReady": "وثيقة بديلة جاهزة للمراجعة.",
+      "correctionRequested": "يوجد مستند يحتاج إلى تصحيح.",
+      "replacementReady": "مستندات بانتظار المراجعة.",
       "bookingConversation": "محادثة الحجز"
     },
     "samples": {
@@ -491,5 +495,14 @@
   "{{checked}} of {{total}} documents checked": "تمت مراجعة {{checked}} من {{total}} مستندات",
   "{{checked}} of {{total}} files checked": "تمت مراجعة {{checked}} من {{total}} ملفات",
   "{{name}} preview": "معاينة {{name}}",
-  "✓ Connected": "✓ متصل"
+  "✓ Connected": "✓ متصل",
+  "Clinic": "العيادة",
+  "Approving…": "جارٍ اعتماد الحجز…",
+  "Saving…": "جارٍ الحفظ…",
+  "Bookings awaiting corrected documents": "حجوزات تنتظر مستندات مصححة",
+  "Sort appointments by time": "ترتيب المواعيد حسب الوقت",
+  "Sort appointments by patient": "ترتيب المواعيد حسب المريض",
+  "Time": "الوقت",
+  "Rejecting…": "جارٍ رفض الحجز…",
+  "Sending…": "جارٍ الإرسال…"
 }

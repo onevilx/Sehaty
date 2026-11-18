@@ -17,12 +17,12 @@ function getStatusLabel(status: ReceptionQueueEntry["status"]) {
   return receptionText("Waiting");
 }
 
-function formatArrivalTime(enqueuedAt: string) {
+function formatArrivalTime(enqueuedAt: string, timeZone: string) {
   const time = new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(enqueuedAt));
 
   return receptionText("In {{time}}", { time });
@@ -33,7 +33,7 @@ export function QueueEntryCard({
   isSelected,
   onSelect,
 }: QueueEntryCardProps) {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   const statusClass = entry.status.toLowerCase().replace("_", "-");
 
   return (
@@ -53,7 +53,7 @@ export function QueueEntryCard({
         </span>
 
         <time dateTime={entry.enqueuedAt}>
-          {formatArrivalTime(entry.enqueuedAt)}
+          {formatArrivalTime(entry.enqueuedAt, timeZone)}
         </time>
       </span>
     </button>

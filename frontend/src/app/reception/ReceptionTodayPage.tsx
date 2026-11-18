@@ -1,4 +1,4 @@
-import { SButton } from "../../components/ui/SButton";
+import { ReceptionButton } from "./ReceptionButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -41,14 +41,14 @@ function getInitials(name: string | null) {
     .join("");
 }
 
-function formatTime(value: string | null) {
+function formatTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Time pending");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -73,6 +73,22 @@ function getDocumentNote(booking: StaffReviewBooking) {
   });
 }
 
+function formatCreatedAge(value: string) {
+  const minutes = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(value).getTime()) / 60_000),
+  );
+  const formatter = new Intl.RelativeTimeFormat(receptionLocale(), {
+    numeric: "auto",
+    style: "short",
+  });
+  return minutes < 60
+    ? formatter.format(-minutes, "minute")
+    : minutes < 1440
+      ? formatter.format(-Math.floor(minutes / 60), "hour")
+      : formatter.format(-Math.floor(minutes / 1440), "day");
+}
+
 function getReviewPriority(booking: StaffReviewBooking) {
   if (
     booking.documents.some((document) =>
@@ -88,7 +104,7 @@ function getReviewPriority(booking: StaffReviewBooking) {
 }
 
 export default function ReceptionTodayPage() {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   const navigate = useNavigate();
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
   const [selectedArrivalId, setSelectedArrivalId] = useState<string | null>(
@@ -109,6 +125,7 @@ export default function ReceptionTodayPage() {
     resources,
     approvedArrivals,
     isLoading: queueLoading,
+    errorMessage: queueError,
     actionError,
     checkingInId,
     connectionState,
@@ -162,7 +179,7 @@ export default function ReceptionTodayPage() {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(now);
 
   const openCheckIn = (bookingId?: string) => {
@@ -182,14 +199,15 @@ export default function ReceptionTodayPage() {
           </p>
         </div>
 
-        <SButton
+        <ReceptionButton
           variant="primary"
           type="button"
           className="today-primary-button today-heading-checkin"
+          disabled={queueLoading || Boolean(queueError)}
           onClick={() => openCheckIn()}
         >
           {receptionText("Check in patient")}
-        </SButton>
+        </ReceptionButton>
 
         <RefreshButton
           loading={reviewsLoading || queueLoading}
@@ -246,10 +264,12 @@ export default function ReceptionTodayPage() {
           <small>{receptionText("Approved, not checked in")}</small>
         </button>
         <div className="today-kpi">
-          <span>{receptionText("Needs Response")}</span>
+          <span>{receptionText("Document follow-ups")}</span>
           <img src={messageKpiIcon} alt="" aria-hidden="true" />
-          <strong>{responseFollowUps.length}</strong>
-          <small>{receptionText("Replies and document follow-ups")}</small>
+          <strong>{waitingFollowUps.length}</strong>
+          <small>
+            {receptionText("Bookings awaiting corrected documents")}
+          </small>
         </div>
       </div>
 
@@ -351,18 +371,26 @@ export default function ReceptionTodayPage() {
                   <strong className="today-review-action">
                     {receptionText("Review")}
                   </strong>
-                  <span
-                    className={`today-status ${booking.status.toLowerCase().replace("_", "-")}`}
-                  >
-                    {booking.status === "IN_REVIEW"
-                      ? receptionText("In review")
-                      : receptionText("Submitted")}
-                  </span>
-                  <strong className="today-review-time">
-                    {formatTime(booking.slotStartAt)}
-                  </strong>
-                  <span className="today-review-note">
-                    {getDocumentNote(booking)}
+                  <span className="today-review-details">
+                    <span
+                      className={`today-status ${booking.status.toLowerCase().replace("_", "-")}`}
+                    >
+                      {booking.status === "IN_REVIEW"
+                        ? receptionText("In review")
+                        : receptionText("Submitted")}
+                    </span>
+                    <strong className="today-review-time">
+                      {formatTime(booking.slotStartAt, timeZone)}
+                    </strong>
+                    <span className="today-review-note">
+                      {getDocumentNote(booking)}
+                    </span>
+                    <time
+                      className="today-review-age"
+                      dateTime={booking.createdAt}
+                    >
+                      {formatCreatedAge(booking.createdAt)}
+                    </time>
                   </span>
                 </button>
               ))
@@ -383,6 +411,10 @@ export default function ReceptionTodayPage() {
             {queueLoading ? (
               <p className="today-panel-state">
                 {receptionText("Loading queue resources…")}
+              </p>
+            ) : queueError ? (
+              <p className="today-panel-state" role="alert">
+                {receptionError(queueError)}
               </p>
             ) : resources.length === 0 ? (
               <p className="today-panel-state">
@@ -476,7 +508,7 @@ export default function ReceptionTodayPage() {
             ) : (
               approvedArrivals.slice(0, 3).map((arrival) => (
                 <div key={arrival.id} className="today-arrival-row">
-                  <time>{formatTime(arrival.slotStartAt)}</time>
+                  <time>{formatTime(arrival.slotStartAt, timeZone)}</time>
                   <span>
                     <strong>{arrival.patientName}</strong>
                     <small>{arrival.resourceName}</small>
@@ -508,7 +540,7 @@ export default function ReceptionTodayPage() {
               className={followUpCategory === "needs-response" ? "active" : ""}
               onClick={() => setFollowUpCategory("needs-response")}
             >
-              {receptionText("Needs our response")}
+              {receptionText("Needs review")}
             </button>
             <button
               type="button"

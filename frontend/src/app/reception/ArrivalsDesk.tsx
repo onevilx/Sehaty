@@ -18,14 +18,14 @@ interface ArrivalsDeskProps {
   onCheckIn: (bookingId: string) => Promise<void>;
 }
 
-function formatAppointmentTime(value: string | null) {
+function formatAppointmentTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Time not assigned");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -38,7 +38,7 @@ export function ArrivalsDesk({
   onToggle,
   onCheckIn,
 }: ArrivalsDeskProps) {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   return (
     <section className={isOpen ? "arrivals-desk open" : "arrivals-desk"}>
       <div className="arrivals-desk-summary">
@@ -86,7 +86,7 @@ export function ArrivalsDesk({
                     <span>{arrival.resourceName}</span>
                   </div>
                   <time dateTime={arrival.slotStartAt ?? undefined}>
-                    {formatAppointmentTime(arrival.slotStartAt)}
+                    {formatAppointmentTime(arrival.slotStartAt, timeZone)}
                   </time>
                   <button
                     type="button"

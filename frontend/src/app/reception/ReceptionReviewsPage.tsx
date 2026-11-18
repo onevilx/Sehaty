@@ -1,4 +1,4 @@
-import { SButton } from "../../components/ui/SButton";
+import { ReceptionButton } from "./ReceptionButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -35,10 +35,11 @@ function getInitials(name: string | null) {
     .join("");
 }
 
-function formatAppointment(startAt: string | null) {
+function formatAppointment(startAt: string | null, timeZone: string) {
   if (!startAt) return receptionText("Visit time not provided");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
+    timeZone,
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -126,7 +127,7 @@ function formatVisitType(type: string) {
 }
 
 export default function ReceptionReviewsPage() {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
   const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
@@ -297,14 +298,15 @@ export default function ReceptionReviewsPage() {
             </div>
           )}
 
-          <SButton
-            variant="secondary"
+          <ReceptionButton
+            size="compact"
+            variant="ghost"
             type="button"
             className="review-clear-filters"
             onClick={clearSearchAndFilters}
           >
             {receptionText("Clear search & filters")}
-          </SButton>
+          </ReceptionButton>
         </div>
       </div>
 
@@ -388,7 +390,8 @@ export default function ReceptionReviewsPage() {
                     {getStatusLabel(request.status)}
                   </span>
 
-                  <SButton
+                  <ReceptionButton
+                    size="compact"
                     variant="primary"
                     type="button"
                     className="review-request-action"
@@ -397,7 +400,7 @@ export default function ReceptionReviewsPage() {
                     {completed
                       ? receptionText("View review")
                       : receptionText("Review")}
-                  </SButton>
+                  </ReceptionButton>
                 </div>
 
                 <div className="review-request-secondary">
@@ -415,7 +418,9 @@ export default function ReceptionReviewsPage() {
                     )}
                   </strong>
 
-                  <span>{formatAppointment(request.slotStartAt)}</span>
+                  <span>
+                    {formatAppointment(request.slotStartAt, timeZone)}
+                  </span>
                   <span>{formatSubmittedAge(request.createdAt)}</span>
                 </div>
               </article>
