@@ -49,6 +49,641 @@
       "error": "We couldn’t sign you out. Please try again."
     }
   },
+  "notifications": {
+    "title": "Notifications",
+    "open": "Open notifications ({{count}} unread)",
+    "close": "Close notifications",
+    "done": "Done",
+    "markAll": "Mark all as read",
+    "markingAll": "Marking all as read…",
+    "read": "Read",
+    "unread": "Unread",
+    "loading": "Loading notifications…",
+    "error": "Notifications could not be updated.",
+    "retry": "Try again",
+    "emptyTitle": "No new notifications",
+    "emptyDescription": "Reception updates will appear here.",
+    "defaultTitle": "Reception update",
+    "defaultDescription": "There is a new update in your workspace.",
+    "types": {
+      "booking_submitted": {
+        "title": "Booking ready for review",
+        "description": "A patient submitted a booking for reception review."
+      },
+      "booking_approved": {
+        "title": "Booking approved",
+        "description": "The booking approval was completed successfully."
+      },
+      "booking_rejected": {
+        "title": "Booking rejected",
+        "description": "The booking review was closed as rejected."
+      },
+      "patient_checked_in": {
+        "title": "Patient checked in",
+        "description": "The patient joined the live queue."
+      },
+      "patient_called": {
+        "title": "Patient called",
+        "description": "The patient was called from the queue."
+      },
+      "consultation_started": {
+        "title": "Consultation started",
+        "description": "The patient is now with the care team."
+      },
+      "consultation_completed": {
+        "title": "Consultation completed",
+        "description": "The patient’s consultation has been completed."
+      },
+      "queue_moved": {
+        "title": "Queue updated",
+        "description": "The live queue order has changed."
+      },
+      "document_correction_requested": {
+        "title": "Document correction requested",
+        "description": "A patient document needs a clearer replacement."
+      },
+      "document_replaced": {
+        "title": "Replacement received",
+        "description": "A corrected document is ready for review."
+      },
+      "document_accepted": {
+        "title": "Document accepted",
+        "description": "The submitted document passed review."
+      },
+      "consultation_report_ready": {
+        "title": "Visit summary ready",
+        "description": "The completed visit summary is available."
+      }
+    }
+  },
+  "today": {
+    "title": "Today",
+    "subtitle": "Your clinic’s daily activity, with a clear next step.",
+    "footer": "The right next step, at the right moment.",
+    "connection": {
+      "connected": "Connected",
+      "reconnecting": "Reconnecting",
+      "clinicTime": "Clinic time"
+    },
+    "kpis": {
+      "label": "Today operational summary",
+      "review": {
+        "title": "Needs Review",
+        "description": "Requests awaiting action"
+      },
+      "queue": {
+        "title": "In Queue Now",
+        "description": "Waiting, called or in session"
+      },
+      "arrivals": {
+        "title": "Expected Arrivals",
+        "description": "Approved, not checked in"
+      },
+      "responses": {
+        "title": "Needs Response",
+        "description": "Replies and document follow-ups"
+      }
+    },
+    "review": {
+      "title": "Review Inbox",
+      "viewAll": "View all requests",
+      "subtitle": "Priority requests · Requested times",
+      "loading": "Loading review requests…",
+      "empty": "No requests need review.",
+      "action": "Review",
+      "quickReviewLabel": "Quick review {{patient}}",
+      "documentCorrection": "Document needs correction",
+      "documentsNeedReview": "Required documents need review",
+      "filesChecked": "{{accepted}} of {{total}} files checked",
+      "sort": {
+        "label": "Request order",
+        "priority": "Priority first",
+        "oldest": "Oldest pending",
+        "newest": "Newest submitted"
+      }
+    },
+    "queue": {
+      "title": "Queue Now",
+      "subtitle": "A clear view of doctors and machines",
+      "loading": "Loading queue resources…",
+      "empty": "No queue resources available.",
+      "waiting": "waiting",
+      "called": "Called {{count}}",
+      "inProgress": "In progress {{count}}",
+      "noActiveQueue": "No active queue",
+      "pausedWarning": "Paused with patients waiting",
+      "open": "Open Live Queue"
+    },
+    "arrivals": {
+      "title": "Expected Arrivals",
+      "viewAll": "View all",
+      "description": "Approved visits not yet checked in. Confirm physical presence when the patient arrives.",
+      "empty": "No approved arrivals waiting."
+    },
+    "followUps": {
+      "title": "Follow-ups",
+      "categories": "Follow-up categories",
+      "needsResponse": "Needs our response",
+      "waiting": "Waiting on patient",
+      "minutesAgo_one": "{{count}} min",
+      "minutesAgo_other": "{{count}} min",
+      "integrationPending": "Messages integration pending",
+      "openConversation": "Open conversation",
+      "samples": {
+        "location": "Asked about the clinic location.",
+        "preparation": "Replied about visit preparation.",
+        "identity": "Waiting for a clearer identity document."
+      }
+    },
+    "checkIn": {
+      "open": "Check in patient",
+      "shortAction": "Check in",
+      "title": "Check in patient",
+      "description": "Find an approved appointment and verify the arrival.",
+      "close": "Close check-in",
+      "searchPlaceholder": "Search patient or booking reference",
+      "searchLabel": "Search patient or booking reference",
+      "resultsLabel": "Approved arrivals",
+      "noMatches": "No approved arrivals match this search.",
+      "confirmTitle": "Confirm arrival",
+      "identityVerified": "Patient identity and appointment verified",
+      "presenceConfirmed": "Patient is physically present at the clinic",
+      "cancel": "Cancel",
+      "checkingIn": "Checking in…",
+      "confirm": "Confirm check-in"
+    },
+    "arrivalsDesk": {
+      "title": "Arrivals & check-in desk",
+      "subtitle": "Approved visits · not yet checked in",
+      "hide": "Hide approved arrivals",
+      "view": "View approved arrivals",
+      "loading": "Loading approved arrivals…",
+      "empty": "No approved patients are waiting to check in."
+    },
+    "quickReview": {
+      "title": "Quick Review",
+      "close": "Close quick review",
+      "loading": "Loading booking details…",
+      "errorTitle": "Booking details could not be loaded",
+      "errorDescription": "This review is unavailable.",
+      "timePending": "Requested time pending",
+      "documentsTitle": "Required documents",
+      "documentsDescription": "Check each file before making the booking decision.",
+      "noDocuments": "No documents uploaded",
+      "noDocumentsHelp": "Required files must be reviewed in the full workspace.",
+      "openFullReview": "Open full review",
+      "documentState": {
+        "accepted": "Accepted",
+        "correction": "Needs correction",
+        "pending": "Pending review"
+      },
+      "readiness": {
+        "correction": "Approval is unavailable until the document issue is resolved.",
+        "complete": "Document checks are complete. Continue to the full review for the final decision.",
+        "pending": "Complete the document checks before making the booking decision."
+      }
+    },
+    "fallback": {
+      "patient": "Patient",
+      "resource": "Resource pending",
+      "timePending": "Time pending",
+      "timeNotAssigned": "Time not assigned"
+    },
+    "visitType": {
+      "consultation": "Consultation",
+      "machine": "Machine"
+    },
+    "bookingStatus": {
+      "inReview": "In review",
+      "submitted": "Submitted"
+    },
+    "resourceStatus": {
+      "online": "Online",
+      "paused": "Paused"
+    },
+    "resourceType": {
+      "doctor": "Doctor",
+      "machine": "Machine"
+    },
+    "labels": {
+      "consultation": "Consultation",
+      "machine": "Machine",
+      "submitted": "Submitted",
+      "in_review": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  },
+  "queue": {
+    "title": "Live Queue",
+    "boardLabel": "Resource queues",
+    "loading": "Loading clinic queues…",
+    "errorTitle": "Queue data could not be loaded",
+    "retry": "Try again",
+    "fallback": {
+      "patient": "Patient",
+      "resource": "Unassigned resource"
+    },
+    "errors": {
+      "checkIn": "Unable to check in patient"
+    },
+    "checkedInAt": "In {{time}}",
+    "resourceTotals": "Resource queue totals",
+    "patientsStillWaiting": "Patients still waiting",
+    "noPatients": "No patients in queue",
+    "summary": {
+      "label": "Live queue summary",
+      "waiting": "waiting",
+      "called": "called",
+      "inProgress": "in progress",
+      "activeResources": "active resources"
+    },
+    "filters": {
+      "label": "Filter queue resources",
+      "all": "All",
+      "doctors": "Doctors",
+      "machines": "Machines"
+    },
+    "empty": {
+      "all": "No active resources found.",
+      "doctor": "No doctor resources found.",
+      "machine": "No machine resources found."
+    },
+    "entryStatus": {
+      "WAITING": "Waiting",
+      "CALLED": "Called",
+      "IN_PROGRESS": "In progress"
+    },
+    "resourceType": {
+      "DOCTOR": "Doctor",
+      "MACHINE": "Machine"
+    },
+    "resourceStatus": {
+      "ONLINE": "Online",
+      "PAUSED": "Paused",
+      "OFFLINE": "Offline"
+    },
+    "quickView": {
+      "close": "Close patient details",
+      "scheduled": "Scheduled visit",
+      "checkedIn": "Checked in",
+      "notScheduled": "Not scheduled",
+      "viewAppointment": "View Appointment"
+    },
+    "connection": {
+      "connected": "Live updates connected",
+      "reconnecting": "Reconnecting to live updates",
+      "disconnected": "Live updates disconnected",
+      "stale": "Queue information may be outdated"
+    }
+  },
+  "reviews": {
+    "title": "Review Inbox",
+    "subtitle": "Review booking requests and verify required documents.",
+    "connected": "Connected",
+    "awaitingAction_one": "{{count}} awaiting action",
+    "awaitingAction_other": "{{count}} awaiting action",
+    "documentFollowUps": "Document follow-ups",
+    "bookingDecisions": "Booking decisions",
+    "clear": "Clear search & filters",
+    "unknownPatient": "Unknown patient",
+    "unknownResource": "Unknown resource",
+    "viewReview": "View review",
+    "review": "Review",
+    "documentsChecked": "{{checked}} of {{total}} documents checked",
+    "timeMissing": "Visit time not provided",
+    "sentNow": "Sent just now",
+    "sentMinutes_one": "Sent {{count}} min",
+    "sentMinutes_other": "Sent {{count}} min",
+    "sentHours_one": "Sent {{count}} h",
+    "sentHours_other": "Sent {{count}} h",
+    "search": {
+      "label": "Find a request",
+      "placeholder": "Patient name or booking reference"
+    },
+    "sort": {
+      "label": "Sort requests",
+      "oldest": "Oldest pending first",
+      "recent": "Most recent",
+      "appointment": "Visit date, where available",
+      "close": "Close"
+    },
+    "filters": {
+      "label": "Filter review requests",
+      "all": "All requests",
+      "needsReview": "Needs review",
+      "inReview": "In review",
+      "waiting": "Waiting on patient",
+      "ready": "Ready for decision",
+      "completed": "Completed"
+    },
+    "states": {
+      "loadingTitle": "Loading review requests",
+      "loadingDescription": "Please wait while the review inbox is updated.",
+      "errorTitle": "Unable to load review requests",
+      "emptyTitle": "No review requests found",
+      "emptyDescription": "Try changing your search or selected filter."
+    },
+    "notes": {
+      "completed": "Decision recorded · Read-only",
+      "replacement": "Waiting for a replacement document",
+      "ready": "All required documents checked",
+      "required": "Required documents need review",
+      "inProgress": "Document review in progress"
+    },
+    "status": {
+      "IN_REVIEW": "In review",
+      "SUBMITTED": "Submitted",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "visitType": {
+      "machine": "Machine booking",
+      "consultation": "Consultation"
+    }
+  },
+  "visits": {
+    "eyebrow": "RECEPTION OPERATIONS",
+    "title": "Visits & Patients",
+    "subtitle": "Find appointments and access patient information.",
+    "localTime": "Clinic local time",
+    "clinicName": "Maârif Medical",
+    "authorizedRecords": "Authorized clinic records · Maârif Medical",
+    "tabs": {
+      "label": "Visits and patients",
+      "appointments": "Appointments",
+      "patients": "Patients"
+    },
+    "calendar": {
+      "label": "Appointment dates",
+      "today": "Today",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "pickDate": "Pick a date"
+    },
+    "filters": {
+      "appointmentSearch": "Patient name or booking reference",
+      "patientSearch": "Name, contact or patient reference",
+      "scopeLabel": "Appointment scope",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "allAppointments": "All appointments",
+      "history": "History",
+      "typeLabel": "Visit type",
+      "allTypes": "All types",
+      "consultations": "Consultations",
+      "machineBookings": "Machine bookings",
+      "resourceLabel": "Resource",
+      "allResources": "All resources",
+      "statusLabel": "Booking status",
+      "sortPatients": "Sort patients",
+      "recentActivity": "Recent activity",
+      "patientName": "Patient name",
+      "clear": "Clear filters",
+      "clearShort": "Clear"
+    },
+    "appointments": {
+      "title": "Appointment register",
+      "description": "Booking and arrival tracked separately"
+    },
+    "patients": {
+      "title": "Patient directory",
+      "description": "One record per patient"
+    },
+    "columns": {
+      "time": "Time",
+      "patient": "Patient",
+      "resource": "Resource",
+      "visitType": "Visit type",
+      "bookingStatus": "Booking status",
+      "arrivalQueue": "Arrival / Queue",
+      "action": "Action",
+      "contact": "Contact",
+      "appointments": "Appointments",
+      "nextVisit": "Next visit",
+      "latestActivity": "Latest activity"
+    },
+    "states": {
+      "loadingAppointments": "Loading appointments…",
+      "appointmentsError": "Appointments could not be loaded",
+      "noAppointments": "No appointments found",
+      "noAppointmentsDescription": "Try another date or clear the filters.",
+      "loadingPatients": "Loading patient directory…",
+      "patientsError": "Patients could not be loaded",
+      "noPatients": "No patients found",
+      "noPatientsDescription": "Try another name or clear the search.",
+      "appointmentDetailsError": "Appointment could not be loaded",
+      "loadingAppointmentDetails": "Loading appointment details…"
+    },
+    "errors": {
+      "checkIn": "Unable to check in patient"
+    },
+    "actions": {
+      "checkIn": "Check in",
+      "checkingIn": "Checking in…",
+      "openReview": "Open review",
+      "viewQueue": "View queue",
+      "viewDetails": "View details",
+      "viewPatient": "View patient",
+      "tryAgain": "Try again"
+    },
+    "arrival": {
+      "waiting": "Waiting",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "notCheckedIn": "Not checked in"
+    },
+    "status": {
+      "all": "All statuses",
+      "SUBMITTED": "Submitted",
+      "IN_REVIEW": "In review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "IN_QUEUE": "In queue",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done"
+    },
+    "visitType": {
+      "consultation": "Consultation",
+      "machine": "Machine booking"
+    },
+    "fallback": {
+      "patient": "Patient",
+      "unassigned": "Unassigned",
+      "unscheduled": "Unscheduled",
+      "notScheduled": "Not scheduled",
+      "notProvided": "Not provided"
+    },
+    "pagination": {
+      "previous": "Previous patient page",
+      "next": "Next patient page",
+      "page": "Page {{current}} of {{total}}"
+    },
+    "patientInspector": {
+      "close": "Close patient profile",
+      "eyebrow": "PATIENT DIRECTORY",
+      "title": "Patient profile",
+      "authorizedContact": "Authorized contact",
+      "overview": "Appointment overview",
+      "linkedBookings": "Linked bookings",
+      "nextVisit": "Next visit",
+      "help": "Each visit has its own documents and conversation.",
+      "linkedAppointments": "Linked appointments"
+    },
+    "visitInspector": {
+      "close": "Close appointment details",
+      "eyebrow": "BOOKING RECORD",
+      "title": "Appointment details",
+      "loadError": "Unable to load appointment",
+      "openPatient": "Open selected patient profile",
+      "visitInformation": "Visit information",
+      "scheduledVisit": "Scheduled visit · clinic local time",
+      "arrivalQueue": "Arrival and queue",
+      "arrivalState": "Arrival state",
+      "checkInTime": "Check-in time",
+      "recorded": "Recorded",
+      "viewQueue": "View linked queue",
+      "requiredDocuments": "Required documents",
+      "noDocuments": "No documents are attached to this booking.",
+      "openDocumentReview": "Open document review",
+      "conversation": "Booking conversation",
+      "conversationHelp": "Replies and follow-ups stay with this booking.",
+      "openConversation": "Open conversation"
+    },
+    "documentStatus": {
+      "PENDING_REVIEW": "Pending review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CORRECTION_REQUIRED": "Correction requested"
+    },
+    "documentType": {
+      "IDENTITY": "Identity document",
+      "MEDICAL_REFERRAL": "Medical referral"
+    }
+  },
+  "bookingReview": {
+    "back": "Review Inbox",
+    "states": {
+      "loading": "Loading booking review…",
+      "notFound": "Booking review not found."
+    },
+    "fallback": {
+      "timeNotAssigned": "Time not assigned",
+      "unknownPatient": "Unknown patient"
+    },
+    "errors": {
+      "bookingIdRequired": "A booking ID is required",
+      "loadReview": "Unable to load this booking review",
+      "preview": "Unable to load this document preview",
+      "acceptDocument": "Unable to accept this document",
+      "requestCorrection": "Unable to request a document correction",
+      "approveBooking": "Unable to approve this booking",
+      "rejectBooking": "Unable to reject this booking"
+    },
+    "readiness": {
+      "approvedTitle": "Booking approved",
+      "rejectedTitle": "Booking rejected",
+      "readyTitle": "Ready for decision",
+      "waitingTitle": "Waiting on patient",
+      "progressTitle": "Review in progress",
+      "completedMessage": "The booking decision has been recorded. This review is now read-only.",
+      "readyMessage": "Every required document has been accepted.",
+      "waitingMessage": "A corrected document is required before approval.",
+      "progressMessage": "Check each required document before approval."
+    },
+    "navigation": {
+      "label": "Review queue",
+      "skip": "Skip for now",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "actions": {
+      "messagePatient": "Message patient",
+      "reject": "Reject",
+      "approve": "Approve booking",
+      "approving": "Approving…",
+      "rejecting": "Rejecting…",
+      "confirmRejection": "Confirm rejection",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "markAccepted": "Mark accepted",
+      "requestCorrection": "Request correction",
+      "sending": "Sending…",
+      "sendRequest": "Send request"
+    },
+    "rejection": {
+      "label": "Reason for rejecting this booking",
+      "placeholder": "Explain why this booking cannot be approved."
+    },
+    "context": {
+      "title": "Visit context",
+      "requested": "Requested · {{date}}",
+      "clinic": "Maârif Medical"
+    },
+    "documents": {
+      "title": "Required documents",
+      "checked": "{{checked}} of {{total}} documents checked",
+      "noneSelected": "No document selected",
+      "noDocument": "No document"
+    },
+    "documentStatus": {
+      "accepted": "Accepted",
+      "correction": "Correction requested",
+      "pending": "Pending review"
+    },
+    "documentType": {
+      "ID": "Identity document",
+      "REFERRAL": "Medical referral",
+      "IDENTITY": "Identity document",
+      "MEDICAL_REFERRAL": "Medical referral"
+    },
+    "fileType": {
+      "image": "IMAGE",
+      "file": "FILE"
+    },
+    "viewer": {
+      "expand": "Expand",
+      "download": "Download",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "fitWidth": "Fit width",
+      "fitPage": "Fit page",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "rotate": "Rotate",
+      "loadingPreview": "Loading document preview…",
+      "noDocument": "No document is attached to this booking.",
+      "unavailable": "Document preview is unavailable.",
+      "loadingPdf": "Loading PDF…",
+      "pdfError": "Unable to display this PDF.",
+      "previewAlt": "{{name}} preview",
+      "unsupported": "Preview is not available for this file type",
+      "openDocument": "Open document"
+    },
+    "correction": {
+      "label": "Why does this document need correction?",
+      "placeholder": "Describe what the patient needs to replace or correct."
+    },
+    "bookingStatus": {
+      "SUBMITTED": "Submitted",
+      "IN_REVIEW": "In review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "IN_QUEUE": "In queue",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "visitType": {
+      "consultation": "Consultation",
+      "machine": "Machine booking"
+    },
+    "connection": {
+      "connected": "Connected",
+      "reconnecting": "Reconnecting"
+    }
+  },
   "messages": {
     "eyebrow": "PATIENT COMMUNICATION",
     "title": "Messages",

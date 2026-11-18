@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import i18n from "../../i18n";
 
 export interface StaffReviewBooking {
   id: string;
@@ -54,7 +55,7 @@ export function useReceptionReviews() {
           setErrorMessage(
             error instanceof Error
               ? error.message
-              : "Unable to load review requests",
+              : i18n.t("reviews.states.errorTitle", { ns: "reception" }),
           );
         }
       } finally {

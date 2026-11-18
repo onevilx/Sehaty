@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ArrivalsDesk } from "./ArrivalsDesk";
 import { QueueConnectionStatus } from "./QueueConnectionStatus";
@@ -9,15 +10,17 @@ import { useReceptionQueue } from "./useReceptionQueue";
 type ResourceFilter = "all" | "doctor" | "machine";
 
 const RESOURCE_FILTERS: Array<{
-  label: string;
+  labelKey: string;
   value: ResourceFilter;
 }> = [
-  { label: "All", value: "all" },
-  { label: "Doctors", value: "doctor" },
-  { label: "Machines", value: "machine" },
+  { labelKey: "queue.filters.all", value: "all" },
+  { labelKey: "queue.filters.doctors", value: "doctor" },
+  { labelKey: "queue.filters.machines", value: "machine" },
 ];
 
 export default function ReceptionQueuePage() {
+  const { t, i18n } = useTranslation("reception");
+  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-GB";
   const now = new Date();
   const [resourceFilter, setResourceFilter] = useState<ResourceFilter>("all");
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -55,11 +58,11 @@ export default function ReceptionQueuePage() {
     )
     .find(({ entry }) => entry.id === selectedEntryId);
 
-  const clinicWeekday = new Intl.DateTimeFormat("en-GB", {
+  const clinicWeekday = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     timeZone: "Africa/Casablanca",
   }).format(now);
-  const clinicCalendarDate = new Intl.DateTimeFormat("en-GB", {
+  const clinicCalendarDate = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "long",
     timeZone: "Africa/Casablanca",
@@ -69,7 +72,7 @@ export default function ReceptionQueuePage() {
   return (
     <section className="live-queue-page">
       <header className="live-queue-heading">
-        <h1>Live Queue</h1>
+        <h1>{t("queue.title")}</h1>
 
         <time dateTime={now.toISOString()}>{clinicDate}</time>
 
@@ -78,29 +81,29 @@ export default function ReceptionQueuePage() {
           className="live-queue-check-in"
           onClick={() => setIsArrivalsOpen(true)}
         >
-          Check in patient
+          {t("today.checkIn.open")}
         </button>
       </header>
 
-      <div className="live-queue-summary" aria-label="Live queue summary">
+      <div className="live-queue-summary" aria-label={t("queue.summary.label")}>
         <div className="live-queue-summary-item">
           <strong>{summary.waiting}</strong>
-          <span>waiting</span>
+          <span>{t("queue.summary.waiting")}</span>
         </div>
 
         <div className="live-queue-summary-item">
           <strong>{summary.called}</strong>
-          <span>called</span>
+          <span>{t("queue.summary.called")}</span>
         </div>
 
         <div className="live-queue-summary-item">
           <strong>{summary.inProgress}</strong>
-          <span>in progress</span>
+          <span>{t("queue.summary.inProgress")}</span>
         </div>
 
         <div className="live-queue-summary-item">
           <strong>{summary.activeResources}</strong>
-          <span>active resources</span>
+          <span>{t("queue.summary.activeResources")}</span>
         </div>
 
         <QueueConnectionStatus state={connectionState} />
@@ -108,7 +111,7 @@ export default function ReceptionQueuePage() {
       <div
         className="live-queue-filters"
         role="group"
-        aria-label="Filter queue resources"
+        aria-label={t("queue.filters.label")}
       >
         {RESOURCE_FILTERS.map((filter) => {
           const isActive = resourceFilter === filter.value;
@@ -123,27 +126,26 @@ export default function ReceptionQueuePage() {
               aria-pressed={isActive}
               onClick={() => setResourceFilter(filter.value)}
             >
-              {filter.label}
+              {t(filter.labelKey)}
             </button>
           );
         })}
       </div>
 
-      <div className="live-queue-board" aria-label="Resource queues">
+      <div className="live-queue-board" aria-label={t("queue.boardLabel")}>
         {isLoading ? (
-          <div className="live-queue-state">Loading clinic queues…</div>
+          <div className="live-queue-state">{t("queue.loading")}</div>
         ) : errorMessage ? (
           <div className="live-queue-state error" role="alert">
-            <strong>Queue data could not be loaded</strong>
+            <strong>{t("queue.errorTitle")}</strong>
             <span>{errorMessage}</span>
             <button type="button" onClick={() => void refresh()}>
-              Try again
+              {t("queue.retry")}
             </button>
           </div>
         ) : visibleResources.length === 0 ? (
           <div className="live-queue-state">
-            No {resourceFilter === "all" ? "active" : resourceFilter} resources
-            found.
+            {t(`queue.empty.${resourceFilter}`)}
           </div>
         ) : (
           <div className="live-queue-board-track">

@@ -7,15 +7,15 @@ export type ReviewFilter =
   | "completed";
 
 export const REVIEW_FILTERS: Array<{
-  label: string;
+  labelKey: string;
   value: ReviewFilter;
 }> = [
-  { label: "All requests", value: "all" },
-  { label: "Needs review", value: "needs-review" },
-  { label: "In review", value: "in-review" },
-  { label: "Waiting on patient", value: "waiting" },
-  { label: "Ready for decision", value: "ready" },
-  { label: "Completed", value: "completed" },
+  { labelKey: "reviews.filters.all", value: "all" },
+  { labelKey: "reviews.filters.needsReview", value: "needs-review" },
+  { labelKey: "reviews.filters.inReview", value: "in-review" },
+  { labelKey: "reviews.filters.waiting", value: "waiting" },
+  { labelKey: "reviews.filters.ready", value: "ready" },
+  { labelKey: "reviews.filters.completed", value: "completed" },
 ];
 
 export interface ReviewRequest {

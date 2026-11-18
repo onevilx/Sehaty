@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import type { ApprovedArrival } from "./queue-types";
 
@@ -12,10 +13,14 @@ interface ArrivalsDeskProps {
   onCheckIn: (bookingId: string) => Promise<void>;
 }
 
-function formatAppointmentTime(value: string | null) {
-  if (!value) return "Time not assigned";
+function formatAppointmentTime(
+  value: string | null,
+  locale: string,
+  fallback: string,
+) {
+  if (!value) return fallback;
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -32,18 +37,25 @@ export function ArrivalsDesk({
   onToggle,
   onCheckIn,
 }: ArrivalsDeskProps) {
+  const { t, i18n } = useTranslation("reception");
+  const locale = (i18n.language || "en").startsWith("ar")
+    ? "ar-MA"
+    : "en-GB";
+
   return (
     <section className={isOpen ? "arrivals-desk open" : "arrivals-desk"}>
       <div className="arrivals-desk-summary">
-        <strong>Arrivals &amp; check-in desk</strong>
-        <span>Approved visits · not yet checked in</span>
+        <strong>{t("today.arrivalsDesk.title")}</strong>
+        <span>{t("today.arrivalsDesk.subtitle")}</span>
         <button
           type="button"
           className="arrivals-desk-toggle"
           aria-expanded={isOpen}
           onClick={onToggle}
         >
-          {isOpen ? "Hide approved arrivals" : "View approved arrivals"}
+          {isOpen
+            ? t("today.arrivalsDesk.hide")
+            : t("today.arrivalsDesk.view")}
           {isOpen ? (
             <ChevronDown size={16} aria-hidden="true" />
           ) : (
@@ -61,10 +73,12 @@ export function ArrivalsDesk({
           )}
 
           {isLoading ? (
-            <p className="arrivals-desk-empty">Loading approved arrivals…</p>
+            <p className="arrivals-desk-empty">
+              {t("today.arrivalsDesk.loading")}
+            </p>
           ) : arrivals.length === 0 ? (
             <p className="arrivals-desk-empty">
-              No approved patients are waiting to check in.
+              {t("today.arrivalsDesk.empty")}
             </p>
           ) : (
             <div className="arrivals-desk-list">
@@ -75,14 +89,20 @@ export function ArrivalsDesk({
                     <span>{arrival.resourceName}</span>
                   </div>
                   <time dateTime={arrival.slotStartAt ?? undefined}>
-                    {formatAppointmentTime(arrival.slotStartAt)}
+                    {formatAppointmentTime(
+                      arrival.slotStartAt,
+                      locale,
+                      t("today.fallback.timeNotAssigned"),
+                    )}
                   </time>
                   <button
                     type="button"
                     disabled={checkingInId !== null}
                     onClick={() => void onCheckIn(arrival.id)}
                   >
-                    {checkingInId === arrival.id ? "Checking in…" : "Check in"}
+                    {checkingInId === arrival.id
+                      ? t("today.checkIn.checkingIn")
+                      : t("today.checkIn.shortAction")}
                   </button>
                 </article>
               ))}
