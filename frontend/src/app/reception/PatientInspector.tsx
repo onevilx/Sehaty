@@ -1,4 +1,5 @@
 import { CalendarDays, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import type { ReceptionPatient } from "./visits-types";
 
@@ -8,9 +9,9 @@ interface PatientInspectorProps {
   onClose: () => void;
 }
 
-function formatVisit(value: string | null) {
-  if (!value) return "Not scheduled";
-  return new Intl.DateTimeFormat("en-GB", {
+function formatVisit(value: string | null, locale: string, fallback: string) {
+  if (!value) return fallback;
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -20,21 +21,21 @@ function formatVisit(value: string | null) {
   }).format(new Date(value));
 }
 
-function humanize(value: string) {
-  return value.toLowerCase().replaceAll("_", " ");
-}
-
 export function PatientInspector({
   patient,
   onOpenVisit,
   onClose,
 }: PatientInspectorProps) {
+  const { t, i18n } = useTranslation("reception");
+  const locale = i18n.resolvedLanguage === "ar" ? "ar-MA" : "en-GB";
+  const notScheduled = t("visits.fallback.notScheduled");
+
   return (
     <>
       <button
         type="button"
         className="visits-inspector-scrim"
-        aria-label="Close patient profile"
+        aria-label={t("visits.patientInspector.close")}
         onClick={onClose}
       />
       <aside
@@ -45,10 +46,10 @@ export function PatientInspector({
       >
         <header className="visits-inspector-header">
           <div>
-            <span>PATIENT DIRECTORY</span>
-            <h2 id="patient-inspector-title">Patient profile</h2>
+            <span>{t("visits.patientInspector.eyebrow")}</span>
+            <h2 id="patient-inspector-title">{t("visits.patientInspector.title")}</h2>
           </div>
-          <button type="button" aria-label="Close patient profile" onClick={onClose}>
+          <button type="button" aria-label={t("visits.patientInspector.close")} onClick={onClose}>
             <X size={16} aria-hidden="true" />
           </button>
         </header>
@@ -57,28 +58,28 @@ export function PatientInspector({
           <section className="visits-inspector-identity">
             <h3>{patient.name}</h3>
             <strong>{patient.reference}</strong>
-            <small>Authorized contact</small>
-            <span>{patient.contact ?? "Not provided"}</span>
+            <small>{t("visits.patientInspector.authorizedContact")}</small>
+            <span>{patient.contact ?? t("visits.fallback.notProvided")}</span>
           </section>
 
           <section className="visits-inspector-section">
-            <h3>Appointment overview</h3>
+            <h3>{t("visits.patientInspector.overview")}</h3>
             <dl>
-              <div><dt>Linked bookings</dt><dd>{patient.appointments.length}</dd></div>
-              <div><dt>Next visit</dt><dd>{formatVisit(patient.nextVisit?.slotStartAt ?? null)}</dd></div>
+              <div><dt>{t("visits.patientInspector.linkedBookings")}</dt><dd>{patient.appointments.length}</dd></div>
+              <div><dt>{t("visits.patientInspector.nextVisit")}</dt><dd>{formatVisit(patient.nextVisit?.slotStartAt ?? null, locale, notScheduled)}</dd></div>
             </dl>
-            <small>Each visit has its own documents and conversation.</small>
+            <small>{t("visits.patientInspector.help")}</small>
           </section>
 
           <section className="visits-inspector-section">
-            <h3>Linked appointments</h3>
+            <h3>{t("visits.patientInspector.linkedAppointments")}</h3>
             <div className="patient-linked-visits">
               {patient.appointments.map((visit) => (
                 <button key={visit.id} type="button" onClick={() => onOpenVisit(visit.id)}>
                   <CalendarDays size={16} aria-hidden="true" />
                   <span>
-                    <strong>{formatVisit(visit.slotStartAt)}</strong>
-                    <small>{visit.resourceName ?? "Unassigned"} · {humanize(visit.status)}</small>
+                    <strong>{formatVisit(visit.slotStartAt, locale, notScheduled)}</strong>
+                    <small>{visit.resourceName ?? t("visits.fallback.unassigned")} · {t(`visits.status.${visit.status}`)}</small>
                   </span>
                 </button>
               ))}
