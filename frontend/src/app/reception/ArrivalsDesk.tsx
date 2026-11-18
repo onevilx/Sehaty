@@ -1,3 +1,9 @@
+import {
+  receptionText,
+  receptionLocale,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 import type { ApprovedArrival } from "./queue-types";
@@ -13,9 +19,9 @@ interface ArrivalsDeskProps {
 }
 
 function formatAppointmentTime(value: string | null) {
-  if (!value) return "Time not assigned";
+  if (!value) return receptionText("Time not assigned");
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -32,18 +38,21 @@ export function ArrivalsDesk({
   onToggle,
   onCheckIn,
 }: ArrivalsDeskProps) {
+  useReceptionTranslation();
   return (
     <section className={isOpen ? "arrivals-desk open" : "arrivals-desk"}>
       <div className="arrivals-desk-summary">
-        <strong>Arrivals &amp; check-in desk</strong>
-        <span>Approved visits · not yet checked in</span>
+        <strong>{receptionText("Arrivals & check-in desk")}</strong>
+        <span>{receptionText("Approved visits · not yet checked in")}</span>
         <button
           type="button"
           className="arrivals-desk-toggle"
           aria-expanded={isOpen}
           onClick={onToggle}
         >
-          {isOpen ? "Hide approved arrivals" : "View approved arrivals"}
+          {isOpen
+            ? receptionText("Hide approved arrivals")
+            : receptionText("View approved arrivals")}
           {isOpen ? (
             <ChevronDown size={16} aria-hidden="true" />
           ) : (
@@ -56,15 +65,17 @@ export function ArrivalsDesk({
         <div className="arrivals-desk-content">
           {errorMessage && (
             <p className="arrivals-desk-error" role="alert">
-              {errorMessage}
+              {receptionError(errorMessage)}
             </p>
           )}
 
           {isLoading ? (
-            <p className="arrivals-desk-empty">Loading approved arrivals…</p>
+            <p className="arrivals-desk-empty">
+              {receptionText("Loading approved arrivals…")}
+            </p>
           ) : arrivals.length === 0 ? (
             <p className="arrivals-desk-empty">
-              No approved patients are waiting to check in.
+              {receptionText("No approved patients are waiting to check in.")}
             </p>
           ) : (
             <div className="arrivals-desk-list">
@@ -82,7 +93,9 @@ export function ArrivalsDesk({
                     disabled={checkingInId !== null}
                     onClick={() => void onCheckIn(arrival.id)}
                   >
-                    {checkingInId === arrival.id ? "Checking in…" : "Check in"}
+                    {checkingInId === arrival.id
+                      ? receptionText("Checking in…")
+                      : receptionText("Check in")}
                   </button>
                 </article>
               ))}

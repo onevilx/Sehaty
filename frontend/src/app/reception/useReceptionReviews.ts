@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 
@@ -33,6 +33,9 @@ export function useReceptionReviews() {
   const [bookings, setBookings] = useState<StaffReviewBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision((current) => current + 1), []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -69,11 +72,12 @@ export function useReceptionReviews() {
     return () => {
       isCancelled = true;
     };
-  }, [authenticatedRequest]);
+  }, [authenticatedRequest, revision]);
 
   return {
     bookings,
     isLoading,
     errorMessage,
+    refresh,
   };
 }
