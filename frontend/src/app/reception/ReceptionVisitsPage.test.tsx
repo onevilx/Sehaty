@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -152,12 +158,30 @@ describe("ReceptionVisitsPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Patients" }));
 
     expect(screen.getByText("Patient directory")).toBeVisible();
-    expect(screen.getByText("PT-0001")).toBeVisible();
+    expect(screen.getByText("PT-PATIENT1")).toBeVisible();
     expect(screen.getByText("2")).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "View patient" }));
 
-    expect(screen.getByRole("dialog", { name: "Patient profile" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Patient profile" }),
+    ).toBeVisible();
     expect(screen.getByText("Linked appointments")).toBeVisible();
+  });
+  it("sorts the actual appointments when the time header is clicked", () => {
+    const { container } = renderPage();
+    const rows = () =>
+      [...container.querySelectorAll(".visits-table-row")].map(
+        (row) => row.textContent,
+      );
+    expect(rows()[0]).toContain("Youssef Talai");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort appointments by time" }),
+    );
+    expect(rows()[0]).toContain("ECG Machine");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort appointments by time" }),
+    );
+    expect(rows()[0]).toContain("Youssef Talai");
   });
 });

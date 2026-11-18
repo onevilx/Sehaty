@@ -14,7 +14,7 @@ interface PatientInspectorProps {
   onClose: () => void;
 }
 
-function formatVisit(value: string | null) {
+function formatVisit(value: string | null, timeZone: string) {
   if (!value) return receptionText("Not scheduled");
   return new Intl.DateTimeFormat(receptionLocale(), {
     day: "2-digit",
@@ -22,7 +22,7 @@ function formatVisit(value: string | null) {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -35,7 +35,7 @@ export function PatientInspector({
   onOpenVisit,
   onClose,
 }: PatientInspectorProps) {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   return (
     <>
       <button
@@ -83,7 +83,12 @@ export function PatientInspector({
               </div>
               <div>
                 <dt>{receptionText("Next visit")}</dt>
-                <dd>{formatVisit(patient.nextVisit?.slotStartAt ?? null)}</dd>
+                <dd>
+                  {formatVisit(
+                    patient.nextVisit?.slotStartAt ?? null,
+                    timeZone,
+                  )}
+                </dd>
               </div>
             </dl>
             <small>
@@ -104,7 +109,7 @@ export function PatientInspector({
                 >
                   <CalendarDays size={16} aria-hidden="true" />
                   <span>
-                    <strong>{formatVisit(visit.slotStartAt)}</strong>
+                    <strong>{formatVisit(visit.slotStartAt, timeZone)}</strong>
                     <small>
                       {visit.resourceName ?? receptionText("Unassigned")} ·{" "}
                       {humanize(visit.status)}

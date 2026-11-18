@@ -18,7 +18,7 @@ interface VisitInspectorProps {
   onClose: () => void;
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Not scheduled");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
@@ -28,7 +28,7 @@ function formatDateTime(value: string | null) {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -42,7 +42,7 @@ export function VisitInspector({
   onOpenPatient,
   onClose,
 }: VisitInspectorProps) {
-  useReceptionTranslation();
+  const { timeZone, clinicName } = useReceptionTranslation();
   const [details, setDetails] = useState<ReceptionVisitDetails | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -154,10 +154,12 @@ export function VisitInspector({
                     <dt>
                       {receptionText("Scheduled visit · clinic local time")}
                     </dt>
-                    <dd>{formatDateTime(details.slot?.startAt ?? null)}</dd>
+                    <dd>
+                      {formatDateTime(details.slot?.startAt ?? null, timeZone)}
+                    </dd>
                   </div>
                 </dl>
-                <small>Maârif Medical</small>
+                <small>{clinicName}</small>
               </section>
 
               <section className="visits-inspector-section">

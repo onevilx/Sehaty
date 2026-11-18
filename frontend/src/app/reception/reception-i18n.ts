@@ -3,6 +3,8 @@ import i18n from "../../i18n";
 import en from "../../i18n/reception/en.json";
 import ar from "../../i18n/reception/ar.json";
 
+import { useReceptionClinic } from "./ReceptionClinicContext";
+
 type TextValues = Record<string, string | number>;
 const messageKeys = new Map<string, string>();
 for (const dictionary of [en, ar]) {
@@ -36,7 +38,13 @@ export function receptionLocale() {
 
 export function useReceptionTranslation() {
   useTranslation("reception");
-  return { text: receptionText, locale: receptionLocale() };
+  const clinic = useReceptionClinic();
+  return {
+    text: receptionText,
+    locale: receptionLocale(),
+    clinicName: clinic?.name || receptionText("Clinic"),
+    timeZone: clinic?.timezone || "Africa/Casablanca",
+  };
 }
 
 export function receptionStatus(value: string) {

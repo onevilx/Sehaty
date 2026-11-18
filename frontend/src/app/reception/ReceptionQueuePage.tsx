@@ -1,4 +1,4 @@
-import { SButton } from "../../components/ui/SButton";
+import { ReceptionButton } from "./ReceptionButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -26,7 +26,7 @@ const RESOURCE_FILTERS: Array<{
 ];
 
 export default function ReceptionQueuePage() {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   const now = new Date();
   const [resourceFilter, setResourceFilter] = useState<ResourceFilter>("all");
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -66,12 +66,12 @@ export default function ReceptionQueuePage() {
 
   const clinicWeekday = new Intl.DateTimeFormat(receptionLocale(), {
     weekday: "long",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(now);
   const clinicCalendarDate = new Intl.DateTimeFormat(receptionLocale(), {
     day: "numeric",
     month: "long",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(now);
   const clinicDate = `${clinicWeekday}, ${clinicCalendarDate}`;
 
@@ -82,14 +82,14 @@ export default function ReceptionQueuePage() {
 
         <time dateTime={now.toISOString()}>{clinicDate}</time>
 
-        <SButton
+        <ReceptionButton
           variant="primary"
           type="button"
           className="live-queue-check-in"
           onClick={() => setIsArrivalsOpen(true)}
         >
           {receptionText("Check in patient")}
-        </SButton>
+        </ReceptionButton>
         <RefreshButton loading={isLoading} onClick={() => void refresh()} />
       </header>
 

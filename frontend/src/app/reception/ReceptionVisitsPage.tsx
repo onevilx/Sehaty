@@ -1,4 +1,4 @@
-import { SButton } from "../../components/ui/SButton";
+import { ReceptionButton } from "./ReceptionButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -7,8 +7,16 @@ import {
   receptionError,
   useReceptionTranslation,
 } from "./reception-i18n";
-import { useMemo, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowDownUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+} from "lucide-react";
 import { useNavigate } from "react-router";
 
 import { PatientInspector } from "./PatientInspector";
@@ -55,32 +63,43 @@ function addDays(value: Date, amount: number) {
   return date;
 }
 
-function dateKey(value: Date | string) {
+function dateKey(value: Date | string, timeZone: string) {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("en-CA", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(date);
 }
 
-function formatTime(value: string | null) {
+function calendarKey(value: Date) {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+}
+
+function formatCalendarDate(value: Date) {
+  return new Intl.DateTimeFormat(receptionLocale(), {
+    day: "2-digit",
+    month: "short",
+  }).format(value);
+}
+
+function formatTime(value: string | null, timeZone: string) {
   if (!value) return "—";
   return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
-function formatShortDate(value: string | null) {
+function formatShortDate(value: string | null, timeZone: string) {
   if (!value) return receptionText("Unscheduled");
   return new Intl.DateTimeFormat(receptionLocale(), {
     day: "2-digit",
     month: "short",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -148,7 +167,7 @@ function FilterMenu<T extends string>({
 }
 
 export default function ReceptionVisitsPage() {
-  useReceptionTranslation();
+  const { timeZone, locale } = useReceptionTranslation();
   const navigate = useNavigate();
   const {
     visits,
@@ -160,21 +179,31 @@ export default function ReceptionVisitsPage() {
     loadDetails,
     checkIn,
   } = useReceptionVisits();
-  const today = new Date();
+  const today = new Date(`${dateKey(new Date(), timeZone)}T12:00:00`);
   const [tab, setTab] = useState<WorkspaceTab>("appointments");
   const [weekStart, setWeekStart] = useState(() => startOfWeek(today));
-  const [selectedDate, setSelectedDate] = useState(() => dateKey(today));
+  const [selectedDate, setSelectedDate] = useState(() => calendarKey(today));
   const [search, setSearch] = useState("");
   const [scope, setScope] = useState<AppointmentScope>("today");
   const [kind, setKind] = useState<VisitKind>("all");
   const [resource, setResource] = useState("all");
   const [status, setStatus] = useState<VisitBookingStatus | "all">("all");
+  const [visitSort, setVisitSort] = useState<{
+    field: "time" | "patient";
+    direction: "asc" | "desc";
+  }>({ field: "time", direction: "asc" });
   const [patientSort, setPatientSort] = useState<PatientSort>("recent");
   const [patientPage, setPatientPage] = useState(1);
   const [selectedVisitId, setSelectedVisitId] = useState<string | null>(null);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(
     null,
   );
+
+  useEffect(() => {
+    const clinicToday = new Date(`${dateKey(new Date(), timeZone)}T12:00:00`);
+    setSelectedDate(calendarKey(clinicToday));
+    setWeekStart(startOfWeek(clinicToday));
+  }, [timeZone]);
 
   const resources = useMemo(
     () =>
@@ -196,7 +225,7 @@ export default function ReceptionVisitsPage() {
       grouped.set(visit.patientId, current);
     });
 
-    return [...grouped.entries()].map(([patientId, appointments], index) => {
+    return [...grouped.entries()].map(([patientId, appointments]) => {
       const ordered = [...appointments].sort(
         (left, right) =>
           new Date(right.createdAt).getTime() -
@@ -217,21 +246,23 @@ export default function ReceptionVisitsPage() {
       return {
         id: patientId,
         name: ordered[0]?.patientName ?? receptionText("Patient"),
-        reference: `PT-${String(index + 1).padStart(4, "0")}`,
+        reference: `PT-${patientId.replaceAll("-", "").slice(0, 8).toUpperCase()}`,
         contact: null,
         appointments: ordered,
         nextVisit: upcoming,
         latestActivity: ordered[0].status,
       };
     });
-  }, [visits]);
+  }, [visits, locale]);
 
   const visibleVisits = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
-    const todayKey = dateKey(today);
+    const todayKey = calendarKey(today);
     return visits
       .filter((visit) => {
-        const visitDate = visit.slotStartAt ? dateKey(visit.slotStartAt) : null;
+        const visitDate = visit.slotStartAt
+          ? dateKey(visit.slotStartAt, timeZone)
+          : null;
         if (scope === "today" && visitDate !== selectedDate) return false;
         if (
           scope === "upcoming" &&
@@ -264,10 +295,56 @@ export default function ReceptionVisitsPage() {
         const rightTime = right.slotStartAt
           ? new Date(right.slotStartAt).getTime()
           : Infinity;
-        return leftTime - rightTime;
+        if (
+          visitSort.field === "time" &&
+          !left.slotStartAt &&
+          right.slotStartAt
+        )
+          return 1;
+        if (
+          visitSort.field === "time" &&
+          left.slotStartAt &&
+          !right.slotStartAt
+        )
+          return -1;
+        const order =
+          visitSort.field === "patient"
+            ? (left.patientName ?? "").localeCompare(
+                right.patientName ?? "",
+                locale,
+              )
+            : leftTime - rightTime;
+        return order * (visitSort.direction === "asc" ? 1 : -1);
       });
-  }, [kind, resource, scope, search, selectedDate, status, visits]);
+  }, [
+    kind,
+    resource,
+    scope,
+    search,
+    selectedDate,
+    status,
+    visits,
+    visitSort,
+    locale,
+    timeZone,
+  ]);
 
+  function sortVisits(field: "time" | "patient") {
+    setVisitSort((current) => ({
+      field,
+      direction:
+        current.field === field && current.direction === "asc" ? "desc" : "asc",
+    }));
+  }
+  function sortIcon(field: "time" | "patient") {
+    const Icon =
+      visitSort.field !== field
+        ? ArrowDownUp
+        : visitSort.direction === "asc"
+          ? ArrowUp
+          : ArrowDown;
+    return <Icon size={12} aria-hidden="true" />;
+  }
   const visiblePatients = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return patients
@@ -306,7 +383,7 @@ export default function ReceptionVisitsPage() {
     setResource("all");
     setStatus("all");
     setPatientSort("recent");
-    setSelectedDate(dateKey(today));
+    setSelectedDate(calendarKey(today));
     setWeekStart(startOfWeek(today));
     setPatientPage(1);
   }
@@ -381,18 +458,19 @@ export default function ReceptionVisitsPage() {
             aria-label={receptionText("Appointment dates")}
           >
             <div className="visits-week-toolbar">
-              <SButton
+              <ReceptionButton
+                size="toolbar"
                 variant="secondary"
                 type="button"
                 className="visits-today"
                 onClick={() => {
                   setWeekStart(startOfWeek(today));
-                  setSelectedDate(dateKey(today));
+                  setSelectedDate(calendarKey(today));
                   setScope("today");
                 }}
               >
                 {receptionText("Today")}
-              </SButton>
+              </ReceptionButton>
               <button
                 type="button"
                 className="visits-icon-button"
@@ -402,9 +480,8 @@ export default function ReceptionVisitsPage() {
                 <ChevronLeft size={17} />
               </button>
               <span>
-                {formatShortDate(weekDays[0].toISOString())}–
-                {formatShortDate(weekDays[6].toISOString())}{" "}
-                {weekDays[6].getFullYear()}
+                {formatCalendarDate(weekDays[0])}–
+                {formatCalendarDate(weekDays[6])} {weekDays[6].getFullYear()}
               </span>
               <button
                 type="button"
@@ -421,6 +498,7 @@ export default function ReceptionVisitsPage() {
                   value={selectedDate}
                   onChange={(event) => {
                     const value = event.target.value;
+                    if (!value) return;
                     setSelectedDate(value);
                     setWeekStart(startOfWeek(new Date(`${value}T12:00:00`)));
                     setScope("today");
@@ -430,7 +508,7 @@ export default function ReceptionVisitsPage() {
             </div>
             <div className="visits-week-days">
               {weekDays.map((day) => {
-                const key = dateKey(day);
+                const key = calendarKey(day);
                 return (
                   <button
                     key={key}
@@ -498,14 +576,15 @@ export default function ReceptionVisitsPage() {
                 onChange={setStatus}
                 options={STATUS_OPTIONS}
               />
-              <SButton
+              <ReceptionButton
+                size="toolbar"
                 variant="secondary"
                 type="button"
                 className="visits-clear"
                 onClick={clearFilters}
               >
                 {receptionText("Clear filters")}
-              </SButton>
+              </ReceptionButton>
             </div>
           </section>
 
@@ -518,8 +597,26 @@ export default function ReceptionVisitsPage() {
             </header>
             <div className="visits-table visits-appointments-table">
               <div className="visits-table-head">
-                <span>{receptionText("Time ↕")}</span>
-                <span>{receptionText("Patient ↕")}</span>
+                <span>
+                  <button
+                    type="button"
+                    onClick={() => sortVisits("time")}
+                    aria-label={receptionText("Sort appointments by time")}
+                  >
+                    {receptionText("Time")}
+                    {sortIcon("time")}
+                  </button>
+                </span>
+                <span>
+                  <button
+                    type="button"
+                    onClick={() => sortVisits("patient")}
+                    aria-label={receptionText("Sort appointments by patient")}
+                  >
+                    {receptionText("Patient")}
+                    {sortIcon("patient")}
+                  </button>
+                </span>
                 <span>{receptionText("Resource")}</span>
                 <span>{receptionText("Visit type")}</span>
                 <span>{receptionText("Booking status")}</span>
@@ -556,8 +653,12 @@ export default function ReceptionVisitsPage() {
                       onClick={() => setSelectedVisitId(visit.id)}
                     >
                       <span className="visits-time">
-                        <strong>{formatTime(visit.slotStartAt)}</strong>
-                        <small>{formatShortDate(visit.slotStartAt)}</small>
+                        <strong>
+                          {formatTime(visit.slotStartAt, timeZone)}
+                        </strong>
+                        <small>
+                          {formatShortDate(visit.slotStartAt, timeZone)}
+                        </small>
                       </span>
                       <span className="visits-patient">
                         <strong>
@@ -580,7 +681,17 @@ export default function ReceptionVisitsPage() {
                         {appointmentArrival(visit.status)}
                       </span>
                       <span>
-                        <button
+                        <ReceptionButton
+                          size="table"
+                          variant="secondary"
+                          style={
+                            visit.status === "APPROVED"
+                              ? {
+                                  background: "var(--doctor-soft)",
+                                  borderColor: "transparent",
+                                }
+                              : undefined
+                          }
                           type="button"
                           className={
                             visit.status === "APPROVED" ? "primary" : ""
@@ -594,7 +705,7 @@ export default function ReceptionVisitsPage() {
                           {checkingInId === visit.id
                             ? receptionText("Checking in…")
                             : actionForStatus(visit.status)}
-                        </button>
+                        </ReceptionButton>
                       </span>
                     </div>
                   ))
@@ -632,14 +743,15 @@ export default function ReceptionVisitsPage() {
                 { label: "Patient name", value: "name" },
               ]}
             />
-            <SButton
+            <ReceptionButton
+              size="toolbar"
               variant="secondary"
               type="button"
               className="visits-clear"
               onClick={clearFilters}
             >
               {receptionText("Clear")}
-            </SButton>
+            </ReceptionButton>
           </section>
 
           <section className="visits-register">
@@ -698,12 +810,14 @@ export default function ReceptionVisitsPage() {
                       </span>
                       <span>
                         {patient.nextVisit
-                          ? `${formatTime(patient.nextVisit.slotStartAt)} · ${formatShortDate(patient.nextVisit.slotStartAt)}`
+                          ? `${formatTime(patient.nextVisit.slotStartAt, timeZone)} · ${formatShortDate(patient.nextVisit.slotStartAt, timeZone)}`
                           : "—"}
                       </span>
                       <span>{humanize(patient.latestActivity)}</span>
                       <span>
-                        <button
+                        <ReceptionButton
+                          size="table"
+                          variant="secondary"
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
@@ -711,7 +825,7 @@ export default function ReceptionVisitsPage() {
                           }}
                         >
                           {receptionText("View patient")}
-                        </button>
+                        </ReceptionButton>
                       </span>
                     </div>
                   ))
