@@ -1,4 +1,5 @@
-import { ReceptionButton } from "./ReceptionButton";
+import { AdminSelect } from "../admin/shared/AdminControls";
+import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -113,7 +114,6 @@ export default function ReceptionTodayPage() {
   const [followUpCategory, setFollowUpCategory] =
     useState<FollowUpCategory>("needs-response");
   const [reviewSort, setReviewSort] = useState<ReviewSort>("priority");
-  const [isSortOpen, setIsSortOpen] = useState(false);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
   const {
     bookings,
@@ -199,7 +199,7 @@ export default function ReceptionTodayPage() {
           </p>
         </div>
 
-        <ReceptionButton
+        <SButton
           variant="primary"
           type="button"
           className="today-primary-button today-heading-checkin"
@@ -207,7 +207,7 @@ export default function ReceptionTodayPage() {
           onClick={() => openCheckIn()}
         >
           {receptionText("Check in patient")}
-        </ReceptionButton>
+        </SButton>
 
         <RefreshButton
           loading={reviewsLoading || queueLoading}
@@ -277,53 +277,28 @@ export default function ReceptionTodayPage() {
         <section className="today-panel today-review-panel">
           <header>
             <h2>{receptionText("Review Inbox")}</h2>
-            <button
+            <SButton
+              variant="ghost"
               type="button"
               onClick={() => navigate("/reception/reviews")}
             >
               {receptionText("View all requests")}
-            </button>
+            </SButton>
           </header>
           <div className="today-panel-subheading">
             <span>{receptionText("Priority requests · Requested times")}</span>
             <div className="today-review-sort">
-              <button
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={isSortOpen}
-                onClick={() => setIsSortOpen((current) => !current)}
-              >
-                {receptionText(
-                  REVIEW_SORTS.find((option) => option.value === reviewSort)
-                    ?.label ?? "Priority first",
-                )}
-                <span aria-hidden="true">▾</span>
-              </button>
-
-              {isSortOpen && (
-                <div
-                  className="today-review-sort-menu"
-                  role="menu"
-                  aria-label={receptionText("Request order")}
-                >
-                  <strong>{receptionText("Request order")}</strong>
-                  {REVIEW_SORTS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={reviewSort === option.value}
-                      className={reviewSort === option.value ? "active" : ""}
-                      onClick={() => {
-                        setReviewSort(option.value);
-                        setIsSortOpen(false);
-                      }}
-                    >
-                      {receptionText(option.label)}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AdminSelect
+                label={receptionText("Request order")}
+                value={reviewSort}
+                onChange={(value) => setReviewSort(value as ReviewSort)}
+                sorted
+                options={REVIEW_SORTS.map((option) => ({
+                  ...option,
+                  label: receptionText(option.label),
+                }))}
+                className="reception-select"
+              />
             </div>
           </div>
 
@@ -476,13 +451,14 @@ export default function ReceptionTodayPage() {
             )}
           </div>
 
-          <button
+          <SButton
+            variant="ghost"
             type="button"
             className="today-panel-link"
             onClick={() => navigate("/reception/queue")}
           >
             {receptionText("Open Live Queue")}
-          </button>
+          </SButton>
         </section>
       </div>
 
@@ -490,9 +466,13 @@ export default function ReceptionTodayPage() {
         <section className="today-panel today-arrivals-panel">
           <header>
             <h2>{receptionText("Expected Arrivals")}</h2>
-            <button type="button" onClick={() => openCheckIn()}>
+            <SButton
+              variant="ghost"
+              type="button"
+              onClick={() => openCheckIn()}
+            >
               {receptionText("View all")}
-            </button>
+            </SButton>
           </header>
           <p>
             {receptionText(
@@ -513,9 +493,14 @@ export default function ReceptionTodayPage() {
                     <strong>{arrival.patientName}</strong>
                     <small>{arrival.resourceName}</small>
                   </span>
-                  <button type="button" onClick={() => openCheckIn(arrival.id)}>
+                  <SButton
+                    variant="secondary"
+
+                    type="button"
+                    onClick={() => openCheckIn(arrival.id)}
+                  >
                     {receptionText("Check in")}
-                  </button>
+                  </SButton>
                 </div>
               ))
             )}
@@ -566,7 +551,8 @@ export default function ReceptionTodayPage() {
                 </header>
                 <small>{followUp.resourceName}</small>
                 <p>{getDocumentNote(followUp)}</p>
-                <button
+                <SButton
+                  variant="ghost"
                   type="button"
                   onClick={() =>
                     navigate(
@@ -575,7 +561,7 @@ export default function ReceptionTodayPage() {
                   }
                 >
                   {receptionText("Open conversation")}
-                </button>
+                </SButton>
               </article>
             ))}
           </div>

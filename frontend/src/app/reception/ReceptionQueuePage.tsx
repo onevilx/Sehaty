@@ -1,4 +1,4 @@
-import { ReceptionButton } from "./ReceptionButton";
+import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -82,14 +82,14 @@ export default function ReceptionQueuePage() {
 
         <time dateTime={now.toISOString()}>{clinicDate}</time>
 
-        <ReceptionButton
+        <SButton
           variant="primary"
           type="button"
           className="live-queue-check-in"
           onClick={() => setIsArrivalsOpen(true)}
         >
           {receptionText("Check in patient")}
-        </ReceptionButton>
+        </SButton>
         <RefreshButton loading={isLoading} onClick={() => void refresh()} />
       </header>
 
@@ -155,9 +155,13 @@ export default function ReceptionQueuePage() {
           <div className="live-queue-state error" role="alert">
             <strong>{receptionText("Queue data could not be loaded")}</strong>
             <span>{receptionError(errorMessage)}</span>
-            <button type="button" onClick={() => void refresh()}>
+            <SButton
+              variant="secondary"
+              type="button"
+              onClick={() => void refresh()}
+            >
               {receptionText("Try again")}
-            </button>
+            </SButton>
           </div>
         ) : visibleResources.length === 0 ? (
           <div className="live-queue-state">

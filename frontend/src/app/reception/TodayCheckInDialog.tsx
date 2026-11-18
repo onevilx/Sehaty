@@ -1,12 +1,13 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ReceptionButton } from "./ReceptionButton";
+import { SButton } from "../../components/ui/SButton";
 import {
   receptionText,
   receptionLocale,
   receptionError,
   useReceptionTranslation,
 } from "./reception-i18n";
-import { Check, Search, X } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import type { ApprovedArrival } from "./queue-types";
@@ -110,11 +111,11 @@ export function TodayCheckInDialog({
               </div>
               <button
                 type="button"
-                className="today-icon-button"
+                className="shell-icon-button"
                 aria-label={receptionText("Close check-in")}
                 onClick={onClose}
               >
-                <X size={20} aria-hidden="true" />
+                <ShellIcon name="close" />
               </button>
             </header>
 
@@ -202,15 +203,15 @@ export function TodayCheckInDialog({
             )}
 
             <footer>
-              <ReceptionButton
+              <SButton
                 variant="secondary"
                 type="button"
                 className="today-secondary-button"
                 onClick={onClose}
               >
                 {receptionText("Cancel")}
-              </ReceptionButton>
-              <ReceptionButton
+              </SButton>
+              <SButton
                 variant="primary"
                 type="button"
                 className="today-primary-button"
@@ -224,7 +225,7 @@ export function TodayCheckInDialog({
                 {selectedBookingId && checkingInId === selectedBookingId
                   ? receptionText("Checking in…")
                   : receptionText("Confirm check-in")}
-              </ReceptionButton>
+              </SButton>
             </footer>
           </section>
         </Dialog.Content>
