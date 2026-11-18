@@ -19,6 +19,18 @@ vi.mock("../../auth/AuthContext", () => ({
   }),
 }));
 
+vi.mock("../../hooks/useLoad", () => ({
+  useLoad: () => ({
+    data: {
+      id: "clinic-main",
+      name: "Configured Clinic",
+      timezone: "Africa/Casablanca",
+    },
+    loading: false,
+    error: false,
+  }),
+}));
+
 vi.mock("../../notifications/NotificationProvider", () => ({
   useNotifications: () => ({
     unreadCount: 7,
@@ -159,7 +171,7 @@ describe("ReceptionLayout", () => {
 
     expect(profile.getByText("Development Receptionist")).toBeInTheDocument();
     expect(profile.getByText("Clinic context")).toBeInTheDocument();
-    expect(profile.getByText("Maârif Medical")).toBeInTheDocument();
+    expect(profile.getByText("Configured Clinic")).toBeInTheDocument();
     expect(
       profile.getByRole("link", { name: "Account Settings" }),
     ).toHaveAttribute("href", "/settings");

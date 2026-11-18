@@ -23,14 +23,14 @@ function formatStatus(status: string) {
   return receptionStatus(status);
 }
 
-function formatClinicTime(value: string | null) {
+function formatClinicTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Not scheduled");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -49,7 +49,7 @@ export function QueuePatientQuickView({
   resource,
   onClose,
 }: QueuePatientQuickViewProps) {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -96,11 +96,11 @@ export function QueuePatientQuickView({
         <dl className="queue-quick-times">
           <div>
             <dt>{receptionText("Scheduled visit")}</dt>
-            <dd>{formatClinicTime(entry.scheduledAt)}</dd>
+            <dd>{formatClinicTime(entry.scheduledAt, timeZone)}</dd>
           </div>
           <div>
             <dt>{receptionText("Checked in")}</dt>
-            <dd>{formatClinicTime(entry.enqueuedAt)}</dd>
+            <dd>{formatClinicTime(entry.enqueuedAt, timeZone)}</dd>
           </div>
         </dl>
 

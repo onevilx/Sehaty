@@ -1,4 +1,4 @@
-import { SButton } from "../../components/ui/SButton";
+import { ReceptionButton } from "./ReceptionButton";
 import {
   receptionText,
   receptionLocale,
@@ -58,10 +58,11 @@ function getInitials(name: string) {
     .join("");
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Time not assigned");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
+    timeZone,
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -117,7 +118,7 @@ const MAX_PDF_SCALE = 2;
 const PDF_SCALE_STEP = 0.2;
 
 export default function BookingReviewPage() {
-  useReceptionTranslation();
+  const { timeZone, clinicName } = useReceptionTranslation();
   const navigate = useNavigate();
   const { bookingId } = useParams<{ bookingId: string }>();
   const { review, isLoading, errorMessage, refreshReview } =
@@ -302,15 +303,17 @@ export default function BookingReviewPage() {
   if (errorMessage || !review) {
     return (
       <section className="booking-review booking-review-message">
-        <SButton
-          variant="secondary"
+        <ReceptionButton
+          size="compact"
+          variant="ghost"
           type="button"
           className="booking-review-back"
+          style={{ paddingInline: 0, justifyContent: "flex-start" }}
           onClick={() => navigate("/reception/reviews")}
         >
           <ArrowLeft size={16} aria-hidden="true" />
           {receptionText("Review Inbox")}
-        </SButton>
+        </ReceptionButton>
         <p>
           {receptionError(errorMessage) ||
             receptionText("Booking review not found.")}
@@ -586,21 +589,23 @@ export default function BookingReviewPage() {
   return (
     <section className="booking-review">
       <header className="booking-review-heading">
-        <SButton
-          variant="secondary"
+        <ReceptionButton
+          size="compact"
+          variant="ghost"
           type="button"
           className="booking-review-back"
+          style={{ paddingInline: 0, justifyContent: "flex-start" }}
           onClick={() => navigate("/reception/reviews")}
         >
           <ArrowLeft size={16} aria-hidden="true" />
           {receptionText("Review Inbox")}
-        </SButton>
+        </ReceptionButton>
 
         <div className="booking-review-heading-identity">
           <h1>{patientName}</h1>
           <p>
             <strong>{bookingReference}</strong>
-            <span>{formatDateTime(review.booking.createdAt)}</span>
+            <span>{formatDateTime(review.booking.createdAt, timeZone)}</span>
           </p>
         </div>
 
@@ -608,8 +613,9 @@ export default function BookingReviewPage() {
           className="booking-review-navigation"
           aria-label={receptionText("Review queue")}
         >
-          <SButton
-            variant="secondary"
+          <ReceptionButton
+            size="compact"
+            variant="ghost"
             type="button"
             className="booking-review-skip"
             onClick={() => {
@@ -621,9 +627,11 @@ export default function BookingReviewPage() {
             }}
           >
             {receptionText("Skip for now")}
-          </SButton>
+          </ReceptionButton>
 
-          <button
+          <ReceptionButton
+            size="compact"
+            variant="ghost"
             type="button"
             disabled={!previousReview}
             onClick={() => {
@@ -634,9 +642,10 @@ export default function BookingReviewPage() {
           >
             <ChevronLeft size={16} aria-hidden="true" />
             {receptionText("Previous")}
-          </button>
+          </ReceptionButton>
 
-          <SButton
+          <ReceptionButton
+            size="compact"
             variant="primary"
             type="button"
             className="booking-review-next"
@@ -649,7 +658,7 @@ export default function BookingReviewPage() {
           >
             {receptionText("Next")}
             <ChevronRight size={16} aria-hidden="true" />
-          </SButton>
+          </ReceptionButton>
         </nav>
       </header>
 
@@ -660,24 +669,31 @@ export default function BookingReviewPage() {
         </div>
 
         <div className="booking-review-decision-buttons">
-          <SButton
-            variant="secondary"
+          <ReceptionButton
+            size="compact"
+            variant="ghost"
             type="button"
             className="booking-review-message-patient"
-            onClick={() => navigate("/reception/messages")}
+            onClick={() =>
+              navigate(
+                `/reception/messages?bookingId=${encodeURIComponent(review.booking.id)}`,
+              )
+            }
           >
             {receptionText("Message patient")}
-          </SButton>
-          <SButton
-            variant="secondary"
+          </ReceptionButton>
+          <ReceptionButton
+            size="compact"
+            variant="ghost"
             type="button"
             className="booking-review-reject"
             onClick={() => setShowRejectForm(true)}
             disabled={isSaving || isCompleted || bookingDecision !== null}
           >
             {receptionText("Reject")}
-          </SButton>
-          <SButton
+          </ReceptionButton>
+          <ReceptionButton
+            size="compact"
             variant="primary"
             type="button"
             className="booking-review-approve"
@@ -689,8 +705,10 @@ export default function BookingReviewPage() {
               bookingDecision !== null
             }
           >
-            {isSaving ? "Approving..." : receptionText("Approve booking")}
-          </SButton>
+            {isSaving
+              ? receptionText("Approving…")
+              : receptionText("Approve booking")}
+          </ReceptionButton>
         </div>
 
         {actionError && (
@@ -728,7 +746,9 @@ export default function BookingReviewPage() {
                 type="submit"
                 disabled={isSaving || rejectionReason.trim().length < 3}
               >
-                {isSaving ? "Rejecting..." : receptionText("Confirm rejection")}
+                {isSaving
+                  ? receptionText("Rejecting…")
+                  : receptionText("Confirm rejection")}
               </button>
             </div>
           </form>
@@ -755,9 +775,9 @@ export default function BookingReviewPage() {
             <span>{formatStatus(review.booking.type)}</span>
             <b>
               {receptionText("Requested ·")}{" "}
-              {formatDateTime(review.slot?.startAt ?? null)}
+              {formatDateTime(review.slot?.startAt ?? null, timeZone)}
             </b>
-            <span>Maârif Medical</span>
+            <span>{clinicName}</span>
             <em>{formatStatus(review.booking.status)}</em>
           </section>
 
@@ -1021,7 +1041,8 @@ export default function BookingReviewPage() {
               </strong>
               <span>{documentStatusLabel(selectedDocumentStatus)}</span>
             </div>
-            <SButton
+            <ReceptionButton
+              size="compact"
               variant="primary"
               type="button"
               className="booking-document-accept"
@@ -1035,13 +1056,14 @@ export default function BookingReviewPage() {
             >
               <CheckCircle2 size={16} aria-hidden="true" />
               {isSaving
-                ? "Saving..."
+                ? receptionText("Saving…")
                 : selectedDocumentStatus === "accepted"
                   ? receptionText("Accepted")
                   : receptionText("Mark accepted")}
-            </SButton>
-            <SButton
-              variant="secondary"
+            </ReceptionButton>
+            <ReceptionButton
+              size="compact"
+              variant="ghost"
               type="button"
               className="booking-document-correction"
               onClick={() => setShowCorrectionForm(true)}
@@ -1056,7 +1078,7 @@ export default function BookingReviewPage() {
               {selectedDocumentStatus === "correction"
                 ? receptionText("Correction requested")
                 : receptionText("Request correction")}
-            </SButton>
+            </ReceptionButton>
           </footer>
 
           {showCorrectionForm && (
@@ -1091,7 +1113,9 @@ export default function BookingReviewPage() {
                   type="submit"
                   disabled={isSaving || correctionReason.trim().length < 3}
                 >
-                  {isSaving ? "Sending..." : receptionText("Send request")}
+                  {isSaving
+                    ? receptionText("Sending…")
+                    : receptionText("Send request")}
                 </button>
               </div>
             </form>

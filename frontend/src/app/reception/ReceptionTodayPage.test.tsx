@@ -1,3 +1,4 @@
+import { ReceptionClinicContext } from "./ReceptionClinicContext";
 import i18n from "../../i18n";
 import {
   cleanup,
@@ -290,5 +291,25 @@ describe("ReceptionTodayPage", () => {
     const rows = screen.getAllByRole("button", { name: /Quick review/ });
     expect(rows[0]).toHaveAccessibleName("Quick review Old Patient");
     expect(rows[1]).toHaveAccessibleName("Quick review New Patient");
+  });
+  it("uses the configured clinic timezone and name in the review context", () => {
+    render(
+      <MemoryRouter>
+        <ReceptionClinicContext.Provider
+          value={{
+            id: "clinic-main",
+            name: "Configured Clinic",
+            timezone: "America/New_York",
+          }}
+        >
+          <ReceptionTodayPage />
+        </ReceptionClinicContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("04:30")).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quick review Lina Mansouri" }),
+    );
+    expect(screen.getByText("Configured Clinic")).toBeVisible();
   });
 });
