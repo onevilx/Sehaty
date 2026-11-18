@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import i18n from "../../i18n";
 import ReceptionReviewsPage from "./ReceptionReviewsPage";
 
 const mocks = vi.hoisted(() => ({
@@ -56,15 +58,18 @@ const bookings = [
 
 function renderPage() {
   return render(
-    <MemoryRouter>
-      <ReceptionReviewsPage />
-    </MemoryRouter>,
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter>
+        <ReceptionReviewsPage />
+      </MemoryRouter>
+    </I18nextProvider>,
   );
 }
 
 describe("ReceptionReviewsPage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("en");
     mocks.useReceptionReviews.mockReturnValue({
       bookings,
       isLoading: false,

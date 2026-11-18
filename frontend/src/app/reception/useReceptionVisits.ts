@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import i18n from "../../i18n";
 import type {
   ReceptionVisit,
   ReceptionVisitDetails,
@@ -37,7 +38,9 @@ export function useReceptionVisits() {
       setVisits(response.items);
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to load appointments",
+        error instanceof Error
+          ? error.message
+          : i18n.t("visits.states.appointmentsError", { ns: "reception" }),
       );
     } finally {
       setIsLoading(false);
@@ -68,7 +71,9 @@ export function useReceptionVisits() {
         await refresh();
       } catch (error) {
         setActionError(
-          error instanceof Error ? error.message : "Unable to check in patient",
+          error instanceof Error
+            ? error.message
+            : i18n.t("visits.errors.checkIn", { ns: "reception" }),
         );
         throw error;
       } finally {
