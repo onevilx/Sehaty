@@ -1,4 +1,5 @@
-import { ReceptionButton } from "./ReceptionButton";
+import { AdminSelect } from "../admin/shared/AdminControls";
+import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -6,8 +7,8 @@ import {
   receptionError,
   useReceptionTranslation,
 } from "./reception-i18n";
-import { ChevronDown, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { REVIEW_FILTERS, type ReviewFilter } from "./review-data";
@@ -131,32 +132,8 @@ export default function ReceptionReviewsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
   const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
-  const [isSortOpen, setIsSortOpen] = useState(false);
-  const sortMenuRef = useRef<HTMLDivElement>(null);
   const { bookings, isLoading, errorMessage, refresh } = useReceptionReviews();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!isSortOpen) return;
-
-    function closeOnOutsideClick(event: MouseEvent) {
-      if (!sortMenuRef.current?.contains(event.target as Node)) {
-        setIsSortOpen(false);
-      }
-    }
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsSortOpen(false);
-    }
-
-    document.addEventListener("mousedown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isSortOpen]);
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const awaitingAction = bookings.filter(
@@ -206,7 +183,6 @@ export default function ReceptionReviewsPage() {
   function clearSearchAndFilters() {
     setSearchQuery("");
     setActiveFilter("all");
-    setIsSortOpen(false);
   }
 
   return (
@@ -247,66 +223,31 @@ export default function ReceptionReviewsPage() {
           </span>
         </label>
 
-        <div className="review-order-controls" ref={sortMenuRef}>
+        <div className="review-order-controls">
           <span className="review-order-label">
             {receptionText("Sort requests")}
           </span>
 
-          <button
-            type="button"
-            className="review-sort-trigger"
-            aria-haspopup="menu"
-            aria-expanded={isSortOpen}
-            onClick={() => setIsSortOpen((current) => !current)}
-          >
-            <span>
-              {receptionText(
-                REVIEW_SORT_OPTIONS.find((option) => option.value === sortOrder)
-                  ?.label ?? "Oldest pending first",
-              )}
-            </span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </button>
+          <AdminSelect
+            label={receptionText("Sort requests")}
+            value={sortOrder}
+            onChange={(value) => setSortOrder(value as ReviewSort)}
+            sorted
+            options={REVIEW_SORT_OPTIONS.map((option) => ({
+              ...option,
+              label: receptionText(option.label),
+            }))}
+            className="reception-select"
+          />
 
-          {isSortOpen && (
-            <div
-              className="review-sort-menu"
-              role="menu"
-              aria-label={receptionText("Sort requests")}
-            >
-              <strong>{receptionText("Sort requests")}</strong>
-
-              {REVIEW_SORT_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={sortOrder === option.value}
-                  className={sortOrder === option.value ? "active" : ""}
-                  onClick={() => {
-                    setSortOrder(option.value);
-                    setIsSortOpen(false);
-                  }}
-                >
-                  {receptionText(option.label)}
-                </button>
-              ))}
-
-              <button type="button" onClick={() => setIsSortOpen(false)}>
-                {receptionText("Close")}
-              </button>
-            </div>
-          )}
-
-          <ReceptionButton
-            size="compact"
+          <SButton
             variant="ghost"
             type="button"
             className="review-clear-filters"
             onClick={clearSearchAndFilters}
           >
             {receptionText("Clear search & filters")}
-          </ReceptionButton>
+          </SButton>
         </div>
       </div>
 
@@ -390,8 +331,7 @@ export default function ReceptionReviewsPage() {
                     {getStatusLabel(request.status)}
                   </span>
 
-                  <ReceptionButton
-                    size="compact"
+                  <SButton
                     variant="primary"
                     type="button"
                     className="review-request-action"
@@ -400,7 +340,7 @@ export default function ReceptionReviewsPage() {
                     {completed
                       ? receptionText("View review")
                       : receptionText("Review")}
-                  </ReceptionButton>
+                  </SButton>
                 </div>
 
                 <div className="review-request-secondary">
