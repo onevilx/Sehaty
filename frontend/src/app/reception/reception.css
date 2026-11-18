@@ -1247,7 +1247,7 @@
 .reception-sidebar-utilities {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .reception-utility-divider {
@@ -1261,15 +1261,15 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 52px;
+  padding: 0 14px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: white;
   font: inherit;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: left;
   text-decoration: none;
 }
@@ -1279,6 +1279,8 @@
 }
 
 .reception-account {
+  min-height: 64px;
+  margin-top: 2px;
   cursor: pointer;
 }
 
@@ -1301,6 +1303,8 @@
 
 .reception-utility-link > img {
   display: block;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
 }
 
@@ -1313,17 +1317,329 @@
 .reception-utility-link strong {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--reception-citron);
   color: var(--reception-forest);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .reception-utility-link small {
   color: white;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reception-notification-trigger {
+  position: relative;
+  cursor: pointer;
+}
+
+.reception-notifications-popup {
+  z-index: 120;
+  display: flex;
+  width: min(384px, calc(100vw - 32px));
+  max-height: min(600px, calc(100vh - 32px));
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 16px rgb(16 79 70 / 16%);
+  color: var(--reception-text, #19372e);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.reception-notifications-popup[dir="rtl"] {
+  font-family: "Tajawal", sans-serif;
+}
+
+.reception-notifications-header {
+  display: flex;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  gap: 8px;
+  direction: ltr;
+}
+
+.reception-notifications-popup[dir="rtl"] .reception-notifications-header {
+  flex-direction: row-reverse;
+}
+
+.reception-notifications-header h2 {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: var(--reception-text, #19372e);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  text-align: start;
+}
+
+.reception-notifications-popup[dir="rtl"]
+  .reception-notifications-header
+  h2 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: right;
+}
+
+.reception-notifications-close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reception-notifications-close:hover,
+.reception-notifications-close:focus-visible {
+  background: var(--reception-canvas, #f5f5ee);
+}
+
+.reception-notifications-close img {
+  width: 20px;
+  height: 20px;
+}
+
+.reception-notifications-count {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--reception-canvas, #f5f5ee);
+  color: var(--reception-forest, #104f46);
+  font-family: "Space Grotesk", sans-serif;
   font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.reception-notifications-list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reception-notifications-list li,
+.reception-notifications-list button {
+  width: 100%;
+}
+
+.reception-notifications-list li {
+  border-radius: 12px;
+}
+
+.reception-notifications-list li.is-unread {
+  background: var(--reception-canvas, #f5f5ee);
+}
+
+.reception-notifications-list button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.reception-notifications-list button:hover,
+.reception-notifications-list button:focus-visible {
+  outline: none;
+  background: #edf2eb;
+}
+
+.reception-notifications-list button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.reception-notification-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reception-notification-copy strong,
+.reception-notification-copy > span,
+.reception-notification-copy small {
+  display: block;
+  width: 100%;
+}
+
+.reception-notification-copy strong {
+  color: var(--reception-text, #19372e);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.reception-notification-copy > span,
+.reception-notification-copy small {
+  color: var(--reception-muted, #486255);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 30px;
+}
+
+.reception-notifications-list li.is-unread
+  .reception-notification-copy
+  small {
+  color: var(--reception-forest, #104f46);
+}
+
+.reception-notification-symbol {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--reception-canvas, #f5f5ee);
+}
+
+.reception-notifications-list li.is-unread .reception-notification-symbol {
+  background: #ffffff;
+}
+
+.reception-notification-symbol img {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) saturate(100%) invert(24%) sepia(20%) saturate(1368%)
+    hue-rotate(118deg) brightness(94%) contrast(92%);
+}
+
+.reception-notifications-state,
+.reception-notifications-empty,
+.reception-notifications-error {
+  margin: 0;
+  color: var(--reception-muted, #486255);
+  text-align: center;
+}
+
+.reception-notifications-state {
+  padding: 44px 16px;
+}
+
+.reception-notifications-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+}
+
+.reception-notifications-empty img {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0) saturate(100%) invert(24%) sepia(20%) saturate(1368%)
+    hue-rotate(118deg) brightness(94%) contrast(92%);
+}
+
+.reception-notifications-empty strong,
+.reception-notifications-empty p {
+  margin: 0;
+}
+
+.reception-notifications-empty strong {
+  color: var(--reception-text, #19372e);
+  font-size: 18px;
+}
+
+.reception-notifications-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff3ef;
+  color: #8a2e24;
+  text-align: start;
+}
+
+.reception-notifications-error button {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reception-notifications-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reception-notifications-actions button {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--reception-text, #19372e);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.reception-notifications-actions button.primary {
+  background: var(--reception-canvas, #f5f5ee);
+}
+
+.reception-notifications-actions button:hover,
+.reception-notifications-actions button:focus-visible {
+  outline: none;
+  background: #edf2eb;
+}
+
+.reception-notifications-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.reception-shell.sidebar-collapsed .reception-notification-trigger > strong {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 1px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
 }
 
 .reception-language-popup {
@@ -1440,28 +1756,40 @@
 .reception-account > span {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   border-radius: 50%;
   background: var(--reception-canvas);
   color: var(--reception-forest);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .reception-account div {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .reception-account strong,
 .reception-account small {
   overflow: hidden;
   color: white;
-  font-size: 14px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.reception-account strong {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.reception-account small {
+  color: rgb(255 255 255 / 76%);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .reception-account-popup {
