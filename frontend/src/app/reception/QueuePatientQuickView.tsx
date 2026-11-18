@@ -1,3 +1,4 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
 import {
   receptionText,
   receptionLocale,
@@ -5,8 +6,8 @@ import {
   useReceptionTranslation,
 } from "./reception-i18n";
 import { useEffect } from "react";
-import { X } from "lucide-react";
-import { Link } from "react-router";
+
+import { SButtonLink } from "../../components/ui/SButton";
 
 import type {
   ReceptionQueueEntry,
@@ -77,11 +78,12 @@ export function QueuePatientQuickView({
         <header className="queue-quick-header">
           <h2 id="queue-quick-view-title">{entry.patientName}</h2>
           <button
+            className="shell-icon-button"
             type="button"
             aria-label={receptionText("Close patient details")}
             onClick={onClose}
           >
-            <X size={16} aria-hidden="true" />
+            <ShellIcon name="close" />
           </button>
         </header>
 
@@ -104,13 +106,15 @@ export function QueuePatientQuickView({
           </div>
         </dl>
 
-        <Link
+        <SButtonLink
+          variant="secondary"
+          block
           className="queue-quick-appointment"
           to={`/reception/reviews/${entry.bookingId}`}
           onClick={onClose}
         >
           {receptionText("View Appointment")}
-        </Link>
+        </SButtonLink>
       </section>
     </div>
   );

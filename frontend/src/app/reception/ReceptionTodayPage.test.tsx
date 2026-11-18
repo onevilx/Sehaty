@@ -246,7 +246,7 @@ describe("ReceptionTodayPage", () => {
     ).toHaveAttribute("href", "/reception/reviews/booking-review");
   });
 
-  it("sorts review requests using the Figma request-order menu", () => {
+  it("sorts review requests using the shared Admin select", () => {
     mocks.useReceptionReviews.mockReturnValue({
       bookings: [
         {
@@ -283,10 +283,10 @@ describe("ReceptionTodayPage", () => {
     });
 
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /Priority first/ }));
-    fireEvent.click(
-      screen.getByRole("menuitemradio", { name: "Oldest pending" }),
-    );
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Request order" }), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(screen.getByRole("option", { name: "Oldest pending" }));
 
     const rows = screen.getAllByRole("button", { name: /Quick review/ });
     expect(rows[0]).toHaveAccessibleName("Quick review Old Patient");

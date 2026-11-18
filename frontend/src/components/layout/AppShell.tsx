@@ -23,7 +23,7 @@ import symbol from "../../assets/brand/sehaty-symbol-dark.svg";
 import "../../styles/doctor.css";
 import "../../styles/shell.css";
 
-type Role = "doctor" | "admin" | "patient";
+type Role = "doctor" | "admin" | "patient" | "receptionist";
 type Destination = { to: string; icon: string; label: string; end?: boolean };
 const destinations: Record<Role, Destination[]> = {
   doctor: [
@@ -64,6 +64,34 @@ const destinations: Record<Role, Destination[]> = {
       to: "/admin/settings",
       icon: "organization",
       label: "shell.clinicSettings",
+    },
+  ],
+  receptionist: [
+    {
+      to: "/reception",
+      icon: "sun",
+      label: "reception:layout.nav.today",
+      end: true,
+    },
+    {
+      to: "/reception/reviews",
+      icon: "documents",
+      label: "reception:layout.nav.reviews",
+    },
+    {
+      to: "/reception/queue",
+      icon: "history",
+      label: "reception:layout.nav.queue",
+    },
+    {
+      to: "/reception/messages",
+      icon: "message",
+      label: "reception:layout.nav.messages",
+    },
+    {
+      to: "/reception/visits",
+      icon: "calendar",
+      label: "reception:layout.nav.visits",
     },
   ],
   patient: [
@@ -225,7 +253,15 @@ export function NotificationsPreview() {
   );
 }
 
-export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
+export function AppShell({
+  role,
+  clinic,
+  contentClassName,
+}: {
+  role: Role;
+  clinic?: string;
+  contentClassName?: string;
+}) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
@@ -303,7 +339,8 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
     setDrawer(false);
   }, [pathname]);
   const nav = destinations[role];
-  const isPatientVisit = role === "patient" && /^\/visits(?:\/|$)/.test(pathname);
+  const isPatientVisit =
+    role === "patient" && /^\/visits(?:\/|$)/.test(pathname);
   const home = nav[0].to;
   const roleLabel = t(`shell.roles.${role}`);
   const section =
@@ -639,7 +676,13 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             </span>
           </nav>
         </header>
-        <main id="workspace-content" tabIndex={-1} className="doctor-content">
+        <main
+          id="workspace-content"
+          tabIndex={-1}
+          className={["doctor-content", contentClassName]
+            .filter(Boolean)
+            .join(" ")}
+        >
           <Outlet />
         </main>
       </div>

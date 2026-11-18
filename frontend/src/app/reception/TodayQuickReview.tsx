@@ -1,3 +1,4 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
 import {
   receptionText,
   receptionLocale,
@@ -5,8 +6,8 @@ import {
   receptionError,
   useReceptionTranslation,
 } from "./reception-i18n";
-import { FileText, X } from "lucide-react";
-import { Link } from "react-router";
+import { FileText } from "lucide-react";
+import { SButtonLink } from "../../components/ui/SButton";
 
 import { useBookingReview } from "./useBookingReview";
 
@@ -82,11 +83,11 @@ export function TodayQuickReview({
           <h2 id="today-quick-review-title">{receptionText("Quick Review")}</h2>
           <button
             type="button"
-            className="today-icon-button"
+            className="shell-icon-button"
             aria-label={receptionText("Close quick review")}
             onClick={onClose}
           >
-            <X size={20} aria-hidden="true" />
+            <ShellIcon name="close" />
           </button>
         </header>
 
@@ -186,12 +187,12 @@ export function TodayQuickReview({
                           "Complete the document checks before making the booking decision.",
                         )}
                 </p>
-                <Link
+                <SButtonLink
                   className="today-primary-button"
                   to={`/reception/reviews/${review.booking.id}`}
                 >
                   {receptionText("Open full review")}
-                </Link>
+                </SButtonLink>
               </div>
             </>
           )}

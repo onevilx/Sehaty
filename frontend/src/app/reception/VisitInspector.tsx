@@ -1,3 +1,5 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
+import { SButton, SButtonLink } from "../../components/ui/SButton";
 import {
   receptionText,
   receptionLocale,
@@ -6,8 +8,7 @@ import {
   useReceptionTranslation,
 } from "./reception-i18n";
 import { useEffect, useState } from "react";
-import { FileText, MessageSquare, X } from "lucide-react";
-import { Link } from "react-router";
+import { FileText, MessageSquare } from "lucide-react";
 
 import type { ReceptionVisit, ReceptionVisitDetails } from "./visits-types";
 
@@ -93,11 +94,12 @@ export function VisitInspector({
             </h2>
           </div>
           <button
+            className="shell-icon-button"
             type="button"
             aria-label={receptionText("Close appointment details")}
             onClick={onClose}
           >
-            <X size={16} aria-hidden="true" />
+            <ShellIcon name="close" />
           </button>
         </header>
 
@@ -108,12 +110,13 @@ export function VisitInspector({
                 {receptionText("Appointment could not be loaded")}
               </strong>
               <span>{receptionError(errorMessage)}</span>
-              <button
+              <SButton
+                variant="secondary"
                 type="button"
                 onClick={() => setReloadKey((key) => key + 1)}
               >
                 {receptionText("Try again")}
-              </button>
+              </SButton>
             </div>
           ) : !details ? (
             <div className="visits-inspector-state" aria-live="polite">
@@ -187,9 +190,14 @@ export function VisitInspector({
                 {["IN_QUEUE", "IN_PROGRESS"].includes(
                   details.booking.status,
                 ) && (
-                  <Link className="visits-inspector-link" to="/reception/queue">
+                  <SButtonLink
+                    variant="secondary"
+                    block
+                    className="visits-inspector-link"
+                    to="/reception/queue"
+                  >
                     {receptionText("View linked queue")}
-                  </Link>
+                  </SButtonLink>
                 )}
               </section>
 
@@ -215,12 +223,14 @@ export function VisitInspector({
                 {["SUBMITTED", "IN_REVIEW"].includes(
                   details.booking.status,
                 ) && (
-                  <Link
+                  <SButtonLink
+                    variant="secondary"
+                    block
                     className="visits-inspector-link"
                     to={`/reception/reviews/${details.booking.id}`}
                   >
                     {receptionText("Open document review")}
-                  </Link>
+                  </SButtonLink>
                 )}
               </section>
 
@@ -231,13 +241,15 @@ export function VisitInspector({
                     "Replies and follow-ups stay with this booking.",
                   )}
                 </p>
-                <Link
+                <SButtonLink
+                  variant="secondary"
+                  block
                   className="visits-inspector-link"
                   to="/reception/messages"
                 >
                   <MessageSquare size={16} aria-hidden="true" />
                   {receptionText("Open conversation")}
-                </Link>
+                </SButtonLink>
               </section>
             </>
           )}

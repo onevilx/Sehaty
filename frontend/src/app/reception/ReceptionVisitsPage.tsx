@@ -1,4 +1,5 @@
-import { ReceptionButton } from "./ReceptionButton";
+import { AdminSelect } from "../admin/shared/AdminControls";
+import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
   receptionText,
@@ -12,7 +13,6 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowDownUp,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Search,
@@ -149,20 +149,16 @@ function FilterMenu<T extends string>({
   onChange,
 }: FilterMenuProps<T>) {
   return (
-    <label className="visits-filter-menu">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {receptionText(option.label)}
-          </option>
-        ))}
-      </select>
-      <ChevronDown size={14} aria-hidden="true" />
-    </label>
+    <AdminSelect
+      label={label}
+      value={value}
+      onChange={(nextValue) => onChange(nextValue as T)}
+      options={options.map((option) => ({
+        ...option,
+        label: receptionText(option.label),
+      }))}
+      className="reception-select"
+    />
   );
 }
 
@@ -458,8 +454,7 @@ export default function ReceptionVisitsPage() {
             aria-label={receptionText("Appointment dates")}
           >
             <div className="visits-week-toolbar">
-              <ReceptionButton
-                size="toolbar"
+              <SButton
                 variant="secondary"
                 type="button"
                 className="visits-today"
@@ -470,7 +465,7 @@ export default function ReceptionVisitsPage() {
                 }}
               >
                 {receptionText("Today")}
-              </ReceptionButton>
+              </SButton>
               <button
                 type="button"
                 className="visits-icon-button"
@@ -576,15 +571,14 @@ export default function ReceptionVisitsPage() {
                 onChange={setStatus}
                 options={STATUS_OPTIONS}
               />
-              <ReceptionButton
-                size="toolbar"
+              <SButton
                 variant="secondary"
                 type="button"
                 className="visits-clear"
                 onClick={clearFilters}
               >
                 {receptionText("Clear filters")}
-              </ReceptionButton>
+              </SButton>
             </div>
           </section>
 
@@ -681,8 +675,7 @@ export default function ReceptionVisitsPage() {
                         {appointmentArrival(visit.status)}
                       </span>
                       <span>
-                        <ReceptionButton
-                          size="table"
+                        <SButton
                           variant="secondary"
                           style={
                             visit.status === "APPROVED"
@@ -705,7 +698,7 @@ export default function ReceptionVisitsPage() {
                           {checkingInId === visit.id
                             ? receptionText("Checking in…")
                             : actionForStatus(visit.status)}
-                        </ReceptionButton>
+                        </SButton>
                       </span>
                     </div>
                   ))
@@ -743,15 +736,14 @@ export default function ReceptionVisitsPage() {
                 { label: "Patient name", value: "name" },
               ]}
             />
-            <ReceptionButton
-              size="toolbar"
+            <SButton
               variant="secondary"
               type="button"
               className="visits-clear"
               onClick={clearFilters}
             >
               {receptionText("Clear")}
-            </ReceptionButton>
+            </SButton>
           </section>
 
           <section className="visits-register">
@@ -815,8 +807,7 @@ export default function ReceptionVisitsPage() {
                       </span>
                       <span>{humanize(patient.latestActivity)}</span>
                       <span>
-                        <ReceptionButton
-                          size="table"
+                        <SButton
                           variant="secondary"
                           type="button"
                           onClick={(event) => {
@@ -825,7 +816,7 @@ export default function ReceptionVisitsPage() {
                           }}
                         >
                           {receptionText("View patient")}
-                        </ReceptionButton>
+                        </SButton>
                       </span>
                     </div>
                   ))
@@ -834,28 +825,32 @@ export default function ReceptionVisitsPage() {
             </div>
             <footer className="visits-pagination">
               <span>{receptionText("Authorized clinic records")}</span>
-              <button
+              <SButton
+                variant="secondary"
+                style={{ width: 44, padding: 0 }}
                 type="button"
                 aria-label={receptionText("Previous patient page")}
                 disabled={patientPage === 1}
                 onClick={() => setPatientPage((page) => page - 1)}
               >
                 <ChevronLeft size={16} />
-              </button>
+              </SButton>
               <strong>
                 {receptionText("Page {{page}} of {{total}}", {
                   page: patientPage,
                   total: patientPageCount,
                 })}
               </strong>
-              <button
+              <SButton
+                variant="secondary"
+                style={{ width: 44, padding: 0 }}
                 type="button"
                 aria-label={receptionText("Next patient page")}
                 disabled={patientPage === patientPageCount}
                 onClick={() => setPatientPage((page) => page + 1)}
               >
                 <ChevronRight size={16} />
-              </button>
+              </SButton>
             </footer>
           </section>
         </>

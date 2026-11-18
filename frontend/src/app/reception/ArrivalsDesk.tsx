@@ -1,3 +1,4 @@
+import { SButton } from "../../components/ui/SButton";
 import {
   receptionText,
   receptionLocale,
@@ -44,7 +45,8 @@ export function ArrivalsDesk({
       <div className="arrivals-desk-summary">
         <strong>{receptionText("Arrivals & check-in desk")}</strong>
         <span>{receptionText("Approved visits · not yet checked in")}</span>
-        <button
+        <SButton
+          variant="ghost"
           type="button"
           className="arrivals-desk-toggle"
           aria-expanded={isOpen}
@@ -58,7 +60,7 @@ export function ArrivalsDesk({
           ) : (
             <ChevronUp size={16} aria-hidden="true" />
           )}
-        </button>
+        </SButton>
       </div>
 
       {isOpen && (
@@ -88,7 +90,9 @@ export function ArrivalsDesk({
                   <time dateTime={arrival.slotStartAt ?? undefined}>
                     {formatAppointmentTime(arrival.slotStartAt, timeZone)}
                   </time>
-                  <button
+                  <SButton
+                    variant="secondary"
+
                     type="button"
                     disabled={checkingInId !== null}
                     onClick={() => void onCheckIn(arrival.id)}
@@ -96,7 +100,7 @@ export function ArrivalsDesk({
                     {checkingInId === arrival.id
                       ? receptionText("Checking in…")
                       : receptionText("Check in")}
-                  </button>
+                  </SButton>
                 </article>
               ))}
             </div>

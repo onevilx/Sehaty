@@ -1,5 +1,6 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
 import { RefreshButton } from "../../components/ui/RefreshButton";
-import { ReceptionButton } from "./ReceptionButton";
+import { SButton, SButtonLink } from "../../components/ui/SButton";
 import {
   receptionError,
   receptionStatus,
@@ -16,10 +17,9 @@ import {
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import type { TFunction } from "i18next";
 
-import quickReplyCloseIcon from "../../assets/reception/figma-icons/quick-reply-close.svg";
 import quickReplyTemplateIcon from "../../assets/reception/figma-icons/quick-reply-template.svg";
 import { useSocket } from "../../hooks/useSocket";
 import { ChatMessageHistory } from "./ChatMessageHistory";
@@ -308,14 +308,16 @@ export default function ReceptionMessagesPage() {
           <p>{t("messages.subtitle")}</p>
         </div>
 
-        <div
-          className={`messages-connection-status ${connectionState}`}
-          role="status"
-        >
-          <span aria-hidden="true" />
-          {connectionLabel}
+        <div className="admin-page-actions">
+          <div
+            className={`messages-connection-status ${connectionState}`}
+            role="status"
+          >
+            <span aria-hidden="true" />
+            {connectionLabel}
+          </div>
+          <RefreshButton loading={isLoading} onClick={refresh} />
         </div>
-        <RefreshButton loading={isLoading} onClick={refresh} />
       </header>
 
       <div
@@ -467,7 +469,7 @@ export default function ReceptionMessagesPage() {
 
                 <button
                   type="button"
-                  className="messages-context-toggle"
+                  className="shell-icon-button"
                   onClick={() => setIsContextOpen((isOpen) => !isOpen)}
                   aria-label={
                     isContextOpen
@@ -509,12 +511,20 @@ export default function ReceptionMessagesPage() {
               {chatError ? (
                 <div className="messages-send-error" role="alert">
                   <span>{receptionError(chatError)}</span>
-                  <button type="button" onClick={() => void sendCurrentDraft()}>
+                  <SButton
+                    variant="secondary"
+                    type="button"
+                    onClick={() => void sendCurrentDraft()}
+                  >
                     {t("messages.conversation.retry")}
-                  </button>
-                  <button type="button" onClick={clearChatError}>
+                  </SButton>
+                  <SButton
+                    variant="ghost"
+                    type="button"
+                    onClick={clearChatError}
+                  >
                     {t("messages.conversation.dismissError")}
-                  </button>
+                  </SButton>
                 </div>
               ) : null}
 
@@ -525,7 +535,8 @@ export default function ReceptionMessagesPage() {
                     onOpenChange={setIsQuickRepliesOpen}
                   >
                     <Dialog.Trigger asChild>
-                      <button
+                      <SButton
+                        variant="ghost"
                         type="button"
                         className="messages-quick-replies-trigger"
                       >
@@ -535,7 +546,7 @@ export default function ReceptionMessagesPage() {
                           alt=""
                           aria-hidden="true"
                         />
-                      </button>
+                      </SButton>
                     </Dialog.Trigger>
 
                     <Dialog.Portal>
@@ -550,14 +561,11 @@ export default function ReceptionMessagesPage() {
                           </Dialog.Title>
                           <Dialog.Close asChild>
                             <button
+                              className="shell-icon-button"
                               type="button"
                               aria-label={t("messages.quickReplies.close")}
                             >
-                              <img
-                                src={quickReplyCloseIcon}
-                                alt=""
-                                aria-hidden="true"
-                              />
+                              <ShellIcon name="close" />
                             </button>
                           </Dialog.Close>
                         </div>
@@ -614,7 +622,7 @@ export default function ReceptionMessagesPage() {
 
                 <div className="messages-composer-actions">
                   <small>{t("messages.composer.privacy")}</small>
-                  <ReceptionButton
+                  <SButton
                     type="submit"
                     disabled={
                       !selectedConversation.bookingId ||
@@ -626,7 +634,7 @@ export default function ReceptionMessagesPage() {
                     {isSending
                       ? t("messages.composer.sending")
                       : t("messages.composer.send")}
-                  </ReceptionButton>
+                  </SButton>
                 </div>
               </form>
             </>
@@ -673,13 +681,14 @@ export default function ReceptionMessagesPage() {
                 </span>
 
                 {
-                  <Link
+                  <SButtonLink
+                    variant="secondary"
                     className="messages-context-action"
                     to={`/reception/reviews/${selectedConversation.bookingId}`}
                   >
                     <ArrowRight size={17} aria-hidden="true" />
                     {t("messages.context.viewAppointment")}
-                  </Link>
+                  </SButtonLink>
                 }
 
                 <div className="messages-context-divider" />
@@ -696,13 +705,14 @@ export default function ReceptionMessagesPage() {
                 </div>
 
                 {
-                  <Link
+                  <SButtonLink
+                    variant="secondary"
                     className="messages-context-action"
                     to={`/reception/reviews/${selectedConversation.bookingId}`}
                   >
                     <FileText size={17} aria-hidden="true" />
                     {t("messages.context.openDocumentReview")}
-                  </Link>
+                  </SButtonLink>
                 }
               </div>
             ) : (
