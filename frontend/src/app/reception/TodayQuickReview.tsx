@@ -15,7 +15,7 @@ interface TodayQuickReviewProps {
   onClose: () => void;
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Requested time pending");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
@@ -25,7 +25,7 @@ function formatDateTime(value: string | null) {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -58,7 +58,7 @@ export function TodayQuickReview({
   bookingId,
   onClose,
 }: TodayQuickReviewProps) {
-  useReceptionTranslation();
+  const { timeZone, clinicName } = useReceptionTranslation();
   const { review, isLoading, errorMessage } = useBookingReview(bookingId);
 
   const patientName = review?.patient?.fullName ?? receptionText("Patient");
@@ -119,8 +119,10 @@ export function TodayQuickReview({
                 <div className="today-quick-visit">
                   <strong>{review.resource.name}</strong>
                   <span>{formatLabel(review.booking.type)}</span>
-                  <time>{formatDateTime(review.slot?.startAt ?? null)}</time>
-                  <small>Maârif Medical</small>
+                  <time>
+                    {formatDateTime(review.slot?.startAt ?? null, timeZone)}
+                  </time>
+                  <small>{clinicName}</small>
                   <em>{formatLabel(review.booking.status)}</em>
                 </div>
               </section>

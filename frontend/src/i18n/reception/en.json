@@ -68,14 +68,18 @@
       "filtersLabel": "Conversation filters",
       "filters": {
         "all": "All",
-        "reply": "Needs reply",
+        "reply": "Needs document review",
         "waiting": "Waiting on patient",
         "documents": "Document follow-ups"
       },
       "unread": "Unread conversation",
       "emptyTitle": "No matching conversations",
       "emptyDescription": "Try another patient, booking reference or resource.",
-      "clearSearch": "Clear search"
+      "clearSearch": "Clear search",
+      "needsReviewCount": "{{count}} awaiting document review",
+      "bookingCreated": "Booking created",
+      "noBookingsTitle": "No booking conversations yet",
+      "noBookingsDescription": "Booking requests will appear here when they are submitted."
     },
     "conversation": {
       "label": "Conversation",
@@ -156,8 +160,8 @@
       "requiredDocument": "Required document"
     },
     "latestMessage": {
-      "correctionRequested": "Reception requested a document correction.",
-      "replacementReady": "A replacement document is ready for review.",
+      "correctionRequested": "A document needs correction.",
+      "replacementReady": "Documents awaiting review.",
       "bookingConversation": "Booking conversation"
     },
     "samples": {
@@ -491,5 +495,14 @@
   "{{checked}} of {{total}} documents checked": "{{checked}} of {{total}} documents checked",
   "{{checked}} of {{total}} files checked": "{{checked}} of {{total}} files checked",
   "{{name}} preview": "{{name}} preview",
-  "✓ Connected": "✓ Connected"
+  "✓ Connected": "✓ Connected",
+  "Clinic": "Clinic",
+  "Approving…": "Approving…",
+  "Saving…": "Saving…",
+  "Bookings awaiting corrected documents": "Bookings awaiting corrected documents",
+  "Sort appointments by time": "Sort appointments by time",
+  "Sort appointments by patient": "Sort appointments by patient",
+  "Time": "Time",
+  "Rejecting…": "Rejecting…",
+  "Sending…": "Sending…"
 }

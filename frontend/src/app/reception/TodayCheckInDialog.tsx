@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { SButton } from "../../components/ui/SButton";
+import { ReceptionButton } from "./ReceptionButton";
 import {
   receptionText,
   receptionLocale,
@@ -21,14 +21,14 @@ interface TodayCheckInDialogProps {
   onClose: () => void;
 }
 
-function formatArrivalTime(value: string | null) {
+function formatArrivalTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Time pending");
 
   return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -41,7 +41,7 @@ export function TodayCheckInDialog({
   onCheckIn,
   onClose,
 }: TodayCheckInDialogProps) {
-  useReceptionTranslation();
+  const { timeZone } = useReceptionTranslation();
   const [query, setQuery] = useState("");
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
     initialBookingId ?? null,
@@ -154,7 +154,9 @@ export function TodayCheckInDialog({
                       setPresenceConfirmed(false);
                     }}
                   >
-                    <span>{formatArrivalTime(arrival.slotStartAt)}</span>
+                    <span>
+                      {formatArrivalTime(arrival.slotStartAt, timeZone)}
+                    </span>
                     <span>
                       <strong>{arrival.patientName}</strong>
                       <small>{arrival.resourceName}</small>
@@ -200,15 +202,15 @@ export function TodayCheckInDialog({
             )}
 
             <footer>
-              <SButton
+              <ReceptionButton
                 variant="secondary"
                 type="button"
                 className="today-secondary-button"
                 onClick={onClose}
               >
                 {receptionText("Cancel")}
-              </SButton>
-              <SButton
+              </ReceptionButton>
+              <ReceptionButton
                 variant="primary"
                 type="button"
                 className="today-primary-button"
@@ -222,7 +224,7 @@ export function TodayCheckInDialog({
                 {selectedBookingId && checkingInId === selectedBookingId
                   ? receptionText("Checking in…")
                   : receptionText("Confirm check-in")}
-              </SButton>
+              </ReceptionButton>
             </footer>
           </section>
         </Dialog.Content>
