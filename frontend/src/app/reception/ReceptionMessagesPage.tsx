@@ -1,3 +1,6 @@
+import { RefreshButton } from "../../components/ui/RefreshButton";
+import { SButton } from "../../components/ui/SButton";
+import { receptionError, receptionStatus } from "./reception-i18n";
 import {
   ArrowRight,
   ChevronDown,
@@ -241,7 +244,9 @@ function conversationFromBooking(
     waitingOnPatient,
     documentFollowUp: booking.documents.length > 0,
     unread: needsReply,
-    documentName: document?.docType ?? t("messages.fallback.requiredDocument"),
+    documentName: document?.docType
+      ? receptionStatus(document.docType)
+      : t("messages.fallback.requiredDocument"),
     documentStatus: formatDocumentStatus(document?.status, t),
   };
 }
@@ -249,7 +254,7 @@ function conversationFromBooking(
 export default function ReceptionMessagesPage() {
   const { t, i18n } = useTranslation("reception");
   const socket = useSocket();
-  const { bookings, isLoading, errorMessage } = useReceptionReviews();
+  const { bookings, isLoading, errorMessage, refresh } = useReceptionReviews();
   const locale =
     (i18n.resolvedLanguage || i18n.language || "en").split("-")[0] === "ar"
       ? "ar-MA"
@@ -410,6 +415,7 @@ export default function ReceptionMessagesPage() {
           <span aria-hidden="true" />
           {connectionLabel}
         </div>
+        <RefreshButton loading={isLoading} onClick={refresh} />
       </header>
 
       <div
@@ -425,7 +431,9 @@ export default function ReceptionMessagesPage() {
                 <h2>{t("messages.inbox.title")}</h2>
                 <p>{t("messages.inbox.subtitle")}</p>
               </div>
-              <span>{t("messages.inbox.needsReply", { count: replyCount })}</span>
+              <span>
+                {t("messages.inbox.needsReply", { count: replyCount })}
+              </span>
             </div>
 
             <label className="messages-search">
@@ -519,7 +527,7 @@ export default function ReceptionMessagesPage() {
           ) : errorMessage ? (
             <div className="messages-conversation-state error" role="alert">
               <strong>{t("messages.conversation.unavailableTitle")}</strong>
-              <span>{errorMessage}</span>
+              <span>{receptionError(errorMessage)}</span>
             </div>
           ) : selectedConversation ? (
             <>
@@ -584,7 +592,7 @@ export default function ReceptionMessagesPage() {
 
               {chatError ? (
                 <div className="messages-send-error" role="alert">
-                  <span>{chatError}</span>
+                  <span>{receptionError(chatError)}</span>
                   <button type="button" onClick={() => void sendCurrentDraft()}>
                     {t("messages.conversation.retry")}
                   </button>
@@ -617,7 +625,7 @@ export default function ReceptionMessagesPage() {
                     <Dialog.Portal>
                       <Dialog.Overlay className="messages-quick-replies-overlay" />
                       <Dialog.Content
-                        className="messages-quick-replies-popup"
+                        className="doctor-theme reception-theme messages-quick-replies-popup"
                         dir={isArabic ? "rtl" : "ltr"}
                       >
                         <div className="messages-quick-replies-header">
@@ -690,7 +698,7 @@ export default function ReceptionMessagesPage() {
 
                 <div className="messages-composer-actions">
                   <small>{t("messages.composer.privacy")}</small>
-                  <button
+                  <SButton
                     type="submit"
                     disabled={
                       !selectedConversation.bookingId ||
@@ -702,7 +710,7 @@ export default function ReceptionMessagesPage() {
                     {isSending
                       ? t("messages.composer.sending")
                       : t("messages.composer.send")}
-                  </button>
+                  </SButton>
                 </div>
               </form>
             </>

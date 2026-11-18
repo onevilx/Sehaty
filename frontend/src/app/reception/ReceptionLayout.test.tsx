@@ -19,6 +19,17 @@ vi.mock("../../auth/AuthContext", () => ({
   }),
 }));
 
+vi.mock("../../notifications/NotificationProvider", () => ({
+  useNotifications: () => ({
+    unreadCount: 7,
+    items: [],
+    loading: false,
+    error: false,
+    reload: vi.fn(),
+    markAllRead: vi.fn(),
+  }),
+}));
+
 import { ReceptionLayout } from "./ReceptionLayout";
 
 afterEach(cleanup);
@@ -28,6 +39,21 @@ beforeEach(async () => {
 });
 
 describe("ReceptionLayout", () => {
+  it("shows the actual unread count and opens the shared notification preview", () => {
+    render(
+      <MemoryRouter>
+        <ReceptionLayout />
+      </MemoryRouter>,
+    );
+    const notifications = screen.getByRole("button", { name: "Notifications" });
+    expect(notifications).toHaveTextContent("7");
+    fireEvent.click(notifications);
+    expect(screen.getByRole("dialog", { name: "Notifications" })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "View all notifications" }),
+    ).toHaveAttribute("href", "/notifications");
+  });
+
   it("collapses and expands the reception sidebar", () => {
     const { container } = render(
       <MemoryRouter initialEntries={["/reception"]}>

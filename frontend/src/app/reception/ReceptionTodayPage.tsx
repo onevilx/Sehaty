@@ -1,3 +1,12 @@
+import { SButton } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionStatus,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -23,42 +32,8 @@ const REVIEW_SORTS: Array<{ value: ReviewSort; label: string }> = [
   { value: "newest", label: "Newest submitted" },
 ];
 
-const FOLLOW_UPS = {
-  "needs-response": [
-    {
-      id: "follow-up-omar",
-      patientName: "Omar Bennani",
-      resourceName: "ECG Machine",
-      age: "6 min",
-      summary: "Asked about the clinic location.",
-    },
-    {
-      id: "follow-up-nadia",
-      patientName: "Nadia El Amrani",
-      resourceName: "Abderrahmane Abdoullah",
-      age: "14 min",
-      summary: "Replied about visit preparation.",
-    },
-  ],
-  waiting: [
-    {
-      id: "follow-up-lina",
-      patientName: "Lina Mansouri",
-      resourceName: "Youssef Talai",
-      age: "24 min",
-      summary: "Waiting for a clearer identity document.",
-    },
-  ],
-} satisfies Record<FollowUpCategory, Array<{
-  id: string;
-  patientName: string;
-  resourceName: string;
-  age: string;
-  summary: string;
-}>>;
-
 function getInitials(name: string | null) {
-  return (name ?? "Patient")
+  return (name ?? receptionText("Patient"))
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -67,9 +42,9 @@ function getInitials(name: string | null) {
 }
 
 function formatTime(value: string | null) {
-  if (!value) return "Time pending";
+  if (!value) return receptionText("Time pending");
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -78,17 +53,24 @@ function formatTime(value: string | null) {
 }
 
 function getDocumentNote(booking: StaffReviewBooking) {
-  const correction = booking.documents.find(
-    (document) => document.status === "NEEDS_CORRECTION",
+  const correction = booking.documents.find((document) =>
+    ["CORRECTION_REQUIRED", "NEEDS_CORRECTION"].includes(document.status),
   );
-  if (correction) return correction.correctionReason ?? "Document needs correction";
+  if (correction)
+    return (
+      correction.correctionReason ?? receptionText("Document needs correction")
+    );
 
-  if (booking.documents.length === 0) return "Required documents need review";
+  if (booking.documents.length === 0)
+    return receptionText("Required documents need review");
 
-  const accepted = booking.documents.filter(
-    (document) => document.status === "ACCEPTED",
+  const accepted = booking.documents.filter((document) =>
+    ["APPROVED", "ACCEPTED"].includes(document.status),
   ).length;
-  return `${accepted} of ${booking.documents.length} files checked`;
+  return receptionText("{{checked}} of {{total}} files checked", {
+    checked: accepted,
+    total: booking.documents.length,
+  });
 }
 
 function getReviewPriority(booking: StaffReviewBooking) {
@@ -106,15 +88,23 @@ function getReviewPriority(booking: StaffReviewBooking) {
 }
 
 export default function ReceptionTodayPage() {
+  useReceptionTranslation();
   const navigate = useNavigate();
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
-  const [selectedArrivalId, setSelectedArrivalId] = useState<string | null>(null);
+  const [selectedArrivalId, setSelectedArrivalId] = useState<string | null>(
+    null,
+  );
   const [followUpCategory, setFollowUpCategory] =
     useState<FollowUpCategory>("needs-response");
   const [reviewSort, setReviewSort] = useState<ReviewSort>("priority");
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
-  const { bookings, isLoading: reviewsLoading } = useReceptionReviews();
+  const {
+    bookings,
+    isLoading: reviewsLoading,
+    errorMessage: reviewsError,
+    refresh: refreshReviews,
+  } = useReceptionReviews();
   const {
     resources,
     approvedArrivals,
@@ -156,9 +146,18 @@ export default function ReceptionTodayPage() {
     );
   }, [pendingReviews, reviewSort]);
   const activeQueueEntries = resources.flatMap((resource) => resource.entries);
-  const followUps = FOLLOW_UPS[followUpCategory];
+  const waitingFollowUps = pendingReviews.filter((booking) =>
+    booking.documents.some((document) =>
+      ["CORRECTION_REQUIRED", "NEEDS_CORRECTION"].includes(document.status),
+    ),
+  );
+  const responseFollowUps = pendingReviews.filter(
+    (booking) => !waitingFollowUps.includes(booking),
+  );
+  const followUps =
+    followUpCategory === "waiting" ? waitingFollowUps : responseFollowUps;
   const now = new Date();
-  const clinicDate = new Intl.DateTimeFormat("en-GB", {
+  const clinicDate = new Intl.DateTimeFormat(receptionLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -175,77 +174,98 @@ export default function ReceptionTodayPage() {
     <section className="today-page">
       <header className="today-heading">
         <div>
-          <h1>Today</h1>
-          <p>Your clinic’s daily activity, with a clear next step.</p>
+          <h1>{receptionText("Today")}</h1>
+          <p>
+            {receptionText(
+              "Your clinic’s daily activity, with a clear next step.",
+            )}
+          </p>
         </div>
 
-        <button
+        <SButton
+          variant="primary"
           type="button"
           className="today-primary-button today-heading-checkin"
           onClick={() => openCheckIn()}
         >
-          Check in patient
-        </button>
+          {receptionText("Check in patient")}
+        </SButton>
 
+        <RefreshButton
+          loading={reviewsLoading || queueLoading}
+          onClick={() => {
+            void refresh();
+            refreshReviews();
+          }}
+        />
         <div className="today-clinic-time">
           <time dateTime={now.toISOString()}>{clinicDate}</time>
-          <button type="button" onClick={() => void refresh()}>
+          <div className="today-connection-state" role="status">
             <img src={connectedIcon} alt="" aria-hidden="true" />
-            {connectionState === "connected" ? "Connected" : "Reconnecting"}
-            <small>Clinic time</small>
-          </button>
+            {connectionState === "connected"
+              ? receptionText("Connected")
+              : receptionText("Reconnecting")}
+            <small>{receptionText("Clinic time")}</small>
+          </div>
         </div>
       </header>
 
-      <div className="today-kpis" aria-label="Today operational summary">
+      {reviewsError && <p role="alert">{receptionError(reviewsError)}</p>}
+      <div
+        className="today-kpis"
+        aria-label={receptionText("Today operational summary")}
+      >
         <button
           type="button"
           className="today-kpi primary"
           onClick={() => navigate("/reception/reviews")}
         >
-          <span>Needs Review</span>
+          <span>{receptionText("Needs Review")}</span>
           <img src={reviewKpiIcon} alt="" aria-hidden="true" />
           <strong>{pendingReviews.length}</strong>
-          <small>Requests awaiting action</small>
+          <small>{receptionText("Requests awaiting action")}</small>
         </button>
         <button
           type="button"
           className="today-kpi"
           onClick={() => navigate("/reception/queue")}
         >
-          <span>In Queue Now</span>
+          <span>{receptionText("In Queue Now")}</span>
           <img src={queueKpiIcon} alt="" aria-hidden="true" />
           <strong>{activeQueueEntries.length}</strong>
-          <small>Waiting, called or in session</small>
+          <small>{receptionText("Waiting, called or in session")}</small>
         </button>
         <button
           type="button"
           className="today-kpi"
           onClick={() => openCheckIn()}
         >
-          <span>Expected Arrivals</span>
+          <span>{receptionText("Expected Arrivals")}</span>
           <img src={calendarKpiIcon} alt="" aria-hidden="true" />
           <strong>{approvedArrivals.length}</strong>
-          <small>Approved, not checked in</small>
+          <small>{receptionText("Approved, not checked in")}</small>
         </button>
         <div className="today-kpi">
-          <span>Needs Response</span>
+          <span>{receptionText("Needs Response")}</span>
           <img src={messageKpiIcon} alt="" aria-hidden="true" />
-          <strong>{FOLLOW_UPS["needs-response"].length}</strong>
-          <small>Replies and document follow-ups</small>
+          <strong>{responseFollowUps.length}</strong>
+          <small>{receptionText("Replies and document follow-ups")}</small>
         </div>
       </div>
 
       <div className="today-primary-workspace">
         <section className="today-panel today-review-panel">
           <header>
-            <h2>Review Inbox</h2>
-            <button type="button" onClick={() => navigate("/reception/reviews")}>
-              View all requests
+            <h2>{receptionText("Review Inbox")}</h2>
+            <button
+              type="button"
+              onClick={() => navigate("/reception/reviews")}
+            >
+              {receptionText("View all requests")}
             </button>
           </header>
           <div className="today-panel-subheading">
-            <span>Priority requests · Requested times</span>
+            <span>{receptionText("Priority requests · Requested times")}</span>
             <div className="today-review-sort">
               <button
                 type="button"
@@ -253,13 +273,20 @@ export default function ReceptionTodayPage() {
                 aria-expanded={isSortOpen}
                 onClick={() => setIsSortOpen((current) => !current)}
               >
-                {REVIEW_SORTS.find((option) => option.value === reviewSort)?.label}
+                {receptionText(
+                  REVIEW_SORTS.find((option) => option.value === reviewSort)
+                    ?.label ?? "Priority first",
+                )}
                 <span aria-hidden="true">▾</span>
               </button>
 
               {isSortOpen && (
-                <div className="today-review-sort-menu" role="menu" aria-label="Request order">
-                  <strong>Request order</strong>
+                <div
+                  className="today-review-sort-menu"
+                  role="menu"
+                  aria-label={receptionText("Request order")}
+                >
+                  <strong>{receptionText("Request order")}</strong>
                   {REVIEW_SORTS.map((option) => (
                     <button
                       key={option.value}
@@ -272,7 +299,7 @@ export default function ReceptionTodayPage() {
                         setIsSortOpen(false);
                       }}
                     >
-                      {option.label}
+                      {receptionText(option.label)}
                     </button>
                   ))}
                 </div>
@@ -282,36 +309,61 @@ export default function ReceptionTodayPage() {
 
           <div className="today-review-list">
             {reviewsLoading ? (
-              <p className="today-panel-state">Loading review requests…</p>
+              <p className="today-panel-state">
+                {receptionText("Loading review requests…")}
+              </p>
             ) : pendingReviews.length === 0 ? (
-              <p className="today-panel-state">No requests need review.</p>
+              <p className="today-panel-state">
+                {receptionText("No requests need review.")}
+              </p>
             ) : (
               sortedReviews.slice(0, 5).map((booking, index) => (
                 <button
                   key={booking.id}
                   type="button"
-                  className={index === 0 ? "today-review-row priority" : "today-review-row"}
-                  aria-label={`Quick review ${booking.patientName ?? "patient"}`}
+                  className={
+                    index === 0
+                      ? "today-review-row priority"
+                      : "today-review-row"
+                  }
+                  aria-label={receptionText("Quick review {{name}}", {
+                    name: booking.patientName ?? receptionText("Patient"),
+                  })}
                   onClick={() => setSelectedReviewId(booking.id)}
                 >
                   <span className="today-review-avatar">
                     {getInitials(booking.patientName)}
                   </span>
                   <span className="today-review-person">
-                    <strong>{booking.patientName ?? "Patient"}</strong>
-                    <small>{booking.resourceName ?? "Resource pending"}</small>
+                    <strong>
+                      {booking.patientName ?? receptionText("Patient")}
+                    </strong>
+                    <small>
+                      {booking.resourceName ??
+                        receptionText("Resource pending")}
+                    </small>
                   </span>
                   <span className="today-review-kind">
-                    {booking.type === "consultation" ? "Consultation" : "Machine"}
+                    {booking.type === "consultation"
+                      ? receptionText("Consultation")
+                      : receptionText("Machine")}
                   </span>
-                  <strong className="today-review-action">Review</strong>
-                  <span className={`today-status ${booking.status.toLowerCase().replace("_", "-")}`}>
-                    {booking.status === "IN_REVIEW" ? "In review" : "Submitted"}
+                  <strong className="today-review-action">
+                    {receptionText("Review")}
+                  </strong>
+                  <span
+                    className={`today-status ${booking.status.toLowerCase().replace("_", "-")}`}
+                  >
+                    {booking.status === "IN_REVIEW"
+                      ? receptionText("In review")
+                      : receptionText("Submitted")}
                   </span>
                   <strong className="today-review-time">
                     {formatTime(booking.slotStartAt)}
                   </strong>
-                  <span className="today-review-note">{getDocumentNote(booking)}</span>
+                  <span className="today-review-note">
+                    {getDocumentNote(booking)}
+                  </span>
                 </button>
               ))
             )}
@@ -321,17 +373,21 @@ export default function ReceptionTodayPage() {
         <section className="today-panel today-queue-panel">
           <header>
             <div>
-              <h2>Queue Now</h2>
-              <p>A clear view of doctors and machines</p>
+              <h2>{receptionText("Queue Now")}</h2>
+              <p>{receptionText("A clear view of doctors and machines")}</p>
             </div>
             <img src={queuePanelIcon} alt="" aria-hidden="true" />
           </header>
 
           <div className="today-resource-list">
             {queueLoading ? (
-              <p className="today-panel-state">Loading queue resources…</p>
+              <p className="today-panel-state">
+                {receptionText("Loading queue resources…")}
+              </p>
             ) : resources.length === 0 ? (
-              <p className="today-panel-state">No queue resources available.</p>
+              <p className="today-panel-state">
+                {receptionText("No queue resources available.")}
+              </p>
             ) : (
               resources.slice(0, 5).map((resource) => {
                 const waiting = resource.entries.filter(
@@ -354,26 +410,32 @@ export default function ReceptionTodayPage() {
                     <span className="today-resource-heading">
                       <strong>{resource.name}</strong>
                       <em className={resource.status.toLowerCase()}>
-                        {resource.status === "ONLINE"
-                          ? "Online"
-                          : resource.status.charAt(0) + resource.status.slice(1).toLowerCase()}
+                        {receptionStatus(resource.status)}
                       </em>
                     </span>
                     <span className="today-resource-count">
-                      <small>{resource.type === "DOCTOR" ? "Doctor" : "Machine"}</small>
-                      <strong>{waiting}</strong> waiting
+                      <small>
+                        {resource.type === "DOCTOR"
+                          ? receptionText("Doctor")
+                          : receptionText("Machine")}
+                      </small>
+                      <strong>{waiting}</strong> {receptionText("waiting")}
                     </span>
                     {resource.entries.length === 0 ? (
-                      <small>No active queue</small>
+                      <small>{receptionText("No active queue")}</small>
                     ) : (
                       <span className="today-resource-context">
-                        <small>Called {called}</small>
-                        <small>In progress {inProgress}</small>
+                        <small>
+                          {receptionText("Called")} {called}
+                        </small>
+                        <small>
+                          {receptionText("In progress")} {inProgress}
+                        </small>
                       </span>
                     )}
                     {resource.status === "PAUSED" && waiting > 0 && (
                       <small className="today-resource-warning">
-                        Paused with patients waiting
+                        {receptionText("Paused with patients waiting")}
                       </small>
                     )}
                   </button>
@@ -387,7 +449,7 @@ export default function ReceptionTodayPage() {
             className="today-panel-link"
             onClick={() => navigate("/reception/queue")}
           >
-            Open Live Queue
+            {receptionText("Open Live Queue")}
           </button>
         </section>
       </div>
@@ -395,19 +457,22 @@ export default function ReceptionTodayPage() {
       <div className="today-secondary-workspace">
         <section className="today-panel today-arrivals-panel">
           <header>
-            <h2>Expected Arrivals</h2>
+            <h2>{receptionText("Expected Arrivals")}</h2>
             <button type="button" onClick={() => openCheckIn()}>
-              View all
+              {receptionText("View all")}
             </button>
           </header>
           <p>
-            Approved visits not yet checked in. Confirm physical presence when
-            the patient arrives.
+            {receptionText(
+              "Approved visits not yet checked in. Confirm physical presence when the patient arrives.",
+            )}
           </p>
 
           <div className="today-arrival-list">
             {approvedArrivals.length === 0 ? (
-              <p className="today-panel-state">No approved arrivals waiting.</p>
+              <p className="today-panel-state">
+                {receptionText("No approved arrivals waiting.")}
+              </p>
             ) : (
               approvedArrivals.slice(0, 3).map((arrival) => (
                 <div key={arrival.id} className="today-arrival-row">
@@ -417,7 +482,7 @@ export default function ReceptionTodayPage() {
                     <small>{arrival.resourceName}</small>
                   </span>
                   <button type="button" onClick={() => openCheckIn(arrival.id)}>
-                    Check in
+                    {receptionText("Check in")}
                   </button>
                 </div>
               ))
@@ -427,11 +492,15 @@ export default function ReceptionTodayPage() {
 
         <section className="today-panel today-followups-panel">
           <header>
-            <h2>Follow-ups</h2>
+            <h2>{receptionText("Follow-ups")}</h2>
             <img src={messagePanelIcon} alt="" aria-hidden="true" />
           </header>
 
-          <div className="today-followup-tabs" role="tablist" aria-label="Follow-up categories">
+          <div
+            className="today-followup-tabs"
+            role="tablist"
+            aria-label={receptionText("Follow-up categories")}
+          >
             <button
               type="button"
               role="tab"
@@ -439,7 +508,7 @@ export default function ReceptionTodayPage() {
               className={followUpCategory === "needs-response" ? "active" : ""}
               onClick={() => setFollowUpCategory("needs-response")}
             >
-              Needs our response
+              {receptionText("Needs our response")}
             </button>
             <button
               type="button"
@@ -448,21 +517,32 @@ export default function ReceptionTodayPage() {
               className={followUpCategory === "waiting" ? "active" : ""}
               onClick={() => setFollowUpCategory("waiting")}
             >
-              Waiting on patient
+              {receptionText("Waiting on patient")}
             </button>
           </div>
 
           <div className="today-followup-list">
+            {followUps.length === 0 && (
+              <p className="today-panel-state">
+                {receptionText("No follow-ups in this category.")}
+              </p>
+            )}
             {followUps.map((followUp) => (
               <article key={followUp.id}>
                 <header>
                   <strong>{followUp.patientName}</strong>
-                  <small>{followUp.age}</small>
                 </header>
                 <small>{followUp.resourceName}</small>
-                <p>{followUp.summary}</p>
-                <button type="button" disabled title="Messages integration pending">
-                  Open conversation
+                <p>{getDocumentNote(followUp)}</p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(
+                      `/reception/messages?bookingId=${encodeURIComponent(followUp.id)}`,
+                    )
+                  }
+                >
+                  {receptionText("Open conversation")}
                 </button>
               </article>
             ))}
@@ -471,14 +551,14 @@ export default function ReceptionTodayPage() {
       </div>
 
       <p className="today-quiet-footer">
-        The right next step, at the right moment.
+        {receptionText("The right next step, at the right moment.")}
       </p>
 
       <TodayCheckInDialog
         arrivals={approvedArrivals}
         initialBookingId={selectedArrivalId}
         checkingInId={checkingInId}
-        errorMessage={actionError}
+        errorMessage={receptionError(actionError)}
         isOpen={isCheckInOpen}
         onCheckIn={checkIn}
         onClose={() => setIsCheckInOpen(false)}

@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import i18n from "../../i18n";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,7 +70,8 @@ function renderPage() {
 }
 
 describe("ReceptionReviewsPage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
     vi.clearAllMocks();
     mocks.useReceptionReviews.mockReturnValue({
       bookings,
@@ -115,5 +123,35 @@ describe("ReceptionReviewsPage", () => {
     expect(within(rows[0]).getByText("Earlier Visit")).toBeVisible();
     expect(within(rows[1]).getByText("Later Visit")).toBeVisible();
     expect(within(rows[2]).getByText("No Date Patient")).toBeVisible();
+  });
+  it("keeps the waiting workflow filter functional after switching to Arabic", async () => {
+    mocks.useReceptionReviews.mockReturnValue({
+      bookings: [
+        {
+          ...bookings[1],
+          documents: [
+            {
+              docType: "ID",
+              status: "CORRECTION_REQUIRED",
+              correctionReason: null,
+            },
+          ],
+        },
+        bookings[0],
+      ],
+      isLoading: false,
+      errorMessage: null,
+      refresh: vi.fn(),
+    });
+    await i18n.changeLanguage("ar");
+    renderPage();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: i18n.t("Waiting on patient", { ns: "reception" }),
+      }),
+    );
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByText("Later Visit")).toBeVisible();
+    expect(screen.queryByText("No Date Patient")).not.toBeInTheDocument();
   });
 });
