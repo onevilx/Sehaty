@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,8 @@ import accountIcon from "../../assets/shell/account.svg";
 import accountSettingsIcon from "../../assets/shell/account-settings.svg";
 import logoutIcon from "../../assets/shell/logout.svg";
 import { useAuth } from "../../auth/AuthContext";
+import { NotificationsPreview } from "../../components/layout/AppShell";
+import { useNotifications } from "../../notifications/NotificationProvider";
 import "./reception.css";
 
 interface ReceptionNavItem {
@@ -88,9 +90,21 @@ function getInitials(name: string) {
 export function ReceptionLayout() {
   const { t, i18n } = useTranslation("reception");
   const { user, logout } = useAuth();
+  const { unreadCount } = useNotifications();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
+    () =>
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 800px)").matches,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(max-width: 800px)");
+    const syncSidebar = () => setIsSidebarCollapsed(media.matches);
+    media.addEventListener("change", syncSidebar);
+    return () => media.removeEventListener("change", syncSidebar);
+  }, []);
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -126,7 +140,7 @@ export function ReceptionLayout() {
 
   return (
     <div
-      className={`reception-shell${
+      className={`doctor-theme reception-shell${
         isSidebarCollapsed ? " sidebar-collapsed" : ""
       }`}
       dir={isArabic ? "rtl" : "ltr"}
@@ -204,20 +218,37 @@ export function ReceptionLayout() {
         <div className="reception-sidebar-utilities">
           <div className="reception-utility-divider" />
 
-          <NavLink
-            to="/notifications"
-            className="reception-utility-link"
-            aria-label={t("layout.utilities.notifications")}
-            title={
-              isSidebarCollapsed
-                ? t("layout.utilities.notifications")
-                : undefined
-            }
-          >
-            <img src={notificationsIcon} alt="" aria-hidden="true" />
-            <span>{t("layout.utilities.notifications")}</span>
-            <strong>2</strong>
-          </NavLink>
+          <Popover.Root>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                className="reception-utility-link"
+                aria-label={t("layout.utilities.notifications")}
+                title={
+                  isSidebarCollapsed
+                    ? t("layout.utilities.notifications")
+                    : undefined
+                }
+              >
+                <img src={notificationsIcon} alt="" aria-hidden="true" />
+                <span>{t("layout.utilities.notifications")}</span>
+                {unreadCount > 0 && <strong>{unreadCount}</strong>}
+              </button>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                className="doctor-theme reception-theme shell-popup reception-notifications-popup"
+                side={isArabic ? "left" : "right"}
+                align="end"
+                sideOffset={12}
+                collisionPadding={16}
+                dir={isArabic ? "rtl" : "ltr"}
+                aria-label={t("layout.utilities.notifications")}
+              >
+                <NotificationsPreview />
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
 
           <Popover.Root open={isLanguageOpen} onOpenChange={setIsLanguageOpen}>
             <Popover.Trigger asChild>
@@ -239,7 +270,7 @@ export function ReceptionLayout() {
 
             <Popover.Portal>
               <Popover.Content
-                className="reception-language-popup"
+                className="doctor-theme reception-theme reception-language-popup"
                 side={isArabic ? "left" : "right"}
                 align="end"
                 sideOffset={12}
@@ -314,7 +345,7 @@ export function ReceptionLayout() {
 
               <Popover.Portal>
                 <Popover.Content
-                  className="reception-account-popup"
+                  className="doctor-theme reception-theme reception-account-popup"
                   side={isArabic ? "left" : "right"}
                   align="end"
                   sideOffset={12}
@@ -398,7 +429,7 @@ export function ReceptionLayout() {
 
               <Popover.Portal>
                 <Popover.Content
-                  className="reception-profile-popup"
+                  className="doctor-theme reception-theme reception-profile-popup"
                   side={isArabic ? "left" : "right"}
                   align="end"
                   sideOffset={12}
@@ -469,7 +500,7 @@ export function ReceptionLayout() {
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="reception-logout-overlay" />
           <AlertDialog.Content
-            className="reception-logout-dialog"
+            className="doctor-theme reception-theme reception-logout-dialog"
             dir={isArabic ? "rtl" : "ltr"}
           >
             <div className="reception-logout-dialog-header">

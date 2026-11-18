@@ -1,21 +1,31 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap");
+.reception-shell,
+.reception-theme {
+  --reception-forest: var(--doctor-forest);
+  --reception-jade: #197b61;
+  --reception-citron: var(--doctor-lime);
+  --reception-canvas: var(--color-bg);
+  --reception-surface: var(--color-surface);
+  --reception-text: var(--color-text);
+  --reception-muted: var(--doctor-muted);
+  --reception-border: var(--doctor-border);
+  --button-font: 500 14px/22px var(--font-body);
+  --button-height: 44px;
+  --button-radius: 8px;
+  --button-secondary-border: var(--doctor-border);
+  --button-secondary-bg: var(--color-surface);
+}
+
+body:has(.reception-shell)::after {
+  display: none;
+}
 
 .reception-shell {
-  --reception-forest: #104f46;
-  --reception-jade: #197b61;
-  --reception-citron: #ddec94;
-  --reception-canvas: #f5f5ee;
-  --reception-surface: #ffffff;
-  --reception-text: #19372e;
-  --reception-muted: #486255;
-  --reception-border: #d3ded4;
-
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
   min-height: 100vh;
   background: var(--reception-canvas);
   color: var(--reception-text);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-shell *,
@@ -34,7 +44,7 @@
 .reception-shell input,
 .reception-shell select,
 .reception-shell textarea {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-shell[dir="rtl"],
@@ -48,7 +58,7 @@
 .reception-shell[dir="rtl"] input,
 .reception-shell[dir="rtl"] select,
 .reception-shell[dir="rtl"] textarea {
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-sidebar {
@@ -669,7 +679,7 @@
   border-bottom: 1px solid var(--reception-border);
   background: transparent;
   color: var(--reception-forest);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -812,7 +822,7 @@
 .booking-document-notice {
   padding: 16px;
   background: #e8f1e4;
-  border-left: 3px solid var(--reception-jade);
+  border-inline-start: 3px solid var(--reception-jade);
 }
 
 .booking-document-notice strong {
@@ -1222,12 +1232,14 @@
 .reception-shell.sidebar-collapsed .reception-account {
   justify-content: center;
   gap: 0;
-  padding-right: 0;
-  padding-left: 0;
+  padding-inline-end: 0;
+  padding-inline-start: 0;
 }
 
 .reception-shell.sidebar-collapsed .reception-role-context > span:last-child,
-.reception-shell.sidebar-collapsed .reception-nav-link > span:not(.reception-nav-icon),
+.reception-shell.sidebar-collapsed
+  .reception-nav-link
+  > span:not(.reception-nav-icon),
 .reception-shell.sidebar-collapsed .reception-utility-link > span,
 .reception-shell.sidebar-collapsed .reception-utility-link > strong,
 .reception-shell.sidebar-collapsed .reception-utility-link > small,
@@ -1270,7 +1282,7 @@
   font: inherit;
   font-size: 16px;
   font-weight: 500;
-  text-align: left;
+  text-align: start;
   text-decoration: none;
 }
 
@@ -1335,14 +1347,14 @@
   gap: 16px;
   padding: 20px;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--reception-surface);
   box-shadow: 0 12px 16px rgb(16 79 70 / 12%);
-  color: #19372e;
-  font-family: "Space Grotesk", sans-serif;
+  color: var(--reception-text);
+  font-family: var(--font-body);
 }
 
 .reception-language-popup[dir="rtl"] {
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-language-header {
@@ -1356,7 +1368,7 @@
   min-width: 0;
   flex: 1;
   margin: 0;
-  color: #19372e;
+  color: var(--reception-text);
   font-size: 24px;
   font-weight: 500;
   line-height: 32px;
@@ -1383,7 +1395,7 @@
 
 .reception-language-close:hover,
 .reception-language-close:focus-visible {
-  background: #f5f5ee;
+  background: var(--reception-canvas);
 }
 
 .reception-language-close img,
@@ -1403,7 +1415,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #19372e;
+  color: var(--reception-text);
   font: inherit;
   cursor: pointer;
 }
@@ -1411,7 +1423,7 @@
 .reception-language-option:hover,
 .reception-language-option:focus-visible,
 .reception-language-option.selected {
-  background: #f5f5ee;
+  background: var(--reception-canvas);
 }
 
 .reception-language-option > span {
@@ -1424,14 +1436,14 @@
 }
 
 .reception-language-option > span[lang="ar"] {
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
   line-height: 32px;
 }
 
 .reception-language-option small {
-  color: #486255;
-  font-family: "Space Grotesk", sans-serif;
+  color: var(--reception-muted);
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -1472,16 +1484,16 @@
   gap: 16px;
   padding: 20px;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--reception-surface);
   box-shadow: 0 12px 16px rgb(16 79 70 / 16%);
-  color: var(--reception-text, #19372e);
-  font-family: "Space Grotesk", sans-serif;
+  color: var(--reception-text);
+  font-family: var(--font-body);
 }
 
 .reception-account-popup[dir="rtl"],
 .reception-profile-popup[dir="rtl"],
 .reception-logout-dialog[dir="rtl"] {
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-account-popup-identity {
@@ -1497,8 +1509,8 @@
   flex: 0 0 44px;
   place-items: center;
   border-radius: 50%;
-  background: var(--reception-canvas, #f5f5ee);
-  color: var(--reception-forest, #104f46);
+  background: var(--reception-canvas);
+  color: var(--reception-forest);
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -1521,13 +1533,13 @@
 }
 
 .reception-account-popup-identity strong {
-  color: var(--reception-text, #19372e);
+  color: var(--reception-text);
   font-size: 16px;
   line-height: 26px;
 }
 
 .reception-account-popup-identity small {
-  color: var(--reception-muted, #486255);
+  color: var(--reception-muted);
   font-size: 14px;
   line-height: 22px;
 }
@@ -1550,7 +1562,7 @@
 .reception-account-popup-close:focus-visible,
 .reception-logout-dialog-header button:hover,
 .reception-logout-dialog-header button:focus-visible {
-  background: var(--reception-canvas, #f5f5ee);
+  background: var(--reception-canvas);
 }
 
 .reception-account-popup-divider {
@@ -1559,7 +1571,7 @@
   min-height: 1px;
   height: 1px;
   flex: 0 0 1px;
-  background: var(--reception-border, #d3ded4);
+  background: var(--reception-border);
 }
 
 .reception-account-popup-actions {
@@ -1579,7 +1591,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--reception-text, #19372e);
+  color: var(--reception-text);
   font: inherit;
   font-size: 16px;
   font-weight: 500;
@@ -1593,7 +1605,7 @@
 .reception-account-popup-actions > a:focus-visible,
 .reception-account-popup-actions > button:hover,
 .reception-account-popup-actions > button:focus-visible {
-  background: var(--reception-canvas, #f5f5ee);
+  background: var(--reception-canvas);
 }
 
 .reception-account-popup-actions img {
@@ -1616,12 +1628,12 @@
   flex-direction: column;
   gap: 13px;
   padding: 18px;
-  border: 1px solid var(--reception-border, #d3ded4);
+  border: 1px solid var(--reception-border);
   border-radius: 12px;
-  background: #ffffff;
-  color: var(--reception-text, #19372e);
+  background: var(--reception-surface);
+  color: var(--reception-text);
   box-shadow: 0 12px 16px rgb(16 79 70 / 16%);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-profile-popup-header {
@@ -1634,7 +1646,7 @@
 
 .reception-profile-popup-header h2 {
   margin: 0;
-  color: var(--reception-text, #19372e);
+  color: var(--reception-text);
   font-size: 19px;
   font-weight: 700;
   line-height: 30px;
@@ -1655,7 +1667,7 @@
 
 .reception-profile-popup-header button:hover,
 .reception-profile-popup-header button:focus-visible {
-  background: var(--reception-canvas, #f5f5ee);
+  background: var(--reception-canvas);
 }
 
 .reception-profile-popup-header img {
@@ -1679,7 +1691,7 @@
   place-items: center;
   border-radius: 50%;
   background: #e8f1e4;
-  color: var(--reception-forest, #104f46);
+  color: var(--reception-forest);
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -1701,14 +1713,14 @@
 }
 
 .reception-profile-popup-identity strong {
-  color: var(--reception-text, #19372e);
+  color: var(--reception-text);
   font-size: 16px;
   font-weight: 700;
   line-height: 26px;
 }
 
 .reception-profile-popup-identity small {
-  color: var(--reception-muted, #486255);
+  color: var(--reception-muted);
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
@@ -1719,7 +1731,7 @@
   min-height: 1px;
   height: 1px;
   flex: 0 0 1px;
-  background: var(--reception-border, #d3ded4);
+  background: var(--reception-border);
 }
 
 .reception-profile-popup-clinic {
@@ -1729,14 +1741,14 @@
 }
 
 .reception-profile-popup-clinic small {
-  color: var(--reception-muted, #486255);
+  color: var(--reception-muted);
   font-size: 11px;
   font-weight: 500;
   line-height: 18px;
 }
 
 .reception-profile-popup-clinic strong {
-  color: var(--reception-forest, #104f46);
+  color: var(--reception-forest);
   font-size: 15px;
   font-weight: 600;
   line-height: 24px;
@@ -1756,10 +1768,10 @@
   align-items: center;
   justify-content: center;
   padding: 0 12px;
-  border: 1px solid var(--reception-forest, #104f46);
+  border: 1px solid var(--reception-forest);
   border-radius: 8px;
-  background: #ffffff;
-  color: var(--reception-forest, #104f46);
+  background: var(--reception-surface);
+  color: var(--reception-forest);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -1769,13 +1781,13 @@
 }
 
 .reception-profile-popup-actions a {
-  background: var(--reception-forest, #104f46);
-  color: #ffffff;
+  background: var(--reception-forest);
+  color: var(--reception-surface);
 }
 
 .reception-profile-popup-actions button:hover,
 .reception-profile-popup-actions button:focus-visible {
-  background: var(--reception-canvas, #f5f5ee);
+  background: var(--reception-canvas);
 }
 
 .reception-profile-popup-actions a:hover,
@@ -1801,10 +1813,10 @@
   gap: 16px;
   padding: 24px;
   border-radius: 24px;
-  background: #ffffff;
-  color: var(--reception-text, #19372e);
+  background: var(--reception-surface);
+  color: var(--reception-text);
   box-shadow: 0 20px 48px rgb(16 79 70 / 22%);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-body);
   transform: translate(-50%, -50%);
 }
 
@@ -1821,7 +1833,7 @@
   height: 44px;
   place-items: center;
   border-radius: 12px;
-  background: var(--reception-canvas, #f5f5ee);
+  background: var(--reception-canvas);
 }
 
 .reception-logout-dialog-header img {
@@ -1830,7 +1842,7 @@
 
 .reception-logout-dialog h2 {
   margin: 0;
-  color: var(--reception-text, #19372e);
+  color: var(--reception-text);
   font-size: 32px;
   font-weight: 500;
   line-height: 42px;
@@ -1838,7 +1850,7 @@
 
 .reception-logout-dialog > p {
   margin: 0;
-  color: var(--reception-muted, #486255);
+  color: var(--reception-muted);
   font-size: 16px;
   line-height: 26px;
 }
@@ -1858,10 +1870,10 @@
 .reception-logout-dialog-actions button {
   height: 48px;
   padding: 0 12px;
-  border: 2px solid var(--reception-forest, #104f46);
+  border: 2px solid var(--reception-forest);
   border-radius: 8px;
-  background: var(--reception-canvas, #f5f5ee);
-  color: var(--reception-text, #19372e);
+  background: var(--reception-canvas);
+  color: var(--reception-text);
   font: inherit;
   font-size: 16px;
   font-weight: 500;
@@ -1869,8 +1881,8 @@
 }
 
 .reception-logout-dialog-actions button:last-child {
-  background: var(--reception-forest, #104f46);
-  color: #ffffff;
+  background: var(--reception-forest);
+  color: var(--reception-surface);
 }
 
 .reception-logout-dialog-actions button:disabled {
@@ -1958,7 +1970,7 @@
 
 .today-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 176px 280px;
+  grid-template-columns: minmax(0, 1fr) auto 40px auto;
   align-items: center;
   gap: 16px;
   min-height: 68px;
@@ -2028,7 +2040,7 @@
   font-size: 13px;
 }
 
-.today-clinic-time button {
+.today-connection-state {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2040,7 +2052,7 @@
   cursor: pointer;
 }
 
-.today-clinic-time button > img {
+.today-connection-state > img {
   display: block;
   flex: 0 0 auto;
 }
@@ -2068,7 +2080,7 @@
   background: white;
   color: var(--reception-muted);
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 button.today-kpi {
@@ -2223,7 +2235,7 @@ button.today-kpi {
   position: absolute;
   z-index: 20;
   top: calc(100% + 6px);
-  right: 0;
+  inset-inline-end: 0;
   display: flex;
   width: 260px;
   flex-direction: column;
@@ -2251,7 +2263,7 @@ button.today-kpi {
   font: inherit;
   font-size: 14px;
   font-weight: 500;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -2281,7 +2293,7 @@ button.today-kpi {
   background: white;
   color: var(--reception-text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -2384,7 +2396,7 @@ button.today-kpi {
   background: white;
   color: var(--reception-text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -2578,7 +2590,7 @@ button.today-kpi {
 .today-followup-list article button {
   width: 200px;
   padding: 0;
-  text-align: left;
+  text-align: start;
 }
 
 .today-followup-list article button:disabled {
@@ -2642,12 +2654,12 @@ button.today-kpi {
 .today-quick-review {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   display: flex;
   width: min(560px, 100%);
   height: 100%;
   flex-direction: column;
-  border-left: 1px solid var(--reception-border);
+  border-inline-start: 1px solid var(--reception-border);
   background: white;
   box-shadow: -18px 0 54px rgb(16 79 70 / 12%);
 }
@@ -2912,7 +2924,7 @@ button.today-kpi {
   background: white;
   color: var(--reception-forest);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -2979,7 +2991,7 @@ button.today-kpi {
 
 @media (max-width: 1180px) {
   .today-heading {
-    grid-template-columns: minmax(0, 1fr) 176px;
+    grid-template-columns: minmax(0, 1fr) auto 40px;
   }
 
   .today-clinic-time {
@@ -3341,18 +3353,16 @@ button.today-kpi {
 
 .visits-appointments-table .visits-table-head,
 .visits-appointments-table .visits-table-row {
-  grid-template-columns: 60px minmax(138px, 1.2fr) minmax(
-      130px,
-      1.2fr
-    ) 92px 98px 100px 100px;
+  grid-template-columns:
+    60px minmax(138px, 1.2fr) minmax(130px, 1.2fr)
+    92px 98px 100px 100px;
 }
 
 .visits-patients-table .visits-table-head,
 .visits-patients-table .visits-table-row {
-  grid-template-columns: minmax(190px, 1.35fr) minmax(
-      160px,
-      1.35fr
-    ) 90px 115px 125px 100px;
+  grid-template-columns:
+    minmax(190px, 1.35fr) minmax(160px, 1.35fr)
+    90px 115px 125px 100px;
 }
 
 .visits-table-head {
@@ -3571,12 +3581,12 @@ button.today-kpi {
   position: fixed;
   z-index: 41;
   top: 72px;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   display: flex;
   width: min(408px, 100vw);
   flex-direction: column;
-  border-left: 1px solid var(--reception-border);
+  border-inline-start: 1px solid var(--reception-border);
   background: white;
   box-shadow: -4px 0 18px rgb(16 79 70 / 16%);
 }
@@ -3771,7 +3781,7 @@ button.today-kpi {
   border-radius: 8px;
   background: white;
   color: var(--reception-forest);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -3952,7 +3962,7 @@ button.today-kpi {
   position: absolute;
   z-index: 20;
   top: 70px;
-  right: 0;
+  inset-inline-end: 0;
   display: flex;
   width: 340px;
   padding: 20px;
@@ -4108,19 +4118,11 @@ button.today-kpi {
 }
 
 @media (max-width: 800px) {
-  .reception-shell {
-    grid-template-columns: 76px minmax(0, 1fr);
-  }
-
-  .reception-brand img,
-  .reception-role-context span:last-child,
-  .reception-nav-link span,
-  .reception-sidebar-utilities {
+  .reception-sidebar-toggle {
     display: none;
   }
-
-  .reception-brand {
-    width: 44px;
+  .reception-shell.sidebar-collapsed .reception-sidebar-header {
+    height: 54px;
   }
 
   .review-search-and-order {
@@ -4458,7 +4460,7 @@ button.today-kpi {
   border-radius: 16px;
   background: var(--reception-canvas);
   color: var(--reception-text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -5060,7 +5062,7 @@ button.today-kpi {
   background: var(--reception-surface);
   color: var(--reception-forest);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -5176,11 +5178,11 @@ button.today-kpi {
   flex-direction: column;
   gap: 4px;
   padding: 0 10px 8px;
-  border-right: 1px solid var(--reception-border);
+  border-inline-end: 1px solid var(--reception-border);
 }
 
 .queue-resource-column:last-child {
-  border-right: 0;
+  border-inline-end: 0;
 }
 
 .queue-resource-header {
@@ -6206,7 +6208,7 @@ button.today-kpi {
 .messages-message.outgoing .messages-message-bubble {
   border-end-end-radius: 3px;
   background: var(--reception-forest);
-  color: #ffffff;
+  color: var(--reception-surface);
 }
 
 .messages-message-bubble strong {
@@ -6454,8 +6456,8 @@ button.today-kpi {
 }
 
 .messages-composer-actions button:disabled {
-  background: #d3ded4;
-  color: #486255;
+  background: var(--reception-border);
+  color: var(--reception-muted);
   cursor: not-allowed;
 }
 
@@ -6487,17 +6489,17 @@ button.today-kpi {
   gap: 12px;
   padding: 18px;
   transform: translate(-50%, -50%);
-  border: 1px solid #d3ded4;
+  border: 1px solid var(--reception-border);
   border-radius: 13px;
   outline: 0;
-  background: #ffffff;
+  background: var(--reception-surface);
   box-shadow: 0 8px 12px rgb(16 79 70 / 18%);
-  color: #19372e;
-  font-family: "Space Grotesk", sans-serif;
+  color: var(--reception-text);
+  font-family: var(--font-body);
 }
 
 .messages-quick-replies-popup[dir="rtl"] {
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--font-body);
 }
 
 .messages-quick-replies-header {
@@ -6511,7 +6513,7 @@ button.today-kpi {
   min-width: 0;
   flex: 1;
   margin: 0;
-  color: #104f46;
+  color: var(--reception-forest);
   font-size: 19px;
   font-weight: 700;
   line-height: 26px;
@@ -6524,9 +6526,9 @@ button.today-kpi {
   flex: 0 0 38px;
   place-items: center;
   padding: 0;
-  border: 1px solid #d3ded4;
+  border: 1px solid var(--reception-border);
   border-radius: 8px;
-  background: #f5f5ee;
+  background: var(--reception-canvas);
   cursor: pointer;
 }
 
@@ -6539,7 +6541,7 @@ button.today-kpi {
 .messages-quick-replies-popup > p {
   width: 100%;
   margin: 0;
-  color: #486255;
+  color: var(--reception-muted);
   font-size: 13px;
   line-height: 20px;
 }
@@ -6547,7 +6549,7 @@ button.today-kpi {
 .messages-quick-replies-divider {
   width: 100%;
   height: 1px;
-  background: #d3ded4;
+  background: var(--reception-border);
 }
 
 .messages-quick-replies-list {
@@ -6565,8 +6567,8 @@ button.today-kpi {
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
-  background: #f5f5ee;
-  color: #104f46;
+  background: var(--reception-canvas);
+  color: var(--reception-forest);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -6786,7 +6788,7 @@ button.today-kpi {
 .reception-shell[dir="rtl"] .messages-document-request time,
 .reception-shell[dir="rtl"] .messages-system-event time {
   direction: ltr;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-body);
 }
 
 .reception-shell[dir="rtl"] .messages-message.incoming .messages-message-bubble,
@@ -6795,7 +6797,9 @@ button.today-kpi {
   border-radius: 10px 10px 3px 10px;
 }
 
-.reception-shell[dir="rtl"] .messages-message.outgoing .messages-message-bubble {
+.reception-shell[dir="rtl"]
+  .messages-message.outgoing
+  .messages-message-bubble {
   border-radius: 10px 10px 10px 3px;
 }
 
@@ -6848,5 +6852,130 @@ button.today-kpi {
   .messages-message-bubble,
   .messages-document-request {
     max-width: 88%;
+  }
+}
+
+.reception-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reception-shell :is(button, a, input, select, textarea):focus-visible,
+.reception-theme :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--reception-jade);
+  outline-offset: 3px;
+}
+.reception-notifications-popup {
+  max-width: calc(100vw - 32px);
+}
+.reception-shell[dir="rtl"]
+  :is(.visits-icon-button, .visits-pagination button)
+  svg {
+  transform: rotate(180deg);
+}
+.reception-shell[dir="rtl"]
+  :is(.booking-review-back, .booking-review-next, .booking-review-previous)
+  img {
+  transform: scaleX(-1);
+}
+@media (max-width: 720px) {
+  .today-heading {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+  .today-heading > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .today-heading-checkin {
+    width: auto;
+    justify-self: start;
+  }
+  .today-clinic-time {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .live-queue-heading {
+    flex-wrap: wrap;
+  }
+  .live-queue-heading h1 {
+    flex-basis: 100%;
+  }
+  .live-queue-heading time {
+    width: auto;
+    flex: 1;
+    white-space: normal;
+  }
+  .live-queue-check-in {
+    width: auto;
+  }
+  .reception-heading-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 800px) {
+  .reception-header {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+  .reception-clinic {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .reception-breadcrumb {
+    min-width: 0;
+    flex: 1;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .reception-breadcrumb span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .reception-header-divider {
+    display: none;
+  }
+  .review-request-primary {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .review-resource-identity {
+    grid-column: 2;
+  }
+  .review-request-primary .review-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .review-request-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .review-request-secondary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .review-sort-menu {
+    width: min(340px, 100%);
+  }
+  .review-order-controls .review-sort-menu button {
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    white-space: normal;
+  }
+  .visits-tabs {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .today-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visits-heading {
+    flex-wrap: wrap;
+  }
+  .visits-heading > .reception-heading-actions {
+    flex-direction: row;
   }
 }

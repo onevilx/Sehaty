@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import i18n from "../../i18n";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,6 +14,7 @@ import ReceptionTodayPage from "./ReceptionTodayPage";
 const mocks = vi.hoisted(() => ({
   checkIn: vi.fn(),
   refresh: vi.fn(),
+  refreshReviews: vi.fn(),
   useReceptionQueue: vi.fn(),
   useReceptionReviews: vi.fn(),
   useBookingReview: vi.fn(),
@@ -33,7 +41,8 @@ function renderPage() {
 }
 
 describe("ReceptionTodayPage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
     vi.clearAllMocks();
     mocks.checkIn.mockResolvedValue(undefined);
     mocks.useReceptionReviews.mockReturnValue({
@@ -54,6 +63,7 @@ describe("ReceptionTodayPage", () => {
       ],
       isLoading: false,
       errorMessage: null,
+      refresh: mocks.refreshReviews,
     });
     mocks.useBookingReview.mockReturnValue({
       review: {
@@ -148,7 +158,7 @@ describe("ReceptionTodayPage", () => {
     renderPage();
 
     expect(screen.getByRole("heading", { name: "Today" })).toBeVisible();
-    expect(screen.getByText("Lina Mansouri")).toBeVisible();
+    expect(screen.getAllByText("Lina Mansouri")[0]).toBeVisible();
     expect(screen.getAllByText("Youssef Talai").length).toBeGreaterThan(0);
     expect(screen.getByText("Hiba Rami")).toBeVisible();
     expect(screen.getByText("Requests awaiting action")).toBeVisible();
@@ -158,9 +168,13 @@ describe("ReceptionTodayPage", () => {
     renderPage();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Check in" })[0]);
-    expect(screen.getByRole("dialog", { name: "Check in patient" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Check in patient" }),
+    ).toBeVisible();
 
-    const confirmButton = screen.getByRole("button", { name: "Confirm check-in" });
+    const confirmButton = screen.getByRole("button", {
+      name: "Confirm check-in",
+    });
     expect(confirmButton).toBeDisabled();
 
     fireEvent.click(
@@ -183,9 +197,7 @@ describe("ReceptionTodayPage", () => {
   it("opens header check-in in an unselected confirmation state", () => {
     renderPage();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Check in patient" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Check in patient" }));
 
     expect(
       screen.getByRole("button", { name: "Confirm check-in" }),
@@ -195,14 +207,27 @@ describe("ReceptionTodayPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("switches between follow-up categories", () => {
-    renderPage();
-
-    expect(screen.getByText("Asked about the clinic location.")).toBeVisible();
+  it("shows actual booking follow-ups and supports Arabic category selection", async () => {
+    const { container } = renderPage();
+    const followups = container.querySelector(".today-followup-list")!;
+    expect(followups).toHaveTextContent("Lina Mansouri");
+    expect(screen.queryByText("Omar Bennani")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Waiting on patient" }));
+    expect(followups).toHaveTextContent("No follow-ups in this category.");
+    await i18n.changeLanguage("ar");
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "اليوم" })).toBeVisible(),
+    );
     expect(
-      screen.getByText("Waiting for a clearer identity document."),
-    ).toBeVisible();
+      container.querySelector('[role="tab"][aria-selected="true"]'),
+    ).toHaveTextContent(i18n.t("Waiting on patient", { ns: "reception" }));
+  });
+
+  it("refreshes both workload sources through the shared control", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect(mocks.refreshReviews).toHaveBeenCalledOnce();
   });
 
   it("opens a Figma-aligned quick review before the full approval page", () => {
@@ -215,10 +240,9 @@ describe("ReceptionTodayPage", () => {
     expect(screen.getByRole("dialog", { name: "Quick Review" })).toBeVisible();
     expect(screen.getByText("Needs correction")).toBeVisible();
     expect(screen.getByText("Upload a clearer copy")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Open full review" })).toHaveAttribute(
-      "href",
-      "/reception/reviews/booking-review",
-    );
+    expect(
+      screen.getByRole("link", { name: "Open full review" }),
+    ).toHaveAttribute("href", "/reception/reviews/booking-review");
   });
 
   it("sorts review requests using the Figma request-order menu", () => {
@@ -248,7 +272,9 @@ describe("ReceptionTodayPage", () => {
           patientName: "Old Patient",
           resourceName: "Youssef Talai",
           slotStartAt: null,
-          documents: [{ docType: "ID", status: "PENDING", correctionReason: null }],
+          documents: [
+            { docType: "ID", status: "PENDING", correctionReason: null },
+          ],
         },
       ],
       isLoading: false,
@@ -257,7 +283,9 @@ describe("ReceptionTodayPage", () => {
 
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /Priority first/ }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Oldest pending" }));
+    fireEvent.click(
+      screen.getByRole("menuitemradio", { name: "Oldest pending" }),
+    );
 
     const rows = screen.getAllByRole("button", { name: /Quick review/ });
     expect(rows[0]).toHaveAccessibleName("Quick review Old Patient");
