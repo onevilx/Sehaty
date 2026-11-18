@@ -82,41 +82,28 @@ describe("ReceptionReviewsPage", () => {
 
   afterEach(cleanup);
 
-  it("opens the Figma request-order menu", () => {
+  it("opens the shared Admin select for request ordering", () => {
     renderPage();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Oldest pending first/ }),
-    );
-
-    const menu = screen.getByRole("menu", { name: "Sort requests" });
-    expect(within(menu).getByText("Sort requests")).toBeVisible();
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Sort requests" }), {
+      key: "ArrowDown",
+    });
     expect(
-      within(menu).getByRole("menuitemradio", {
-        name: "Oldest pending first",
-      }),
+      screen.getByRole("option", { name: "Oldest pending first" }),
     ).toBeVisible();
+    expect(screen.getByRole("option", { name: "Most recent" })).toBeVisible();
     expect(
-      within(menu).getByRole("menuitemradio", { name: "Most recent" }),
+      screen.getByRole("option", { name: "Visit date, where available" }),
     ).toBeVisible();
-    expect(
-      within(menu).getByRole("menuitemradio", {
-        name: "Visit date, where available",
-      }),
-    ).toBeVisible();
-    expect(within(menu).getByRole("button", { name: "Close" })).toBeVisible();
   });
 
   it("orders dated requests first by visit date", () => {
     renderPage();
 
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Sort requests" }), {
+      key: "ArrowDown",
+    });
     fireEvent.click(
-      screen.getByRole("button", { name: /Oldest pending first/ }),
-    );
-    fireEvent.click(
-      screen.getByRole("menuitemradio", {
-        name: "Visit date, where available",
-      }),
+      screen.getByRole("option", { name: "Visit date, where available" }),
     );
 
     const rows = screen.getAllByRole("article");

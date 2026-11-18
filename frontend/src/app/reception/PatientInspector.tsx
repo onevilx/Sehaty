@@ -1,10 +1,11 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
 import {
   receptionText,
   receptionLocale,
   receptionStatus,
   useReceptionTranslation,
 } from "./reception-i18n";
-import { CalendarDays, X } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import type { ReceptionPatient } from "./visits-types";
 
@@ -58,11 +59,12 @@ export function PatientInspector({
             </h2>
           </div>
           <button
+            className="shell-icon-button"
             type="button"
             aria-label={receptionText("Close patient profile")}
             onClick={onClose}
           >
-            <X size={16} aria-hidden="true" />
+            <ShellIcon name="close" />
           </button>
         </header>
 

@@ -117,12 +117,13 @@ describe("ReceptionVisitsPage", () => {
     expect(screen.getAllByText("Youssef Talai").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ECG Machine").length).toBeGreaterThan(0);
 
-    fireEvent.change(screen.getByLabelText("Visit type"), {
-      target: { value: "machine" },
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Visit type" }), {
+      key: "ArrowDown",
     });
+    fireEvent.click(screen.getByRole("option", { name: "Machine bookings" }));
 
-    expect(screen.getAllByText("Youssef Talai")).toHaveLength(1);
-    expect(screen.getAllByText("ECG Machine").length).toBeGreaterThan(1);
+    expect(screen.queryByText("Youssef Talai")).not.toBeInTheDocument();
+    expect(screen.getByText("ECG Machine")).toBeVisible();
   });
 
   it("checks an approved patient in", async () => {
