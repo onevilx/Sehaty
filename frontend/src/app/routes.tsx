@@ -3,7 +3,6 @@ import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 import { adminRoutes } from "./admin/admin.routes";
-import { DevStub } from "./stubs/DevStub";
 
 // Public pages.
 import { LoginPage, RegisterPage } from "./auth/AuthPage";
@@ -12,6 +11,7 @@ import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";
 import DashboardPage from "./dashboard/DashboardPage";
 import SearchPage from "./search/SearchPage";
+import PatientMessagesPage from "./messages/PatientMessagesPage";
 
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
@@ -154,14 +154,7 @@ export const router = createBrowserRouter([
           { path: "/search", Component: SearchPage },
           {
             path: "/chat",
-            element: (
-              <DevStub
-                dev={4}
-                page="Chat with Reception"
-                specId="pt9"
-                description="Per-booking chat thread with reception for document validation. Supports file attachments."
-              />
-            ),
+            Component: PatientMessagesPage,
           },
         ],
       },
