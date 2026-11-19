@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
 import { InlineState } from "../../components/ui/InlineState";
+import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import { VisitDocument } from "./VisitDocument";
 import type { VisitContext, FinalizedReport } from "./types";
 
@@ -58,6 +59,7 @@ export default function VisitSummaryPage() {
   const { data, loading, error, reload } = useLoad<FinalizedReport>(
     `/visits/${encodeURIComponent(bookingId)}`,
   );
+  usePatientMobileRefresh(reload, loading);
   if (loading)
     return <InlineState type="loading" title={t("common.loading")} />;
   if (error || !data)

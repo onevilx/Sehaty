@@ -5,6 +5,7 @@ import { SButton, SButtonLink } from "../../components/ui/SButton";
 import { InlineState } from "../../components/ui/InlineState";
 import { useAuth } from "../../auth/AuthContext";
 import { ShellIcon } from "../../components/layout/ShellIcon";
+import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 
 export default function NotificationCenter() {
   const { t, i18n } = useTranslation();
@@ -13,6 +14,7 @@ export default function NotificationCenter() {
     useNotifications();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  usePatientMobileRefresh(reload, loading);
   const action = async (operation: () => Promise<void>) => {
     setBusy(true);
     setFailed(false);

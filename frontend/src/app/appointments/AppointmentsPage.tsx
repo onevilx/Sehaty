@@ -1,13 +1,15 @@
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { InlineState } from "../../components/ui/InlineState";
-import { SButton } from "../../components/ui/SButton";
+import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import { usePatientBookings } from "./usePatientBookings";
 import { APPOINTMENT_GROUPS } from "./appointment-presentation";
 import AppointmentCard from "./AppointmentCard";
 import AppointmentDetails from "./AppointmentDetails";
 import MyDocuments from "./MyDocuments";
+import { RefreshButton } from "../../components/ui/RefreshButton";
 import { VisitSummariesPage } from "../doctor/VisitSummaryPage";
 import "./appointments.css";
 
@@ -49,6 +51,8 @@ export default function AppointmentsPage({
       refresh();
     }
   }
+  const refreshLoading = tab !== "visits" && loading;
+  usePatientMobileRefresh(refreshCurrentTab, refreshLoading);
 
   function renderContent() {
     // Summaries have their own request, loading state and retry action.
@@ -196,23 +200,18 @@ export default function AppointmentsPage({
       dir={i18n.dir()}
     >
       <header className="patient-page-heading">
-        <div>
-          <h1 id="appointments-heading">{text("My appointments")}</h1>
-          <p>{text("Your requests, visits and documents, together.")}</p>
-        </div>
-        <div className="patient-file-actions patient-page-actions">
-          <a className="patient-book-appointment" href="/book">
-            {text("Book appointment")}
-          </a>
-          <SButton
-            className="patient-button"
-            variant="secondary"
-            disabled={tab !== "visits" && loading}
-            onClick={refreshCurrentTab}
-          >
-            {text("Refresh")}
-          </SButton>
-        </div>
+        <h1 id="appointments-heading">{text("My appointments")}</h1>
+        <RefreshButton
+          className="patient-refresh-button patient-desktop-refresh"
+          loading={refreshLoading}
+          aria-label={text("Refresh")}
+          title={text("Refresh")}
+          onClick={refreshCurrentTab}
+        />
+        <p>{text("Your requests, visits and documents, together.")}</p>
+        <Link className="patient-book-appointment" to="/search">
+          {text("Book appointment")}
+        </Link>
       </header>
       <p className="patient-timezone">
         {text("Times shown in")}{" "}

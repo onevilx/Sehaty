@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/AuthContext";
 import { InlineState } from "../../components/ui/InlineState";
-import { SButton } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
+import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import searchIcon from "../../assets/dashboard/search.svg";
 import { usePatientBookings } from "../appointments/usePatientBookings";
 import { useMyDocuments } from "../appointments/useMyDocuments";
@@ -55,6 +56,7 @@ export default function DashboardPage() {
     documents.refresh();
     setNow(Date.now());
   }
+  usePatientMobileRefresh(refreshDashboard, loading);
 
   return (
     <section
@@ -86,13 +88,13 @@ export default function DashboardPage() {
           {text("Times shown in")}{" "}
           {Intl.DateTimeFormat().resolvedOptions().timeZone}.
         </p>
-        <SButton
-          variant="secondary"
-          disabled={loading}
+        <RefreshButton
+          className="patient-refresh-button patient-desktop-refresh"
+          loading={loading}
+          aria-label={text("Refresh dashboard")}
+          title={text("Refresh dashboard")}
           onClick={refreshDashboard}
-        >
-          {text("Refresh dashboard")}
-        </SButton>
+        />
       </div>
       {loading ? (
         <InlineState type="loading" title={text("Loading your dashboard…")} />
@@ -130,9 +132,6 @@ export default function DashboardPage() {
                     )
                   : text("Choose a doctor or medical machine to get started.")}
               </p>
-              <Link className="patient-home-primary" to="/book">
-                {text("Book appointment")}
-              </Link>
               <Link to="/appointments">{text("View all requests")}</Link>
             </div>
           )}
