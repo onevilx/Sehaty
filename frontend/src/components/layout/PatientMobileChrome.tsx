@@ -55,7 +55,7 @@ export function PatientMobileChrome({
       label: "Visits",
       icon: visits,
       size: 22,
-      active: ["/appointments", "/documents", "/queue", "/visits"].some(
+      active: ["/appointments", "/documents", "/visits"].some(
         (path) => pathname === path || pathname.startsWith(path + "/"),
       ),
     },
