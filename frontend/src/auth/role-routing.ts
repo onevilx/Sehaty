@@ -17,7 +17,6 @@ const PATIENT_PATHS = [
   "/visits",
   "/documents",
   "/search",
-  "/queue",
   "/chat",
 ];
 

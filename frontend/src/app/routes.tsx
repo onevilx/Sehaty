@@ -12,7 +12,6 @@ import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";
 import DashboardPage from "./dashboard/DashboardPage";
 import SearchPage from "./search/SearchPage";
-import PatientQueuePage from "./patient-queue/PatientQueuePage";
 
 import LandingPage from "./landing/LandingPage";
 import PrivacyPolicy from "./legal/PrivacyPolicy";
@@ -153,8 +152,6 @@ export const router = createBrowserRouter([
           },
           // Patient Find Care uses the Resources API.
           { path: "/search", Component: SearchPage },
-          // Patient queue reads Dev4's private booking queue-status contract.
-          { path: "/queue", Component: PatientQueuePage },
           {
             path: "/chat",
             element: (
