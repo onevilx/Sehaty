@@ -1,5 +1,12 @@
+import { SButton } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 
 import { ArrivalsDesk } from "./ArrivalsDesk";
 import { QueueConnectionStatus } from "./QueueConnectionStatus";
@@ -10,17 +17,16 @@ import { useReceptionQueue } from "./useReceptionQueue";
 type ResourceFilter = "all" | "doctor" | "machine";
 
 const RESOURCE_FILTERS: Array<{
-  labelKey: string;
+  label: string;
   value: ResourceFilter;
 }> = [
-  { labelKey: "queue.filters.all", value: "all" },
-  { labelKey: "queue.filters.doctors", value: "doctor" },
-  { labelKey: "queue.filters.machines", value: "machine" },
+  { label: "All", value: "all" },
+  { label: "Doctors", value: "doctor" },
+  { label: "Machines", value: "machine" },
 ];
 
 export default function ReceptionQueuePage() {
-  const { t, i18n } = useTranslation("reception");
-  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-GB";
+  const { timeZone } = useReceptionTranslation();
   const now = new Date();
   const [resourceFilter, setResourceFilter] = useState<ResourceFilter>("all");
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -58,52 +64,57 @@ export default function ReceptionQueuePage() {
     )
     .find(({ entry }) => entry.id === selectedEntryId);
 
-  const clinicWeekday = new Intl.DateTimeFormat(locale, {
+  const clinicWeekday = new Intl.DateTimeFormat(receptionLocale(), {
     weekday: "long",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(now);
-  const clinicCalendarDate = new Intl.DateTimeFormat(locale, {
+  const clinicCalendarDate = new Intl.DateTimeFormat(receptionLocale(), {
     day: "numeric",
     month: "long",
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(now);
   const clinicDate = `${clinicWeekday}, ${clinicCalendarDate}`;
 
   return (
     <section className="live-queue-page">
       <header className="live-queue-heading">
-        <h1>{t("queue.title")}</h1>
+        <h1>{receptionText("Live Queue")}</h1>
 
         <time dateTime={now.toISOString()}>{clinicDate}</time>
 
-        <button
+        <SButton
+          variant="primary"
           type="button"
           className="live-queue-check-in"
           onClick={() => setIsArrivalsOpen(true)}
         >
-          {t("today.checkIn.open")}
-        </button>
+          {receptionText("Check in patient")}
+        </SButton>
+        <RefreshButton loading={isLoading} onClick={() => void refresh()} />
       </header>
 
-      <div className="live-queue-summary" aria-label={t("queue.summary.label")}>
+      <div
+        className="live-queue-summary"
+        aria-label={receptionText("Live queue summary")}
+      >
         <div className="live-queue-summary-item">
           <strong>{summary.waiting}</strong>
-          <span>{t("queue.summary.waiting")}</span>
+          <span>{receptionText("waiting")}</span>
         </div>
 
         <div className="live-queue-summary-item">
           <strong>{summary.called}</strong>
-          <span>{t("queue.summary.called")}</span>
+          <span>{receptionText("called")}</span>
         </div>
 
         <div className="live-queue-summary-item">
           <strong>{summary.inProgress}</strong>
-          <span>{t("queue.summary.inProgress")}</span>
+          <span>{receptionText("in progress")}</span>
         </div>
 
         <div className="live-queue-summary-item">
           <strong>{summary.activeResources}</strong>
-          <span>{t("queue.summary.activeResources")}</span>
+          <span>{receptionText("active resources")}</span>
         </div>
 
         <QueueConnectionStatus state={connectionState} />
@@ -111,7 +122,7 @@ export default function ReceptionQueuePage() {
       <div
         className="live-queue-filters"
         role="group"
-        aria-label={t("queue.filters.label")}
+        aria-label={receptionText("Filter queue resources")}
       >
         {RESOURCE_FILTERS.map((filter) => {
           const isActive = resourceFilter === filter.value;
@@ -126,26 +137,41 @@ export default function ReceptionQueuePage() {
               aria-pressed={isActive}
               onClick={() => setResourceFilter(filter.value)}
             >
-              {t(filter.labelKey)}
+              {receptionText(filter.label)}
             </button>
           );
         })}
       </div>
 
-      <div className="live-queue-board" aria-label={t("queue.boardLabel")}>
+      <div
+        className="live-queue-board"
+        aria-label={receptionText("Resource queues")}
+      >
         {isLoading ? (
-          <div className="live-queue-state">{t("queue.loading")}</div>
+          <div className="live-queue-state">
+            {receptionText("Loading clinic queues…")}
+          </div>
         ) : errorMessage ? (
           <div className="live-queue-state error" role="alert">
-            <strong>{t("queue.errorTitle")}</strong>
-            <span>{errorMessage}</span>
-            <button type="button" onClick={() => void refresh()}>
-              {t("queue.retry")}
-            </button>
+            <strong>{receptionText("Queue data could not be loaded")}</strong>
+            <span>{receptionError(errorMessage)}</span>
+            <SButton
+              variant="secondary"
+              type="button"
+              onClick={() => void refresh()}
+            >
+              {receptionText("Try again")}
+            </SButton>
           </div>
         ) : visibleResources.length === 0 ? (
           <div className="live-queue-state">
-            {t(`queue.empty.${resourceFilter}`)}
+            {receptionText(
+              resourceFilter === "all"
+                ? "No active resources found."
+                : resourceFilter === "doctor"
+                  ? "No doctor resources found."
+                  : "No machine resources found.",
+            )}
           </div>
         ) : (
           <div className="live-queue-board-track">
@@ -166,7 +192,7 @@ export default function ReceptionQueuePage() {
         isOpen={isArrivalsOpen}
         isLoading={isLoading}
         checkingInId={checkingInId}
-        errorMessage={actionError}
+        errorMessage={receptionError(actionError)}
         onToggle={() => setIsArrivalsOpen((current) => !current)}
         onCheckIn={checkIn}
       />

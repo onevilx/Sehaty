@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import i18n from "../../i18n";
+import { loadBookingPages } from "./loadBookingPages";
 
 export interface StaffReviewBooking {
   id: string;
@@ -21,19 +22,15 @@ export interface StaffReviewBooking {
   }>;
 }
 
-interface StaffReviewPage {
-  items: StaffReviewBooking[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
 export function useReceptionReviews() {
   const authenticatedRequest = useAuthenticatedRequest();
 
   const [bookings, setBookings] = useState<StaffReviewBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision((current) => current + 1), []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -43,12 +40,14 @@ export function useReceptionReviews() {
       setErrorMessage(null);
 
       try {
-        const response = await authenticatedRequest<StaffReviewPage>(
-          "/booking?status=SUBMITTED,IN_REVIEW,APPROVED,REJECTED&page=1&pageSize=100",
+        const items = await loadBookingPages<StaffReviewBooking>(
+          authenticatedRequest,
+          "SUBMITTED,IN_REVIEW,APPROVED,REJECTED",
+          () => isCancelled,
         );
 
         if (!isCancelled) {
-          setBookings(response.items);
+          setBookings(items);
         }
       } catch (error) {
         if (!isCancelled) {
@@ -70,11 +69,12 @@ export function useReceptionReviews() {
     return () => {
       isCancelled = true;
     };
-  }, [authenticatedRequest]);
+  }, [authenticatedRequest, revision]);
 
   return {
     bookings,
     isLoading,
     errorMessage,
+    refresh,
   };
 }
