@@ -42,6 +42,29 @@ afterEach(async () => {
 });
 
 describe("Notification center localized states", () => {
+  it("marks only the selected notification when its title is clicked", async () => {
+    mocks.state.loading = false;
+    mocks.state.unreadCount = 2;
+    mocks.state.items = [
+      { id: "first", type: "booking.approved", payload: {}, isRead: false, createdAt: "2026-11-19T09:00:00Z" },
+      { id: "second", type: "booking.rejected", payload: {}, isRead: false, createdAt: "2026-11-19T08:00:00Z" },
+    ];
+    render(view());
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("notificationTypes.booking.approved") }));
+    await waitFor(() => expect(mocks.state.markRead).toHaveBeenCalledWith("first"));
+    expect(mocks.state.markRead).toHaveBeenCalledTimes(1);
+    expect(mocks.state.markAllRead).not.toHaveBeenCalled();
+  });
+  it("marks the matching notification before opening its appointment", async () => {
+    mocks.state.loading = false;
+    mocks.state.unreadCount = 1;
+    mocks.state.items = [{ id: "first", type: "booking.approved", payload: { bookingId: "booking-a" }, isRead: false, createdAt: "2026-11-19T09:00:00Z" }];
+    render(view());
+    fireEvent.click(screen.getByRole("link", { name: i18n.t("notifications.appointment") }));
+    await waitFor(() => expect(mocks.state.markRead).toHaveBeenCalledWith("first"));
+    expect(mocks.state.markRead).toHaveBeenCalledTimes(1);
+    expect(mocks.state.markAllRead).not.toHaveBeenCalled();
+  });
   it.each(["en", "ar"])(
     "shows loading, empty, retry and owned summary actions in %s",
     async (language) => {
