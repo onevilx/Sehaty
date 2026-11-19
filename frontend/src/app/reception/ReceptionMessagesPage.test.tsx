@@ -43,12 +43,59 @@ import ReceptionMessagesPage from "./ReceptionMessagesPage";
 
 afterEach(cleanup);
 
+const fixtureBookings = [
+  {
+    id: "SH-0930",
+    patientName: "Lina Mansouri",
+    resourceName: "Youssef Talai",
+    docs: ["PENDING_REVIEW"],
+  },
+  {
+    id: "SH-1015",
+    patientName: "Omar Bennani",
+    resourceName: "ECG Machine",
+    docs: ["PENDING_REVIEW"],
+  },
+  {
+    id: "SH-1030",
+    patientName: "Meryem Alaoui",
+    resourceName: "Ultrasound Machine",
+    docs: ["CORRECTION_REQUIRED"],
+  },
+  {
+    id: "SH-1100",
+    patientName: "Nadia El Amrani",
+    resourceName: "Abderrahmane Abdoullah",
+    docs: [],
+  },
+  {
+    id: "SH-1120",
+    patientName: "Adam Idrissi",
+    resourceName: "Youssef Talai",
+    docs: [],
+  },
+].map(({ docs, ...booking }) => ({
+  ...booking,
+  patientId: `patient-${booking.id}`,
+  resourceId: "resource-1",
+  slotId: "slot-1",
+  type: "consultation",
+  status: "IN_REVIEW",
+  createdAt: "2026-11-14T09:30:00Z",
+  slotStartAt: null,
+  documents: docs.map((status) => ({
+    docType: "ID",
+    status,
+    correctionReason: null,
+  })),
+}));
+
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   vi.clearAllMocks();
   mocks.socket.connected = true;
   mocks.useReceptionReviews.mockReturnValue({
-    bookings: [],
+    bookings: fixtureBookings,
     isLoading: false,
     errorMessage: null,
   });
@@ -66,9 +113,9 @@ beforeEach(async () => {
   });
 });
 
-function renderPage() {
+function renderPage(initialEntry = "/reception/messages") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <ReceptionMessagesPage />
     </MemoryRouter>,
   );
@@ -98,7 +145,11 @@ describe("ReceptionMessagesPage", () => {
 
     renderPage();
 
-    expect(screen.getByText("Loading conversation")).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText("Conversation")).getByText(
+        "Loading conversation",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("shows reconnecting and disconnected recovery feedback", () => {
@@ -137,7 +188,9 @@ describe("ReceptionMessagesPage", () => {
   it("shows only conversations that need a reply", () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole("button", { name: "Needs reply" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Needs document review" }),
+    );
 
     const inbox = screen.getByLabelText("Conversation inbox");
     expect(within(inbox).getByText("Lina Mansouri")).toBeInTheDocument();
@@ -156,12 +209,31 @@ describe("ReceptionMessagesPage", () => {
     expect(within(context).getByText("ECG Machine")).toBeInTheDocument();
   });
 
-  it("does not navigate using a Figma sample identifier", () => {
+  it("shows an honest empty state instead of sample patients", () => {
+    mocks.useReceptionReviews.mockReturnValue({
+      bookings: [],
+      isLoading: false,
+      errorMessage: null,
+      refresh: vi.fn(),
+    });
     renderPage();
-
+    expect(screen.getByText("No booking conversations yet")).toBeVisible();
+    expect(screen.queryByText("Lina Mansouri")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "View appointment" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Send reply" }),
+    ).not.toBeInTheDocument();
+    expect(mocks.useReceptionChat).toHaveBeenCalledWith(null);
+  });
+
+  it("opens the requested booking and does not claim unread messages from document status", () => {
+    renderPage("/reception/messages?bookingId=SH-1015");
+    expect(
+      within(screen.getByLabelText("Conversation")).getByText("Omar Bennani"),
+    ).toBeVisible();
+    expect(mocks.useReceptionChat).toHaveBeenLastCalledWith("SH-1015");
+    expect(
+      screen.queryByLabelText("Unread conversation"),
+    ).not.toBeInTheDocument();
   });
 
   it("opens the quick replies popup and inserts a reply into the draft", () => {
@@ -211,10 +283,7 @@ describe("ReceptionMessagesPage", () => {
     renderPage();
 
     const link = await screen.findByRole("link", { name: "View appointment" });
-    expect(link).toHaveAttribute(
-      "href",
-      "/reception/reviews/real-booking-id",
-    );
+    expect(link).toHaveAttribute("href", "/reception/reviews/real-booking-id");
     expect(mocks.useReceptionChat).toHaveBeenCalledWith("real-booking-id");
   });
 
@@ -284,7 +353,7 @@ describe("ReceptionMessagesPage", () => {
       screen.getByRole("searchbox", { name: "البحث في المحادثات" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "تحتاج إلى رد" }),
+      screen.getByRole("button", { name: "مستندات للمراجعة" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("تفاصيل الحجز")).toBeInTheDocument();
 

@@ -1,5 +1,11 @@
+import { SButton } from "../../components/ui/SButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useTranslation } from "react-i18next";
 
 import type { ApprovedArrival } from "./queue-types";
 
@@ -13,18 +19,14 @@ interface ArrivalsDeskProps {
   onCheckIn: (bookingId: string) => Promise<void>;
 }
 
-function formatAppointmentTime(
-  value: string | null,
-  locale: string,
-  fallback: string,
-) {
-  if (!value) return fallback;
+function formatAppointmentTime(value: string | null, timeZone: string) {
+  if (!value) return receptionText("Time not assigned");
 
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -37,48 +39,45 @@ export function ArrivalsDesk({
   onToggle,
   onCheckIn,
 }: ArrivalsDeskProps) {
-  const { t, i18n } = useTranslation("reception");
-  const locale = (i18n.language || "en").startsWith("ar")
-    ? "ar-MA"
-    : "en-GB";
-
+  const { timeZone } = useReceptionTranslation();
   return (
     <section className={isOpen ? "arrivals-desk open" : "arrivals-desk"}>
       <div className="arrivals-desk-summary">
-        <strong>{t("today.arrivalsDesk.title")}</strong>
-        <span>{t("today.arrivalsDesk.subtitle")}</span>
-        <button
+        <strong>{receptionText("Arrivals & check-in desk")}</strong>
+        <span>{receptionText("Approved visits · not yet checked in")}</span>
+        <SButton
+          variant="ghost"
           type="button"
           className="arrivals-desk-toggle"
           aria-expanded={isOpen}
           onClick={onToggle}
         >
           {isOpen
-            ? t("today.arrivalsDesk.hide")
-            : t("today.arrivalsDesk.view")}
+            ? receptionText("Hide approved arrivals")
+            : receptionText("View approved arrivals")}
           {isOpen ? (
             <ChevronDown size={16} aria-hidden="true" />
           ) : (
             <ChevronUp size={16} aria-hidden="true" />
           )}
-        </button>
+        </SButton>
       </div>
 
       {isOpen && (
         <div className="arrivals-desk-content">
           {errorMessage && (
             <p className="arrivals-desk-error" role="alert">
-              {errorMessage}
+              {receptionError(errorMessage)}
             </p>
           )}
 
           {isLoading ? (
             <p className="arrivals-desk-empty">
-              {t("today.arrivalsDesk.loading")}
+              {receptionText("Loading approved arrivals…")}
             </p>
           ) : arrivals.length === 0 ? (
             <p className="arrivals-desk-empty">
-              {t("today.arrivalsDesk.empty")}
+              {receptionText("No approved patients are waiting to check in.")}
             </p>
           ) : (
             <div className="arrivals-desk-list">
@@ -89,21 +88,19 @@ export function ArrivalsDesk({
                     <span>{arrival.resourceName}</span>
                   </div>
                   <time dateTime={arrival.slotStartAt ?? undefined}>
-                    {formatAppointmentTime(
-                      arrival.slotStartAt,
-                      locale,
-                      t("today.fallback.timeNotAssigned"),
-                    )}
+                    {formatAppointmentTime(arrival.slotStartAt, timeZone)}
                   </time>
-                  <button
+                  <SButton
+                    variant="secondary"
+
                     type="button"
                     disabled={checkingInId !== null}
                     onClick={() => void onCheckIn(arrival.id)}
                   >
                     {checkingInId === arrival.id
-                      ? t("today.checkIn.checkingIn")
-                      : t("today.checkIn.shortAction")}
-                  </button>
+                      ? receptionText("Checking in…")
+                      : receptionText("Check in")}
+                  </SButton>
                 </article>
               ))}
             </div>

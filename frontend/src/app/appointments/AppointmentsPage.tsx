@@ -11,6 +11,7 @@ import AppointmentDetails from "./AppointmentDetails";
 import MyDocuments from "./MyDocuments";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import { VisitSummariesPage } from "../doctor/VisitSummaryPage";
+import { PatientAppointmentTabs } from "./PatientAppointmentTabs";
 import "./appointments.css";
 
 interface AppointmentsPageProps {
@@ -52,7 +53,7 @@ export default function AppointmentsPage({
     }
   }
   const refreshLoading = tab !== "visits" && loading;
-  usePatientMobileRefresh(refreshCurrentTab, refreshLoading);
+  usePatientMobileRefresh(tab === "visits" ? null : refreshCurrentTab, refreshLoading);
 
   function renderContent() {
     // Summaries have their own request, loading state and retry action.
@@ -195,12 +196,12 @@ export default function AppointmentsPage({
   }
   return (
     <section
-      className="patient-appointments patient-appointments-page"
+      className={`patient-appointments patient-appointments-page${tab === "visits" ? " patient-summaries-page" : ""}`}
       aria-labelledby="appointments-heading"
       dir={i18n.dir()}
     >
       <header className="patient-page-heading">
-        <h1 id="appointments-heading">{text("My appointments")}</h1>
+        <h1 id="appointments-heading">{tab === "visits" ? t("visitSummaries.title") : text("My appointments")}</h1>
         <RefreshButton
           className="patient-refresh-button patient-desktop-refresh"
           loading={refreshLoading}
@@ -208,35 +209,16 @@ export default function AppointmentsPage({
           title={text("Refresh")}
           onClick={refreshCurrentTab}
         />
-        <p>{text("Your requests, visits and documents, together.")}</p>
-        <Link className="patient-book-appointment" to="/search">
+        <p>{tab === "visits" ? t("visitSummaries.subtitle") : text("Your requests, visits and documents, together.")}</p>
+        {tab !== "visits" && <Link className="patient-book-appointment" to="/search">
           {text("Book appointment")}
-        </Link>
+        </Link>}
       </header>
-      <p className="patient-timezone">
+      {tab !== "visits" && <p className="patient-timezone">
         {text("Times shown in")}{" "}
         {Intl.DateTimeFormat().resolvedOptions().timeZone}.
-      </p>
-      <nav className="patient-main-tabs" aria-label={text("Appointment pages")}>
-        <button
-          aria-pressed={tab === "appointments"}
-          onClick={() => setTab("appointments")}
-        >
-          {text("My Appointments")}
-        </button>
-        <button
-          aria-pressed={tab === "documents"}
-          onClick={() => setTab("documents")}
-        >
-          {text("My Documents")}
-        </button>
-        <button
-          aria-pressed={tab === "visits"}
-          onClick={() => setTab("visits")}
-        >
-          {t("doctor.summaries")}
-        </button>
-      </nav>
+      </p>}
+      <PatientAppointmentTabs active={tab} onChange={(next) => { setTab(next); setMobileDetail(false); }} />
       {renderContent()}
     </section>
   );

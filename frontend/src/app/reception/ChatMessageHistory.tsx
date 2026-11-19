@@ -1,3 +1,4 @@
+import { useReceptionTranslation } from "./reception-i18n";
 import { FileText } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,14 +25,23 @@ function groupMessages(
   messages: ChatMessage[],
   locale: string,
   todayLabel: string,
+  timeZone: string,
 ): MessageGroup[] {
   const groups = new Map<string, MessageGroup>();
-  const todayKey = new Date().toDateString();
+  const dayKey = (value: Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(value);
+  const todayKey = dayKey(new Date());
 
   for (const message of messages) {
     const sentAt = new Date(message.sentAt);
-    const key = sentAt.toDateString();
+    const key = dayKey(sentAt);
     const formattedDate = new Intl.DateTimeFormat(locale, {
+      timeZone,
       day: "numeric",
       month: "long",
       year:
@@ -59,14 +69,17 @@ export function ChatMessageHistory({
   isPatientTyping,
 }: ChatMessageHistoryProps) {
   const { t, i18n } = useTranslation("reception");
+  const { timeZone } = useReceptionTranslation();
   const endRef = useRef<HTMLDivElement | null>(null);
-  const locale =
-    (i18n.resolvedLanguage || i18n.language || "en").startsWith("ar")
-      ? "ar-MA"
-      : "en-MA";
+  const locale = (i18n.resolvedLanguage || i18n.language || "en").startsWith(
+    "ar",
+  )
+    ? "ar-MA"
+    : "en-MA";
   const groups = useMemo(
-    () => groupMessages(messages, locale, t("messages.history.today")),
-    [locale, messages, t],
+    () =>
+      groupMessages(messages, locale, t("messages.history.today"), timeZone),
+    [locale, messages, t, timeZone],
   );
 
   useEffect(() => {
@@ -116,6 +129,7 @@ export function ChatMessageHistory({
                     <strong>{message.text}</strong>
                     <time>
                       {new Intl.DateTimeFormat(locale, {
+                        timeZone,
                         hour: "2-digit",
                         minute: "2-digit",
                       }).format(new Date(message.sentAt))}
@@ -126,7 +140,10 @@ export function ChatMessageHistory({
 
               if (message.kind === "doc_request") {
                 return (
-                  <article className="messages-document-request" key={message.id}>
+                  <article
+                    className="messages-document-request"
+                    key={message.id}
+                  >
                     <div>
                       <FileText size={16} aria-hidden="true" />
                       <strong>{t("messages.history.documentRequest")}</strong>
@@ -137,6 +154,7 @@ export function ChatMessageHistory({
                     </Link>
                     <time>
                       {new Intl.DateTimeFormat(locale, {
+                        timeZone,
                         hour: "2-digit",
                         minute: "2-digit",
                       }).format(new Date(message.sentAt))}
@@ -159,6 +177,7 @@ export function ChatMessageHistory({
                     <p>{message.text}</p>
                     <time>
                       {new Intl.DateTimeFormat(locale, {
+                        timeZone,
                         hour: "2-digit",
                         minute: "2-digit",
                       }).format(new Date(message.sentAt))}

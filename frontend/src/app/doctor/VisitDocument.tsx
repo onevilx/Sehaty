@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { VisitContext } from "./types";
-import symbol from "../../assets/brand/sehaty-symbol-dark.svg";
+import symbol from "../../assets/visit-summaries/report-symbol.svg";
 
 /** This component accepts only the explicitly patient-facing report fields. */
 export function VisitDocument({
@@ -14,6 +14,8 @@ export function VisitDocument({
   sharedReason,
   bookingId,
   preview = false,
+  headingLevel = 1,
+  title,
 }: VisitContext & {
   doctor?: string;
   patient?: string;
@@ -23,10 +25,13 @@ export function VisitDocument({
   sharedReason?: string | null;
   bookingId?: string;
   preview?: boolean;
+  headingLevel?: 1 | 2;
+  title?: string;
 }) {
   const { t, i18n } = useTranslation();
+  const Title = preview ? "h3" : headingLevel === 2 ? "h2" : "h1";
   const date = scheduledLocal
-    ? new Date(`${scheduledLocal}Z`).toLocaleDateString(i18n.language, {
+    ? new Date(`${scheduledLocal}Z`).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-MA" : "en-GB", {
         timeZone: "UTC",
         weekday: "long",
         day: "numeric",
@@ -41,18 +46,14 @@ export function VisitDocument({
     >
       <div className="visit-document-brand">
         <span className="visit-document-symbol">
-          <img src={symbol} alt="" />
+          <img src={symbol} width={36} height={36} alt="" aria-hidden="true" />
         </span>
         <div>
           <strong>{clinic?.name || t("app.name")}</strong>
           <small>{t("studio.clinicalCare")}</small>
         </div>
       </div>
-      {preview ? (
-        <h3 className="visit-document-title">{t("doctor.summary")}</h3>
-      ) : (
-        <h1 className="visit-document-title">{t("doctor.summary")}</h1>
-      )}
+      <Title className="visit-document-title">{title ?? t("doctor.summary")}</Title>
       <dl className="visit-document-people">
         {patient && (
           <div>
