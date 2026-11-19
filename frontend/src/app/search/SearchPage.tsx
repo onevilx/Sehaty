@@ -3,9 +3,10 @@ import { useSearchParams } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { usePatientTranslation } from "../../i18n/patient";
 import { SButton } from "../../components/ui/SButton";
-import searchIcon from "../../assets/find-care/search.svg";
+import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import CareFilters from "./CareFilters";
 import CareResourceCard from "./CareResourceCard";
+import CareSearch from "./CareSearch";
 import { useCareResources } from "./useCareResources";
 import type { ResourceSort, ResourceTypeFilter } from "./search-types";
 import "./search.css";
@@ -44,27 +45,37 @@ export default function SearchPage() {
       : 1;
   const [input, setInput] = useState(query);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draftFilters, setDraftFilters] = useState<{
+    type: ResourceTypeFilter;
+    sort: ResourceSort;
+  }>({ type, sort });
   const { result, loading, error, retry, pageSize } = useCareResources({
     query,
     type,
     sort,
     page,
   });
+  usePatientMobileRefresh(retry, loading);
 
   // Browser back/forward restores the visible search as well as the API query.
   useEffect(() => setInput(query), [query]);
 
-  useEffect(() => {
-    if (input.trim() === query) return;
-    const timer = window.setTimeout(() => {
+  const updateQuery = useCallback(
+    (value: string) => {
       updateParams((next) => {
-        if (input.trim()) next.set("q", input.trim());
+        if (value) next.set("q", value);
         else next.delete("q");
         next.delete("page");
       }, true);
-    }, 300);
+    },
+    [updateParams],
+  );
+
+  useEffect(() => {
+    if (input.trim() === query) return;
+    const timer = window.setTimeout(() => updateQuery(input.trim()), 300);
     return () => window.clearTimeout(timer);
-  }, [input, query, updateParams]);
+  }, [input, query, updateQuery]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 701px)");
@@ -79,6 +90,21 @@ export default function SearchPage() {
     updateParams((next) => {
       if (value) next.set(key, value);
       else next.delete(key);
+      next.delete("page");
+    });
+  }
+
+  function changeFilterSheet(open: boolean) {
+    if (open) setDraftFilters({ type, sort });
+    setFiltersOpen(open);
+  }
+
+  function applyFilters() {
+    if (draftFilters.type === type && draftFilters.sort === sort) return;
+    updateParams((next) => {
+      if (draftFilters.type) next.set("type", draftFilters.type);
+      else next.delete("type");
+      next.set("sort", draftFilters.sort);
       next.delete("page");
     });
   }
@@ -98,7 +124,6 @@ export default function SearchPage() {
 
   const total = result?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
-  const filters = { type, sort, onChange: changeFilter };
 
   return (
     <section
@@ -115,26 +140,23 @@ export default function SearchPage() {
         </p>
       </header>
 
-      <form
-        className="care-search"
-        role="search"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <img src={searchIcon} alt="" aria-hidden="true" />
-        <label className="care-sr-only" htmlFor="care-query">
-          {text("Search for a doctor or resource")}
-        </label>
-        <input
-          id="care-query"
-          type="search"
-          value={input}
-          placeholder={text("Search for a doctor or resource")}
-          onChange={(event) => setInput(event.target.value)}
-        />
-      </form>
+      <CareSearch
+        value={input}
+        resources={result?.items ?? []}
+        onChange={setInput}
+        onSearch={(value) => {
+          setInput(value.trim());
+          updateQuery(value.trim());
+        }}
+      />
 
       <div className="care-desktop-filters">
-        <CareFilters {...filters} id="care-sort-desktop" />
+        <CareFilters
+          type={type}
+          sort={sort}
+          onTypeChange={(value) => changeFilter("type", value)}
+          onSortChange={(value) => changeFilter("sort", value)}
+        />
       </div>
       <div className="care-results-heading">
         <p role="status" aria-live="polite">
@@ -147,7 +169,7 @@ export default function SearchPage() {
                   { count: total },
                 )}
         </p>
-        <Dialog.Root open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <Dialog.Root open={filtersOpen} onOpenChange={changeFilterSheet}>
           <Dialog.Trigger asChild>
             <SButton variant="secondary" className="care-mobile-filter">
               {text("Filter & sort")}
@@ -156,17 +178,41 @@ export default function SearchPage() {
           <Dialog.Portal>
             <Dialog.Overlay className="care-filter-overlay" />
             <Dialog.Content
-              className="care-filter-sheet"
+              className="doctor-theme care-filter-sheet"
               dir={locale.startsWith("ar") ? "rtl" : "ltr"}
             >
               <Dialog.Title>{text("Filter & sort")}</Dialog.Title>
               <Dialog.Description>
                 {text("Choose a resource type and how to order the results.")}
               </Dialog.Description>
-              <CareFilters {...filters} id="care-sort-mobile" />
-              <Dialog.Close asChild>
-                <SButton block>{text("Show results")}</SButton>
-              </Dialog.Close>
+              <CareFilters
+                {...draftFilters}
+                inlineSort
+                onTypeChange={(value) =>
+                  setDraftFilters((previous) => ({ ...previous, type: value }))
+                }
+                onSortChange={(value) =>
+                  setDraftFilters((previous) => ({ ...previous, sort: value }))
+                }
+              />
+              <div className="care-filter-actions">
+                <Dialog.Close asChild>
+                  <SButton
+                    className="care-filter-apply"
+                    block
+                    onClick={applyFilters}
+                  >
+                    {text("Apply filters")}
+                  </SButton>
+                </Dialog.Close>
+                <button
+                  type="button"
+                  className="shell-menu-action care-sort-done"
+                  onClick={() => setDraftFilters({ type: "", sort: "name" })}
+                >
+                  {text("Reset filters")}
+                </button>
+              </div>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>

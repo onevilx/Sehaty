@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { usePatientTranslation } from "../../i18n/patient";
+import { RefreshButton } from "../ui/RefreshButton";
+import type { PatientRefreshAction } from "./patient-mobile-refresh";
 import logoEn from "../../assets/landing/logo-en-light.svg";
 import logoAr from "../../assets/landing/logo-ar-light.svg";
 import findCare from "../../assets/patient-mobile/find-care.svg";
@@ -13,6 +15,7 @@ import "../../styles/patient-mobile.css";
 
 interface PatientMobileChromeProps {
   unreadCount: number;
+  refreshAction: PatientRefreshAction | null;
   renderNotifications: (trigger: ReactNode) => ReactNode;
   renderAccount: (trigger: ReactNode) => ReactNode;
 }
@@ -36,6 +39,7 @@ function NavigationIcon({ source, size }: { source: string; size: number }) {
 /** Patient-only mobile chrome. Desktop and other role shells keep their layout. */
 export function PatientMobileChrome({
   unreadCount,
+  refreshAction,
   renderNotifications,
   renderAccount,
 }: PatientMobileChromeProps) {
@@ -85,18 +89,27 @@ export function PatientMobileChrome({
         >
           <img src={rtl ? logoAr : logoEn} alt="Sehaty" />
         </Link>
-        {renderNotifications(
-          <button
-            type="button"
-            className="patient-mobile-bell"
-            aria-label={`${text("Notifications")} (${unreadCount})`}
-          >
-            <img src={bell} alt="" aria-hidden="true" />
-            {unreadCount > 0 && (
-              <span className="patient-mobile-unread" aria-hidden="true" />
-            )}
-          </button>,
-        )}
+        <div className="patient-mobile-topbar-actions">
+          <RefreshButton
+            className="patient-refresh-button"
+            loading={refreshAction?.loading}
+            aria-label={text("Refresh")}
+            title={text("Refresh")}
+            onClick={refreshAction?.run ?? (() => window.location.reload())}
+          />
+          {renderNotifications(
+            <button
+              type="button"
+              className="patient-mobile-bell"
+              aria-label={`${text("Notifications")} (${unreadCount})`}
+            >
+              <img src={bell} alt="" aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className="patient-mobile-unread" aria-hidden="true" />
+              )}
+            </button>,
+          )}
+        </div>
       </header>
       <nav
         className="patient-mobile-nav"
