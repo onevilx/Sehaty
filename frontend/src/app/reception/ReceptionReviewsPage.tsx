@@ -1,8 +1,15 @@
-import { ChevronDown, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { AdminSelect } from "../admin/shared/AdminControls";
+import { SButton } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
+import { Search } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
-import type { TFunction } from "i18next";
 
 import { REVIEW_FILTERS, type ReviewFilter } from "./review-data";
 import {
@@ -12,10 +19,10 @@ import {
 
 type ReviewSort = "oldest" | "recent" | "appointment";
 
-const REVIEW_SORT_OPTIONS: Array<{ value: ReviewSort; labelKey: string }> = [
-  { value: "oldest", labelKey: "reviews.sort.oldest" },
-  { value: "recent", labelKey: "reviews.sort.recent" },
-  { value: "appointment", labelKey: "reviews.sort.appointment" },
+const REVIEW_SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
+  { value: "oldest", label: "Oldest pending first" },
+  { value: "recent", label: "Most recent" },
+  { value: "appointment", label: "Visit date, where available" },
 ];
 
 function getInitials(name: string | null) {
@@ -29,10 +36,11 @@ function getInitials(name: string | null) {
     .join("");
 }
 
-function formatAppointment(startAt: string | null, locale: string, fallback: string) {
-  if (!startAt) return fallback;
+function formatAppointment(startAt: string | null, timeZone: string) {
+  if (!startAt) return receptionText("Visit time not provided");
 
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(receptionLocale(), {
+    timeZone,
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -40,21 +48,23 @@ function formatAppointment(startAt: string | null, locale: string, fallback: str
   }).format(new Date(startAt));
 }
 
-function formatSubmittedAge(createdAt: string, t: TFunction<"reception">) {
+function formatSubmittedAge(createdAt: string) {
   const elapsedMinutes = Math.max(
     0,
     Math.floor((Date.now() - new Date(createdAt).getTime()) / 60_000),
   );
 
-  if (elapsedMinutes < 1) return t("reviews.sentNow");
+  if (elapsedMinutes < 1) return receptionText("Sent just now");
   if (elapsedMinutes < 60)
-    return t("reviews.sentMinutes", { count: elapsedMinutes });
+    return receptionText("Sent {{count}} min", { count: elapsedMinutes });
 
   const elapsedHours = Math.floor(elapsedMinutes / 60);
-  return t("reviews.sentHours", { count: elapsedHours });
+  return receptionText("Sent {{count}} h", { count: elapsedHours });
 }
 
-function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> {
+function getWorkflow(
+  booking: StaffReviewBooking,
+): Exclude<ReviewFilter, "all"> {
   if (booking.status === "APPROVED" || booking.status === "REJECTED") {
     return "completed";
   }
@@ -79,57 +89,51 @@ function getWorkflow(booking: StaffReviewBooking): Exclude<ReviewFilter, "all"> 
   return "in-review";
 }
 
-function getDocumentNote(booking: StaffReviewBooking, t: TFunction<"reception">) {
+function getDocumentNote(booking: StaffReviewBooking) {
   const workflow = getWorkflow(booking);
 
-  if (workflow === "completed") return t("reviews.notes.completed");
+  if (workflow === "completed")
+    return receptionText("Decision recorded · Read-only");
 
   const correction = booking.documents.find(
     (document) => document.status === "CORRECTION_REQUIRED",
   );
 
   if (correction) {
-    return correction.correctionReason ?? t("reviews.notes.replacement");
+    return (
+      correction.correctionReason ??
+      receptionText("Waiting for a replacement document")
+    );
   }
 
-  if (workflow === "ready") return t("reviews.notes.ready");
-  if (booking.status === "SUBMITTED") return t("reviews.notes.required");
+  if (workflow === "ready")
+    return receptionText("All required documents checked");
+  if (booking.status === "SUBMITTED")
+    return receptionText("Required documents need review");
 
-  return t("reviews.notes.inProgress");
+  return receptionText("Document review in progress");
+}
+
+function getStatusLabel(status: StaffReviewBooking["status"]) {
+  if (status === "IN_REVIEW") return receptionText("In review");
+  if (status === "SUBMITTED") return receptionText("Submitted");
+  if (status === "APPROVED") return receptionText("Approved");
+  return receptionText("Rejected");
+}
+
+function formatVisitType(type: string) {
+  return type === "machine"
+    ? receptionText("Machine booking")
+    : receptionText("Consultation");
 }
 
 export default function ReceptionReviewsPage() {
-  const { t, i18n } = useTranslation("reception");
-  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-MA";
+  const { timeZone } = useReceptionTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
   const [sortOrder, setSortOrder] = useState<ReviewSort>("oldest");
-  const [isSortOpen, setIsSortOpen] = useState(false);
-  const sortMenuRef = useRef<HTMLDivElement>(null);
-  const { bookings, isLoading, errorMessage } = useReceptionReviews();
+  const { bookings, isLoading, errorMessage, refresh } = useReceptionReviews();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!isSortOpen) return;
-
-    function closeOnOutsideClick(event: MouseEvent) {
-      if (!sortMenuRef.current?.contains(event.target as Node)) {
-        setIsSortOpen(false);
-      }
-    }
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsSortOpen(false);
-    }
-
-    document.addEventListener("mousedown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isSortOpen]);
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const awaitingAction = bookings.filter(
@@ -179,31 +183,34 @@ export default function ReceptionReviewsPage() {
   function clearSearchAndFilters() {
     setSearchQuery("");
     setActiveFilter("all");
-    setIsSortOpen(false);
   }
 
   return (
     <section className="review-inbox">
       <header className="review-inbox-heading">
         <div>
-          <h1>{t("reviews.title")}</h1>
-          <p>{t("reviews.subtitle")}</p>
+          <h1>{receptionText("Review Inbox")}</h1>
+          <p>
+            {receptionText(
+              "Review booking requests and verify required documents.",
+            )}
+          </p>
         </div>
 
-        <div className="review-connection-status">
-          ✓ {t("reviews.connected")}
-        </div>
+        <RefreshButton loading={isLoading} onClick={refresh} />
       </header>
 
       <div className="review-work-summary">
-        <span>{t("reviews.awaitingAction", { count: awaitingAction })}</span>
-        <span>{t("reviews.documentFollowUps")}</span>
-        <span>{t("reviews.bookingDecisions")}</span>
+        <span>
+          {awaitingAction} {receptionText("awaiting action")}
+        </span>
+        <span>{receptionText("Document follow-ups")}</span>
+        <span>{receptionText("Booking decisions")}</span>
       </div>
 
       <div className="review-search-and-order">
         <label className="review-search-field">
-          <span>{t("reviews.search.label")}</span>
+          <span>{receptionText("Find a request")}</span>
 
           <span className="review-search">
             <Search size={20} aria-hidden="true" />
@@ -211,76 +218,43 @@ export default function ReceptionReviewsPage() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder={t("reviews.search.placeholder")}
-              aria-label={t("reviews.search.placeholder")}
+              placeholder={receptionText("Patient name or booking reference")}
             />
           </span>
         </label>
 
-        <div className="review-order-controls" ref={sortMenuRef}>
-          <span className="review-order-label">{t("reviews.sort.label")}</span>
+        <div className="review-order-controls">
+          <span className="review-order-label">
+            {receptionText("Sort requests")}
+          </span>
 
-          <button
-            type="button"
-            className="review-sort-trigger"
-            aria-haspopup="menu"
-            aria-expanded={isSortOpen}
-            onClick={() => setIsSortOpen((current) => !current)}
-          >
-            <span>
-              {t(
-                REVIEW_SORT_OPTIONS.find(
-                  (option) => option.value === sortOrder,
-                )?.labelKey ?? "reviews.sort.oldest",
-              )}
-            </span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </button>
+          <AdminSelect
+            label={receptionText("Sort requests")}
+            value={sortOrder}
+            onChange={(value) => setSortOrder(value as ReviewSort)}
+            sorted
+            options={REVIEW_SORT_OPTIONS.map((option) => ({
+              ...option,
+              label: receptionText(option.label),
+            }))}
+            className="reception-select"
+          />
 
-          {isSortOpen && (
-            <div
-              className="review-sort-menu"
-              role="menu"
-              aria-label={t("reviews.sort.label")}
-            >
-              <strong>{t("reviews.sort.label")}</strong>
-
-              {REVIEW_SORT_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={sortOrder === option.value}
-                  className={sortOrder === option.value ? "active" : ""}
-                  onClick={() => {
-                    setSortOrder(option.value);
-                    setIsSortOpen(false);
-                  }}
-                >
-                  {t(option.labelKey)}
-                </button>
-              ))}
-
-              <button type="button" onClick={() => setIsSortOpen(false)}>
-                {t("reviews.sort.close")}
-              </button>
-            </div>
-          )}
-
-          <button
+          <SButton
+            variant="ghost"
             type="button"
             className="review-clear-filters"
             onClick={clearSearchAndFilters}
           >
-            {t("reviews.clear")}
-          </button>
+            {receptionText("Clear search & filters")}
+          </SButton>
         </div>
       </div>
 
       <div
         className="review-filters"
         role="group"
-        aria-label={t("reviews.filters.label")}
+        aria-label={receptionText("Filter review requests")}
       >
         {REVIEW_FILTERS.map((filter) => {
           const isActive = activeFilter === filter.value;
@@ -293,7 +267,7 @@ export default function ReceptionReviewsPage() {
               aria-pressed={isActive}
               onClick={() => setActiveFilter(filter.value)}
             >
-              {t(filter.labelKey)}
+              {receptionText(filter.label)}
             </button>
           );
         })}
@@ -302,18 +276,22 @@ export default function ReceptionReviewsPage() {
       <div className="review-request-list">
         {isLoading ? (
           <div className="review-empty-state">
-            <strong>{t("reviews.states.loadingTitle")}</strong>
-            <span>{t("reviews.states.loadingDescription")}</span>
+            <strong>{receptionText("Loading review requests")}</strong>
+            <span>
+              {receptionText("Please wait while the review inbox is updated.")}
+            </span>
           </div>
         ) : errorMessage ? (
           <div className="review-empty-state" role="alert">
-            <strong>{t("reviews.states.errorTitle")}</strong>
-            <span>{errorMessage}</span>
+            <strong>{receptionText("Unable to load review requests")}</strong>
+            <span>{receptionError(errorMessage)}</span>
           </div>
         ) : visibleRequests.length === 0 ? (
           <div className="review-empty-state">
-            <strong>{t("reviews.states.emptyTitle")}</strong>
-            <span>{t("reviews.states.emptyDescription")}</span>
+            <strong>{receptionText("No review requests found")}</strong>
+            <span>
+              {receptionText("Try changing your search or selected filter.")}
+            </span>
           </div>
         ) : (
           visibleRequests.map((request) => {
@@ -331,13 +309,18 @@ export default function ReceptionReviewsPage() {
                   </span>
 
                   <div className="review-patient-identity">
-                    <strong>{request.patientName ?? t("reviews.unknownPatient")}</strong>
+                    <strong>
+                      {request.patientName ?? receptionText("Unknown patient")}
+                    </strong>
                     <span>{request.id.slice(0, 8).toUpperCase()}</span>
                   </div>
 
                   <div className="review-resource-identity">
-                    <strong>{request.resourceName ?? t("reviews.unknownResource")}</strong>
-                    <span>{t(`reviews.visitType.${request.type === "machine" ? "machine" : "consultation"}`)}</span>
+                    <strong>
+                      {request.resourceName ??
+                        receptionText("Unknown resource")}
+                    </strong>
+                    <span>{formatVisitType(request.type)}</span>
                   </div>
 
                   <span
@@ -345,32 +328,40 @@ export default function ReceptionReviewsPage() {
                       .toLowerCase()
                       .replace("_", "-")}`}
                   >
-                    {t(`reviews.status.${request.status}`)}
+                    {getStatusLabel(request.status)}
                   </span>
 
-                  <button
+                  <SButton
+                    variant="primary"
                     type="button"
                     className="review-request-action"
                     onClick={() => navigate(`/reception/reviews/${request.id}`)}
                   >
-                    {completed ? t("reviews.viewReview") : t("reviews.review")}
-                  </button>
+                    {completed
+                      ? receptionText("View review")
+                      : receptionText("Review")}
+                  </SButton>
                 </div>
 
                 <div className="review-request-secondary">
                   <span className={workflow === "waiting" ? "attention" : ""}>
-                    {getDocumentNote(request, t)}
+                    {getDocumentNote(request)}
                   </span>
 
                   <strong>
-                    {t("reviews.documentsChecked", {
-                      checked: checkedDocuments,
-                      total: request.documents.length,
-                    })}
+                    {receptionText(
+                      "{{checked}} of {{total}} documents checked",
+                      {
+                        checked: checkedDocuments,
+                        total: request.documents.length,
+                      },
+                    )}
                   </strong>
 
-                  <span>{formatAppointment(request.slotStartAt, locale, t("reviews.timeMissing"))}</span>
-                  <span>{formatSubmittedAge(request.createdAt, t)}</span>
+                  <span>
+                    {formatAppointment(request.slotStartAt, timeZone)}
+                  </span>
+                  <span>{formatSubmittedAge(request.createdAt)}</span>
                 </div>
               </article>
             );

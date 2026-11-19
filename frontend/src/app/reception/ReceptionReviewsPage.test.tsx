@@ -1,9 +1,14 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { I18nextProvider } from "react-i18next";
+import i18n from "../../i18n";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import i18n from "../../i18n";
 import ReceptionReviewsPage from "./ReceptionReviewsPage";
 
 const mocks = vi.hoisted(() => ({
@@ -58,18 +63,16 @@ const bookings = [
 
 function renderPage() {
   return render(
-    <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <ReceptionReviewsPage />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <MemoryRouter>
+      <ReceptionReviewsPage />
+    </MemoryRouter>,
   );
 }
 
 describe("ReceptionReviewsPage", () => {
   beforeEach(async () => {
-    vi.clearAllMocks();
     await i18n.changeLanguage("en");
+    vi.clearAllMocks();
     mocks.useReceptionReviews.mockReturnValue({
       bookings,
       isLoading: false,
@@ -79,46 +82,63 @@ describe("ReceptionReviewsPage", () => {
 
   afterEach(cleanup);
 
-  it("opens the Figma request-order menu", () => {
+  it("opens the shared Admin select for request ordering", () => {
     renderPage();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Oldest pending first/ }),
-    );
-
-    const menu = screen.getByRole("menu", { name: "Sort requests" });
-    expect(within(menu).getByText("Sort requests")).toBeVisible();
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Sort requests" }), {
+      key: "ArrowDown",
+    });
     expect(
-      within(menu).getByRole("menuitemradio", {
-        name: "Oldest pending first",
-      }),
+      screen.getByRole("option", { name: "Oldest pending first" }),
     ).toBeVisible();
+    expect(screen.getByRole("option", { name: "Most recent" })).toBeVisible();
     expect(
-      within(menu).getByRole("menuitemradio", { name: "Most recent" }),
+      screen.getByRole("option", { name: "Visit date, where available" }),
     ).toBeVisible();
-    expect(
-      within(menu).getByRole("menuitemradio", {
-        name: "Visit date, where available",
-      }),
-    ).toBeVisible();
-    expect(within(menu).getByRole("button", { name: "Close" })).toBeVisible();
   });
 
   it("orders dated requests first by visit date", () => {
     renderPage();
 
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Sort requests" }), {
+      key: "ArrowDown",
+    });
     fireEvent.click(
-      screen.getByRole("button", { name: /Oldest pending first/ }),
-    );
-    fireEvent.click(
-      screen.getByRole("menuitemradio", {
-        name: "Visit date, where available",
-      }),
+      screen.getByRole("option", { name: "Visit date, where available" }),
     );
 
     const rows = screen.getAllByRole("article");
     expect(within(rows[0]).getByText("Earlier Visit")).toBeVisible();
     expect(within(rows[1]).getByText("Later Visit")).toBeVisible();
     expect(within(rows[2]).getByText("No Date Patient")).toBeVisible();
+  });
+  it("keeps the waiting workflow filter functional after switching to Arabic", async () => {
+    mocks.useReceptionReviews.mockReturnValue({
+      bookings: [
+        {
+          ...bookings[1],
+          documents: [
+            {
+              docType: "ID",
+              status: "CORRECTION_REQUIRED",
+              correctionReason: null,
+            },
+          ],
+        },
+        bookings[0],
+      ],
+      isLoading: false,
+      errorMessage: null,
+      refresh: vi.fn(),
+    });
+    await i18n.changeLanguage("ar");
+    renderPage();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: i18n.t("Waiting on patient", { ns: "reception" }),
+      }),
+    );
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByText("Later Visit")).toBeVisible();
+    expect(screen.queryByText("No Date Patient")).not.toBeInTheDocument();
   });
 });

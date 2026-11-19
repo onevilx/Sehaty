@@ -1,12 +1,16 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
+import { SButton, SButtonLink } from "../../components/ui/SButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionStatus,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { useEffect, useState } from "react";
-import { FileText, MessageSquare, X } from "lucide-react";
-import { Link } from "react-router";
-import { useTranslation } from "react-i18next";
+import { FileText, MessageSquare } from "lucide-react";
 
-import type {
-  ReceptionVisit,
-  ReceptionVisitDetails,
-} from "./visits-types";
+import type { ReceptionVisit, ReceptionVisitDetails } from "./visits-types";
 
 interface VisitInspectorProps {
   visit: ReceptionVisit;
@@ -15,18 +19,22 @@ interface VisitInspectorProps {
   onClose: () => void;
 }
 
-function formatDateTime(value: string | null, locale: string, fallback: string) {
-  if (!value) return fallback;
+function formatDateTime(value: string | null, timeZone: string) {
+  if (!value) return receptionText("Not scheduled");
 
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(receptionLocale(), {
     weekday: "short",
     day: "2-digit",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
+}
+
+function humanize(value: string) {
+  return receptionStatus(value);
 }
 
 export function VisitInspector({
@@ -35,8 +43,7 @@ export function VisitInspector({
   onOpenPatient,
   onClose,
 }: VisitInspectorProps) {
-  const { t, i18n } = useTranslation("reception");
-  const locale = i18n.resolvedLanguage === "ar" ? "ar-MA" : "en-GB";
+  const { timeZone, clinicName } = useReceptionTranslation();
   const [details, setDetails] = useState<ReceptionVisitDetails | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -53,7 +60,9 @@ export function VisitInspector({
       .catch((error: unknown) => {
         if (!cancelled) {
           setErrorMessage(
-            error instanceof Error ? error.message : t("visits.visitInspector.loadError"),
+            error instanceof Error
+              ? error.message
+              : receptionText("Unable to load appointment"),
           );
         }
       });
@@ -61,14 +70,14 @@ export function VisitInspector({
     return () => {
       cancelled = true;
     };
-  }, [loadDetails, reloadKey, t, visit.id]);
+  }, [loadDetails, reloadKey, visit.id]);
 
   return (
     <>
       <button
         type="button"
         className="visits-inspector-scrim"
-        aria-label={t("visits.visitInspector.close")}
+        aria-label={receptionText("Close appointment details")}
         onClick={onClose}
       />
       <aside
@@ -79,33 +88,50 @@ export function VisitInspector({
       >
         <header className="visits-inspector-header">
           <div>
-            <span>{t("visits.visitInspector.eyebrow")}</span>
-            <h2 id="visit-inspector-title">{t("visits.visitInspector.title")}</h2>
+            <span>{receptionText("BOOKING RECORD")}</span>
+            <h2 id="visit-inspector-title">
+              {receptionText("Appointment details")}
+            </h2>
           </div>
-          <button type="button" aria-label={t("visits.visitInspector.close")} onClick={onClose}>
-            <X size={16} aria-hidden="true" />
+          <button
+            className="shell-icon-button"
+            type="button"
+            aria-label={receptionText("Close appointment details")}
+            onClick={onClose}
+          >
+            <ShellIcon name="close" />
           </button>
         </header>
 
         <div className="visits-inspector-body">
           {errorMessage ? (
             <div className="visits-inspector-state" role="alert">
-              <strong>{t("visits.states.appointmentDetailsError")}</strong>
-              <span>{errorMessage}</span>
-              <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
-                {t("visits.actions.tryAgain")}
-              </button>
+              <strong>
+                {receptionText("Appointment could not be loaded")}
+              </strong>
+              <span>{receptionError(errorMessage)}</span>
+              <SButton
+                variant="secondary"
+                type="button"
+                onClick={() => setReloadKey((key) => key + 1)}
+              >
+                {receptionText("Try again")}
+              </SButton>
             </div>
           ) : !details ? (
             <div className="visits-inspector-state" aria-live="polite">
-              {t("visits.states.loadingAppointmentDetails")}
+              {receptionText("Loading appointment details…")}
             </div>
           ) : (
             <>
               <section className="visits-inspector-identity">
-                <h3>{details.patient?.fullName ?? visit.patientName ?? t("visits.fallback.patient")}</h3>
+                <h3>
+                  {details.patient?.fullName ??
+                    visit.patientName ??
+                    receptionText("Patient")}
+                </h3>
                 <strong>{visit.id.slice(0, 8).toUpperCase()}</strong>
-                <span>{t(`visits.status.${details.booking.status}`)}</span>
+                <span>{humanize(details.booking.status)}</span>
               </section>
 
               <button
@@ -113,54 +139,117 @@ export function VisitInspector({
                 className="visits-inspector-link"
                 onClick={() => onOpenPatient(details.booking.patientId)}
               >
-                {t("visits.visitInspector.openPatient")}
+                {receptionText("Open selected patient profile")}
               </button>
 
               <section className="visits-inspector-section">
-                <h3>{t("visits.visitInspector.visitInformation")}</h3>
+                <h3>{receptionText("Visit information")}</h3>
                 <dl>
-                  <div><dt>{t("visits.columns.resource")}</dt><dd>{details.resource.name}</dd></div>
-                  <div><dt>{t("visits.columns.visitType")}</dt><dd>{t(`visits.visitType.${details.booking.type.toLowerCase()}`, { defaultValue: details.booking.type })}</dd></div>
-                  <div><dt>{t("visits.visitInspector.scheduledVisit")}</dt><dd>{formatDateTime(details.slot?.startAt ?? null, locale, t("visits.fallback.notScheduled"))}</dd></div>
+                  <div>
+                    <dt>{receptionText("Resource")}</dt>
+                    <dd>{details.resource.name}</dd>
+                  </div>
+                  <div>
+                    <dt>{receptionText("Visit type")}</dt>
+                    <dd>{humanize(details.booking.type)}</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {receptionText("Scheduled visit · clinic local time")}
+                    </dt>
+                    <dd>
+                      {formatDateTime(details.slot?.startAt ?? null, timeZone)}
+                    </dd>
+                  </div>
                 </dl>
-                <small>{t("visits.clinicName")}</small>
+                <small>{clinicName}</small>
               </section>
 
               <section className="visits-inspector-section">
-                <h3>{t("visits.visitInspector.arrivalQueue")}</h3>
+                <h3>{receptionText("Arrival and queue")}</h3>
                 <dl>
-                  <div><dt>{t("visits.visitInspector.arrivalState")}</dt><dd>{details.booking.status === "APPROVED" ? t("visits.arrival.notCheckedIn") : t(`visits.status.${details.booking.status}`)}</dd></div>
-                  <div><dt>{t("visits.visitInspector.checkInTime")}</dt><dd>{["IN_QUEUE", "IN_PROGRESS", "DONE"].includes(details.booking.status) ? t("visits.visitInspector.recorded") : "—"}</dd></div>
+                  <div>
+                    <dt>{receptionText("Arrival state")}</dt>
+                    <dd>
+                      {details.booking.status === "APPROVED"
+                        ? receptionText("Not checked in")
+                        : humanize(details.booking.status)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{receptionText("Check-in time")}</dt>
+                    <dd>
+                      {["IN_QUEUE", "IN_PROGRESS", "DONE"].includes(
+                        details.booking.status,
+                      )
+                        ? receptionText("Recorded")
+                        : "—"}
+                    </dd>
+                  </div>
                 </dl>
-                {["IN_QUEUE", "IN_PROGRESS"].includes(details.booking.status) && (
-                  <Link className="visits-inspector-link" to="/reception/queue">{t("visits.visitInspector.viewQueue")}</Link>
+                {["IN_QUEUE", "IN_PROGRESS"].includes(
+                  details.booking.status,
+                ) && (
+                  <SButtonLink
+                    variant="secondary"
+                    block
+                    className="visits-inspector-link"
+                    to="/reception/queue"
+                  >
+                    {receptionText("View linked queue")}
+                  </SButtonLink>
                 )}
               </section>
 
               <section className="visits-inspector-section">
-                <h3>{t("visits.visitInspector.requiredDocuments")}</h3>
+                <h3>{receptionText("Required documents")}</h3>
                 {details.documents.length === 0 ? (
-                  <p>{t("visits.visitInspector.noDocuments")}</p>
+                  <p>
+                    {receptionText(
+                      "No documents are attached to this booking.",
+                    )}
+                  </p>
                 ) : (
                   details.documents.map((document) => (
                     <div className="visits-document" key={document.id}>
                       <FileText size={16} aria-hidden="true" />
-                      <div><strong>{t(`visits.documentType.${document.docType}`, { defaultValue: document.docType.replaceAll("_", " ") })}</strong><span>{t(`visits.documentStatus.${document.status}`, { defaultValue: document.status.replaceAll("_", " ") })}</span></div>
+                      <div>
+                        <strong>{humanize(document.docType)}</strong>
+                        <span>{humanize(document.status)}</span>
+                      </div>
                     </div>
                   ))
                 )}
-                {["SUBMITTED", "IN_REVIEW"].includes(details.booking.status) && (
-                  <Link className="visits-inspector-link" to={`/reception/reviews/${details.booking.id}`}>{t("visits.visitInspector.openDocumentReview")}</Link>
+                {["SUBMITTED", "IN_REVIEW"].includes(
+                  details.booking.status,
+                ) && (
+                  <SButtonLink
+                    variant="secondary"
+                    block
+                    className="visits-inspector-link"
+                    to={`/reception/reviews/${details.booking.id}`}
+                  >
+                    {receptionText("Open document review")}
+                  </SButtonLink>
                 )}
               </section>
 
               <section className="visits-inspector-section">
-                <h3>{t("visits.visitInspector.conversation")}</h3>
-                <p>{t("visits.visitInspector.conversationHelp")}</p>
-                <Link className="visits-inspector-link" to="/reception/messages">
+                <h3>{receptionText("Booking conversation")}</h3>
+                <p>
+                  {receptionText(
+                    "Replies and follow-ups stay with this booking.",
+                  )}
+                </p>
+                <SButtonLink
+                  variant="secondary"
+                  block
+                  className="visits-inspector-link"
+                  to="/reception/messages"
+                >
                   <MessageSquare size={16} aria-hidden="true" />
-                  {t("visits.visitInspector.openConversation")}
-                </Link>
+                  {receptionText("Open conversation")}
+                </SButtonLink>
               </section>
             </>
           )}

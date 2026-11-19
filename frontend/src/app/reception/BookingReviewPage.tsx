@@ -1,3 +1,11 @@
+import { SButton } from "../../components/ui/SButton";
+import {
+  receptionText,
+  receptionLocale,
+  receptionStatus,
+  receptionError,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -11,7 +19,6 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
-import { useTranslation } from "react-i18next";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useSocket } from "../../hooks/useSocket";
 import { useReceptionReviews } from "./useReceptionReviews";
@@ -51,15 +58,27 @@ function getInitials(name: string) {
     .join("");
 }
 
-function formatDateTime(value: string | null, locale: string, fallback: string) {
-  if (!value) return fallback;
+function formatDateTime(value: string | null, timeZone: string) {
+  if (!value) return receptionText("Time not assigned");
 
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(receptionLocale(), {
+    timeZone,
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
+}
+
+function formatStatus(status: string) {
+  return receptionStatus(status);
+}
+
+function formatDocumentName(docType: string) {
+  if (docType === "ID") return receptionText("Identity document");
+  if (docType === "REFERRAL") return receptionText("Medical referral");
+
+  return formatStatus(docType);
 }
 
 function initialDocumentReview(
@@ -75,14 +94,14 @@ function initialDocumentReview(
   return { status: "pending" };
 }
 
-function documentStatusKey(status: DocumentReviewStatus) {
-  if (status === "accepted") return "bookingReview.documentStatus.accepted";
-  if (status === "correction") return "bookingReview.documentStatus.correction";
-  return "bookingReview.documentStatus.pending";
+function documentStatusLabel(status: DocumentReviewStatus) {
+  if (status === "accepted") return receptionText("Accepted");
+  if (status === "correction") return receptionText("Correction requested");
+  return receptionText("Pending review");
 }
-function getFileTypeKey(mimeType: string) {
+function getFileTypeLabel(mimeType: string) {
   if (mimeType === "application/pdf") return "PDF";
-  if (mimeType.startsWith("image/")) return "bookingReview.fileType.image";
+  if (mimeType.startsWith("image/")) return "IMAGE";
 
   if (
     mimeType ===
@@ -91,7 +110,7 @@ function getFileTypeKey(mimeType: string) {
     return "DOCX";
   }
 
-  return "bookingReview.fileType.file";
+  return "FILE";
 }
 
 const MIN_PDF_SCALE = 0.6;
@@ -99,10 +118,8 @@ const MAX_PDF_SCALE = 2;
 const PDF_SCALE_STEP = 0.2;
 
 export default function BookingReviewPage() {
-  const { t, i18n } = useTranslation("reception");
+  const { timeZone, clinicName } = useReceptionTranslation();
   const navigate = useNavigate();
-  const locale = i18n.resolvedLanguage === "ar" ? "ar-MA" : "en-GB";
-  const timeNotAssigned = t("bookingReview.fallback.timeNotAssigned");
   const { bookingId } = useParams<{ bookingId: string }>();
   const { review, isLoading, errorMessage, refreshReview } =
     useBookingReview(bookingId);
@@ -255,7 +272,7 @@ export default function BookingReviewPage() {
           setPreviewError(
             error instanceof Error
               ? error.message
-              : t("bookingReview.errors.preview"),
+              : receptionText("Unable to load this document preview"),
           );
         }
       } finally {
@@ -274,11 +291,11 @@ export default function BookingReviewPage() {
         clearTimeout(refreshTimer);
       }
     };
-  }, [authenticatedRequest, review, selectedDocumentForPreview, t]);
+  }, [authenticatedRequest, review, selectedDocumentForPreview]);
   if (isLoading) {
     return (
       <section className="booking-review booking-review-message">
-        <p>{t("bookingReview.states.loading")}</p>
+        <p>{receptionText("Loading booking review...")}</p>
       </section>
     );
   }
@@ -286,26 +303,30 @@ export default function BookingReviewPage() {
   if (errorMessage || !review) {
     return (
       <section className="booking-review booking-review-message">
-        <button
+        <SButton
+          variant="ghost"
           type="button"
           className="booking-review-back"
+          style={{ paddingInline: 0, justifyContent: "flex-start" }}
           onClick={() => navigate("/reception/reviews")}
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          {t("bookingReview.back")}
-        </button>
-        <p>{errorMessage ?? t("bookingReview.states.notFound")}</p>
+          {receptionText("Review Inbox")}
+        </SButton>
+        <p>
+          {receptionError(errorMessage) ||
+            receptionText("Booking review not found.")}
+        </p>
       </section>
     );
   }
 
-  const patientName = review.patient?.fullName ?? t("bookingReview.fallback.unknownPatient");
+  const patientName =
+    review.patient?.fullName ?? receptionText("Unknown patient");
   const bookingReference = review.booking.id.slice(0, 8).toUpperCase();
   const requiredDocuments = review.documents.map((document) => ({
     ...document,
-    name: t(`bookingReview.documentType.${document.docType}`, {
-      defaultValue: document.docType.replaceAll("_", " "),
-    }),
+    name: formatDocumentName(document.docType),
   }));
   const selectedDocument =
     requiredDocuments.find((document) => document.id === selectedDocumentId) ??
@@ -325,8 +346,7 @@ export default function BookingReviewPage() {
   const selectedDocumentStatus = selectedDocument
     ? (documentReviews[selectedDocument.id]?.status ?? "pending")
     : "pending";
-  const isPdfDocument =
-    selectedDocument?.mimeType === "application/pdf";
+  const isPdfDocument = selectedDocument?.mimeType === "application/pdf";
   const isPdfRotatedSideways = pdfRotation % 180 !== 0;
   const naturalPageWidth = isPdfRotatedSideways
     ? pdfPageSize.height
@@ -397,7 +417,7 @@ export default function BookingReviewPage() {
       setActionError(
         error instanceof Error
           ? error.message
-          : t("bookingReview.errors.acceptDocument"),
+          : receptionText("Unable to accept this document"),
       );
     } finally {
       setIsSaving(false);
@@ -454,7 +474,7 @@ export default function BookingReviewPage() {
       setActionError(
         error instanceof Error
           ? error.message
-          : t("bookingReview.errors.requestCorrection"),
+          : receptionText("Unable to request a document correction"),
       );
     } finally {
       setIsSaving(false);
@@ -483,7 +503,7 @@ export default function BookingReviewPage() {
       setActionError(
         error instanceof Error
           ? error.message
-          : t("bookingReview.errors.approveBooking"),
+          : receptionText("Unable to approve this booking"),
       );
     } finally {
       setIsSaving(false);
@@ -527,7 +547,7 @@ export default function BookingReviewPage() {
       setActionError(
         error instanceof Error
           ? error.message
-          : t("bookingReview.errors.rejectBooking"),
+          : receptionText("Unable to reject this booking"),
       );
     } finally {
       setIsSaving(false);
@@ -546,45 +566,53 @@ export default function BookingReviewPage() {
         : bookingDecision;
   const readinessTitle =
     effectiveDecision === "approved"
-      ? t("bookingReview.readiness.approvedTitle")
+      ? receptionText("Booking approved")
       : effectiveDecision === "rejected"
-        ? t("bookingReview.readiness.rejectedTitle")
+        ? receptionText("Booking rejected")
         : allDocumentsAccepted
-          ? t("bookingReview.readiness.readyTitle")
+          ? receptionText("Ready for decision")
           : hasCorrectionRequests
-            ? t("bookingReview.readiness.waitingTitle")
-            : t("bookingReview.readiness.progressTitle");
+            ? receptionText("Waiting on patient")
+            : receptionText("Review in progress");
 
   const readinessMessage = effectiveDecision
-    ? t("bookingReview.readiness.completedMessage")
+    ? receptionText(
+        "The booking decision has been recorded. This review is now read-only.",
+      )
     : allDocumentsAccepted
-      ? t("bookingReview.readiness.readyMessage")
+      ? receptionText("Every required document has been accepted.")
       : hasCorrectionRequests
-        ? t("bookingReview.readiness.waitingMessage")
-        : t("bookingReview.readiness.progressMessage");
+        ? receptionText("A corrected document is required before approval.")
+        : receptionText("Check each required document before approval.");
 
   return (
     <section className="booking-review">
       <header className="booking-review-heading">
-        <button
+        <SButton
+          variant="ghost"
           type="button"
           className="booking-review-back"
+          style={{ paddingInline: 0, justifyContent: "flex-start" }}
           onClick={() => navigate("/reception/reviews")}
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          {t("bookingReview.back")}
-        </button>
+          {receptionText("Review Inbox")}
+        </SButton>
 
         <div className="booking-review-heading-identity">
           <h1>{patientName}</h1>
           <p>
             <strong>{bookingReference}</strong>
-            <span>{formatDateTime(review.booking.createdAt, locale, timeNotAssigned)}</span>
+            <span>{formatDateTime(review.booking.createdAt, timeZone)}</span>
           </p>
         </div>
 
-        <nav className="booking-review-navigation" aria-label={t("bookingReview.navigation.label")}>
-          <button
+        <nav
+          className="booking-review-navigation"
+          aria-label={receptionText("Review queue")}
+        >
+          <SButton
+            variant="ghost"
             type="button"
             className="booking-review-skip"
             onClick={() => {
@@ -595,10 +623,11 @@ export default function BookingReviewPage() {
               }
             }}
           >
-            {t("bookingReview.navigation.skip")}
-          </button>
+            {receptionText("Skip for now")}
+          </SButton>
 
-          <button
+          <SButton
+            variant="ghost"
             type="button"
             disabled={!previousReview}
             onClick={() => {
@@ -608,10 +637,11 @@ export default function BookingReviewPage() {
             }}
           >
             <ChevronLeft size={16} aria-hidden="true" />
-            {t("bookingReview.navigation.previous")}
-          </button>
+            {receptionText("Previous")}
+          </SButton>
 
-          <button
+          <SButton
+            variant="primary"
             type="button"
             className="booking-review-next"
             disabled={!nextReview}
@@ -621,9 +651,9 @@ export default function BookingReviewPage() {
               }
             }}
           >
-            {t("bookingReview.navigation.next")}
+            {receptionText("Next")}
             <ChevronRight size={16} aria-hidden="true" />
-          </button>
+          </SButton>
         </nav>
       </header>
 
@@ -634,22 +664,29 @@ export default function BookingReviewPage() {
         </div>
 
         <div className="booking-review-decision-buttons">
-          <button
+          <SButton
+            variant="ghost"
             type="button"
             className="booking-review-message-patient"
-            onClick={() => navigate("/reception/messages")}
+            onClick={() =>
+              navigate(
+                `/reception/messages?bookingId=${encodeURIComponent(review.booking.id)}`,
+              )
+            }
           >
-            {t("bookingReview.actions.messagePatient")}
-          </button>
-          <button
+            {receptionText("Message patient")}
+          </SButton>
+          <SButton
+            variant="ghost"
             type="button"
             className="booking-review-reject"
             onClick={() => setShowRejectForm(true)}
             disabled={isSaving || isCompleted || bookingDecision !== null}
           >
-            {t("bookingReview.actions.reject")}
-          </button>
-          <button
+            {receptionText("Reject")}
+          </SButton>
+          <SButton
+            variant="primary"
             type="button"
             className="booking-review-approve"
             onClick={approveBooking}
@@ -660,45 +697,53 @@ export default function BookingReviewPage() {
               bookingDecision !== null
             }
           >
-            {isSaving ? t("bookingReview.actions.approving") : t("bookingReview.actions.approve")}
-          </button>
+            {isSaving
+              ? receptionText("Approving…")
+              : receptionText("Approve booking")}
+          </SButton>
         </div>
 
         {actionError && (
           <p className="booking-review-action-error" role="alert">
-            {actionError}
+            {receptionError(actionError)}
           </p>
         )}
 
         {showRejectForm && !isCompleted && bookingDecision === null && (
           <form className="booking-rejection-form" onSubmit={rejectBooking}>
             <label htmlFor="booking-rejection-reason">
-              {t("bookingReview.rejection.label")}
+              {receptionText("Reason for rejecting this booking")}
             </label>
             <textarea
               id="booking-rejection-reason"
               value={rejectionReason}
               onChange={(event) => setRejectionReason(event.target.value)}
-              placeholder={t("bookingReview.rejection.placeholder")}
+              placeholder={receptionText(
+                "Explain why this booking cannot be approved.",
+              )}
               minLength={3}
               required
             />
             <div>
-              <button
+              <SButton
+                variant="secondary"
                 type="button"
                 onClick={() => {
                   setShowRejectForm(false);
                   setRejectionReason("");
                 }}
               >
-                {t("bookingReview.actions.cancel")}
-              </button>
-              <button
+                {receptionText("Cancel")}
+              </SButton>
+              <SButton
+                variant="destructive"
                 type="submit"
                 disabled={isSaving || rejectionReason.trim().length < 3}
               >
-                {isSaving ? t("bookingReview.actions.rejecting") : t("bookingReview.actions.confirmRejection")}
-              </button>
+                {isSaving
+                  ? receptionText("Rejecting…")
+                  : receptionText("Confirm rejection")}
+              </SButton>
             </div>
           </form>
         )}
@@ -719,18 +764,21 @@ export default function BookingReviewPage() {
           <div className="booking-review-divider" />
 
           <section className="booking-visit-context">
-            <h2>{t("bookingReview.context.title")}</h2>
+            <h2>{receptionText("Visit context")}</h2>
             <strong>{review.resource.name}</strong>
-            <span>{t(`bookingReview.visitType.${review.booking.type.toLowerCase()}`, { defaultValue: review.booking.type })}</span>
-            <b>{t("bookingReview.context.requested", { date: formatDateTime(review.slot?.startAt ?? null, locale, timeNotAssigned) })}</b>
-            <span>{t("bookingReview.context.clinic")}</span>
-            <em>{t(`bookingReview.bookingStatus.${review.booking.status}`, { defaultValue: review.booking.status })}</em>
+            <span>{formatStatus(review.booking.type)}</span>
+            <b>
+              {receptionText("Requested ·")}{" "}
+              {formatDateTime(review.slot?.startAt ?? null, timeZone)}
+            </b>
+            <span>{clinicName}</span>
+            <em>{formatStatus(review.booking.status)}</em>
           </section>
 
           <div className="booking-review-divider" />
 
           <section className="booking-required-documents">
-            <h2>{t("bookingReview.documents.title")}</h2>
+            <h2>{receptionText("Required documents")}</h2>
 
             <div className="booking-document-list">
               {requiredDocuments.map((document) => {
@@ -757,7 +805,7 @@ export default function BookingReviewPage() {
                     <strong>{document.name}</strong>
                     <small>{document.fileName}</small>
                     <em className={`booking-document-status ${status}`}>
-                      {t(documentStatusKey(status))}
+                      {documentStatusLabel(status)}
                     </em>
                   </button>
                 );
@@ -765,7 +813,10 @@ export default function BookingReviewPage() {
             </div>
 
             <p className="booking-document-count">
-              {t("bookingReview.documents.checked", { checked: reviewedCount, total: requiredDocuments.length })}
+              {receptionText("{{checked}} of {{total}} documents checked", {
+                checked: reviewedCount,
+                total: requiredDocuments.length,
+              })}
             </p>
           </section>
         </aside>
@@ -774,12 +825,13 @@ export default function BookingReviewPage() {
           <header className="booking-document-toolbar">
             <div className="booking-document-toolbar-main">
               <strong>
-                {selectedDocument?.fileName ?? t("bookingReview.documents.noneSelected")}
+                {selectedDocument?.fileName ??
+                  receptionText("No document selected")}
               </strong>
               <span>
                 {selectedDocument
-                  ? t(getFileTypeKey(selectedDocument.mimeType))
-                  : t("bookingReview.fileType.file")}
+                  ? getFileTypeLabel(selectedDocument.mimeType)
+                  : "FILE"}
               </span>
               <a
                 href={previewUrl ?? undefined}
@@ -789,7 +841,7 @@ export default function BookingReviewPage() {
                 className={!previewUrl ? "disabled" : undefined}
               >
                 <Expand size={16} aria-hidden="true" />
-                {t("bookingReview.viewer.expand")}
+                {receptionText("Expand")}
               </a>
 
               <a
@@ -799,23 +851,18 @@ export default function BookingReviewPage() {
                 className={!previewUrl ? "disabled" : undefined}
               >
                 <Download size={16} aria-hidden="true" />
-                {t("bookingReview.viewer.download")}
+                {receptionText("Download")}
               </a>
             </div>
 
             <div className="booking-document-toolbar-controls">
               <button
                 type="button"
-                aria-label={t("bookingReview.viewer.zoomOut")}
-                disabled={
-                  !isPdfDocument || effectivePdfScale <= MIN_PDF_SCALE
-                }
+                aria-label={receptionText("Zoom out")}
+                disabled={!isPdfDocument || effectivePdfScale <= MIN_PDF_SCALE}
                 onClick={() => {
                   setPdfScale(
-                    Math.max(
-                      MIN_PDF_SCALE,
-                      effectivePdfScale - PDF_SCALE_STEP,
-                    ),
+                    Math.max(MIN_PDF_SCALE, effectivePdfScale - PDF_SCALE_STEP),
                   );
                   setPdfFitMode("manual");
                 }}
@@ -824,16 +871,11 @@ export default function BookingReviewPage() {
               </button>
               <button
                 type="button"
-                aria-label={t("bookingReview.viewer.zoomIn")}
-                disabled={
-                  !isPdfDocument || effectivePdfScale >= MAX_PDF_SCALE
-                }
+                aria-label={receptionText("Zoom in")}
+                disabled={!isPdfDocument || effectivePdfScale >= MAX_PDF_SCALE}
                 onClick={() => {
                   setPdfScale(
-                    Math.min(
-                      MAX_PDF_SCALE,
-                      effectivePdfScale + PDF_SCALE_STEP,
-                    ),
+                    Math.min(MAX_PDF_SCALE, effectivePdfScale + PDF_SCALE_STEP),
                   );
                   setPdfFitMode("manual");
                 }}
@@ -846,7 +888,7 @@ export default function BookingReviewPage() {
                 disabled={!isPdfDocument || naturalPageWidth === 0}
                 onClick={() => setPdfFitMode("width")}
               >
-                {t("bookingReview.viewer.fitWidth")}
+                {receptionText("Fit width")}
               </button>
               <button
                 type="button"
@@ -858,11 +900,11 @@ export default function BookingReviewPage() {
                 }
                 onClick={() => setPdfFitMode("page")}
               >
-                {t("bookingReview.viewer.fitPage")}
+                {receptionText("Fit page")}
               </button>
               <button
                 type="button"
-                aria-label={t("bookingReview.viewer.previousPage")}
+                aria-label={receptionText("Previous page")}
                 disabled={
                   selectedDocument?.mimeType !== "application/pdf" ||
                   pageCount === 0 ||
@@ -879,7 +921,7 @@ export default function BookingReviewPage() {
               </span>
               <button
                 type="button"
-                aria-label={t("bookingReview.viewer.nextPage")}
+                aria-label={receptionText("Next page")}
                 disabled={
                   selectedDocument?.mimeType !== "application/pdf" ||
                   pageCount === 0 ||
@@ -903,33 +945,30 @@ export default function BookingReviewPage() {
                 }}
               >
                 <RotateCw size={16} aria-hidden="true" />
-                {t("bookingReview.viewer.rotate")}
+                {receptionText("Rotate")}
               </button>
             </div>
           </header>
 
-          <div
-            ref={previewStageRef}
-            className="booking-document-preview-stage"
-          >
+          <div ref={previewStageRef} className="booking-document-preview-stage">
             {isPreviewLoading ? (
               <div className="booking-document-preview-message">
-                {t("bookingReview.viewer.loadingPreview")}
+                {receptionText("Loading document preview...")}
               </div>
             ) : previewError ? (
               <div
                 className="booking-document-preview-message error"
                 role="alert"
               >
-                {previewError}
+                {receptionError(previewError)}
               </div>
             ) : !selectedDocument ? (
               <div className="booking-document-preview-message">
-                {t("bookingReview.viewer.noDocument")}
+                {receptionText("No document is attached to this booking.")}
               </div>
             ) : !previewUrl ? (
               <div className="booking-document-preview-message">
-                {t("bookingReview.viewer.unavailable")}
+                {receptionText("Document preview is unavailable.")}
               </div>
             ) : selectedDocument.mimeType === "application/pdf" ? (
               <Document
@@ -942,12 +981,12 @@ export default function BookingReviewPage() {
                 }}
                 loading={
                   <div className="booking-document-preview-message">
-                    {t("bookingReview.viewer.loadingPdf")}
+                    {receptionText("Loading PDF...")}
                   </div>
                 }
                 error={
                   <div className="booking-document-preview-message error">
-                    {t("bookingReview.viewer.pdfError")}
+                    {receptionText("Unable to display this PDF.")}
                   </div>
                 }
               >
@@ -970,16 +1009,20 @@ export default function BookingReviewPage() {
               <img
                 className="booking-document-preview-image"
                 src={previewUrl}
-                alt={t("bookingReview.viewer.previewAlt", { name: selectedDocument.name })}
+                alt={receptionText("{{name}} preview", {
+                  name: selectedDocument.name,
+                })}
               />
             ) : (
               <div className="booking-document-preview-message">
                 <FileText size={32} aria-hidden="true" />
 
-                <strong>{t("bookingReview.viewer.unsupported")}</strong>
+                <strong>
+                  {receptionText("Preview is not available for this file type")}
+                </strong>
 
                 <a href={previewUrl} target="_blank" rel="noreferrer">
-                  {t("bookingReview.viewer.openDocument")}
+                  {receptionText("Open document")}
                 </a>
               </div>
             )}
@@ -987,10 +1030,13 @@ export default function BookingReviewPage() {
 
           <footer className="booking-document-review-actions">
             <div>
-              <strong>{selectedDocument?.name ?? t("bookingReview.documents.noDocument")}</strong>
-              <span>{t(documentStatusKey(selectedDocumentStatus))}</span>
+              <strong>
+                {selectedDocument?.name ?? receptionText("No document")}
+              </strong>
+              <span>{documentStatusLabel(selectedDocumentStatus)}</span>
             </div>
-            <button
+            <SButton
+              variant="primary"
               type="button"
               className="booking-document-accept"
               onClick={acceptSelectedDocument}
@@ -1003,12 +1049,13 @@ export default function BookingReviewPage() {
             >
               <CheckCircle2 size={16} aria-hidden="true" />
               {isSaving
-                ? t("bookingReview.actions.saving")
+                ? receptionText("Saving…")
                 : selectedDocumentStatus === "accepted"
-                  ? t("bookingReview.documentStatus.accepted")
-                  : t("bookingReview.actions.markAccepted")}
-            </button>
-            <button
+                  ? receptionText("Accepted")
+                  : receptionText("Mark accepted")}
+            </SButton>
+            <SButton
+              variant="ghost"
               type="button"
               className="booking-document-correction"
               onClick={() => setShowCorrectionForm(true)}
@@ -1021,9 +1068,9 @@ export default function BookingReviewPage() {
             >
               <MessageSquareWarning size={16} aria-hidden="true" />
               {selectedDocumentStatus === "correction"
-                ? t("bookingReview.documentStatus.correction")
-                : t("bookingReview.actions.requestCorrection")}
-            </button>
+                ? receptionText("Correction requested")
+                : receptionText("Request correction")}
+            </SButton>
           </footer>
 
           {showCorrectionForm && (
@@ -1032,32 +1079,38 @@ export default function BookingReviewPage() {
               onSubmit={submitCorrectionRequest}
             >
               <label htmlFor="correction-reason">
-                {t("bookingReview.correction.label")}
+                {receptionText("Why does this document need correction?")}
               </label>
               <textarea
                 id="correction-reason"
                 value={correctionReason}
                 onChange={(event) => setCorrectionReason(event.target.value)}
-                placeholder={t("bookingReview.correction.placeholder")}
+                placeholder={receptionText(
+                  "Describe what the patient needs to replace or correct.",
+                )}
                 minLength={3}
                 required
               />
               <div>
-                <button
+                <SButton
+                  variant="secondary"
                   type="button"
                   onClick={() => {
                     setShowCorrectionForm(false);
                     setCorrectionReason("");
                   }}
                 >
-                  {t("bookingReview.actions.cancel")}
-                </button>
-                <button
+                  {receptionText("Cancel")}
+                </SButton>
+                <SButton
+                  variant="primary"
                   type="submit"
                   disabled={isSaving || correctionReason.trim().length < 3}
                 >
-                  {isSaving ? t("bookingReview.actions.sending") : t("bookingReview.actions.sendRequest")}
-                </button>
+                  {isSaving
+                    ? receptionText("Sending…")
+                    : receptionText("Send request")}
+                </SButton>
               </div>
             </form>
           )}
@@ -1066,7 +1119,10 @@ export default function BookingReviewPage() {
 
       <footer className="booking-review-progress-footer">
         <span>
-          {t("bookingReview.documents.checked", { checked: reviewedCount, total: requiredDocuments.length })}
+          {receptionText("{{checked}} of {{total}} documents checked", {
+            checked: reviewedCount,
+            total: requiredDocuments.length,
+          })}
         </span>
         <span
           className={`booking-review-connection ${
@@ -1075,7 +1131,9 @@ export default function BookingReviewPage() {
           role="status"
           aria-live="polite"
         >
-          {isSocketConnected ? t("bookingReview.connection.connected") : t("bookingReview.connection.reconnecting")}
+          {isSocketConnected
+            ? receptionText("Connected")
+            : receptionText("Reconnecting")}
         </span>
       </footer>
     </section>
