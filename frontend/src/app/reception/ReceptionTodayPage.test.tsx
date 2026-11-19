@@ -1,14 +1,21 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ReceptionClinicContext } from "./ReceptionClinicContext";
+import i18n from "../../i18n";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import i18n from "../../i18n";
 import ReceptionTodayPage from "./ReceptionTodayPage";
 
 const mocks = vi.hoisted(() => ({
   checkIn: vi.fn(),
   refresh: vi.fn(),
+  refreshReviews: vi.fn(),
   useReceptionQueue: vi.fn(),
   useReceptionReviews: vi.fn(),
   useBookingReview: vi.fn(),
@@ -28,18 +35,16 @@ vi.mock("./useBookingReview", () => ({
 
 function renderPage() {
   return render(
-    <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <ReceptionTodayPage />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <MemoryRouter>
+      <ReceptionTodayPage />
+    </MemoryRouter>,
   );
 }
 
 describe("ReceptionTodayPage", () => {
   beforeEach(async () => {
-    vi.clearAllMocks();
     await i18n.changeLanguage("en");
+    vi.clearAllMocks();
     mocks.checkIn.mockResolvedValue(undefined);
     mocks.useReceptionReviews.mockReturnValue({
       bookings: [
@@ -59,6 +64,7 @@ describe("ReceptionTodayPage", () => {
       ],
       isLoading: false,
       errorMessage: null,
+      refresh: mocks.refreshReviews,
     });
     mocks.useBookingReview.mockReturnValue({
       review: {
@@ -153,7 +159,7 @@ describe("ReceptionTodayPage", () => {
     renderPage();
 
     expect(screen.getByRole("heading", { name: "Today" })).toBeVisible();
-    expect(screen.getByText("Lina Mansouri")).toBeVisible();
+    expect(screen.getAllByText("Lina Mansouri")[0]).toBeVisible();
     expect(screen.getAllByText("Youssef Talai").length).toBeGreaterThan(0);
     expect(screen.getByText("Hiba Rami")).toBeVisible();
     expect(screen.getByText("Requests awaiting action")).toBeVisible();
@@ -163,9 +169,13 @@ describe("ReceptionTodayPage", () => {
     renderPage();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Check in" })[0]);
-    expect(screen.getByRole("dialog", { name: "Check in patient" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Check in patient" }),
+    ).toBeVisible();
 
-    const confirmButton = screen.getByRole("button", { name: "Confirm check-in" });
+    const confirmButton = screen.getByRole("button", {
+      name: "Confirm check-in",
+    });
     expect(confirmButton).toBeDisabled();
 
     fireEvent.click(
@@ -188,9 +198,7 @@ describe("ReceptionTodayPage", () => {
   it("opens header check-in in an unselected confirmation state", () => {
     renderPage();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Check in patient" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Check in patient" }));
 
     expect(
       screen.getByRole("button", { name: "Confirm check-in" }),
@@ -200,14 +208,27 @@ describe("ReceptionTodayPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("switches between follow-up categories", () => {
-    renderPage();
-
-    expect(screen.getByText("Asked about the clinic location.")).toBeVisible();
+  it("shows actual booking follow-ups and supports Arabic category selection", async () => {
+    const { container } = renderPage();
+    const followups = container.querySelector(".today-followup-list")!;
+    expect(followups).toHaveTextContent("Lina Mansouri");
+    expect(screen.queryByText("Omar Bennani")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Waiting on patient" }));
+    expect(followups).toHaveTextContent("No follow-ups in this category.");
+    await i18n.changeLanguage("ar");
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "اليوم" })).toBeVisible(),
+    );
     expect(
-      screen.getByText("Waiting for a clearer identity document."),
-    ).toBeVisible();
+      container.querySelector('[role="tab"][aria-selected="true"]'),
+    ).toHaveTextContent(i18n.t("Waiting on patient", { ns: "reception" }));
+  });
+
+  it("refreshes both workload sources through the shared control", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect(mocks.refreshReviews).toHaveBeenCalledOnce();
   });
 
   it("opens a Figma-aligned quick review before the full approval page", () => {
@@ -220,13 +241,12 @@ describe("ReceptionTodayPage", () => {
     expect(screen.getByRole("dialog", { name: "Quick Review" })).toBeVisible();
     expect(screen.getByText("Needs correction")).toBeVisible();
     expect(screen.getByText("Upload a clearer copy")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Open full review" })).toHaveAttribute(
-      "href",
-      "/reception/reviews/booking-review",
-    );
+    expect(
+      screen.getByRole("link", { name: "Open full review" }),
+    ).toHaveAttribute("href", "/reception/reviews/booking-review");
   });
 
-  it("sorts review requests using the Figma request-order menu", () => {
+  it("sorts review requests using the shared Admin select", () => {
     mocks.useReceptionReviews.mockReturnValue({
       bookings: [
         {
@@ -253,7 +273,9 @@ describe("ReceptionTodayPage", () => {
           patientName: "Old Patient",
           resourceName: "Youssef Talai",
           slotStartAt: null,
-          documents: [{ docType: "ID", status: "PENDING", correctionReason: null }],
+          documents: [
+            { docType: "ID", status: "PENDING", correctionReason: null },
+          ],
         },
       ],
       isLoading: false,
@@ -261,11 +283,33 @@ describe("ReceptionTodayPage", () => {
     });
 
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /Priority first/ }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Oldest pending" }));
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Request order" }), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(screen.getByRole("option", { name: "Oldest pending" }));
 
     const rows = screen.getAllByRole("button", { name: /Quick review/ });
     expect(rows[0]).toHaveAccessibleName("Quick review Old Patient");
     expect(rows[1]).toHaveAccessibleName("Quick review New Patient");
+  });
+  it("uses the configured clinic timezone and name in the review context", () => {
+    render(
+      <MemoryRouter>
+        <ReceptionClinicContext.Provider
+          value={{
+            id: "clinic-main",
+            name: "Configured Clinic",
+            timezone: "America/New_York",
+          }}
+        >
+          <ReceptionTodayPage />
+        </ReceptionClinicContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("04:30")).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quick review Lina Mansouri" }),
+    );
+    expect(screen.getByText("Configured Clinic")).toBeVisible();
   });
 });

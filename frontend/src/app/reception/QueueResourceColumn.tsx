@@ -1,6 +1,10 @@
+import {
+  receptionText,
+  receptionStatus,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { QueueEntryCard } from "./QueueEntryCard";
 import type { ReceptionQueueResource } from "./queue-types";
-import { useTranslation } from "react-i18next";
 
 interface QueueResourceColumnProps {
   resource: ReceptionQueueResource;
@@ -8,12 +12,16 @@ interface QueueResourceColumnProps {
   onSelectEntry: (entryId: string) => void;
 }
 
+function formatResourceStatus(status: string) {
+  return receptionStatus(status);
+}
+
 export function QueueResourceColumn({
   resource,
   selectedEntryId,
   onSelectEntry,
 }: QueueResourceColumnProps) {
-  const { t } = useTranslation("reception");
+  useReceptionTranslation();
   const waitingCount = resource.entries.filter(
     (entry) => entry.status === "WAITING",
   ).length;
@@ -31,41 +39,47 @@ export function QueueResourceColumn({
         <h2 id={headingId}>{resource.name}</h2>
 
         <div className="queue-resource-state">
-          <span>{t(`queue.resourceType.${resource.type}`)}</span>
+          <span>
+            {resource.type === "DOCTOR"
+              ? receptionText("Doctor")
+              : receptionText("Machine")}
+          </span>
           <strong className={resource.status.toLowerCase()}>
-            {t(`queue.resourceStatus.${resource.status}`)}
+            {formatResourceStatus(resource.status)}
           </strong>
         </div>
 
         {resource.status === "PAUSED" && resource.entries.length > 0 && (
-          <small>{t("queue.patientsStillWaiting")}</small>
+          <small>{receptionText("Patients still waiting")}</small>
         )}
       </header>
 
       <div
         className="queue-resource-counts"
-        aria-label={t("queue.resourceTotals")}
+        aria-label={receptionText("Resource queue totals")}
       >
         <span>
-          <strong>{waitingCount}</strong> {t("queue.summary.waiting")}
+          <strong>{waitingCount}</strong> {receptionText("waiting")}
         </span>
 
         {calledCount > 0 && (
           <span className="called">
-            <strong>{calledCount}</strong> {t("queue.summary.called")}
+            <strong>{calledCount}</strong> {receptionText("called")}
           </span>
         )}
 
         {inProgressCount > 0 && (
           <span className="in-progress">
-            <strong>{inProgressCount}</strong> {t("queue.summary.inProgress")}
+            <strong>{inProgressCount}</strong> {receptionText("in progress")}
           </span>
         )}
       </div>
 
       <div className="queue-resource-patients">
         {resource.entries.length === 0 ? (
-          <div className="queue-resource-empty">{t("queue.noPatients")}</div>
+          <div className="queue-resource-empty">
+            {receptionText("No patients in queue")}
+          </div>
         ) : (
           resource.entries.map((entry) => (
             <QueueEntryCard
