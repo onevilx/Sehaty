@@ -1,5 +1,4 @@
 import { usePatientTranslation } from "../../i18n/patient";
-import { Link } from "react-router";
 import type { PatientBooking } from "./types";
 import { AppCard } from "../../components/ui/AppCard";
 import AppointmentStatusBadge from "./AppointmentStatusBadge";
@@ -80,14 +79,6 @@ export default function AppointmentDetails({
           >
             {text("Continue this draft")}
           </a>
-        )}
-        {["APPROVED", "IN_QUEUE", "IN_PROGRESS"].includes(booking.status) && (
-          <Link
-            className="patient-document-link"
-            to={`/queue?bookingId=${encodeURIComponent(booking.id)}`}
-          >
-            {text("Open live queue")}
-          </Link>
         )}
         <AppointmentDocuments
           bookingId={booking.id}

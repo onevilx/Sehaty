@@ -1,10 +1,8 @@
 import { usePatientTranslation } from "../../i18n/patient";
-import { Link } from "react-router";
 import { AppCard } from "../../components/ui/AppCard";
 import { SButtonLink } from "../../components/ui/SButton";
 import clinicIcon from "../../assets/dashboard/clinic.svg";
 import checkIcon from "../../assets/dashboard/check.svg";
-import queueIcon from "../../assets/dashboard/queue.svg";
 import AppointmentStatusBadge from "../appointments/AppointmentStatusBadge";
 import {
   formatAppointmentDate,
@@ -35,8 +33,6 @@ export default function DashboardVisit({
   const statusInfo = getBookingStatusInfo(booking.status);
   const reviewing =
     booking.status === "SUBMITTED" || booking.status === "IN_REVIEW";
-  const checkedIn =
-    booking.status === "IN_QUEUE" || booking.status === "IN_PROGRESS";
 
   return (
     <AppCard
@@ -145,19 +141,6 @@ export default function DashboardVisit({
           documents={documents}
           loading={documentsLoading}
         />
-        <div className="patient-home-divider" />
-        <div className="patient-home-location">
-          <img src={queueIcon} width="20" height="20" alt="" />
-          {checkedIn ? (
-            <Link to={`/queue?bookingId=${encodeURIComponent(booking.id)}`}>
-              {text("Open live queue")}
-            </Link>
-          ) : (
-            <p className="patient-secondary">
-              {text("Follow your turn after check-in.")}
-            </p>
-          )}
-        </div>
       </article>
     </AppCard>
   );
