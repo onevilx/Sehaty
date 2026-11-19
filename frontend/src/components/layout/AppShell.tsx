@@ -71,7 +71,6 @@ const destinations: Record<Role, Destination[]> = {
     { to: "/appointments", icon: "appointments", label: "nav.appointments" },
     { to: "/search", icon: "find-care", label: "shell.findCare" },
     { to: "/documents", icon: "documents", label: "nav.documents" },
-    { to: "/queue", icon: "history", label: "nav.queue" },
     { to: "/chat", icon: "message", label: "nav.chat" },
   ],
 };
