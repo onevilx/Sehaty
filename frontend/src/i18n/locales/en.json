@@ -398,12 +398,14 @@
     "roles": {
       "doctor": "Doctor",
       "admin": "Administrator",
-      "patient": "Patient"
+      "patient": "Patient",
+      "receptionist": "Reception"
     },
     "workspaces": {
       "doctor": "Doctor workspace",
       "admin": "Administration",
-      "patient": "My health space"
+      "patient": "My health space",
+      "receptionist": "Reception"
     },
     "operations": "Operations",
     "resources": "Resources",
@@ -1177,5 +1179,58 @@
     "retry": "Try again",
     "signingOut": "Signing out…",
     "switchFailed": "Unable to sign out. Please try again."
+  },
+  "visitSummaries": {
+    "title": "My Visit Summaries",
+    "subtitle": "Reports your doctor has finalized for you.",
+    "published": "Published reports",
+    "available_one": "{{count}} available",
+    "available_other": "{{count}} available",
+    "consultation": "General consultation",
+    "booking": "Booking",
+    "finalized": "Finalized",
+    "view": "View summary",
+    "publishedOnly": "Only reports finalized by your doctor appear here.",
+    "tabs": {
+      "label": "Appointment pages",
+      "appointments": "My Appointments",
+      "appointmentsShort": "Appointments",
+      "documents": "My Documents",
+      "documentsShort": "Documents",
+      "visits": "My Visit Summaries",
+      "visitsShort": "Summaries"
+    },
+    "states": {
+      "loading": {
+        "title": "Retrieving summaries…",
+        "description": "Give the approved summaries a moment to load. Your other appointment information remains available."
+      },
+      "empty": {
+        "title": "No finalized summaries",
+        "description": "Completed appointments stay in My Appointments. Only published patient-facing reports appear here."
+      },
+      "error": {
+        "title": "Summaries unavailable",
+        "description": "Try again to retrieve your summaries. A failed request does not mean a report is missing."
+      }
+    },
+    "detail": {
+      "title": "Your Visit Summary",
+      "subtitle": "Read the summary approved by your doctor after your consultation.",
+      "completedConsultation": "Completed consultation",
+      "completedVisit": "Completed visit",
+      "completed": "Completed",
+      "back": "Back to summaries",
+      "appointment": "‹ Appointment",
+      "appointmentDetails": "Appointment Details",
+      "consultationWith": "Consultation with {{name}}",
+      "available": "Summary available",
+      "readApproved": "Read the summary approved by your doctor.",
+      "about": "About this summary",
+      "aboutDescription": "Your doctor prepared this visit summary after your consultation. It contains the recommendations and next steps they chose to share.",
+      "readOnlyHelp": "Read-only · Available only for this appointment",
+      "readOnly": "Completed appointment · Read-only",
+      "documentTitle": "Visit Summary"
+    }
   }
 }

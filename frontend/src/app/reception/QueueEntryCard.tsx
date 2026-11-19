@@ -1,5 +1,9 @@
+import {
+  receptionText,
+  receptionLocale,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import type { ReceptionQueueEntry } from "./queue-types";
-import { useTranslation } from "react-i18next";
 
 interface QueueEntryCardProps {
   entry: ReceptionQueueEntry;
@@ -7,13 +11,21 @@ interface QueueEntryCardProps {
   onSelect: (entryId: string) => void;
 }
 
-function formatArrivalTime(enqueuedAt: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, {
+function getStatusLabel(status: ReceptionQueueEntry["status"]) {
+  if (status === "CALLED") return receptionText("Called");
+  if (status === "IN_PROGRESS") return receptionText("In progress");
+  return receptionText("Waiting");
+}
+
+function formatArrivalTime(enqueuedAt: string, timeZone: string) {
+  const time = new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(enqueuedAt));
+
+  return receptionText("In {{time}}", { time });
 }
 
 export function QueueEntryCard({
@@ -21,18 +33,13 @@ export function QueueEntryCard({
   isSelected,
   onSelect,
 }: QueueEntryCardProps) {
-  const { t, i18n } = useTranslation("reception");
-  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-GB";
+  const { timeZone } = useReceptionTranslation();
   const statusClass = entry.status.toLowerCase().replace("_", "-");
 
   return (
     <button
       type="button"
-      className={[
-        "queue-entry-card",
-        statusClass,
-        isSelected ? "selected" : "",
-      ]
+      className={["queue-entry-card", statusClass, isSelected ? "selected" : ""]
         .filter(Boolean)
         .join(" ")}
       aria-pressed={isSelected}
@@ -42,13 +49,11 @@ export function QueueEntryCard({
 
       <span className="queue-entry-details">
         <span className="queue-entry-status">
-          {t(`queue.entryStatus.${entry.status}`)}
+          {getStatusLabel(entry.status)}
         </span>
 
         <time dateTime={entry.enqueuedAt}>
-          {t("queue.checkedInAt", {
-            time: formatArrivalTime(entry.enqueuedAt, locale),
-          })}
+          {formatArrivalTime(entry.enqueuedAt, timeZone)}
         </time>
       </span>
     </button>
