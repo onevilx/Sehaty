@@ -1,6 +1,7 @@
 import { usePatientTranslation } from "../../i18n/patient";
 import { useEffect, useRef, useState } from "react";
 import { SButton } from "../../components/ui/SButton";
+import { RefreshButton } from "../../components/ui/RefreshButton";
 import { addDays, todayInZone, weekStart } from "./booking-time";
 import type { Slot } from "./booking-types";
 import previousIcon from "../../assets/booking/previous.svg";
@@ -217,13 +218,12 @@ export default function BookingCalendar({
         <span>{text("Booked")}</span>
         <span>{text("Blocked")}</span>
       </div>
-      <SButton
-        className="patient-button"
-        variant="ghost"
+      <RefreshButton
+        className="patient-desktop-refresh"
+        aria-label={text("Refresh availability")}
+        title={text("Refresh availability")}
         onClick={workspace.refreshCalendar}
-      >
-        {text("Refresh availability")}
-      </SButton>
+      />
       <p className="booking-small patient-secondary">
         {text(
           "Your five-minute countdown begins only after the hold is confirmed.",

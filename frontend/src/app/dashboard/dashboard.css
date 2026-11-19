@@ -10,12 +10,24 @@
 }
 
 .patient-home-heading,
-.patient-home-toolbar,
 .patient-home-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.patient-home-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.patient-home-toolbar p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .patient-home-heading h1 {
@@ -259,6 +271,10 @@
     font-size: 28px;
   }
 
+  .patient-home-toolbar {
+    justify-content: flex-start;
+  }
+
   .patient-home-visit-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -291,7 +307,6 @@
   }
 
   .patient-home-row,
-  .patient-home-toolbar,
   .patient-home-section-heading,
   .patient-home-review-progress {
     flex-wrap: wrap;

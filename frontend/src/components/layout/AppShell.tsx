@@ -16,15 +16,30 @@ import { useNotifications } from "../../notifications/NotificationProvider";
 import { SAvatar } from "../ui/SAvatar";
 import { ShellIcon } from "./ShellIcon";
 import { PatientMobileChrome } from "./PatientMobileChrome";
+import {
+  PatientMobileRefreshContext,
+  type PatientRefreshAction,
+} from "./patient-mobile-refresh";
 import { AdminNavigation, adminRouteLabel } from "./AdminNavigation";
 import logoEn from "../../assets/brand/sehaty-logo-en-dark.svg";
 import logoAr from "../../assets/brand/sehaty-logo-ar-dark.svg";
 import symbol from "../../assets/brand/sehaty-symbol-dark.svg";
+import mobileAccountIcon from "../../assets/patient-mobile/utility-account.svg";
+import mobileBellIcon from "../../assets/patient-mobile/utility-bell.svg";
+import mobileCloseIcon from "../../assets/patient-mobile/utility-close.svg";
+import mobileLanguageIcon from "../../assets/patient-mobile/utility-language.svg";
+import mobileSelectedIcon from "../../assets/patient-mobile/utility-selected.svg";
+import accountSettingsIcon from "../../assets/shell/account-settings.svg";
+import logoutIcon from "../../assets/shell/logout.svg";
 import "../../styles/doctor.css";
 import "../../styles/shell.css";
 
 type Role = "doctor" | "admin" | "patient";
 type Destination = { to: string; icon: string; label: string; end?: boolean };
+const languageOptions = [
+  ["en", "English"],
+  ["ar", "العربية"],
+] as const;
 const destinations: Record<Role, Destination[]> = {
   doctor: [
     {
@@ -70,7 +85,6 @@ const destinations: Record<Role, Destination[]> = {
     { to: "/dashboard", icon: "sun", label: "nav.dashboard" },
     { to: "/appointments", icon: "appointments", label: "nav.appointments" },
     { to: "/search", icon: "find-care", label: "shell.findCare" },
-    { to: "/documents", icon: "documents", label: "nav.documents" },
     { to: "/chat", icon: "message", label: "nav.chat" },
   ],
 };
@@ -231,6 +245,9 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileRefresh, setMobileRefresh] = useState<PatientRefreshAction | null>(
+    null,
+  );
   const shellRef = useRef<HTMLDivElement>(null);
   const sidebarMotion = useRef<{ edge: number; rtl: boolean } | null>(null);
   const workspaceMotion = useRef<Animation | null>(null);
@@ -298,9 +315,26 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
   const [drawer, setDrawer] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+  const [mobileAccountPanel, setMobileAccountPanel] = useState<
+    "account" | "language" | null
+  >(null);
+  const mobileLanguageHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     setDrawer(false);
+    setMobileAccountPanel(null);
   }, [pathname]);
+  useLayoutEffect(() => {
+    if (mobileAccountPanel === "language") mobileLanguageHeading.current?.focus();
+  }, [mobileAccountPanel]);
+  useEffect(() => {
+    if (!mobileAccountPanel) return;
+    const media = window.matchMedia("(max-width: 700px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (!event.matches) setMobileAccountPanel(null);
+    };
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
+  }, [mobileAccountPanel]);
   const nav = destinations[role];
   const isPatientVisit = role === "patient" && /^\/visits(?:\/|$)/.test(pathname);
   const home = nav[0].to;
@@ -350,56 +384,150 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
       setSigningOut(false);
     }
   };
-  const renderAccountMenu = (trigger: ReactNode, mobile = false) => (
-    <Utility
-      title={user?.full_name || roleLabel}
-      trigger={trigger}
-      side={mobile ? "top" : undefined}
-    >
-      {(dismiss) => (
-        <>
-          <p className="shell-account-role">{roleLabel}</p>
-          <Popover.Close asChild>
-            <Link className="shell-menu-action" to="/profile">
-              <ShellIcon name="account" />
-              {t("nav.profile")}
-            </Link>
-          </Popover.Close>
-          <Popover.Close asChild>
-            <Link className="shell-menu-action" to="/settings">
-              <ShellIcon name="settings" />
-              {t("nav.settings")}
-            </Link>
-          </Popover.Close>
-          <button
-            className="shell-menu-action"
-            disabled={signingOut}
-            onClick={() => void signOut()}
-          >
-            <ShellIcon name="logout" />
-            {t("shell.signOut")}
-          </button>
-          {logoutFailed && <p role="alert">{t("common.actionFailed")}</p>}
-
-          {mobile && (
-            <label className="patient-mobile-language">
-              {t("doctor.language")}
-              <select
-                value={currentLanguage}
-                onChange={(event) => {
-                  void i18n.changeLanguage(event.target.value);
-                  dismiss();
-                }}
-              >
-                <option value="en">English</option>
-                <option value="ar">العربية</option>
-              </select>
-            </label>
-          )}
-        </>
-      )}
+  const renderAccountMenu = (trigger: ReactNode) => (
+    <Utility title={user?.full_name || roleLabel} trigger={trigger}>
+      <p className="shell-account-role">{roleLabel}</p>
+      <Popover.Close asChild>
+        <Link className="shell-menu-action" to="/profile">
+          <ShellIcon name="account" />
+          {t("nav.profile")}
+        </Link>
+      </Popover.Close>
+      <Popover.Close asChild>
+        <Link className="shell-menu-action" to="/settings">
+          <ShellIcon name="settings" />
+          {t("nav.settings")}
+        </Link>
+      </Popover.Close>
+      <button
+        className="shell-menu-action"
+        disabled={signingOut}
+        onClick={() => void signOut()}
+      >
+        <ShellIcon name="logout" />
+        {t("shell.signOut")}
+      </button>
+      {logoutFailed && <p role="alert">{t("common.actionFailed")}</p>}
     </Utility>
   );
+  const renderMobileAccount = (trigger: ReactNode) => {
+    const choosingLanguage = mobileAccountPanel === "language";
+    const closeButton = (
+      <Dialog.Close
+        className="patient-mobile-sheet-close"
+        aria-label={t("common.close")}
+      >
+        <img src={mobileCloseIcon} alt="" />
+      </Dialog.Close>
+    );
+    return (
+      <Dialog.Root
+        open={mobileAccountPanel !== null}
+        onOpenChange={(open) => setMobileAccountPanel(open ? "account" : null)}
+      >
+        <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className="shell-drawer-overlay" />
+          <Dialog.Content
+            className="doctor-theme patient-mobile-sheet"
+            dir={i18n.dir()}
+            aria-describedby={undefined}
+          >
+            <div className="patient-mobile-sheet-handle" aria-hidden="true" />
+            {choosingLanguage ? (
+              <>
+                <header className="patient-mobile-sheet-heading">
+                  <Dialog.Title ref={mobileLanguageHeading} tabIndex={-1}>
+                    {t("doctor.language")}
+                  </Dialog.Title>
+                  {closeButton}
+                </header>
+                {languageOptions.map(([code, label]) => (
+                  <Dialog.Close
+                    key={code}
+                    className="shell-menu-action patient-mobile-language-choice"
+                    aria-pressed={currentLanguage === code}
+                    onClick={() => void i18n.changeLanguage(code)}
+                  >
+                    <span lang={code}>{label}</span>
+                    <small lang="en" aria-hidden="true">{code.toUpperCase()}</small>
+                    {currentLanguage === code && (
+                      <img src={mobileSelectedIcon} alt="" />
+                    )}
+                  </Dialog.Close>
+                ))}
+              </>
+            ) : (
+              <>
+                <header className="patient-mobile-sheet-identity">
+                  <SAvatar
+                    initials={initials}
+                    src={user?.avatar_url}
+                    size={44}
+                    style={{
+                      background: "#f5f5ee",
+                      color: "#104f46",
+                      fontSize: 14,
+                      fontWeight: 500,
+                    }}
+                  />
+                  <div className="patient-mobile-sheet-name">
+                    <Dialog.Title dir="auto">
+                      {user?.full_name || roleLabel}
+                    </Dialog.Title>
+                    <p>{roleLabel}</p>
+                  </div>
+                  {closeButton}
+                </header>
+                <div className="patient-mobile-sheet-divider" />
+                <div className="patient-mobile-sheet-actions">
+                  <Dialog.Close asChild>
+                    <Link className="shell-menu-action" to="/profile">
+                      <img src={mobileAccountIcon} alt="" />
+                      {t("shell.mobileProfile")}
+                    </Link>
+                  </Dialog.Close>
+                  <Dialog.Close asChild>
+                    <Link className="shell-menu-action" to="/settings">
+                      <img src={accountSettingsIcon} alt="" />
+                      {t("shell.mobileAccountSettings")}
+                    </Link>
+                  </Dialog.Close>
+                  <div className="patient-mobile-sheet-divider" />
+                  <button
+                    type="button"
+                    className="shell-menu-action"
+                    disabled={signingOut}
+                    onClick={() => void signOut()}
+                  >
+                    <img src={logoutIcon} alt="" />
+                    {t("shell.mobileSignOut")}
+                  </button>
+                  {logoutFailed && <p role="alert">{t("common.actionFailed")}</p>}
+                  <button
+                    type="button"
+                    className="shell-menu-action patient-mobile-language-trigger"
+                    aria-label={`${t("doctor.language")} ${currentLanguage.toUpperCase()}`}
+                    onClick={() => setMobileAccountPanel("language")}
+                  >
+                    <img src={mobileLanguageIcon} alt="" />
+                    <span>{t("doctor.language")}</span>
+                    <small lang="en">{currentLanguage.toUpperCase()}</small>
+                  </button>
+                  <Dialog.Close asChild>
+                    <Link className="shell-menu-action" to="/notifications">
+                      <img src={mobileBellIcon} alt="" />
+                      {t("notifications.title")}
+                    </Link>
+                  </Dialog.Close>
+                </div>
+              </>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    );
+  };
   const renderNotificationsMenu = (trigger: ReactNode, mobile = false) => (
     <Utility
       title={t("notifications.title")}
@@ -528,10 +656,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
               aria-label={t("doctor.language")}
               className="shell-language-options"
             >
-              {[
-                ["en", "English"],
-                ["ar", "العربية"],
-              ].map(([code, label]) => (
+              {languageOptions.map(([code, label]) => (
                 <RadioGroup.Item
                   key={code}
                   className="shell-menu-action"
@@ -584,7 +709,8 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
         {role === "patient" && (
           <PatientMobileChrome
             unreadCount={unreadCount}
-            renderAccount={(trigger) => renderAccountMenu(trigger, true)}
+            refreshAction={mobileRefresh}
+            renderAccount={renderMobileAccount}
             renderNotifications={(trigger) =>
               renderNotificationsMenu(trigger, true)
             }
@@ -639,7 +765,11 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
           </nav>
         </header>
         <main id="workspace-content" tabIndex={-1} className="doctor-content">
-          <Outlet />
+          <PatientMobileRefreshContext.Provider
+            value={role === "patient" ? setMobileRefresh : null}
+          >
+            <Outlet />
+          </PatientMobileRefreshContext.Provider>
         </main>
       </div>
     </div>
