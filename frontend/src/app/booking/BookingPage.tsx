@@ -1,23 +1,23 @@
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/AuthContext";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton } from "../../components/ui/SButton";
+import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import { useBookingWorkspace } from "./useBookingWorkspace";
 import BookingCalendar from "./BookingCalendar";
 import BookingInspector from "./BookingInspector";
 import BookingPanelSurface from "./BookingPanelSurface";
-import ResourcePicker from "./ResourcePicker";
 import "../appointments/appointments.css";
 import "./booking.css";
 
 export default function BookingPage() {
   const { user } = useAuth();
   const [params] = useSearchParams();
-  const entry =
-    params.get("resourceId") || params.get("bookingId") || "choose-resource";
+  const entry = params.get("resourceId") || params.get("bookingId");
+  if (!entry) return <Navigate to="/search" replace />;
   return <BookingWorkspace key={`${user?.id}:${entry}`} />;
 }
 
@@ -39,6 +39,13 @@ function BookingWorkspace() {
     () => window.matchMedia("(max-width: 1100px)").matches,
   );
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const availabilityLoading = Object.values(workspace.days).some(
+    (day) => day.loading,
+  );
+  usePatientMobileRefresh(
+    workspace.resource ? workspace.refreshCalendar : workspace.retry,
+    workspace.loading || availabilityLoading,
+  );
   useEffect(() => {
     const media = window.matchMedia("(max-width: 1100px)");
     const change = () => setNarrow(media.matches);
@@ -111,9 +118,7 @@ function BookingWorkspace() {
           type="loading"
           title={text("Loading your booking workspace…")}
         />
-      ) : !workspace.resource ? (
-        <ResourcePicker onSelect={(id) => setParams({ resourceId: id })} />
-      ) : (
+      ) : workspace.resource ? (
         <>
           {workspace.resource.status !== "ONLINE" && (
             <p className="booking-message" role="status">
@@ -147,7 +152,7 @@ function BookingWorkspace() {
             </BookingPanelSurface>
           </div>
         </>
-      )}
+      ) : null}
     </section>
   );
 }

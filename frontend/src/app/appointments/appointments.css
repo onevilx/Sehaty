@@ -37,14 +37,26 @@
 /* Page heading */
 
 .patient-page-heading {
-  display: flex;
+  display: grid;
+  grid-template-areas:
+    "title refresh book"
+    "description refresh book";
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 8px 10px;
 }
 .patient-page-heading h1 {
+  grid-area: title;
   font-size: 32px;
-  margin-bottom: 20px;
+}
+.patient-page-heading p {
+  grid-area: description;
+}
+.patient-page-heading .patient-refresh-button {
+  grid-area: refresh;
+}
+.patient-page-heading .patient-book-appointment {
+  grid-area: book;
 }
 .patient-page-heading p,
 .patient-secondary,
@@ -55,6 +67,19 @@
   font-size: 12px;
   margin-top: 8px !important;
 }
+
+.s-refresh-button.patient-refresh-button[type="button"] {
+  border: 1px solid var(--patient-border, #d3ded4);
+  border-radius: 10px;
+  background: var(--patient-calm, #e8f1e4);
+  color: var(--patient-brand, #104f46);
+}
+
+.patient-refresh-button:not(:disabled):hover {
+  border-color: var(--patient-brand, #104f46);
+  background: var(--patient-surface, #fff);
+}
+
 /* Appointments, Documents and Visit Summaries tabs */
 
 .patient-main-tabs {
@@ -84,12 +109,14 @@
 .patient-book-appointment {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 12px;
   background: var(--patient-brand);
   color: white;
   text-decoration: none;
+  text-align: center;
 }
 /* Appointment status filters */
 
@@ -402,35 +429,40 @@
 
 @media (max-width: 700px) {
   .patient-appointments-page {
-    display: flex;
-    flex-direction: column;
     font-size: 16px;
     line-height: 26px;
   }
 
-  .patient-appointments-page > * {
-    order: 3;
-  }
-
-  /* One action group: move it below content without duplicating buttons/state. */
-  .patient-appointments-page .patient-page-heading {
-    display: contents;
-  }
-
-  .patient-appointments-page .patient-page-heading > div:first-child {
-    order: 0;
-    width: 100%;
+  .patient-page-heading {
+    grid-template-areas:
+      "title"
+      "description"
+      "book";
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .patient-appointments-page .patient-page-heading h1 {
-    font-size: 28px;
-    line-height: 40px;
-    margin-bottom: 20px;
+    font-size: clamp(24px, 7vw, 28px);
+    line-height: 1.2;
+  }
+
+  .patient-page-heading .patient-book-appointment {
+    margin-block-start: 6px;
   }
 
   .patient-appointments-page .patient-main-tabs {
-    order: 1;
-    margin: 20px 0 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 16px;
+  }
+
+  .patient-appointments-page .patient-main-tabs > button {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
   .patient-appointments-page .patient-desktop-filters {
@@ -439,8 +471,7 @@
 
   .patient-appointments-page .patient-mobile-category {
     display: block;
-    order: 2;
-    margin-bottom: 20px;
+    margin-block-end: 16px;
   }
 
   .patient-mobile-category select {
@@ -453,16 +484,6 @@
     color: var(--patient-brand);
     font: inherit;
     text-align: center;
-  }
-
-  .patient-appointments-page > .patient-timezone {
-    order: 5;
-    margin-top: 20px !important;
-  }
-
-  .patient-appointments-page .patient-page-actions {
-    order: 6;
-    margin-top: 16px;
   }
 }
 
