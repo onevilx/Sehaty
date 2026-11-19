@@ -1,9 +1,13 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { I18nextProvider } from "react-i18next";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import i18n from "../../i18n";
 import ReceptionVisitsPage from "./ReceptionVisitsPage";
 
 const mocks = vi.hoisted(() => ({
@@ -54,18 +58,15 @@ const visits = [
 
 function renderPage() {
   return render(
-    <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <ReceptionVisitsPage />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <MemoryRouter>
+      <ReceptionVisitsPage />
+    </MemoryRouter>,
   );
 }
 
 describe("ReceptionVisitsPage", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks();
-    await i18n.changeLanguage("en");
     mocks.checkIn.mockResolvedValue(undefined);
     mocks.loadDetails.mockResolvedValue({
       booking: {
@@ -116,12 +117,13 @@ describe("ReceptionVisitsPage", () => {
     expect(screen.getAllByText("Youssef Talai").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ECG Machine").length).toBeGreaterThan(0);
 
-    fireEvent.change(screen.getByLabelText("Visit type"), {
-      target: { value: "machine" },
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Visit type" }), {
+      key: "ArrowDown",
     });
+    fireEvent.click(screen.getByRole("option", { name: "Machine bookings" }));
 
-    expect(screen.getAllByText("Youssef Talai")).toHaveLength(1);
-    expect(screen.getAllByText("ECG Machine").length).toBeGreaterThan(1);
+    expect(screen.queryByText("Youssef Talai")).not.toBeInTheDocument();
+    expect(screen.getByText("ECG Machine")).toBeVisible();
   });
 
   it("checks an approved patient in", async () => {
@@ -157,12 +159,30 @@ describe("ReceptionVisitsPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Patients" }));
 
     expect(screen.getByText("Patient directory")).toBeVisible();
-    expect(screen.getByText("PT-0001")).toBeVisible();
+    expect(screen.getByText("PT-PATIENT1")).toBeVisible();
     expect(screen.getByText("2")).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "View patient" }));
 
-    expect(screen.getByRole("dialog", { name: "Patient profile" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Patient profile" }),
+    ).toBeVisible();
     expect(screen.getByText("Linked appointments")).toBeVisible();
+  });
+  it("sorts the actual appointments when the time header is clicked", () => {
+    const { container } = renderPage();
+    const rows = () =>
+      [...container.querySelectorAll(".visits-table-row")].map(
+        (row) => row.textContent,
+      );
+    expect(rows()[0]).toContain("Youssef Talai");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort appointments by time" }),
+    );
+    expect(rows()[0]).toContain("ECG Machine");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort appointments by time" }),
+    );
+    expect(rows()[0]).toContain("Youssef Talai");
   });
 });

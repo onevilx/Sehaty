@@ -66,6 +66,18 @@ beforeEach(() => {
 });
 
 describe("NotificationProvider", () => {
+  it("marks only the clicked notification and leaves another unread", async () => {
+    serverItems = [{ ...first }, { ...first, id: "n-2" }];
+    serverCount = 2;
+    const { result } = mount();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.markRead("n-1"));
+    expect(result.current.items.map(({ id, isRead }) => ({ id, isRead }))).toEqual([
+      { id: "n-1", isRead: true }, { id: "n-2", isRead: false },
+    ]);
+    expect(result.current.unreadCount).toBe(1);
+    expect(mocks.request).not.toHaveBeenCalledWith("/notifications/read-all", expect.anything());
+  });
   it("loads real items and the total count, including older unread items", async () => {
     const { result } = mount();
     await waitFor(() => expect(result.current.loading).toBe(false));

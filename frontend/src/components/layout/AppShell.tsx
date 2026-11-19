@@ -13,6 +13,8 @@ import * as RadioGroup from "@radix-ui/react-radio-group";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/AuthContext";
 import { useNotifications } from "../../notifications/NotificationProvider";
+import type { Notification } from "../../notifications/NotificationProvider";
+import { notificationDestination, notificationTitle } from "../../notifications/presentation";
 import { SAvatar } from "../ui/SAvatar";
 import { ShellIcon } from "./ShellIcon";
 import { PatientMobileChrome } from "./PatientMobileChrome";
@@ -34,7 +36,7 @@ import logoutIcon from "../../assets/shell/logout.svg";
 import "../../styles/doctor.css";
 import "../../styles/shell.css";
 
-type Role = "doctor" | "admin" | "patient";
+type Role = "doctor" | "admin" | "patient" | "receptionist";
 type Destination = { to: string; icon: string; label: string; end?: boolean };
 const languageOptions = [
   ["en", "English"],
@@ -79,6 +81,34 @@ const destinations: Record<Role, Destination[]> = {
       to: "/admin/settings",
       icon: "organization",
       label: "shell.clinicSettings",
+    },
+  ],
+  receptionist: [
+    {
+      to: "/reception",
+      icon: "sun",
+      label: "reception:layout.nav.today",
+      end: true,
+    },
+    {
+      to: "/reception/reviews",
+      icon: "documents",
+      label: "reception:layout.nav.reviews",
+    },
+    {
+      to: "/reception/queue",
+      icon: "history",
+      label: "reception:layout.nav.queue",
+    },
+    {
+      to: "/reception/messages",
+      icon: "message",
+      label: "reception:layout.nav.messages",
+    },
+    {
+      to: "/reception/visits",
+      icon: "calendar",
+      label: "reception:layout.nav.visits",
     },
   ],
   patient: [
@@ -147,12 +177,29 @@ function Utility({
   );
 }
 
-function NotificationsPreview() {
+export function NotificationsPreview({ role = "patient", onOpen }: { role?: Role; onOpen?: () => void }) {
   const { t, i18n } = useTranslation();
-  const { items, unreadCount, loading, error, reload, markAllRead } =
+  const navigate = useNavigate();
+  const { items, unreadCount, loading, error, reload, markRead, markAllRead } =
     useNotifications();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const openNotification = async (item: Notification) => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (!item.isRead) await markRead(item.id);
+      const destination = notificationDestination(item, role);
+      if (destination) {
+        navigate(destination);
+        onOpen?.();
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
   const markAll = async () => {
     setBusy(true);
     setFailed(false);
@@ -200,14 +247,13 @@ function NotificationsPreview() {
         <ul className="shell-notification-preview">
           {items.slice(0, 3).map((item) => (
             <li key={item.id} className={item.isRead ? "" : "is-unread"}>
+              <button type="button" className="shell-notification-open" disabled={busy || loading} onClick={() => void openNotification(item)}>
               <span className="shell-notification-symbol">
                 <ShellIcon name="message" />
               </span>
               <div>
                 <strong>
-                  {t(`notificationTypes.${item.type}`, {
-                    defaultValue: t("notifications.update"),
-                  })}
+                  {notificationTitle(item, t, role === "receptionist")}
                 </strong>
                 {item.payload.reason && <p>{item.payload.reason}</p>}
                 <small>
@@ -215,6 +261,7 @@ function NotificationsPreview() {
                   {t(item.isRead ? "shell.read" : "shell.unread")}
                 </small>
               </div>
+              </button>
             </li>
           ))}
         </ul>
@@ -238,7 +285,15 @@ function NotificationsPreview() {
   );
 }
 
-export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
+export function AppShell({
+  role,
+  clinic,
+  contentClassName,
+}: {
+  role: Role;
+  clinic?: string;
+  contentClassName?: string;
+}) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
@@ -336,7 +391,8 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
     return () => media.removeEventListener("change", closeOnDesktop);
   }, [mobileAccountPanel]);
   const nav = destinations[role];
-  const isPatientVisit = role === "patient" && /^\/visits(?:\/|$)/.test(pathname);
+  const isPatientVisit =
+    role === "patient" && /^\/visits(?:\/|$)/.test(pathname);
   const home = nav[0].to;
   const roleLabel = t(`shell.roles.${role}`);
   const section =
@@ -351,7 +407,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             : pathname.startsWith("/doctor/patients/")
               ? "doctor.patientHistory"
               : isPatientVisit
-                ? "nav.documents"
+                ? pathname === "/visits" ? "visitSummaries.title" : "doctor.summary"
                 : nav.find(
                     (item) =>
                       pathname === item.to ||
@@ -536,7 +592,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
       trigger={trigger}
       side={mobile ? "bottom" : undefined}
     >
-      <NotificationsPreview />
+      {(dismiss) => <NotificationsPreview role={role} onOpen={dismiss} />}
     </Utility>
   );
   const sidebar = (mobile = false) => (
@@ -594,7 +650,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
               end={item.end}
               title={t(item.label)}
               className={({ isActive }) =>
-                `shell-nav-item${isActive || (item.to === "/documents" && isPatientVisit) || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
+                `shell-nav-item${isActive || (item.to === "/appointments" && isPatientVisit) || (item.to === "/doctor" && pathname.startsWith("/doctor/consultations/")) ? " active" : ""}`
               }
             >
               <ShellIcon name={item.icon} />
@@ -626,7 +682,7 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             </button>
           }
         >
-          <NotificationsPreview />
+          {(dismiss) => <NotificationsPreview role={role} onOpen={dismiss} />}
         </Utility>
         <Utility
           title={t("doctor.language")}
@@ -764,7 +820,11 @@ export function AppShell({ role, clinic }: { role: Role; clinic?: string }) {
             </span>
           </nav>
         </header>
-        <main id="workspace-content" tabIndex={-1} className="doctor-content">
+        <main
+          id="workspace-content"
+          tabIndex={-1}
+          className={["doctor-content", contentClassName].filter(Boolean).join(" ")}
+        >
           <PatientMobileRefreshContext.Provider
             value={role === "patient" ? setMobileRefresh : null}
           >

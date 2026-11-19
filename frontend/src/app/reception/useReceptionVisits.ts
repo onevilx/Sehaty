@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import i18n from "../../i18n";
+import { loadBookingPages } from "./loadBookingPages";
 import type {
   ReceptionVisit,
   ReceptionVisitDetails,
-  ReceptionVisitPage,
 } from "./visits-types";
 
 const STAFF_STATUSES = [
@@ -26,29 +26,35 @@ export function useReceptionVisits() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [checkingInId, setCheckingInId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const generation = useRef(0);
 
   const refresh = useCallback(async () => {
+    const current = ++generation.current;
     setIsLoading(true);
     setErrorMessage(null);
 
     try {
-      const response = await authenticatedRequest<ReceptionVisitPage>(
-        `/booking?status=${STAFF_STATUSES}&page=1&pageSize=100`,
+      const items = await loadBookingPages<ReceptionVisit>(
+        authenticatedRequest,
+        STAFF_STATUSES,
+        () => current !== generation.current,
       );
-      setVisits(response.items);
+      if (current === generation.current) setVisits(items);
     } catch (error) {
+      if (current !== generation.current) return;
       setErrorMessage(
         error instanceof Error
           ? error.message
           : i18n.t("visits.states.appointmentsError", { ns: "reception" }),
       );
     } finally {
-      setIsLoading(false);
+      if (current === generation.current) setIsLoading(false);
     }
   }, [authenticatedRequest]);
 
   useEffect(() => {
     void refresh();
+    return () => { generation.current++; };
   }, [refresh]);
 
   const loadDetails = useCallback(
