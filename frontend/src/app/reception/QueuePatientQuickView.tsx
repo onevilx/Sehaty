@@ -1,7 +1,13 @@
+import { ShellIcon } from "../../components/layout/ShellIcon";
+import {
+  receptionText,
+  receptionLocale,
+  receptionStatus,
+  useReceptionTranslation,
+} from "./reception-i18n";
 import { useEffect } from "react";
-import { X } from "lucide-react";
-import { Link } from "react-router";
-import { useTranslation } from "react-i18next";
+
+import { SButtonLink } from "../../components/ui/SButton";
 
 import type {
   ReceptionQueueEntry,
@@ -14,14 +20,18 @@ interface QueuePatientQuickViewProps {
   onClose: () => void;
 }
 
-function formatClinicTime(value: string | null, locale: string, fallback: string) {
-  if (!value) return fallback;
+function formatStatus(status: string) {
+  return receptionStatus(status);
+}
 
-  return new Intl.DateTimeFormat(locale, {
+function formatClinicTime(value: string | null, timeZone: string) {
+  if (!value) return receptionText("Not scheduled");
+
+  return new Intl.DateTimeFormat(receptionLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Casablanca",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -40,8 +50,7 @@ export function QueuePatientQuickView({
   resource,
   onClose,
 }: QueuePatientQuickViewProps) {
-  const { t, i18n } = useTranslation("reception");
-  const locale = (i18n.language || "en").startsWith("ar") ? "ar-MA" : "en-GB";
+  const { timeZone } = useReceptionTranslation();
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -69,11 +78,12 @@ export function QueuePatientQuickView({
         <header className="queue-quick-header">
           <h2 id="queue-quick-view-title">{entry.patientName}</h2>
           <button
+            className="shell-icon-button"
             type="button"
-            aria-label={t("queue.quickView.close")}
+            aria-label={receptionText("Close patient details")}
             onClick={onClose}
           >
-            <X size={16} aria-hidden="true" />
+            <ShellIcon name="close" />
           </button>
         </header>
 
@@ -82,33 +92,29 @@ export function QueuePatientQuickView({
         </p>
         <strong className="queue-quick-resource">{resource.name}</strong>
         <span className={`queue-quick-status ${statusClass}`}>
-          {t(`queue.entryStatus.${entry.status}`)}
+          {formatStatus(entry.status)}
         </span>
 
         <dl className="queue-quick-times">
           <div>
-            <dt>{t("queue.quickView.scheduled")}</dt>
-            <dd>
-              {formatClinicTime(
-                entry.scheduledAt,
-                locale,
-                t("queue.quickView.notScheduled"),
-              )}
-            </dd>
+            <dt>{receptionText("Scheduled visit")}</dt>
+            <dd>{formatClinicTime(entry.scheduledAt, timeZone)}</dd>
           </div>
           <div>
-            <dt>{t("queue.quickView.checkedIn")}</dt>
-            <dd>{formatClinicTime(entry.enqueuedAt, locale, "")}</dd>
+            <dt>{receptionText("Checked in")}</dt>
+            <dd>{formatClinicTime(entry.enqueuedAt, timeZone)}</dd>
           </div>
         </dl>
 
-        <Link
+        <SButtonLink
+          variant="secondary"
+          block
           className="queue-quick-appointment"
           to={`/reception/reviews/${entry.bookingId}`}
           onClick={onClose}
         >
-          {t("queue.quickView.viewAppointment")}
-        </Link>
+          {receptionText("View Appointment")}
+        </SButtonLink>
       </section>
     </div>
   );

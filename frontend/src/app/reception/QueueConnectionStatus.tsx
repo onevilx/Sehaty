@@ -1,14 +1,17 @@
-import { useTranslation } from "react-i18next";
-
+import { receptionText, useReceptionTranslation } from "./reception-i18n";
 interface QueueConnectionStatusProps {
   state: "connected" | "reconnecting" | "disconnected" | "stale";
 }
 
-export function QueueConnectionStatus({
-  state,
-}: QueueConnectionStatusProps) {
-  const { t } = useTranslation("reception");
+const CONNECTION_LABELS: Record<QueueConnectionStatusProps["state"], string> = {
+  connected: "Live updates connected",
+  reconnecting: "Reconnecting to live updates",
+  disconnected: "Live updates disconnected",
+  stale: "Queue information may be outdated",
+};
 
+export function QueueConnectionStatus({ state }: QueueConnectionStatusProps) {
+  useReceptionTranslation();
   return (
     <div
       className={`live-queue-connection ${state}`}
@@ -16,7 +19,7 @@ export function QueueConnectionStatus({
       aria-live="polite"
     >
       {state === "connected" && <span aria-hidden="true">✓</span>}
-      <span>{t(`queue.connection.${state}`)}</span>
+      <span>{receptionText(CONNECTION_LABELS[state])}</span>
     </div>
   );
 }

@@ -89,6 +89,10 @@
   margin: 24px 0;
 }
 .patient-main-tabs > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 48px;
   padding: 12px 24px;
   border: 1px solid var(--patient-border);
@@ -102,10 +106,17 @@
   font: inherit;
   cursor: pointer;
 }
-.patient-main-tabs [aria-pressed="true"] {
+.patient-main-tabs [aria-pressed="true"],
+.patient-main-tabs [aria-current="page"] {
   background: var(--patient-brand);
   color: white;
 }
+.patient-tab-mobile { display: none; }
+.patient-tab-icon-inverse { filter: brightness(0) invert(1); }
+.patient-main-tabs img { flex: 0 0 18px; }
+.patient-main-tabs > :is(button, a):focus-visible { outline: 2px solid var(--patient-brand); outline-offset: 3px; }
+.patient-main-tabs > :is(button, a):hover { border-color: var(--patient-brand); }
+.patient-summaries-page .patient-page-heading { grid-template-areas: "title refresh" "description refresh"; grid-template-columns: minmax(0, 1fr) auto; }
 .patient-book-appointment {
   display: inline-flex;
   align-items: center;
@@ -453,17 +464,22 @@
   .patient-appointments-page .patient-main-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin-block: 16px;
+    gap: 4px;
+    margin-block: 20px 28px;
   }
 
   .patient-appointments-page .patient-main-tabs > button {
-    min-height: 44px;
-    padding: 8px 6px;
-    font-size: 14px;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px;
+    font-size: 13px;
+    line-height: 20px;
   }
+  .patient-main-tabs .patient-tab-desktop { display: none; }
+  .patient-main-tabs .patient-tab-mobile { display: inline; }
+  .patient-summaries-page .patient-page-heading { gap: 18px; }
+  .patient-summaries-page .patient-page-heading h1 { font-size: 25px; line-height: 36px; }
 
   .patient-appointments-page .patient-desktop-filters {
     display: none;
