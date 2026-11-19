@@ -6,10 +6,12 @@ import { InlineState } from "../../components/ui/InlineState";
 import { useAuth } from "../../auth/AuthContext";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
+import { notificationDestination, notificationTitle } from "../../notifications/presentation";
 
 export default function NotificationCenter() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const role = user?.roles.includes("receptionist") ? "receptionist" : user?.roles.includes("patient") ? "patient" : "";
   const { items, unreadCount, loading, error, markRead, markAllRead, reload } =
     useNotifications();
   const [busy, setBusy] = useState(false);
@@ -83,9 +85,7 @@ export default function NotificationCenter() {
                 </span>
                 <div>
                   <strong>
-                    {t(`notificationTypes.${notification.type}`, {
-                      defaultValue: t("notifications.update"),
-                    })}
+                    {notificationTitle(notification, t, role === "receptionist")}
                   </strong>
                   <div>
                     {notification.payload.reason && (
@@ -111,19 +111,15 @@ export default function NotificationCenter() {
                     {t("notifications.markRead")}
                   </SButton>
                 )}
-                {notification.payload.bookingId &&
-                  user?.roles.includes("patient") &&
-                  notification.type !== "booking.submitted" && (
+                {notificationDestination(notification, role) && (
                     <SButtonLink
                       variant="secondary"
-                      to={
-                        notification.type === "consultation.report.ready"
-                          ? `/visits/${encodeURIComponent(notification.payload.bookingId)}`
-                          : `/appointments?booking=${encodeURIComponent(notification.payload.bookingId)}`
-                      }
+                      to={notificationDestination(notification, role)!}
                     >
                       {t(
-                        notification.type === "consultation.report.ready"
+                        role === "receptionist"
+                          ? "reception:reviews.title"
+                          : notification.type === "consultation.report.ready"
                           ? "notifications.summary"
                           : "notifications.appointment",
                       )}

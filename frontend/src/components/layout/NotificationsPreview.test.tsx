@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
@@ -24,10 +24,12 @@ vi.mock("../../auth/AuthContext", () => ({
     logout: mocks.logout,
   }),
 }));
-const view = () => (
+function CurrentLocation() { const { pathname } = useLocation(); return <output aria-label="Current route">{pathname}</output>; }
+const view = (role: "doctor" | "receptionist" = "doctor") => (
   <I18nextProvider i18n={i18n}>
-    <MemoryRouter initialEntries={["/doctor"]}>
-      <AppShell role="doctor" />
+    <MemoryRouter initialEntries={[role === "doctor" ? "/doctor" : "/reception"]}>
+      <AppShell role={role} />
+      <CurrentLocation />
     </MemoryRouter>
   </I18nextProvider>
 );
@@ -58,6 +60,27 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 describe("Bell notification preview states", () => {
+  it("keeps Dev4's receptionist mark-read action and opens the matching review", async () => {
+    mocks.state.items = [{ ...item("submitted"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];
+    mocks.state.unreadCount = 1;
+    mocks.state.markRead.mockResolvedValue(undefined);
+    render(view("receptionist"));
+    const dialog = await open();
+    fireEvent.click(within(dialog).getByRole("button", { name: /Booking ready for review/ }));
+    await waitFor(() => expect(mocks.state.markRead).toHaveBeenCalledWith("submitted"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.getByLabelText("Current route")).toHaveTextContent("/reception/reviews/booking-a"));
+  });
+  it("keeps the notification visible with retry when marking it read fails", async () => {
+    mocks.state.items = [{ ...item("failed"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];
+    mocks.state.unreadCount = 1;
+    mocks.state.markRead.mockRejectedValue(new Error("Offline"));
+    render(view("receptionist"));
+    const dialog = await open();
+    fireEvent.click(within(dialog).getByRole("button", { name: /Booking ready for review/ }));
+    expect(await within(dialog).findByRole("alert")).toBeVisible();
+    expect(within(dialog).getByRole("link", { name: "View all notifications" })).toHaveAttribute("href", "/notifications");
+  });
   it("shows initial loading without claiming the user is caught up", async () => {
     mocks.state.loading = true;
     render(view());
