@@ -7,10 +7,13 @@ import { useAuth } from "../../auth/AuthContext";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import { notificationDestination, notificationTitle } from "../../notifications/presentation";
+import type { Notification } from "../../notifications/NotificationProvider";
+import { useNavigate } from "react-router";
 
 export default function NotificationCenter() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const role = user?.roles.includes("receptionist") ? "receptionist" : user?.roles.includes("patient") ? "patient" : "";
   const { items, unreadCount, loading, error, markRead, markAllRead, reload } =
     useNotifications();
@@ -28,6 +31,11 @@ export default function NotificationCenter() {
       setBusy(false);
     }
   };
+  const openNotification = (notification: Notification) => action(async () => {
+    if (!notification.isRead) await markRead(notification.id);
+    const destination = notificationDestination(notification, role);
+    if (destination) navigate(destination);
+  });
   return (
     <section className="notification-center">
       <div className="workspace-heading">
@@ -84,9 +92,14 @@ export default function NotificationCenter() {
                   <ShellIcon name="message" />
                 </span>
                 <div>
-                  <strong>
-                    {notificationTitle(notification, t, role === "receptionist")}
-                  </strong>
+                  <button
+                    type="button"
+                    className="notification-open"
+                    disabled={busy || loading}
+                    onClick={() => void openNotification(notification)}
+                  >
+                    <strong>{notificationTitle(notification, t, role === "receptionist")}</strong>
+                  </button>
                   <div>
                     {notification.payload.reason && (
                       <p>{notification.payload.reason}</p>
@@ -115,6 +128,11 @@ export default function NotificationCenter() {
                     <SButtonLink
                       variant="secondary"
                       to={notificationDestination(notification, role)!}
+                      onClick={(event) => {
+                        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
+                        if (!busy && !loading) void openNotification(notification);
+                      }}
                     >
                       {t(
                         role === "receptionist"
