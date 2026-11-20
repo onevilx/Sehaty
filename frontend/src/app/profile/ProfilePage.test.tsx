@@ -160,28 +160,32 @@ describe("ProfilePage", () => {
     );
   });
 
-  it.each(["ar", "fr"] as const)("saves %s from the Preferences tab", async (locale) => {
-    const localizedUser = { ...user, locale };
-    mocks.authenticatedRequest.mockResolvedValue(localizedUser);
-    renderProfile("/profile?section=preferences");
+  it.each(["ar", "fr"] as const)(
+    "updates the preferred language to %s from the Preferences tab",
+    async (locale) => {
+      const localizedUser = { ...user, locale };
+      mocks.authenticatedRequest.mockResolvedValue(localizedUser);
+      renderProfile("/profile?section=preferences");
 
-    fireEvent.change(screen.getByLabelText("Preferred language"), {
-      target: { value: locale },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith("/users/me", {
-        method: "PATCH",
-        body: JSON.stringify({
-          full_name: "Development Admin",
-          locale,
-        }),
+      fireEvent.change(screen.getByLabelText("Preferred language"), {
+        target: { value: locale },
       });
-    });
+      fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
-    expect(mocks.changeLanguage).toHaveBeenCalledWith(locale);
-  });
+      await waitFor(() => {
+        expect(mocks.authenticatedRequest).toHaveBeenCalledWith("/users/me", {
+          method: "PATCH",
+          body: JSON.stringify({
+            full_name: "Development Admin",
+            locale,
+          }),
+        });
+      });
+
+      expect(mocks.replaceUser).toHaveBeenCalledWith(localizedUser);
+      expect(mocks.changeLanguage).toHaveBeenCalledWith(locale);
+    },
+  );
 
   it("shows a loading state and disables the field while saving", async () => {
     let resolveRequest!: (value: AuthUser) => void;
