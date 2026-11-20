@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -12,6 +13,8 @@ jest.mock('@nestjs/jwt', () => ({
 describe('AuthController OAuth flow', () => {
   const authService = {
     loginWithOAuth: jest.fn(),
+    getOAuthTwoFactorChallenge: jest.fn(),
+    verifyTwoFactorLogin: jest.fn(),
   };
 
   const oauthService = {
@@ -37,6 +40,7 @@ describe('AuthController OAuth flow', () => {
     cookie: jest.fn(),
     clearCookie: jest.fn(),
     redirect: jest.fn(),
+    setHeader: jest.fn(),
   };
 
   let controller: AuthController;
@@ -174,6 +178,102 @@ describe('AuthController OAuth flow', () => {
       302,
       `https://localhost${path}`,
     );
+  });
+
+  it.each([OAuthProvider.GOOGLE, OAuthProvider.FORTY_TWO])(
+    'sets only a pending cookie for %s when 2FA is required',
+    async (provider) => {
+      const expiresAt = new Date(Date.now() + 300_000);
+      oauthService.getProfileFromAuthorizationCode.mockResolvedValue({ provider });
+      authService.loginWithOAuth.mockResolvedValue({
+        requiresTwoFactor: true,
+        publicResponse: {
+          twofa_required: true,
+          challenge_id: 'oauth-challenge',
+          expires_at: expiresAt,
+        },
+      });
+
+      await controller.completeOAuth(
+        provider, 'code', 'state', undefined,
+        { cookies: { [`oauth_state_${provider}`]: 'state' } } as unknown as Request,
+        response as unknown as Response,
+      );
+
+      expect(response.cookie).toHaveBeenCalledTimes(1);
+      expect(response.cookie).toHaveBeenCalledWith(
+        'oauth_2fa_challenge', 'oauth-challenge', {
+          httpOnly: true, secure: true, sameSite: 'lax',
+          path: '/auth', expires: expiresAt,
+        },
+      );
+      expect(response.clearCookie).toHaveBeenCalledWith(
+        'refresh_token', expect.objectContaining({ path: '/auth' }),
+      );
+      expect(response.redirect).toHaveBeenCalledWith(
+        302, 'https://localhost/login?oauth_2fa=1',
+      );
+    },
+  );
+
+  it('reads the pending challenge from its cookie without setting a session', async () => {
+    const pending = { twofa_required: true, challenge_id: 'oauth-challenge' };
+    authService.getOAuthTwoFactorChallenge.mockResolvedValue(pending);
+    await expect(controller.getPendingOAuthTwoFactor(
+      { cookies: { oauth_2fa_challenge: 'oauth-challenge' } } as unknown as Request,
+      response as unknown as Response,
+    )).resolves.toBe(pending);
+    expect(response.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+    expect(authService.getOAuthTwoFactorChallenge).toHaveBeenCalledWith('oauth-challenge');
+    expect(response.cookie).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, '', 123])('rejects an invalid pending cookie: %s', async (cookie) => {
+    await expect(controller.getPendingOAuthTwoFactor(
+      { cookies: { oauth_2fa_challenge: cookie } } as unknown as Request,
+      response as unknown as Response,
+    )).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(authService.getOAuthTwoFactorChallenge).not.toHaveBeenCalled();
+    expect(response.cookie).not.toHaveBeenCalled();
+  });
+
+  it('clears an expired pending cookie', async () => {
+    authService.getOAuthTwoFactorChallenge.mockRejectedValue(new UnauthorizedException());
+    await expect(controller.getPendingOAuthTwoFactor(
+      { cookies: { oauth_2fa_challenge: 'expired' } } as unknown as Request,
+      response as unknown as Response,
+    )).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(response.clearCookie).toHaveBeenCalledWith(
+      'oauth_2fa_challenge', expect.objectContaining({ path: '/auth', httpOnly: true }),
+    );
+  });
+
+  it('clears the pending cookie and creates a session only after verification', async () => {
+    const expiresAt = new Date(Date.now() + 300_000);
+    authService.verifyTwoFactorLogin.mockResolvedValue({
+      refreshToken: 'verified-refresh', expiresAt,
+      publicResponse: { access_token: 'verified-access' },
+    });
+    await expect(controller.verifyTwoFactorLogin(
+      { challenge_id: 'oauth-challenge', code: '123456' },
+      response as unknown as Response,
+    )).resolves.toEqual({ access_token: 'verified-access' });
+    expect(response.clearCookie).toHaveBeenCalledWith(
+      'oauth_2fa_challenge', expect.objectContaining({ path: '/auth' }),
+    );
+    expect(response.cookie).toHaveBeenCalledWith(
+      'refresh_token', 'verified-refresh', expect.objectContaining({ expires: expiresAt }),
+    );
+  });
+
+  it('does not set any session cookie for an invalid verification code', async () => {
+    authService.verifyTwoFactorLogin.mockRejectedValue(new UnauthorizedException());
+    await expect(controller.verifyTwoFactorLogin(
+      { challenge_id: 'oauth-challenge', code: '000000' },
+      response as unknown as Response,
+    )).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(response.cookie).not.toHaveBeenCalled();
+    expect(response.clearCookie).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid callback without exchanging its code', async () => {
