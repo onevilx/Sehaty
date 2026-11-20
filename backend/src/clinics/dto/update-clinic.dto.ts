@@ -32,6 +32,6 @@ export class UpdateClinicDto {
   timezone?: string;
 
   @ValidateIf((_, value) => value !== undefined)
-  @IsIn(['en', 'ar'])
+  @IsIn(['en', 'fr', 'ar'])
   defaultLanguage?: string;
 }

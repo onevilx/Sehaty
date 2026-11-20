@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import i18n from "./index";
 import en from "./locales/en.json";
 import ar from "./locales/ar.json";
+import fr from "./locales/fr.json";
+import patientEn from "./patient/en.json";
+import patientFr from "./patient/fr.json";
+import receptionEn from "./reception/en.json";
+import receptionFr from "./reception/fr.json";
 function keys(object: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(object).flatMap(([key, value]) =>
     typeof value === "object" && value !== null
@@ -12,7 +17,7 @@ function keys(object: Record<string, unknown>, prefix = ""): string[] {
 afterEach(async () => {
   await i18n.changeLanguage("en");
 });
-describe("Dev5 language coverage and direction", () => {
+describe("Interface language coverage and direction", () => {
   it("keeps EN/AR message keys aligned while allowing Arabic plural forms", () => {
     const englishKeys = new Set(keys(en));
     const arabicKeys = new Set(keys(ar));
@@ -39,9 +44,26 @@ describe("Dev5 language coverage and direction", () => {
     expect(document.documentElement.dir).toBe("ltr");
     expect(i18n.t("notifications.title")).toBe(en.notifications.title);
   });
-  it("falls back to English for a retired or unsupported locale", async () => {
+  it.each([
+    ["shared", en, fr],
+    ["patient", patientEn, patientFr],
+    ["reception", receptionEn, receptionFr],
+  ])("keeps French and English keys aligned in the %s catalog", (_, english, french) => {
+    expect(keys(french).sort()).toEqual(keys(english).sort());
+  });
+  it("applies French translations and left-to-right direction for fr-MA", async () => {
     await i18n.changeLanguage("ar");
-    await i18n.changeLanguage("fr");
+    await i18n.changeLanguage("fr-MA");
+    expect(i18n.resolvedLanguage).toBe("fr");
+    expect(document.documentElement.lang).toBe("fr");
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(i18n.t("clinicSettings.french")).toBe("Français");
+    expect(i18n.t("Apply filters", { ns: "patient" })).toBe("Appliquer les filtres");
+    expect(i18n.t("layout.nav.queue", { ns: "reception" })).toBe("File d’attente en direct");
+  });
+  it("falls back to English for an unsupported locale", async () => {
+    await i18n.changeLanguage("ar");
+    await i18n.changeLanguage("es");
     expect(i18n.resolvedLanguage).toBe("en");
     expect(document.documentElement.lang).toBe("en");
     expect(document.documentElement.dir).toBe("ltr");
