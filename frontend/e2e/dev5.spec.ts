@@ -575,7 +575,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
       exact: true,
     });
     await language.click();
-    await page.getByRole("radio", { name: "English EN" }).focus();
+    await page.getByRole("radio", { name: "Français FR" }).focus();
     // Radix moves focus on the next task; keep the physical key down until
     // that focus change selects the next radio, then release it.
     await page.keyboard.down("ArrowDown");

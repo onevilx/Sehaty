@@ -3,20 +3,14 @@ import { useTranslation } from "react-i18next";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import globe from "../../assets/landing/globe.svg";
 import chevron from "../../assets/landing/chevron.svg";
-
-const LANGS = [
-  { code: "en", label: "EN" },
-  { code: "ar", label: "ع" },
-];
+import { getLanguageCode, LANGUAGES } from "../../i18n/languages";
 
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
-  const current = (i18n.resolvedLanguage || i18n.language).split("-")[0];
+  const current = getLanguageCode(i18n.resolvedLanguage || i18n.language);
 
   const handleChange = (code: string) => {
-    i18n.changeLanguage(code);
-    document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = code;
+    void i18n.changeLanguage(code);
   };
 
   if (compact)
@@ -39,13 +33,13 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
           sideOffset={6}
         >
           <DropdownMenu.RadioGroup value={current} onValueChange={handleChange}>
-            {LANGS.map(({ code }) => (
+            {LANGUAGES.map(({ code, label }) => (
               <DropdownMenu.RadioItem
                 key={code}
                 value={code}
                 className="language-option"
               >
-                <span lang={code}>{code === "ar" ? "العربية" : "English"}</span>
+                <span lang={code}>{label}</span>
                 <DropdownMenu.ItemIndicator aria-hidden="true">
                   ✓
                 </DropdownMenu.ItemIndicator>
@@ -65,7 +59,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         fontSize: "11px",
       }}
     >
-      {LANGS.map((lang) => (
+      {LANGUAGES.map((lang) => (
         <label
           key={lang.code}
           style={{
@@ -81,7 +75,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
             borderInlineStart:
               lang.code !== "en" ? "1px solid var(--color-divider)" : undefined,
           }}
-          {...(lang.code === "ar" ? { lang: "ar" } : {})}
+          lang={lang.code}
         >
           <input
             type="radio"
@@ -91,7 +85,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
             onChange={() => handleChange(lang.code)}
             style={{ position: "absolute", opacity: 0 }}
           />
-          {lang.label}
+          {lang.short}
         </label>
       ))}
     </span>

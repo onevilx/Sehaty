@@ -160,13 +160,13 @@ describe("ProfilePage", () => {
     );
   });
 
-  it("updates the preferred language from the Preferences tab", async () => {
-    const localizedUser = { ...user, locale: "ar" as const };
+  it.each(["ar", "fr"] as const)("saves %s from the Preferences tab", async (locale) => {
+    const localizedUser = { ...user, locale };
     mocks.authenticatedRequest.mockResolvedValue(localizedUser);
     renderProfile("/profile?section=preferences");
 
     fireEvent.change(screen.getByLabelText("Preferred language"), {
-      target: { value: "ar" },
+      target: { value: locale },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
@@ -175,12 +175,12 @@ describe("ProfilePage", () => {
         method: "PATCH",
         body: JSON.stringify({
           full_name: "Development Admin",
-          locale: "ar",
+          locale,
         }),
       });
     });
 
-    expect(mocks.changeLanguage).toHaveBeenCalledWith("ar");
+    expect(mocks.changeLanguage).toHaveBeenCalledWith(locale);
   });
 
   it("shows a loading state and disables the field while saving", async () => {

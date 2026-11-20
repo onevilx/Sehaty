@@ -187,13 +187,13 @@ it("confirms timezone changes before sending PATCH and preserves cancellation", 
     timezone: "Europe/Paris",
   });
 });
-it("updates the default language without switching the current interface", async () => {
+it.each([["Arabic", "ar"], ["French", "fr"]])("saves %s as the default language and keeps the current interface language", async (label, code) => {
   view();
   await loaded();
-  await select("Default language", "Arabic");
+  await select("Default language", label);
   save();
   await screen.findByText("Clinic settings updated.");
-  expect(clinic.defaultLanguage).toBe("ar");
+  expect(clinic.defaultLanguage).toBe(code);
   expect(i18n.language).toBe("en");
 });
 it("discards pending fields through Cancel without a write", async () => {

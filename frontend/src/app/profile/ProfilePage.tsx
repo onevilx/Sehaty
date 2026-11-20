@@ -7,6 +7,7 @@ import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
 import { FormField, SInput } from "../../components/ui/FormField";
 import { SButton } from "../../components/ui/SButton";
+import { LANGUAGES } from "../../i18n/languages";
 import AccountSettingsShell from "../account/AccountSettingsShell";
 import "../../styles/account.css";
 
@@ -130,8 +131,11 @@ export default function ProfilePage() {
                   clearMessages();
                 }}
               >
-                <option value="en">English</option>
-                <option value="ar">العربية</option>
+                {LANGUAGES.map(({ code, label }) => (
+                  <option key={code} value={code} lang={code}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </FormField>
 
