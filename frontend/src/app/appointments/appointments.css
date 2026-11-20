@@ -318,6 +318,10 @@
   border-radius: 10px;
   background: var(--patient-canvas);
 }
+.patient-search-field:focus-within {
+  outline: 2px solid var(--patient-brand);
+  outline-offset: -2px;
+}
 .patient-search-field input {
   min-height: 48px;
   width: 100%;
@@ -326,6 +330,9 @@
   background: transparent;
   color: inherit;
   font: inherit;
+}
+.patient-search-field input:focus-visible {
+  outline: none;
 }
 .patient-search-field img {
   flex-shrink: 0;
