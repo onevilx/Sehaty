@@ -19,7 +19,11 @@ import logoEn from "../../assets/landing/logo-en-light.svg";
 import foregroundPlants from "../../assets/landing/plants.svg";
 import patientRoom from "../../assets/landing/room-patient.svg";
 import compactSymbol from "../../assets/landing/symbol-compact.svg";
-import { ApiError, startOAuthLogin } from "../../auth/auth-api";
+import {
+  ApiError,
+  getPendingOAuthTwoFactor,
+  startOAuthLogin,
+} from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import { getPostLoginDestination } from "../../auth/role-routing";
 import { getLanguageCode, LANGUAGES, type Language } from "../../i18n/languages";
@@ -62,17 +66,18 @@ const LOGIN_COPY = {
     twoFactorVerify: "Verify",
     twoFactorBack: "Use a different account",
     twoFactorError: "Incorrect code. Please try again.",
+    twoFactorLoading: "Checking your verification request…",
+    twoFactorExpired: "Verification has expired. Please sign in again.",
   },
   fr: {
     back: "Retour à Sehaty",
     heading: "Bon retour.",
     context: "Votre espace Sehaty vous attend.",
     email: "E-mail",
-    emailPlaceholder: "you@example.com",
+    emailPlaceholder: "vous@exemple.com",
     password: "Mot de passe",
     showPassword: "Afficher le mot de passe",
     hidePassword: "Masquer le mot de passe",
-    forgotPassword: "Mot de passe oublié ?",
     signIn: "Se connecter",
     or: "ou",
     google: "Continuer avec Google",
@@ -95,6 +100,8 @@ const LOGIN_COPY = {
     twoFactorVerify: "Vérifier",
     twoFactorBack: "Utiliser un autre compte",
     twoFactorError: "Code incorrect. Veuillez réessayer.",
+    twoFactorLoading: "Vérification de votre demande…",
+    twoFactorExpired: "La vérification a expiré. Veuillez vous reconnecter.",
   },
   ar: {
     back: "العودة إلى الرئيسية",
@@ -127,6 +134,8 @@ const LOGIN_COPY = {
     twoFactorVerify: "تحقق",
     twoFactorBack: "استخدام حساب مختلف",
     twoFactorError: "الرمز غير صحيح. يرجى المحاولة مرة أخرى.",
+    twoFactorLoading: "جارٍ التحقق من طلب التحقق…",
+    twoFactorExpired: "انتهت صلاحية التحقق. يرجى تسجيل الدخول مجددًا.",
   },
 } as const;
 
@@ -652,6 +661,53 @@ export default function LoginPage() {
   const arabic = language === "ar";
   const copy = LOGIN_COPY[language];
 
+  const location = useLocation();
+  const navigate = useNavigate();
+  const oauthTwoFactorPending =
+    new URLSearchParams(location.search).get("oauth_2fa") === "1";
+  const [isResumingOAuth, setIsResumingOAuth] = useState(oauthTwoFactorPending);
+  const [oauthResumeError, setOAuthResumeError] =
+    useState<"expired" | "failed" | null>(null);
+
+  useEffect(() => {
+    if (!oauthTwoFactorPending) {
+      setIsResumingOAuth(false);
+      return;
+    }
+
+    let active = true;
+    setIsResumingOAuth(true);
+    setOAuthResumeError(null);
+
+    async function resumeOAuth() {
+      try {
+        const challenge = await getPendingOAuthTwoFactor();
+        if (active) setTwoFactorChallenge(challenge);
+      } catch (error) {
+        if (active) {
+          setOAuthResumeError(
+            error instanceof ApiError && error.status === 401
+              ? "expired"
+              : "failed",
+          );
+        }
+      } finally {
+        if (active) setIsResumingOAuth(false);
+      }
+    }
+
+    void resumeOAuth();
+    return () => {
+      active = false;
+    };
+  }, [oauthTwoFactorPending]);
+
+  function leaveTwoFactor() {
+    setTwoFactorChallenge(null);
+    setOAuthResumeError(null);
+    navigate("/login", { replace: true, state: location.state });
+  }
+
   return (
     <div
       className="auth-login-page"
@@ -677,7 +733,6 @@ export default function LoginPage() {
           language={language}
           onChange={(nextLanguage) => {
             void i18n.changeLanguage(nextLanguage);
-            setTwoFactorChallenge(null);
           }}
           label={copy.selectLanguage}
         />
@@ -694,12 +749,24 @@ export default function LoginPage() {
           <p>{twoFactorChallenge ? copy.twoFactorContext : copy.context}</p>
         </div>
 
-        {twoFactorChallenge ? (
+        {oauthResumeError && (
+          <p className="auth-login-alert" role="alert">
+            {oauthResumeError === "expired"
+              ? copy.twoFactorExpired
+              : copy.oauthFailed}
+          </p>
+        )}
+
+        {isResumingOAuth ? (
+          <p role="status" aria-live="polite">
+            {copy.twoFactorLoading}
+          </p>
+        ) : twoFactorChallenge ? (
           <TwoFactorForm
             key={twoFactorChallenge.challenge_id}
             copy={copy}
             challengeId={twoFactorChallenge.challenge_id}
-            onBack={() => setTwoFactorChallenge(null)}
+            onBack={leaveTwoFactor}
           />
         ) : (
           <>
