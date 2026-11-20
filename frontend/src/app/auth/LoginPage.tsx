@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
@@ -21,13 +22,14 @@ import compactSymbol from "../../assets/landing/symbol-compact.svg";
 import { ApiError, startOAuthLogin } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import { getPostLoginDestination } from "../../auth/role-routing";
+import { getLanguageCode, LANGUAGES, type Language } from "../../i18n/languages";
 import type {
   OAuthProvider,
   TwoFactorRequiredResponse,
 } from "../../auth/types";
 import "./auth-login.css";
 
-export type LoginLanguage = "en" | "ar";
+export type LoginLanguage = Language;
 
 const LOGIN_COPY = {
   en: {
@@ -60,6 +62,39 @@ const LOGIN_COPY = {
     twoFactorVerify: "Verify",
     twoFactorBack: "Use a different account",
     twoFactorError: "Incorrect code. Please try again.",
+  },
+  fr: {
+    back: "Retour à Sehaty",
+    heading: "Bon retour.",
+    context: "Votre espace Sehaty vous attend.",
+    email: "E-mail",
+    emailPlaceholder: "you@example.com",
+    password: "Mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+    forgotPassword: "Mot de passe oublié ?",
+    signIn: "Se connecter",
+    or: "ou",
+    google: "Continuer avec Google",
+    fortytwo: "Continuer avec 42",
+    noAccount: "Nouveau sur Sehaty ?",
+    createAccount: "Créer un compte",
+    tagline: "Le soin a un côté humain.",
+    contact: "Contact",
+    privacy: "Confidentialité",
+    terms: "Conditions",
+    selectLanguage: "Choisir la langue",
+    credentialsError: "E-mail ou mot de passe incorrect.",
+    unknownError: "Connexion impossible. Veuillez réessayer.",
+    oauthDenied: "La connexion avec Google ou 42 a été annulée.",
+    oauthFailed:
+      "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
+    twoFactorHeading: "Authentification à deux facteurs",
+    twoFactorContext: "Entrez le code envoyé à votre adresse e-mail.",
+    twoFactorPrompt: "Entrez votre code à 6 chiffres",
+    twoFactorVerify: "Vérifier",
+    twoFactorBack: "Utiliser un autre compte",
+    twoFactorError: "Code incorrect. Veuillez réessayer.",
   },
   ar: {
     back: "العودة إلى الرئيسية",
@@ -95,19 +130,10 @@ const LOGIN_COPY = {
   },
 } as const;
 
-const LANGUAGE_OPTIONS: Array<{
-  code: LoginLanguage;
-  label: string;
-}> = [
-  { code: "en", label: "English" },
-  { code: "ar", label: "العربية" },
-];
-
 export function initialLanguage(): LoginLanguage {
-  if (typeof navigator === "undefined") return "en";
-  const language = navigator.language.slice(0, 2).toLowerCase();
-  if (language === "ar") return language;
-  return "en";
+  return getLanguageCode(
+    typeof navigator === "undefined" ? undefined : navigator.language,
+  );
 }
 
 export function LanguageMenu({
@@ -162,7 +188,7 @@ export function LanguageMenu({
           role="listbox"
           aria-label={label}
         >
-          {LANGUAGE_OPTIONS.map((option) => (
+          {LANGUAGES.map((option) => (
             <button
               type="button"
               role="option"
@@ -174,7 +200,7 @@ export function LanguageMenu({
                 setOpen(false);
               }}
             >
-              <span>{option.label}</span>
+              <span lang={option.code}>{option.label}</span>
               <span aria-hidden="true">{option.code.toUpperCase()}</span>
             </button>
           ))}
@@ -617,7 +643,10 @@ function TwoFactorForm({
 }
 
 export default function LoginPage() {
-  const [language, setLanguage] = useState<LoginLanguage>(initialLanguage);
+  const { i18n } = useTranslation();
+  const language = getLanguageCode(
+    i18n.resolvedLanguage || i18n.language || initialLanguage(),
+  );
   const [twoFactorChallenge, setTwoFactorChallenge] =
     useState<TwoFactorRequiredResponse | null>(null);
   const arabic = language === "ar";
@@ -647,7 +676,7 @@ export default function LoginPage() {
         <LanguageMenu
           language={language}
           onChange={(nextLanguage) => {
-            setLanguage(nextLanguage);
+            void i18n.changeLanguage(nextLanguage);
             setTwoFactorChallenge(null);
           }}
           label={copy.selectLanguage}

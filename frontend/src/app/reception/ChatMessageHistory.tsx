@@ -3,6 +3,7 @@ import { FileText } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { getLanguageCode } from "../../i18n/languages";
 
 import type { ChatMessage } from "./chat-types";
 
@@ -71,11 +72,7 @@ export function ChatMessageHistory({
   const { t, i18n } = useTranslation("reception");
   const { timeZone } = useReceptionTranslation();
   const endRef = useRef<HTMLDivElement | null>(null);
-  const locale = (i18n.resolvedLanguage || i18n.language || "en").startsWith(
-    "ar",
-  )
-    ? "ar-MA"
-    : "en-MA";
+  const locale = `${getLanguageCode(i18n.resolvedLanguage || i18n.language)}-MA`;
   const groups = useMemo(
     () =>
       groupMessages(messages, locale, t("messages.history.today"), timeZone),

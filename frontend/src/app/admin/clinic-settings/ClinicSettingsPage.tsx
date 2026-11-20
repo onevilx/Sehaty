@@ -159,6 +159,7 @@ export default function ClinicSettingsPage() {
     timezoneOptions.push({ value: draft.timezone, label: draft.timezone });
   const languageOptions = [
     { value: "en", label: t("clinicSettings.english") },
+    { value: "fr", label: t("clinicSettings.french") },
     { value: "ar", label: t("clinicSettings.arabic") },
   ];
   if (
