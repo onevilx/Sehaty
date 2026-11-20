@@ -1,6 +1,8 @@
+import type { Language } from "../i18n/languages";
+
 export type AppRole = "patient" | "receptionist" | "doctor" | "admin";
 
-export type AppLocale = "ar" | "en";
+export type AppLocale = Language;
 
 export interface AuthUser {
   id: string;

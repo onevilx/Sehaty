@@ -1,4 +1,5 @@
 import type { AppLocale } from "../../../auth/types";
+import { LANGUAGES } from "../../../i18n/languages";
 import type {
   ClinicDraft,
   ClinicField,
@@ -62,7 +63,7 @@ export function validateClinic(
   )
     errors.phone = "invalidPhone";
   if (!validTimezone(draft.timezone)) errors.timezone = "invalidTimezone";
-  if (!["en", "ar"].includes(draft.defaultLanguage))
+  if (!LANGUAGES.some(({ code }) => code === draft.defaultLanguage))
     errors.defaultLanguage = "invalidLanguage";
   return errors;
 }

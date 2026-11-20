@@ -3,12 +3,12 @@ import { validateSync } from 'class-validator';
 import { UpdateClinicDto } from './update-clinic.dto';
 
 describe('Clinic interface language validation', () => {
-  it.each(['en', 'ar'])('accepts %s as the default language', (language) => {
+  it.each(['en', 'fr', 'ar'])('accepts %s as the default language', (language) => {
     const dto = plainToInstance(UpdateClinicDto, { defaultLanguage: language });
     expect(validateSync(dto)).toHaveLength(0);
   });
 
-  it.each(['fr', 'es', null])(
+  it.each(['es', null])(
     'rejects unsupported default language %s',
     (language) => {
       const dto = plainToInstance(UpdateClinicDto, {
