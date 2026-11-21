@@ -3,6 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppGateway } from '../gateway/app.gateway';
 import { Prisma } from '@prisma/client';
+import type { BookingCancelledEvent } from '../booking/booking-lifecycle.service';
 
 @Injectable()
 export class NotificationsService {
@@ -156,6 +157,132 @@ export class NotificationsService {
         this.create(user.id, 'booking.submitted', {
           bookingId: data.booking_id,
           message: 'A booking has been submitted for review.',
+        }),
+      ),
+    );
+  }
+
+  @OnEvent('document.replaced')
+  async onDocumentReplaced(data: {
+    user_id: string;
+    booking_id: string;
+    document_id: string;
+  }) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: data.booking_id },
+      select: { patientId: true, resourceId: true, status: true },
+    });
+    if (
+      !booking ||
+      booking.patientId !== data.user_id ||
+      booking.status !== 'IN_REVIEW'
+    )
+      return;
+    const document = await this.prisma.document.findFirst({
+      where: {
+        id: data.document_id,
+        bookingId: data.booking_id,
+        status: 'PENDING_REVIEW',
+        deleting: false,
+      },
+      select: { id: true },
+    });
+    if (!document) return;
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: { clinicId: true },
+    });
+    if (!resource) return;
+    const reviewers = await this.prisma.user.findMany({
+      where: {
+        id: { not: booking.patientId },
+        OR: [
+          {
+            userRoles: { some: { role: { name: 'admin' } } },
+            clinicMemberships: {
+              some: { clinicId: resource.clinicId, staffRole: 'ADMIN' },
+            },
+          },
+          {
+            userRoles: { some: { role: { name: 'receptionist' } } },
+            clinicMemberships: {
+              some: { clinicId: resource.clinicId, staffRole: 'RECEPTIONIST' },
+            },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    await Promise.all(
+      reviewers.map((user) =>
+        this.create(user.id, 'document.replaced', {
+          bookingId: data.booking_id,
+          documentId: data.document_id,
+          message: 'A corrected document is ready for review.',
+        }),
+      ),
+    );
+  }
+
+  @OnEvent('booking.cancelled')
+  async onBookingCancelled(data: BookingCancelledEvent) {
+    // Drafts have never entered the staff review/appointment workflow.
+    if (!['SUBMITTED', 'IN_REVIEW', 'APPROVED'].includes(data.previous_status))
+      return;
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: data.booking_id },
+      select: { status: true, patientId: true, resourceId: true },
+    });
+    if (
+      !booking ||
+      booking.status !== 'CANCELLED' ||
+      booking.patientId !== data.user_id ||
+      booking.resourceId !== data.resource_id
+    )
+      return;
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: { clinicId: true, type: true, userId: true },
+    });
+    if (!resource) return;
+
+    // Match booking access rules using current roles AND clinic membership.
+    const recipients: Prisma.UserWhereInput[] = [
+      {
+        userRoles: { some: { role: { name: 'admin' } } },
+        clinicMemberships: {
+          some: { clinicId: resource.clinicId, staffRole: 'ADMIN' },
+        },
+      },
+      {
+        userRoles: { some: { role: { name: 'receptionist' } } },
+        clinicMemberships: {
+          some: { clinicId: resource.clinicId, staffRole: 'RECEPTIONIST' },
+        },
+      },
+    ];
+    if (
+      data.previous_status === 'APPROVED' &&
+      resource.type === 'DOCTOR' &&
+      resource.userId
+    ) {
+      recipients.push({
+        id: resource.userId,
+        userRoles: { some: { role: { name: 'doctor' } } },
+        clinicMemberships: {
+          some: { clinicId: resource.clinicId, staffRole: 'DOCTOR' },
+        },
+      });
+    }
+    const staff = await this.prisma.user.findMany({
+      where: { id: { not: booking.patientId }, OR: recipients },
+      select: { id: true },
+    });
+    await Promise.all(
+      staff.map((user) =>
+        this.create(user.id, 'booking.cancelled', {
+          bookingId: data.booking_id,
+          message: 'A booking has been cancelled.',
         }),
       ),
     );
