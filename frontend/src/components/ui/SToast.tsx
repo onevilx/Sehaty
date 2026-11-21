@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { SButton } from "./SButton";
 
 interface ToastProps {
@@ -22,6 +23,7 @@ export function SToast({
   onDismiss,
   action,
 }: ToastProps) {
+  const { t } = useTranslation();
   const { icon, color } = ICONS[type];
   return (
     <div
@@ -70,7 +72,7 @@ export function SToast({
             borderRadius: "0",
             fontSize: "17px",
           }}
-          aria-label="Dismiss"
+          aria-label={t("interface.dismiss")}
         >
           <i className="ph-duotone ph-x" />
         </SButton>

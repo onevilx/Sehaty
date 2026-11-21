@@ -1,3 +1,4 @@
+import { localizeError } from "../../../i18n/errors";
 import { useRef, useState, type FormEvent } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -124,9 +125,7 @@ export function ResourceFormDrawer({
       await onSave(editor.resource?.id, input);
       onClose();
     } catch (cause) {
-      setError(
-        cause instanceof ApiError ? cause.message : t("catalog.saveFailed"),
-      );
+      setError(localizeError(cause, "catalog.saveFailed"));
     } finally {
       saving.current = false;
       setBusy(false);

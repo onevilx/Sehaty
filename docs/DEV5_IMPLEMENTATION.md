@@ -1,5 +1,12 @@
 # Dev5 implementation
 
+## Current subject alignment — 2026-11-20
+
+See [Dev5 subject 21.2 alignment](DEV5_SUBJECT_21_2.md) for the current
+notification coverage, live analytics, filtered exports, three-language support
+and HTTPS deployment. This supersedes the historical EN/AR-only decision and
+legacy export behavior recorded below. Earlier test totals are dated snapshots.
+
 ## English and Arabic only — 2026-11-14
 
 The owner reduced the supported interface languages to `en` and `ar`. Shared

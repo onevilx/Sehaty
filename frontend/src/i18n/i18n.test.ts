@@ -4,8 +4,10 @@ import en from "./locales/en.json";
 import ar from "./locales/ar.json";
 import fr from "./locales/fr.json";
 import patientEn from "./patient/en.json";
+import patientAr from "./patient/ar.json";
 import patientFr from "./patient/fr.json";
 import receptionEn from "./reception/en.json";
+import receptionAr from "./reception/ar.json";
 import receptionFr from "./reception/fr.json";
 function keys(object: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(object).flatMap(([key, value]) =>
@@ -18,11 +20,75 @@ afterEach(async () => {
   await i18n.changeLanguage("en");
 });
 describe("Interface language coverage and direction", () => {
+  it("provides every Arabic plural category instead of falling back to English for counts such as two", async () => {
+    function check(dictionary: Record<string, unknown>, prefix = "") {
+      for (const [key, value] of Object.entries(dictionary)) {
+        if (value && typeof value === "object")
+          check(value as Record<string, unknown>, `${prefix}${key}.`);
+        if (key.endsWith("_other")) {
+          for (const category of [
+            "zero",
+            "one",
+            "two",
+            "few",
+            "many",
+            "other",
+          ]) {
+            expect(
+              dictionary[`${key.slice(0, -6)}_${category}`],
+              `${prefix}${key} missing ${category}`,
+            ).toBeTypeOf("string");
+          }
+        }
+      }
+    }
+    check(ar);
+    check(patientAr);
+    check(receptionAr);
+    await i18n.changeLanguage("ar");
+    expect(i18n.t("doctor.slotCount", { count: 2 })).toBe("فترتان");
+    expect(i18n.t("doctor.sessionCount", { count: 2 })).toBe("جلستان");
+    expect(
+      i18n.t("adminOverview.bookingCount", { count: 2, formattedCount: "٢" }),
+    ).toBe("حجزان");
+  });
+  it.each([
+    ["patient", patientEn, patientAr],
+    ["reception", receptionEn, receptionAr],
+  ])(
+    "has Arabic translations for every English key in the %s catalog",
+    (_, english, arabic) => {
+      const translated = new Set(keys(arabic));
+      for (const key of keys(english))
+        expect(translated.has(key), `Missing Arabic translation: ${key}`).toBe(
+          true,
+        );
+    },
+  );
+  it.each(["en", "ar", "fr"])(
+    "translates new Dev5 action notifications and exports in %s",
+    async (language) => {
+      await i18n.changeLanguage(language);
+      expect(i18n.t("adminOverview.exportCsv")).not.toBe(
+        "adminOverview.exportCsv",
+      );
+      expect(
+        i18n.t("notifications.actions.deleted", {
+          entity: i18n.t("notifications.entities.document"),
+        }),
+      ).not.toContain("{{");
+      expect(i18n.t("notifications.openMessage")).not.toBe(
+        "notifications.openMessage",
+      );
+    },
+  );
   it("keeps EN/AR message keys aligned while allowing Arabic plural forms", () => {
     const englishKeys = new Set(keys(en));
     const arabicKeys = new Set(keys(ar));
     for (const key of englishKeys) {
-      expect(arabicKeys.has(key), `Missing Arabic translation: ${key}`).toBe(true);
+      expect(arabicKeys.has(key), `Missing Arabic translation: ${key}`).toBe(
+        true,
+      );
     }
     for (const key of arabicKeys) {
       if (englishKeys.has(key)) continue;
@@ -48,9 +114,12 @@ describe("Interface language coverage and direction", () => {
     ["shared", en, fr],
     ["patient", patientEn, patientFr],
     ["reception", receptionEn, receptionFr],
-  ])("keeps French and English keys aligned in the %s catalog", (_, english, french) => {
-    expect(keys(french).sort()).toEqual(keys(english).sort());
-  });
+  ])(
+    "keeps French and English keys aligned in the %s catalog",
+    (_, english, french) => {
+      expect(keys(french).sort()).toEqual(keys(english).sort());
+    },
+  );
   it("applies French translations and left-to-right direction for fr-MA", async () => {
     await i18n.changeLanguage("ar");
     await i18n.changeLanguage("fr-MA");
@@ -58,8 +127,12 @@ describe("Interface language coverage and direction", () => {
     expect(document.documentElement.lang).toBe("fr");
     expect(document.documentElement.dir).toBe("ltr");
     expect(i18n.t("clinicSettings.french")).toBe("Français");
-    expect(i18n.t("Apply filters", { ns: "patient" })).toBe("Appliquer les filtres");
-    expect(i18n.t("layout.nav.queue", { ns: "reception" })).toBe("File d’attente en direct");
+    expect(i18n.t("Apply filters", { ns: "patient" })).toBe(
+      "Appliquer les filtres",
+    );
+    expect(i18n.t("layout.nav.queue", { ns: "reception" })).toBe(
+      "File d’attente en direct",
+    );
   });
   it("falls back to English for an unsupported locale", async () => {
     await i18n.changeLanguage("ar");
