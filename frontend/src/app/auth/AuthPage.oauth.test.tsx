@@ -162,7 +162,7 @@ describe('LoginPage OAuth flow', () => {
         target: { value: '0' },
       });
     }
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid code');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect code. Please try again.');
     expect(screen.queryByText('Doctor workspace')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Digit 1')).toHaveValue('');
   });
@@ -188,7 +188,7 @@ describe('LoginPage OAuth flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select language' }));
     fireEvent.click(screen.getByRole('option', { name: 'العربية' }));
     expect(screen.getByRole('heading', { name: 'التحقق بخطوتين' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Digit 1')).toBeInTheDocument();
+    expect(screen.getByLabelText('الرقم 1')).toBeInTheDocument();
     expect(mocks.getPendingOAuthTwoFactor).toHaveBeenCalledTimes(1);
   });
 });

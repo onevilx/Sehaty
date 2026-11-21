@@ -17,7 +17,6 @@ const root = path.resolve(import.meta.dirname, "../..");
 let fixture: Fixture;
 let clinicBookingsToday: number;
 let clinicBookingsTotal: number;
-let clinicResourceCount: number;
 let clinicAttentionCount: number;
 const fixtureCommand = (action: string, input?: string) =>
   execFileSync(
@@ -121,7 +120,6 @@ test.describe("Official Figma Admin Overview with real API data", () => {
       await request.get("/api/analytics/overview", { headers })
     ).json();
     clinicBookingsTotal = analytics.totalBookings;
-    clinicResourceCount = analytics.resources.length;
     expect(
       analytics.resources
         .filter((resource: { id: string }) => ownedIds.has(resource.id))
@@ -248,12 +246,28 @@ test.describe("Official Figma Admin Overview with real API data", () => {
     );
     await expect(page.locator(".overview-resource-bars > li")).toHaveCount(1);
     await page.getByRole("button", { name: "Filter by resource" }).click();
+    // Seven-day and 30-day cohorts can contain different resources. Reconcile
+    // the selected range with its own response instead of the earlier 7-day count.
+    const unfilteredResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/analytics/overview" &&
+        url.searchParams.get("range") === "30" &&
+        !url.searchParams.has("resourceId") &&
+        response.ok()
+      );
+    });
     await page
       .getByRole("button", { name: "All resources", exact: true })
       .click();
+    const unfiltered = await (await unfilteredResponse).json();
     await expect(page.locator(".overview-resource-bars > li")).toHaveCount(
-      clinicResourceCount,
+      unfiltered.resources.length,
     );
+    for (const resource of unfiltered.resources)
+      await expect(page.locator(".overview-resource-bars")).toContainText(
+        resource.name,
+      );
     const header = page.getByRole("columnheader", { name: /Total bookings/ });
     await header.getByRole("button").click();
     await expect(header).toHaveAttribute("aria-sort", "ascending");
@@ -311,8 +325,12 @@ test.describe("Official Figma Admin Overview with real API data", () => {
       await request.get(`/api/analytics/overview?${query}`, { headers })
     ).json();
     for (const format of ["JSON", "CSV"]) {
+      const exportResponse = page.waitForResponse((response) =>
+        response.url().includes("/api/analytics/export?"),
+      );
       const downloadPending = page.waitForEvent("download");
       await page.getByRole("button", { name: `Export ${format}` }).click();
+      expect((await exportResponse).status()).toBe(200);
       const download = await downloadPending;
       const contents = readFileSync((await download.path())!, "utf8");
       if (format === "JSON") expect(JSON.parse(contents)).toEqual(expected);
