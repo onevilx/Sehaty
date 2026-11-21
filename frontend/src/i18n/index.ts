@@ -10,10 +10,10 @@ import patientFr from "./patient/fr.json";
 import receptionEn from "./reception/en.json";
 import receptionAr from "./reception/ar.json";
 import receptionFr from "./reception/fr.json";
+import { getLanguageCode, LANGUAGES } from "./languages";
 
 function syncDirection(language: string) {
-  const requestedLocale = (i18n.resolvedLanguage || language).split("-")[0];
-  const locale = requestedLocale === "ar" ? "ar" : requestedLocale === "fr" ? "fr" : "en";
+  const locale = getLanguageCode(i18n.resolvedLanguage || language);
   document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   document.documentElement.lang = locale;
 }
@@ -27,9 +27,16 @@ void i18n
       ar: { translation: ar, patient: patientAr, reception: receptionAr },
       fr: { translation: fr, patient: patientFr, reception: receptionFr },
     },
-    supportedLngs: ["en", "ar", "fr"],
+    supportedLngs: LANGUAGES.map(({ code }) => code),
     nonExplicitSupportedLngs: true,
     fallbackLng: "en",
+    // One persisted UI choice across landing, auth, redirects and reloads.
+    // Do not infer a different language from the current route or stale cookies.
+    detection: {
+      order: ["localStorage", "navigator"],
+      lookupLocalStorage: "i18nextLng",
+      caches: ["localStorage"],
+    },
     interpolation: { escapeValue: false },
   })
   .then(() => syncDirection(i18n.resolvedLanguage || i18n.language || "en"));

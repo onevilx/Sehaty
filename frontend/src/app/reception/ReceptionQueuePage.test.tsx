@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -121,12 +127,17 @@ describe("ReceptionQueuePage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Amina Test/i }));
 
-    expect(
-      screen.getByRole("dialog", { name: "Amina Test" }),
-    ).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Amina Test" })).toBeVisible();
     expect(screen.getByText("Q-Y01")).toBeVisible();
     expect(screen.getByText("Scheduled visit")).toBeVisible();
-    expect(screen.getByText("09:30")).toBeVisible();
+    // The view uses the clinic timezone, not UTC or the test machine's timezone.
+    const scheduled = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Africa/Casablanca",
+    }).format(new Date(resources[0].entries[0].scheduledAt));
+    expect(screen.getByText(scheduled)).toBeVisible();
     expect(
       screen.getByRole("link", { name: "View Appointment" }),
     ).toHaveAttribute("href", "/reception/reviews/booking-1");

@@ -4,7 +4,7 @@ import { useAuthenticatedRequest } from '../api/useAuthenticatedRequest';
 import { useSocket } from '../hooks/useSocket';
 
 export interface Notification {
-  id: string; userId: string; type: string; payload: { bookingId?: string; message?: string; reason?: string; position?: number };
+  id: string; userId: string; type: string; payload: { bookingId?: string; message?: string; reason?: string; position?: number; entity?: string; action?: string };
   isRead: boolean; createdAt: string;
 }
 interface State { items: Notification[]; unreadCount: number; loading: boolean; error: boolean }

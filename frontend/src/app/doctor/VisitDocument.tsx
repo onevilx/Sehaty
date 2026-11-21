@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { getDateLocale } from '../../i18n/languages';
 import type { VisitContext } from "./types";
 import symbol from "../../assets/visit-summaries/report-symbol.svg";
 
@@ -31,7 +32,7 @@ export function VisitDocument({
   const { t, i18n } = useTranslation();
   const Title = preview ? "h3" : headingLevel === 2 ? "h2" : "h1";
   const date = scheduledLocal
-    ? new Date(`${scheduledLocal}Z`).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-MA" : "en-GB", {
+    ? new Date(`${scheduledLocal}Z`).toLocaleDateString(getDateLocale(i18n.language), {
         timeZone: "UTC",
         weekday: "long",
         day: "numeric",

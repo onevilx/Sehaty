@@ -1,16 +1,19 @@
 import "../../i18n";
 import { useTranslation } from "react-i18next";
+import { getLanguageCode, LANGUAGES, type Language } from "../../i18n/languages";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Bell, Sun, Moon, ChevronDown, Check } from "lucide-react";
 
 // ── Shared types & constants ──────────────────────────────────────────────────
 
-export type Lang = "en" | "ar";
+export type Lang = Language;
 
-export const LANG_OPTS: Array<{ code: Lang; native: string; label: string; script: string }> = [
-  { code: "en", native: "EN", label: "English",  script: "Latin"  },
-  { code: "ar", native: "ع",  label: "العربية",  script: "Arabic" },
-];
+export const LANG_OPTS = LANGUAGES.map(({ code, label, short }) => ({
+  code,
+  label,
+  native: short,
+  script: code === "ar" ? "Arabic" : "Latin",
+}));
 
 export const F = {
   plex:    "'IBM Plex Sans Arabic', sans-serif",
@@ -39,7 +42,7 @@ export function useTheme() {
 
 export function useLang() {
   const { i18n } = useTranslation();
-  const lang: Lang = (i18n.resolvedLanguage || i18n.language).split("-")[0] === "ar" ? "ar" : "en";
+  const lang = getLanguageCode(i18n.resolvedLanguage || i18n.language);
   const setLang = useCallback((language: Lang) => {
     void i18n.changeLanguage(language);
   }, [i18n]);
@@ -167,6 +170,7 @@ interface AppHeaderProps {
 
 const QUEUE_LABEL: Record<Lang, (t: QueueTicket) => string> = {
   en: ({ id, position, waitMin }) => `${id} · position ${position} · ~${waitMin} min`,
+  fr: ({ id, position, waitMin }) => `${id} · position ${position} · ~${waitMin} min`,
   ar: ({ id, position, waitMin }) => `${id} · الموقع ${position} · ~${waitMin} د`,
 };
 

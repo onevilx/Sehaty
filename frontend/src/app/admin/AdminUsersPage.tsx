@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { localizeError } from "../../i18n/errors";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiError } from "../../api/api-client";
@@ -20,6 +22,7 @@ function getInitials(name: string): string {
 }
 
 export default function AdminUsersPage() {
+  const { t, i18n } = useTranslation();
   const authenticatedRequest = useAuthenticatedRequest();
 
   const [searchInput, setSearchInput] = useState("");
@@ -60,11 +63,11 @@ export default function AdminUsersPage() {
         }
 
         if (error instanceof ApiError) {
-          setErrorMessage(error.message);
+          setErrorMessage(localizeError(error));
         } else if (error instanceof Error) {
-          setErrorMessage(error.message);
+          setErrorMessage(localizeError(error));
         } else {
-          setErrorMessage("Unable to load users.");
+          setErrorMessage(t("interface.loadUsersError"));
         }
       } finally {
         if (active) {
@@ -105,7 +108,7 @@ export default function AdminUsersPage() {
           marginBottom: "20px",
         }}
       >
-        <div className="k">Admin · Users</div>
+        <div className="k">{t("interface.adminUsers")}</div>
 
         <h1
           style={{
@@ -113,7 +116,7 @@ export default function AdminUsersPage() {
             margin: 0,
           }}
         >
-          User management
+          {t("interface.usersTitle")}
         </h1>
       </div>
 
@@ -128,8 +131,8 @@ export default function AdminUsersPage() {
         <input
           type="search"
           value={searchInput}
-          placeholder="Search by name or email"
-          aria-label="Search users"
+          placeholder={t("interface.searchPlaceholder")}
+          aria-label={t("interface.searchUsers")}
           onChange={(event) => {
             setSearchInput(event.target.value);
           }}
@@ -144,7 +147,7 @@ export default function AdminUsersPage() {
         />
 
         <SButton type="submit" loading={isLoading}>
-          Search
+          {t("interface.search")}
         </SButton>
 
         {search && (
@@ -157,7 +160,7 @@ export default function AdminUsersPage() {
               setPage(1);
             }}
           >
-            Clear
+            {t("interface.clear")}
           </SButton>
         )}
       </form>
@@ -167,8 +170,8 @@ export default function AdminUsersPage() {
       {data?.items.length === 0 ? (
         <InlineState
           type="empty"
-          title="No users found"
-          message="Try a different name or email."
+          title={t("interface.noUsers")}
+          message={t("interface.noUsersHelp")}
         />
       ) : (
         <div
@@ -186,12 +189,12 @@ export default function AdminUsersPage() {
           >
             <thead>
               <tr>
-                <th style={headerStyle}>User</th>
-                <th style={headerStyle}>Roles</th>
-                <th style={headerStyle}>Language</th>
-                <th style={headerStyle}>2FA</th>
-                <th style={headerStyle}>Created</th>
-                <th style={headerStyle}>Actions</th>
+                <th style={headerStyle}>{t("interface.user")}</th>
+                <th style={headerStyle}>{t("interface.roles")}</th>
+                <th style={headerStyle}>{t("interface.language")}</th>
+                <th style={headerStyle}>{t("interface.twoFactor")}</th>
+                <th style={headerStyle}>{t("interface.created")}</th>
+                <th style={headerStyle}>{t("interface.actions")}</th>
               </tr>
             </thead>
 
@@ -209,7 +212,7 @@ export default function AdminUsersPage() {
                       <SAvatar
                         initials={getInitials(user.full_name)}
                         src={user.avatar_url}
-                        alt={`${user.full_name}'s avatar`}
+                        alt={t("interface.avatarAlt", { name: user.full_name })}
                       />
 
                       <div>
@@ -220,16 +223,28 @@ export default function AdminUsersPage() {
                     </div>
                   </td>
 
-                  <td style={cellStyle}>{user.roles.join(", ")}</td>
+                  <td style={cellStyle}>
+                    {user.roles
+                      .map((role) =>
+                        t(`shell.roles.${role}`, { defaultValue: role }),
+                      )
+                      .join(", ")}
+                  </td>
 
                   <td style={cellStyle}>{user.locale.toUpperCase()}</td>
 
                   <td style={cellStyle}>
-                    {user.twofa_enabled ? "Enabled" : "Disabled"}
+                    {t(
+                      user.twofa_enabled
+                        ? "interface.enabled"
+                        : "interface.disabled",
+                    )}
                   </td>
 
                   <td style={cellStyle}>
-                    {new Date(user.created_at).toLocaleDateString()}
+                    {new Date(user.created_at).toLocaleDateString(
+                      i18n.language,
+                    )}
                   </td>
 
                   <td style={cellStyle}>
@@ -240,7 +255,7 @@ export default function AdminUsersPage() {
                         setSelectedUserId(user.id);
                       }}
                     >
-                      View
+                      {t("interface.view")}
                     </SButton>
                   </td>
                 </tr>
@@ -260,7 +275,11 @@ export default function AdminUsersPage() {
           }}
         >
           <span className="mut">
-            Page {page} of {totalPages} · {data.total} users
+            {t("interface.pagination", {
+              page: page.toLocaleString(i18n.language),
+              pages: totalPages.toLocaleString(i18n.language),
+              count: data.total,
+            })}
           </span>
 
           <div
@@ -276,7 +295,7 @@ export default function AdminUsersPage() {
                 setPage((current) => Math.max(1, current - 1));
               }}
             >
-              Previous
+              {t("interface.previous")}
             </SButton>
 
             <SButton
@@ -286,7 +305,7 @@ export default function AdminUsersPage() {
                 setPage((current) => Math.min(totalPages, current + 1));
               }}
             >
-              Next
+              {t("interface.next")}
             </SButton>
           </div>
         </div>

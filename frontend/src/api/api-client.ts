@@ -18,7 +18,7 @@ export class ApiError extends Error {
 const configuredApiUrl = import.meta.env.VITE_API_URL as string | undefined;
 
 const API_BASE_URL = (
-  configuredApiUrl ?? (import.meta.env.DEV ? "http://localhost:3000" : "/api")
+  configuredApiUrl ?? (import.meta.env.DEV ? "https://localhost/api" : "/api")
 ).replace(/\/$/, "");
 
 export function getApiUrl(path: string): string {

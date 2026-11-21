@@ -1,16 +1,5 @@
-import {
-  ArrowLeft,
-  Building2,
-  FileText,
-  Search,
-} from "lucide-react";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { ArrowLeft, Building2, FileText, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { usePatientBookings } from "../appointments/usePatientBookings";
@@ -21,6 +10,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { usePatientMobileRefresh } from "../../components/layout/patient-mobile-refresh";
 import { useSocket } from "../../hooks/useSocket";
 import {
+  patientText,
   patientMessage,
   usePatientTranslation,
 } from "../../i18n/patient";
@@ -78,11 +68,7 @@ function formatInboxTime(date: string, locale: string) {
       minute: "2-digit",
     }).format(value);
   }
-  if (difference === 1) {
-    if (locale.startsWith("ar")) return "أمس";
-    if (locale.startsWith("fr")) return "Hier";
-    return "Yesterday";
-  }
+  if (difference === 1) return patientText("Yesterday");
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
@@ -128,9 +114,7 @@ function conversationFromBooking(
 ): PatientConversation {
   const status = text(STATUS_LABELS[booking.status] ?? "Status unavailable");
   const visitType =
-    booking.type === "machine"
-      ? text("Machine booking")
-      : text("Consultation");
+    booking.type === "machine" ? text("Machine booking") : text("Consultation");
   const statusSummary = ["SUBMITTED", "IN_REVIEW"].includes(booking.status)
     ? text("Reception: We’ll update you here after the review.")
     : booking.status === "DONE"
@@ -255,7 +239,14 @@ export default function PatientMessagesPage() {
   );
 
   const visibleBookings = demoMode ? DEMO_PATIENT_BOOKINGS : bookings;
-  const visibleResourceNames = demoMode ? DEMO_RESOURCE_NAMES : resourceNames;
+  const visibleResourceNames = demoMode
+    ? Object.fromEntries(
+        Object.entries(DEMO_RESOURCE_NAMES).map(([id, name]) => [
+          id,
+          id === "demo-resource-ultrasound" ? text("Ultrasound Machine") : name,
+        ]),
+      )
+    : resourceNames;
 
   const conversations = useMemo(
     () =>
@@ -294,7 +285,9 @@ export default function PatientMessagesPage() {
   useEffect(() => {
     if (
       conversations.length > 0 &&
-      !conversations.some((conversation) => conversation.booking.id === selectedId)
+      !conversations.some(
+        (conversation) => conversation.booking.id === selectedId,
+      )
     ) {
       setSelectedId(conversations[0].booking.id);
     }
@@ -316,7 +309,7 @@ export default function PatientMessagesPage() {
   }, [conversations, locale, query]);
 
   const realChat = useReceptionChat(
-    demoMode ? null : selectedConversation?.booking.id ?? null,
+    demoMode ? null : (selectedConversation?.booking.id ?? null),
   );
   const {
     currentUserId,
@@ -386,7 +379,9 @@ export default function PatientMessagesPage() {
       setDraft("");
       return;
     }
-    setDraft(window.sessionStorage.getItem(`sehaty.chat.draft.${bookingId}`) ?? "");
+    setDraft(
+      window.sessionStorage.getItem(`sehaty.chat.draft.${bookingId}`) ?? "",
+    );
     clearChatError();
     return () => {
       if (typingStopRef.current) clearTimeout(typingStopRef.current);
@@ -543,7 +538,10 @@ export default function PatientMessagesPage() {
           </div>
         </aside>
 
-        <section className="patient-care-thread" aria-label={text("Conversation")}>
+        <section
+          className="patient-care-thread"
+          aria-label={text("Conversation")}
+        >
           {selectedConversation ? (
             <>
               <header className="patient-care-thread-header">

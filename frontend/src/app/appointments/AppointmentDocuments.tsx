@@ -1,3 +1,4 @@
+import { getDocumentLabel } from "../booking/booking-labels";
 import {
   usePatientTranslation,
   patientMessage,
@@ -91,13 +92,7 @@ export default function AppointmentDocuments({
               <div className="patient-document-label">
                 <img src={documentIcon} alt="" width="24" height="24" />
                 <div>
-                  <h4>
-                    {doc.docType === "ID"
-                      ? text("Identity document")
-                      : doc.docType === "REFERRAL"
-                        ? text("Referral")
-                        : doc.docType}
-                  </h4>
+                  <h4>{getDocumentLabel(doc.docType)}</h4>
                   <p>
                     <bdi>{doc.fileName}</bdi>
                   </p>

@@ -66,6 +66,10 @@
     "defaultTitle": "Reception update",
     "defaultDescription": "There is a new update in your workspace.",
     "types": {
+      "booking_cancelled": {
+        "title": "Booking cancelled",
+        "description": "A booking has been cancelled."
+      },
       "booking_submitted": {
         "title": "Booking ready for review",
         "description": "A patient submitted a booking for reception review."
@@ -1139,5 +1143,10 @@
   "Sort appointments by patient": "Sort appointments by patient",
   "Time": "Time",
   "Rejecting…": "Rejecting…",
-  "Sending…": "Sending…"
+  "Sending…": "Sending…",
+  "Test results": "Test results",
+  "Insurance document": "Insurance document",
+  "Other document": "Other document",
+  "Image": "IMAGE",
+  "File": "FILE"
 }
