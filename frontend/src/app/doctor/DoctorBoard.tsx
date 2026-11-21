@@ -22,6 +22,7 @@ import { BookingReason } from "./BookingReason";
 import { useIsMobile } from "../components/ui/use-mobile";
 import { useAuth } from "../../auth/AuthContext";
 import { SAvatar } from "../../components/ui/SAvatar";
+import { useBookingUpdates } from "../../hooks/useBookingUpdates";
 
 function dateOffset(date: string, days: number) {
   const result = new Date(`${date}T12:00:00Z`);
@@ -42,6 +43,7 @@ function PatientPanel({
   const { data, loading, error, reload } = useLoad<VisitView>(
     `/doctor/consultations/${encodeURIComponent(bookingId)}`,
   );
+  useBookingUpdates(reload, { bookingId });
   if (loading && !data)
     return <InlineState type="loading" title={t("common.loading")} />;
   if (error || !data)
@@ -128,6 +130,7 @@ export default function DoctorBoard() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const resourceId = data?.resource.id;
+  useBookingUpdates(reload, { resourceId });
   useEffect(() => {
     if (!resourceId) return;
     const join = () => {

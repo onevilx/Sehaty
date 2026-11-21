@@ -13,7 +13,7 @@ const {
 } = require('../dist/src/documents/storage/minio-storage.adapter');
 const storage = new MinioStorageAdapter(new ConfigService());
 const p = new PrismaClient();
-async function create() {
+async function create(review = false, cancellation = false) {
   const runId = randomUUID();
   const password = `T3st!${randomBytes(24).toString('base64url')}`;
   const passwordHash = await argon2.hash(password);
@@ -26,8 +26,17 @@ async function create() {
   try {
     return await p.$transaction(async (tx) => {
       const users = {};
-      for (const name of ['doctor', 'patient', 'receptionist', 'admin']) {
-        const role = await tx.role.findUniqueOrThrow({ where: { name } });
+      for (const name of [
+        'doctor',
+        'patient',
+        'receptionist',
+        'admin',
+        ...(review || cancellation ? ['outsider'] : []),
+      ]) {
+        const roleName = name === 'outsider' ? 'admin' : name;
+        const role = await tx.role.findUniqueOrThrow({
+          where: { name: roleName },
+        });
         const user = await tx.user.create({
           data: {
             email: `dev5-browser-${runId}-${name}@sehaty.test`,
@@ -41,7 +50,7 @@ async function create() {
           email: user.email,
           password,
           token: jwt.sign(
-            { sub: user.id, email: user.email, roles: [name] },
+            { sub: user.id, email: user.email, roles: [roleName] },
             { expiresIn: '15m' },
           ),
         };
@@ -51,6 +60,7 @@ async function create() {
       });
       const start = DateTime.now()
         .setZone(clinic.timezone)
+        .plus({ days: cancellation ? 1 : 0 })
         .startOf('day')
         .set({ hour: 9 });
       const resource = await tx.resource.create({
@@ -108,7 +118,7 @@ async function create() {
           slotId: slot.id,
           type: 'consultation',
           reason: 'Recurring headaches\nFollow-up requested',
-          status: 'APPROVED',
+          status: review ? 'IN_REVIEW' : 'APPROVED',
         },
       });
       const document = await tx.document.create({
@@ -121,6 +131,14 @@ async function create() {
           status: 'APPROVED',
         },
       });
+      if (review)
+        await tx.notification.create({
+          data: {
+            userId: users.admin.id,
+            type: 'booking.submitted',
+            payload: { bookingId: booking.id },
+          },
+        });
       return {
         runId,
         users,
@@ -143,9 +161,26 @@ async function cleanup() {
   const userIds = Object.values(fixture.users).map((user) => user.id);
   if (!/^[0-9a-f-]{36}$/.test(fixture.runId))
     throw new Error('Invalid fixture ID');
-  await storage.delete(`dev5-browser/${fixture.runId}/results.pdf`);
+  const booking = await p.booking.findFirst({
+    where: {
+      id: fixture.bookingId,
+      resourceId: fixture.resourceId,
+      patientId: fixture.users.patient.id,
+    },
+    select: { documents: { select: { fileUrl: true } } },
+  });
+  const keys = new Set([
+    `dev5-browser/${fixture.runId}/results.pdf`,
+    ...(booking?.documents.map(({ fileUrl }) => fileUrl) ?? []),
+  ]);
+  for (const key of keys) await storage.delete(key);
   await p.$transaction(async (tx) => {
     // All predicates are scoped to this fixture's generated IDs.
+    // Domain events may notify existing clinic reviewers too; remove only notices
+    // referencing this generated booking, never another user's unrelated alerts.
+    await tx.notification.deleteMany({
+      where: { payload: { path: ['bookingId'], equals: fixture.bookingId } },
+    });
     await tx.analyticsVisit.deleteMany({
       where: { bookingId: fixture.bookingId },
     });
@@ -171,6 +206,10 @@ async function cleanup() {
 (async () => {
   if (process.argv[2] === 'create')
     process.stdout.write(JSON.stringify(await create()));
+  else if (process.argv[2] === 'create-review')
+    process.stdout.write(JSON.stringify(await create(true)));
+  else if (process.argv[2] === 'create-cancellation')
+    process.stdout.write(JSON.stringify(await create(false, true)));
   else if (process.argv[2] === 'cleanup') await cleanup();
   else throw new Error('Expected create or cleanup');
 })()
