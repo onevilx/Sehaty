@@ -38,8 +38,13 @@ import "../../styles/shell.css";
 
 type Role = "doctor" | "admin" | "patient" | "receptionist";
 type Destination = { to: string; icon: string; label: string; end?: boolean };
-const languageOptions = [
+const defaultLanguageOptions = [
   ["en", "English"],
+  ["ar", "العربية"],
+] as const;
+const frenchLanguageOptions = [
+  ["en", "English"],
+  ["fr", "Français"],
   ["ar", "العربية"],
 ] as const;
 const destinations: Record<Role, Destination[]> = {
@@ -428,6 +433,18 @@ export function AppShell({
   const currentLanguage = (i18n.resolvedLanguage || i18n.language).split(
     "-",
   )[0];
+  const frenchEnabled =
+    (role === "receptionist" &&
+      (pathname === "/reception" || pathname.startsWith("/reception/"))) ||
+    (role === "patient" && pathname === "/chat");
+  const languageOptions = frenchEnabled
+    ? frenchLanguageOptions
+    : defaultLanguageOptions;
+  useEffect(() => {
+    if (!frenchEnabled && currentLanguage === "fr") {
+      void i18n.changeLanguage("en");
+    }
+  }, [currentLanguage, frenchEnabled, i18n]);
   const signOut = async () => {
     setSigningOut(true);
     setLogoutFailed(false);
