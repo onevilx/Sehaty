@@ -423,6 +423,7 @@
     "Settings": "الإعدادات"
   },
   "notificationTypes": {
+    "booking.cancelled": "تم إلغاء حجز",
     "booking.submitted": "حجز جاهز للمراجعة",
     "booking.approved": "تمت الموافقة على حجزك",
     "booking.rejected": "رُفض حجزك",

@@ -66,6 +66,10 @@
     "defaultTitle": "تحديث في الاستقبال",
     "defaultDescription": "يوجد تحديث جديد في مساحة عملك.",
     "types": {
+      "booking_cancelled": {
+        "title": "تم إلغاء الحجز",
+        "description": "تم إلغاء حجز."
+      },
       "booking_submitted": {
         "title": "حجز جاهز للمراجعة",
         "description": "أرسل مريض حجزًا لمراجعته في الاستقبال."

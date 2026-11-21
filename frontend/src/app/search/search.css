@@ -4,6 +4,7 @@
   --care-border: var(--doctor-border, #d3ded4);
   --care-secondary: #486255;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   max-width: 1100px;
   margin-inline: auto;
@@ -89,6 +90,7 @@
   position: relative;
   z-index: 89;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   width: 480px;
   max-width: var(--radix-popover-content-available-width);
@@ -362,6 +364,7 @@
 .care-duration,
 .care-operational-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -389,13 +392,15 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 112px;
+  min-width: min(112px, 100%);
+  max-width: 100%;
   min-height: 32px;
   padding: 4px 10px;
   border-radius: 8px;
   background: #fff4dc;
   color: #75551d;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .care-status[data-online="true"] {
@@ -528,9 +533,10 @@
   white-space: nowrap;
 }
 
-@media (min-width: 701px) and (max-width: 1250px) {
-  .care-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1250px) {
+  .care-grid,
+  .care-loading {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -570,11 +576,6 @@
     border-radius: 12px;
     font: inherit;
     text-decoration: none;
-  }
-
-  .care-grid,
-  .care-loading {
-    grid-template-columns: 1fr;
   }
 
   .care-card {
