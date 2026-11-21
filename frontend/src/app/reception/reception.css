@@ -6054,3 +6054,12 @@ button.today-kpi {
 .reception-controls :is(.today-arrival-row, .arrivals-desk-row) > .s-button {
   min-width: 130px;
 }
+
+/* Responsive safeguard: keep the desktop queue board fluid while its resource
+   columns remain horizontally scrollable at narrow widths. */
+@media (max-width: 700px) {
+  .live-queue-page {
+    width: 100%;
+    max-width: 100%;
+  }
+}
