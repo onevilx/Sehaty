@@ -1,3 +1,4 @@
+import { localizeError } from "../../../i18n/errors";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../../api/api-client";
@@ -7,7 +8,7 @@ import type { Schedule, ScheduleInput } from "./schedule-slots.types";
 import { TIME } from "./schedule-slots-calendar";
 
 export function requestMessage(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? `${fallback} ${error.message}` : fallback;
+  return localizeError(error, fallback);
 }
 
 export function ScheduleEditor({

@@ -1,5 +1,30 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Subject 21.2 alignment — 2026-11-20
+
+This update supersedes the earlier EN/AR-only decision and the old analytics MVP
+limits below. The owner confirmed three languages are needed for the selected
+multilingual module. Keep English, Arabic and French, including new notification
+and export labels. Arabic still uses the shared mirrored RTL layout.
+
+Dev5's compliance work adds automatic Analytics/Operations invalidation and REST
+reloads, reconnect recovery, and filtered CSV/JSON export. Aggregate exports use
+the same current permission and clinic-membership checks as the dashboard;
+unmeasured historical service waits stay unavailable.
+
+Notifications cover successful application CRUD actions in addition to the
+existing clinical events. Generic action confirmations go to the verified actor;
+chat alerts go to the booking patient or current clinic reception/admin staff.
+Do not include chat text, medical notes, request bodies, passwords or documents
+in generic notifications. Failed writes produce no success notification.
+
+Compose publishes application access only through nginx HTTPS/WSS. Backend,
+frontend proxy, database and storage ports remain internal. No audit log or new
+public API module is introduced by this work. Domain CRUD remains with its owner.
+
+See `docs/DEV5_SUBJECT_21_2.md` for the coverage policy, verification and remaining
+team requirements. These changes do not certify the team's 125/100 target.
+
 ## Language scope update — 2026-11-14
 
 Only English (`en`, LTR) and Arabic (`ar`, RTL) are supported. This owner update

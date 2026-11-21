@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { io } from "socket.io-client";
 import type { WeekBoard } from "../src/app/doctor/types";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -358,15 +359,17 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     page,
   }) => {
     await login(page, "patient");
+    await page.getByRole("link", { name: "Appointments", exact: true }).click();
     await page
-      .getByRole("link", { name: "Visit summaries", exact: true })
+      .getByRole("button", { name: "My Visit Summaries", exact: true })
       .click();
     await page
-      .getByRole("link")
+      .locator(".visit-summary-row")
       .filter({ hasText: "Dev5 browser doctor" })
+      .getByRole("link")
       .click();
     await expect(
-      page.getByRole("heading", { name: "Visit summary", exact: true }),
+      page.getByRole("heading", { name: /Visit Summary/, level: 1 }),
     ).toBeVisible();
     await expect(page.locator(".visit-document")).toContainText(
       fixture.clinic.name,
@@ -414,6 +417,55 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
     await expect(
       page.getByText("Dev5 browser consultation note", { exact: true }),
     ).toBeVisible();
+  });
+
+  test("an offline patient receives a persisted chat alert without private message contents", async ({
+    request,
+  }) => {
+    const socket = io("https://localhost", {
+      autoConnect: false,
+      auth: { token: fixture.users.receptionist.token },
+      rejectUnauthorized: false,
+      transports: ["websocket"],
+      reconnection: false,
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        socket.once("connect", resolve);
+        socket.once("connect_error", reject);
+        socket.connect();
+      });
+      const privateText =
+        "Private content must not appear in the notification payload";
+      await socket
+        .timeout(5000)
+        .emitWithAck("send-chat-message", {
+          bookingId: fixture.bookingId,
+          text: privateText,
+          kind: "text",
+        });
+      const headers = {
+        Authorization: `Bearer ${fixture.users.patient.token}`,
+      };
+      let notifications: { type: string; payload: unknown }[] = [];
+      await expect
+        .poll(async () => {
+          notifications = await (
+            await request.get("/api/notifications", { headers })
+          ).json();
+          return notifications.some(
+            (item) => item.type === "chat.message.created",
+          );
+        })
+        .toBe(true);
+      const alert = notifications.find(
+        (item) => item.type === "chat.message.created",
+      )!;
+      expect(alert.payload).toEqual({ bookingId: fixture.bookingId });
+      expect(JSON.stringify(alert)).not.toContain(privateText);
+    } finally {
+      socket.disconnect();
+    }
   });
 
   test("notification loading, errors, read history and recovery are distinct", async ({
@@ -575,7 +627,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
       exact: true,
     });
     await language.click();
-    await page.getByRole("radio", { name: "English EN" }).focus();
+    await page.getByRole("radio", { name: "Français FR" }).focus();
     // Radix moves focus on the next task; keep the physical key down until
     // that focus change selects the next radio, then release it.
     await page.keyboard.down("ArrowDown");

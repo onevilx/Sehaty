@@ -1,13 +1,49 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
+import { SocketContext } from "../../hooks/useSocket";
+import type { Notification } from "../../notifications/NotificationProvider";
 import type { PatientBooking } from "./types";
+
+const BOOKING_STATUS_NOTIFICATIONS = new Set([
+  "booking.approved",
+  "booking.rejected",
+  "patient.checked_in",
+  "consultation.started",
+  "consultation.completed",
+]);
+
+interface BookingState {
+  userId: string | undefined;
+  bookings: PatientBooking[];
+  loading: boolean;
+  error: string | null;
+}
+
+function mergeBookings(
+  bookings: PatientBooking[],
+  updates: Iterable<PatientBooking>,
+) {
+  const merged = new Map(bookings.map((booking) => [booking.id, booking]));
+  for (const booking of updates) merged.set(booking.id, booking);
+  return [...merged.values()].sort(
+    (first, second) =>
+      Date.parse(second.createdAt) - Date.parse(first.createdAt),
+  );
+}
 
 /** Load the owned Booking array; resource names are optional display enrichment. */
 export function usePatientBookings() {
   const request = useAuthenticatedRequest();
-  const [bookings, setBookings] = useState<PatientBooking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
+  const userId = user?.id;
+  const socket = useContext(SocketContext);
+  const [state, setState] = useState<BookingState>({
+    userId,
+    bookings: [],
+    loading: Boolean(userId),
+    error: null,
+  });
   const [reload, setReload] = useState(0);
   const [resourceNames, setResourceNames] = useState<Record<string, string>>(
     {},
@@ -15,34 +51,110 @@ export function usePatientBookings() {
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
+    let listVersion = 0;
+    let listPending = false;
+    const detailRequests = new Map<string, symbol>();
+    const updatesDuringLoad = new Map<string, PatientBooking>();
+    setResourceNames({});
 
     async function loadBookings() {
+      const version = ++listVersion;
+      // Reconnect/manual snapshots supersede older individual requests.
+      detailRequests.clear();
+      updatesDuringLoad.clear();
+      listPending = true;
+      setState((previous) => ({
+        userId,
+        bookings: previous.userId === userId ? previous.bookings : [],
+        loading: Boolean(userId),
+        error: null,
+      }));
+      if (!userId) return;
       try {
         const result = await request<PatientBooking[]>("/booking/mine", {
           signal: controller.signal,
         });
-        if (active) setBookings(result);
+        if (active && version === listVersion) {
+          setState({
+            userId,
+            bookings: mergeBookings(result, updatesDuringLoad.values()),
+            loading: false,
+            error: null,
+          });
+        }
       } catch (cause) {
-        if (active) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "Unable to load appointments.",
-          );
+        if (active && version === listVersion) {
+          setState((previous) => ({
+            ...previous,
+            loading: false,
+            error:
+              cause instanceof Error
+                ? cause.message
+                : "Unable to load appointments.",
+          }));
         }
       } finally {
-        if (active) setLoading(false);
+        if (version === listVersion) {
+          listPending = false;
+          updatesDuringLoad.clear();
+        }
       }
     }
 
+    async function updateBooking(notification: Notification) {
+      const bookingId = notification.payload?.bookingId;
+      if (
+        !active ||
+        !userId ||
+        notification.userId !== userId ||
+        !BOOKING_STATUS_NOTIFICATIONS.has(notification.type) ||
+        typeof bookingId !== "string" ||
+        !bookingId
+      ) {
+        return;
+      }
+
+      const requestId = Symbol();
+      detailRequests.set(bookingId, requestId);
+      try {
+        const booking = await request<PatientBooking>(
+          `/booking/${encodeURIComponent(bookingId)}`,
+          { signal: controller.signal },
+        );
+        if (!active || detailRequests.get(bookingId) !== requestId) return;
+        if (listPending) updatesDuringLoad.set(bookingId, booking);
+        setState((previous) =>
+          previous.userId === userId
+            ? {
+                ...previous,
+                bookings: mergeBookings(previous.bookings, [booking]),
+              }
+            : previous,
+        );
+      } catch {
+        if (active && detailRequests.get(bookingId) === requestId) {
+          // Recover removals, missed changes, or an uncertain detail response.
+          void loadBookings();
+        }
+      }
+    }
+
+    function reconnect() {
+      if (active) void loadBookings();
+    }
+
+    socket?.on("notification", updateBooking);
+    socket?.on("connect", reconnect);
     void loadBookings();
     return () => {
       active = false;
       controller.abort();
+      socket?.off("notification", updateBooking);
+      socket?.off("connect", reconnect);
     };
-  }, [request, reload]);
+  }, [request, reload, socket, userId]);
+  const ownsState = state.userId === userId;
+  const bookings = ownsState ? state.bookings : [];
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
@@ -62,12 +174,12 @@ export function usePatientBookings() {
       active = false;
       controller.abort();
     };
-  }, [bookings, request]);
+  }, [bookings, request, userId]);
   return {
     bookings,
-    resourceNames,
-    loading,
-    error,
+    resourceNames: ownsState ? resourceNames : {},
+    loading: Boolean(userId) && (!ownsState || state.loading),
+    error: ownsState ? state.error : null,
     refresh: () => setReload((value) => value + 1),
   };
 }

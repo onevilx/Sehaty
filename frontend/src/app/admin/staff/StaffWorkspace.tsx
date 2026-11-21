@@ -1,3 +1,4 @@
+import { localizeError } from "../../../i18n/errors";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -299,9 +300,7 @@ export function StaffWorkspace({
       else setReview("refresh");
     } catch (cause) {
       const refreshed = didWrite ? await directory.reload() : directory.data;
-      setErrorMessage(
-        cause instanceof ApiError ? cause.message : t("adminStaff.requestHint"),
-      );
+      setErrorMessage(localizeError(cause, "adminStaff.requestHint"));
       const code = cause instanceof ApiError ? cause.status : 0;
       if (!refreshed) setReview("refresh");
       else if ([401, 403].includes(code)) setReview("denied");

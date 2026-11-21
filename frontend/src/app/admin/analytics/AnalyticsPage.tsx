@@ -20,6 +20,9 @@ import {
   ResourceFilter,
 } from "./AnalyticsControls";
 import { BookingOutcomes, BookingTrend } from "./AnalyticsCharts";
+import { useLiveAnalytics } from "../../../hooks/useLiveAnalytics";
+import { useAuthenticatedRequest } from "../../../api/useAuthenticatedRequest";
+import { downloadAnalytics } from "./analytics-export";
 import type {
   AnalyticsData,
   AnalyticsResource,
@@ -41,6 +44,24 @@ function Analytics() {
   const { data, loading, error, reload } = useLoad<AnalyticsData>(
     `/analytics/overview?${query}`,
   );
+  useLiveAnalytics(reload);
+  const request = useAuthenticatedRequest();
+  const [exporting, setExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
+  async function exportData(format: "csv" | "json") {
+    setExporting(true);
+    setExportFailed(false);
+    try {
+      const snapshot = await request<AnalyticsData>(
+        `/analytics/export?${query}`,
+      );
+      downloadAnalytics(snapshot, format);
+    } catch {
+      setExportFailed(true);
+    } finally {
+      setExporting(false);
+    }
+  }
   const [datesOpen, setDatesOpen] = useState(false);
   const [sort, setSort] = useState<Sort>("totalBookings");
   const [ascending, setAscending] = useState(false);
@@ -112,8 +133,26 @@ function Analytics() {
           <h1>{t("adminOverview.analytics")}</h1>
           <p>{t("adminOverview.analyticsDescription")}</p>
         </div>
-        <RefreshButton loading={loading} onClick={() => void reload()} />
+        <div className="overview-chart-actions">
+          <SButton
+            variant="secondary"
+            disabled={exporting || loading}
+            onClick={() => void exportData("csv")}
+          >
+            {t("adminOverview.exportCsv")}
+          </SButton>
+          <SButton
+            variant="secondary"
+            disabled={exporting || loading}
+            onClick={() => void exportData("json")}
+          >
+            {t("adminOverview.exportJson")}
+          </SButton>
+          <RefreshButton loading={loading} onClick={() => void reload()} />
+        </div>
       </div>
+      {exporting && <p role="status">{t("adminOverview.exporting")}</p>}
+      {exportFailed && <p role="alert">{t("adminOverview.exportFailed")}</p>}
       <div className="overview-toolbar">
         <div
           className="overview-filters"

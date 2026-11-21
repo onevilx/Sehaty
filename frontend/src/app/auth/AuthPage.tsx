@@ -1,4 +1,4 @@
-import { useLang } from "../components/AppHeader";
+import { LANG_OPTS, useLang, type Lang } from "../components/AppHeader";
 import React, { useState, useRef, useEffect, useCallback, useId } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ApiError, startOAuthLogin } from "../../auth/auth-api";
@@ -11,8 +11,6 @@ import type {
 import { Button } from "../components/ui/Button";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-
-type Lang = "en" | "ar";
 
 interface RequestedLocation {
   pathname?: string;
@@ -86,6 +84,68 @@ const STRINGS = {
     },
     footer: { privacy: "Privacy", terms: "Terms", sep: "·" },
     sideNote: "23 patients seen today at Clinique Al Amal",
+  },
+  fr: {
+    login: {
+      heading: "Bon retour",
+      context: "Connectez-vous à votre compte Sehaty.",
+      email: "E-mail",
+      emailPlaceholder: "amina@example.ma",
+      password: "Mot de passe",
+      show: "Afficher",
+      hide: "Masquer",
+      forgotPassword: "Mot de passe oublié ?",
+      signIn: "Se connecter",
+      or: "ou",
+      google: "Continuer avec Google",
+      fortytwo: "Continuer avec 42",
+      noAccount: "Nouveau ?",
+      createAccount: "Créer un compte",
+    },
+    register: {
+      heading: "Créer votre compte",
+      context: "Gratuit pour les patients, toujours.",
+      fullName: "Nom complet",
+      namePlaceholder: "Amina Benali",
+      email: "E-mail",
+      emailPlaceholder: "amina@example.ma",
+      password: "Mot de passe",
+      show: "Afficher",
+      hide: "Masquer",
+      language: "Langue",
+      agreePrefix: "J'accepte la ",
+      privacy: "Politique de confidentialité",
+      and: " et les ",
+      terms: "Conditions d'utilisation",
+      acceptHint: "Acceptez les conditions pour continuer",
+      createAccount: "Créer le compte",
+      haveAccount: "Déjà un compte ?",
+      signIn: "Se connecter",
+      successHeading: "Vérifiez votre boîte mail",
+      successBody: "Nous vous avons envoyé un lien de confirmation.",
+    },
+    twoFactor: {
+      heading: "Authentification à deux facteurs",
+      context: "Entrez le code envoyé à votre adresse e-mail.",
+      prompt: "Entrez votre code à 6 chiffres",
+      differentAccount: "Utiliser un autre compte",
+      verify: "Vérifier",
+    },
+    errors: {
+      credentials: "E-mail ou mot de passe incorrect.",
+      rateLimited: "Trop de tentatives. Réessayez dans",
+      twoFactor: "Code incorrect. Veuillez réessayer.",
+      oauthDenied: "La connexion avec Google ou 42 a été annulée.",
+      oauthFailed:
+        "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
+    },
+    strength: {
+      weak: "Ajoutez un chiffre ou un symbole pour le renforcer.",
+      fair: "Ajoutez un mot de plus pour le renforcer.",
+      strong: "Mot de passe solide.",
+    },
+    footer: { privacy: "Confidentialité", terms: "Conditions", sep: "·" },
+    sideNote: "23 patients vus aujourd'hui à la Clinique Al Amal",
   },
   ar: {
     login: {
@@ -242,15 +302,6 @@ const F = {
 
 // ── Lang options ───────────────────────────────────────────────────────────────
 
-const LANG_OPTS: Array<{
-  code: Lang;
-  native: string;
-  label: string;
-  script: string;
-}> = [
-  { code: "en", native: "EN", label: "English", script: "Latin" },
-  { code: "ar", native: "ع", label: "العربية", script: "Arabic" },
-];
 
 // ── Marks ──────────────────────────────────────────────────────────────────────
 
@@ -1758,8 +1809,11 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
               opacity: isLoading ? 0.5 : 1,
             }}
           >
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
+            {LANG_OPTS.map(({ code, label }) => (
+              <option key={code} value={code} lang={code}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
       </div>

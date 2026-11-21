@@ -91,7 +91,7 @@ describe('UsersController profile update validation', () => {
     );
   });
 
-  it.each(['en', 'ar'])(
+  it.each(['en', 'fr', 'ar'])(
     'accepts the supported locale %s',
     async (locale) => {
       usersService.updateMe.mockResolvedValue({
@@ -113,7 +113,6 @@ describe('UsersController profile update validation', () => {
 
   it.each([
     ['unsupported locale', { locale: 'es' }],
-    ['removed locale', { locale: 'fr' }],
     ['null locale', { locale: null }],
     ['blank full name', { full_name: '   ' }],
     ['one-character full name', { full_name: 'S' }],

@@ -1,3 +1,4 @@
+import { localizeError } from "../../../i18n/errors";
 import { useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
@@ -137,9 +138,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
       setNotice(t("catalog.retiredSuccess"));
       setRetiring(null);
     } catch (cause) {
-      setRetireError(
-        cause instanceof ApiError ? cause.message : t("catalog.retireFailed"),
-      );
+      setRetireError(localizeError(cause, "catalog.retireFailed"));
     } finally {
       retirementLock.current = false;
       setRetireBusy(false);

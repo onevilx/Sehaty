@@ -35,7 +35,7 @@ export function usePatientTranslation() {
   return { text: patientText, locale: patientLocale() };
 }
 
-/** Translate known messages; use a localized fallback for unknown non-English errors. */
+/** Translate known messages and provide a localized fallback for unknown errors. */
 export function patientMessage(message: string): string {
   const key = messageKeys.get(message);
   if (key) return patientText(key);

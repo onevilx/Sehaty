@@ -66,7 +66,7 @@ describe("AdminUsersPage", () => {
       await screen.findByText("Sara Benali"),
     ).toBeInTheDocument();
     expect(screen.getByText("sara@example.com")).toBeInTheDocument();
-    expect(screen.getByText("patient")).toBeInTheDocument();
+    expect(screen.getByText("Patient")).toBeInTheDocument();
     expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
       "/admin/users?page=1&pageSize=20",
     );

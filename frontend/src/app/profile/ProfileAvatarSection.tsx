@@ -1,3 +1,4 @@
+import { localizeError } from "../../i18n/errors";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -104,9 +105,9 @@ export default function ProfileAvatarSection() {
 
   function handleError(error: unknown) {
     if (error instanceof ApiError) {
-      setErrorMessage(error.message);
+      setErrorMessage(localizeError(error));
     } else if (error instanceof Error) {
-      setErrorMessage(error.message);
+      setErrorMessage(localizeError(error));
     } else {
       setErrorMessage(t("account.avatar.updateError"));
     }
@@ -179,7 +180,7 @@ export default function ProfileAvatarSection() {
         <SAvatar
           initials={getInitials(user.full_name)}
           src={displayedAvatar}
-          alt={`${user.full_name}'s avatar`}
+          alt={t('interface.avatarAlt', { name: user.full_name })}
           size={80}
           style={{ background: "#ddec94", color: "#104f46" }}
         />
@@ -204,7 +205,7 @@ export default function ProfileAvatarSection() {
           ref={inputRef}
           id="profile-avatar"
           className="account-file-input"
-          aria-label="Choose a new picture"
+          aria-label={t('interface.choosePicture')}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           disabled={isSaving}

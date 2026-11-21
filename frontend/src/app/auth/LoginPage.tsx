@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { localizeError } from "../../i18n/errors";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
@@ -18,16 +20,25 @@ import logoEn from "../../assets/landing/logo-en-light.svg";
 import foregroundPlants from "../../assets/landing/plants.svg";
 import patientRoom from "../../assets/landing/room-patient.svg";
 import compactSymbol from "../../assets/landing/symbol-compact.svg";
-import { ApiError, startOAuthLogin } from "../../auth/auth-api";
+import {
+  ApiError,
+  getPendingOAuthTwoFactor,
+  startOAuthLogin,
+} from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import { getPostLoginDestination } from "../../auth/role-routing";
+import {
+  getLanguageCode,
+  LANGUAGES,
+  type Language,
+} from "../../i18n/languages";
 import type {
   OAuthProvider,
   TwoFactorRequiredResponse,
 } from "../../auth/types";
 import "./auth-login.css";
 
-export type LoginLanguage = "en" | "ar";
+export type LoginLanguage = Language;
 
 const LOGIN_COPY = {
   en: {
@@ -60,6 +71,42 @@ const LOGIN_COPY = {
     twoFactorVerify: "Verify",
     twoFactorBack: "Use a different account",
     twoFactorError: "Incorrect code. Please try again.",
+    twoFactorLoading: "Checking your verification request…",
+    twoFactorExpired: "Verification has expired. Please sign in again.",
+  },
+  fr: {
+    back: "Retour à Sehaty",
+    heading: "Bon retour.",
+    context: "Votre espace Sehaty vous attend.",
+    email: "E-mail",
+    emailPlaceholder: "vous@exemple.com",
+    password: "Mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+    signIn: "Se connecter",
+    or: "ou",
+    google: "Continuer avec Google",
+    fortytwo: "Continuer avec 42",
+    noAccount: "Nouveau sur Sehaty ?",
+    createAccount: "Créer un compte",
+    tagline: "Le soin a un côté humain.",
+    contact: "Contact",
+    privacy: "Confidentialité",
+    terms: "Conditions",
+    selectLanguage: "Choisir la langue",
+    credentialsError: "E-mail ou mot de passe incorrect.",
+    unknownError: "Connexion impossible. Veuillez réessayer.",
+    oauthDenied: "La connexion avec Google ou 42 a été annulée.",
+    oauthFailed:
+      "Impossible de terminer la connexion avec Google ou 42. Veuillez réessayer.",
+    twoFactorHeading: "Authentification à deux facteurs",
+    twoFactorContext: "Entrez le code envoyé à votre adresse e-mail.",
+    twoFactorPrompt: "Entrez votre code à 6 chiffres",
+    twoFactorVerify: "Vérifier",
+    twoFactorBack: "Utiliser un autre compte",
+    twoFactorError: "Code incorrect. Veuillez réessayer.",
+    twoFactorLoading: "Vérification de votre demande…",
+    twoFactorExpired: "La vérification a expiré. Veuillez vous reconnecter.",
   },
   ar: {
     back: "العودة إلى الرئيسية",
@@ -92,22 +139,15 @@ const LOGIN_COPY = {
     twoFactorVerify: "تحقق",
     twoFactorBack: "استخدام حساب مختلف",
     twoFactorError: "الرمز غير صحيح. يرجى المحاولة مرة أخرى.",
+    twoFactorLoading: "جارٍ التحقق من طلب التحقق…",
+    twoFactorExpired: "انتهت صلاحية التحقق. يرجى تسجيل الدخول مجددًا.",
   },
 } as const;
 
-const LANGUAGE_OPTIONS: Array<{
-  code: LoginLanguage;
-  label: string;
-}> = [
-  { code: "en", label: "English" },
-  { code: "ar", label: "العربية" },
-];
-
 export function initialLanguage(): LoginLanguage {
-  if (typeof navigator === "undefined") return "en";
-  const language = navigator.language.slice(0, 2).toLowerCase();
-  if (language === "ar") return language;
-  return "en";
+  return getLanguageCode(
+    typeof navigator === "undefined" ? undefined : navigator.language,
+  );
 }
 
 export function LanguageMenu({
@@ -162,7 +202,7 @@ export function LanguageMenu({
           role="listbox"
           aria-label={label}
         >
-          {LANGUAGE_OPTIONS.map((option) => (
+          {LANGUAGES.map((option) => (
             <button
               type="button"
               role="option"
@@ -174,7 +214,7 @@ export function LanguageMenu({
                 setOpen(false);
               }}
             >
-              <span>{option.label}</span>
+              <span lang={option.code}>{option.label}</span>
               <span aria-hidden="true">{option.code.toUpperCase()}</span>
             </button>
           ))}
@@ -301,6 +341,7 @@ export function LoginInput({
   hidePasswordLabel?: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   const inputId = useId();
   const [showPassword, setShowPassword] = useState(false);
   const password = type === "password";
@@ -308,7 +349,9 @@ export function LoginInput({
   return (
     <div className="auth-login-field">
       <label htmlFor={inputId}>{label}</label>
-      <div className="auth-login-input-wrap">
+      <div
+        className={`auth-login-input-wrap${password ? " auth-login-password-wrap" : ""}`}
+      >
         <input
           id={inputId}
           type={password && showPassword ? "text" : type}
@@ -325,8 +368,8 @@ export function LoginInput({
             className="auth-login-password-toggle"
             aria-label={
               showPassword
-                ? (hidePasswordLabel ?? "Hide password")
-                : (showPasswordLabel ?? "Show password")
+                ? (hidePasswordLabel ?? t("interface.hidePassword"))
+                : (showPasswordLabel ?? t("interface.showPassword"))
             }
             onClick={() => setShowPassword((value) => !value)}
           >
@@ -350,6 +393,7 @@ function CredentialsForm({
   copy: (typeof LOGIN_COPY)[LoginLanguage];
   onTwoFactorRequired: (challenge: TwoFactorRequiredResponse) => void;
 }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -404,6 +448,10 @@ function CredentialsForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading || !email || !password) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMessage(t("interface.emailInvalid"));
+      return;
+    }
 
     setIsLoading(true);
     setErrorMessage(null);
@@ -421,7 +469,7 @@ function CredentialsForm({
       if (error instanceof ApiError && error.status === 401) {
         setErrorMessage(copy.credentialsError);
       } else if (error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error, copy.unknownError));
       } else {
         setErrorMessage(copy.unknownError);
       }
@@ -431,7 +479,7 @@ function CredentialsForm({
   }
 
   return (
-    <form className="auth-login-form" onSubmit={submit}>
+    <form className="auth-login-form" onSubmit={submit} noValidate>
       <div className="auth-login-fields">
         <LoginInput
           label={copy.email}
@@ -517,6 +565,7 @@ function TwoFactorForm({
   challengeId: string;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -541,7 +590,7 @@ function TwoFactorForm({
     } catch (error) {
       setDigits(Array(6).fill(""));
       if (error instanceof ApiError || error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error, copy.twoFactorError));
       } else {
         setErrorMessage(copy.twoFactorError);
       }
@@ -582,7 +631,7 @@ function TwoFactorForm({
             value={digit}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
-            aria-label={`Digit ${index + 1}`}
+            aria-label={t("interface.codeDigit", { number: index + 1 })}
             disabled={isLoading}
             onChange={(event) => updateDigit(index, event.target.value)}
             onKeyDown={(event) => {
@@ -617,11 +666,61 @@ function TwoFactorForm({
 }
 
 export default function LoginPage() {
-  const [language, setLanguage] = useState<LoginLanguage>(initialLanguage);
+  const { i18n } = useTranslation();
+  const language = getLanguageCode(
+    i18n.resolvedLanguage || i18n.language || initialLanguage(),
+  );
   const [twoFactorChallenge, setTwoFactorChallenge] =
     useState<TwoFactorRequiredResponse | null>(null);
   const arabic = language === "ar";
   const copy = LOGIN_COPY[language];
+
+  const location = useLocation();
+  const navigate = useNavigate();
+  const oauthTwoFactorPending =
+    new URLSearchParams(location.search).get("oauth_2fa") === "1";
+  const [isResumingOAuth, setIsResumingOAuth] = useState(oauthTwoFactorPending);
+  const [oauthResumeError, setOAuthResumeError] =
+    useState<"expired" | "failed" | null>(null);
+
+  useEffect(() => {
+    if (!oauthTwoFactorPending) {
+      setIsResumingOAuth(false);
+      return;
+    }
+
+    let active = true;
+    setIsResumingOAuth(true);
+    setOAuthResumeError(null);
+
+    async function resumeOAuth() {
+      try {
+        const challenge = await getPendingOAuthTwoFactor();
+        if (active) setTwoFactorChallenge(challenge);
+      } catch (error) {
+        if (active) {
+          setOAuthResumeError(
+            error instanceof ApiError && error.status === 401
+              ? "expired"
+              : "failed",
+          );
+        }
+      } finally {
+        if (active) setIsResumingOAuth(false);
+      }
+    }
+
+    void resumeOAuth();
+    return () => {
+      active = false;
+    };
+  }, [oauthTwoFactorPending]);
+
+  function leaveTwoFactor() {
+    setTwoFactorChallenge(null);
+    setOAuthResumeError(null);
+    navigate("/login", { replace: true, state: location.state });
+  }
 
   return (
     <div
@@ -647,8 +746,7 @@ export default function LoginPage() {
         <LanguageMenu
           language={language}
           onChange={(nextLanguage) => {
-            setLanguage(nextLanguage);
-            setTwoFactorChallenge(null);
+            void i18n.changeLanguage(nextLanguage);
           }}
           label={copy.selectLanguage}
         />
@@ -665,12 +763,24 @@ export default function LoginPage() {
           <p>{twoFactorChallenge ? copy.twoFactorContext : copy.context}</p>
         </div>
 
-        {twoFactorChallenge ? (
+        {oauthResumeError && (
+          <p className="auth-login-alert" role="alert">
+            {oauthResumeError === "expired"
+              ? copy.twoFactorExpired
+              : copy.oauthFailed}
+          </p>
+        )}
+
+        {isResumingOAuth ? (
+          <p role="status" aria-live="polite">
+            {copy.twoFactorLoading}
+          </p>
+        ) : twoFactorChallenge ? (
           <TwoFactorForm
             key={twoFactorChallenge.challenge_id}
             copy={copy}
             challengeId={twoFactorChallenge.challenge_id}
-            onBack={() => setTwoFactorChallenge(null)}
+            onBack={leaveTwoFactor}
           />
         ) : (
           <>
