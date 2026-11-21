@@ -10,6 +10,8 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ConsultationPage from "./ConsultationPage";
 import { ApiError } from "../../api/api-client";
+import { SocketContext } from "../../hooks/useSocket";
+import type { Socket } from "socket.io-client";
 const mocks = vi.hoisted(() => ({
   load: vi.fn(),
   request: vi.fn(),
@@ -74,6 +76,43 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 describe("Figma Consultation Studio", () => {
+  it("keeps an unsaved clinical draft when a live booking update reloads server data", async () => {
+    const handlers = new Map<string, (event?: unknown) => void>();
+    const socket = {
+      connected: false,
+      on: vi.fn((event, handler) => handlers.set(event, handler)),
+      off: vi.fn((event) => handlers.delete(event)),
+    };
+    const tree = () => (
+      <SocketContext.Provider value={socket as unknown as Socket}>
+        <MemoryRouter>
+          <ConsultationPage />
+        </MemoryRouter>
+      </SocketContext.Provider>
+    );
+    const { rerender } = render(tree());
+    await edit("clinicalHistory", "Unsaved local history");
+    view = {
+      ...view,
+      consultation: {
+        clinicalHistory: "Different saved history",
+        version: 4,
+        state: "DRAFT",
+      },
+    };
+    handlers.get("booking.updated")!({
+      bookingId: "booking-a",
+      resourceId: "resource-a",
+      status: "IN_PROGRESS",
+    });
+    await waitFor(() => expect(mocks.reload).toHaveBeenCalledTimes(1));
+    rerender(tree());
+    expect(screen.getByText("Unsaved local history")).toBeVisible();
+    expect(
+      screen.queryByText("Different saved history"),
+    ).not.toBeInTheDocument();
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
   it("keeps private notes out of the public preview and renders markup as text", async () => {
     renderPage();
     await edit("clinicalHistory", "<script>private()</script>");

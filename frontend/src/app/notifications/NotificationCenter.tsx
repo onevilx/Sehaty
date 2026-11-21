@@ -14,7 +14,7 @@ export default function NotificationCenter() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const role = user?.roles.includes("receptionist") ? "receptionist" : user?.roles.includes("patient") ? "patient" : "";
+  const role = user?.roles.includes("admin") ? "admin" : user?.roles.includes("receptionist") ? "receptionist" : user?.roles.includes("doctor") ? "doctor" : user?.roles.includes("patient") ? "patient" : "";
   const { items, unreadCount, loading, error, markRead, markAllRead, reload } =
     useNotifications();
   const [busy, setBusy] = useState(false);
@@ -98,7 +98,7 @@ export default function NotificationCenter() {
                     disabled={busy || loading}
                     onClick={() => void openNotification(notification)}
                   >
-                    <strong>{notificationTitle(notification, t, role === "receptionist")}</strong>
+                    <strong>{notificationTitle(notification, t, role === "receptionist" || role === "admin")}</strong>
                   </button>
                   <div>
                     {notification.payload.reason && (
@@ -135,7 +135,7 @@ export default function NotificationCenter() {
                       }}
                     >
                       {t(
-                        notification.type === 'chat.message.created' ? 'notifications.openMessage' : role === "receptionist"
+                        notification.type === 'chat.message.created' ? 'notifications.openMessage' : role === "receptionist" || role === "admin"
                           ? "reception:reviews.title"
                           : notification.type === "consultation.report.ready"
                           ? "notifications.summary"

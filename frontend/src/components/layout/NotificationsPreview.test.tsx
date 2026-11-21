@@ -25,7 +25,7 @@ vi.mock("../../auth/AuthContext", () => ({
   }),
 }));
 function CurrentLocation() { const { pathname } = useLocation(); return <output aria-label="Current route">{pathname}</output>; }
-const view = (role: "doctor" | "receptionist" = "doctor") => (
+const view = (role: "doctor" | "receptionist" | "admin" = "doctor") => (
   <I18nextProvider i18n={i18n}>
     <MemoryRouter initialEntries={[role === "doctor" ? "/doctor" : "/reception"]}>
       <AppShell role={role} />
@@ -60,6 +60,16 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 describe("Bell notification preview states", () => {
+  it("opens a submitted booking review from the Admin bell", async () => {
+    mocks.state.items = [{ ...item("admin-review"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];
+    mocks.state.unreadCount = 1;
+    mocks.state.markRead.mockResolvedValue(undefined);
+    render(view("admin"));
+    const dialog = await open();
+    fireEvent.click(within(dialog).getByRole("button", { name: /Booking ready for review/ }));
+    await waitFor(() => expect(screen.getByLabelText("Current route")).toHaveTextContent("/reception/reviews/booking-a"));
+    expect(mocks.state.markRead).toHaveBeenCalledWith("admin-review");
+  });
   it("keeps Dev4's receptionist mark-read action and opens the matching review", async () => {
     mocks.state.items = [{ ...item("submitted"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];
     mocks.state.unreadCount = 1;
