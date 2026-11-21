@@ -3,11 +3,14 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuth } from '../../auth/AuthContext';
+import { ApiError } from '../../auth/auth-api';
 import { LoginPage } from './AuthPage';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   startOAuthLogin: vi.fn(),
+  getPendingOAuthTwoFactor: vi.fn(),
+  verifyTwoFactorLogin: vi.fn(),
 }));
 
 vi.mock('../../auth/AuthContext', () => ({
@@ -20,6 +23,7 @@ vi.mock('../../auth/auth-api', async (importOriginal) => {
   return {
     ...actual,
     startOAuthLogin: mocks.startOAuthLogin,
+    getPendingOAuthTwoFactor: mocks.getPendingOAuthTwoFactor,
   };
 });
 
@@ -42,6 +46,10 @@ function renderLoginPage(initialEntry = '/login') {
             </>
           }
         />
+        <Route path="/doctor" element={<div>Doctor workspace</div>} />
+        <Route path="/admin" element={<div>Admin workspace</div>} />
+        <Route path="/reception" element={<div>Reception workspace</div>} />
+        <Route path="/dashboard" element={<div>Patient workspace</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -52,7 +60,7 @@ describe('LoginPage OAuth flow', () => {
     vi.clearAllMocks();
     mocks.useAuth.mockReturnValue({
       login: vi.fn(),
-      verifyTwoFactorLogin: vi.fn(),
+      verifyTwoFactorLogin: mocks.verifyTwoFactorLogin,
     } as unknown as ReturnType<typeof useAuth>);
   });
 
@@ -102,5 +110,85 @@ describe('LoginPage OAuth flow', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "We couldn't complete Google or 42 sign-in. Please try again.",
     );
+  });
+
+  it.each([
+    ['admin', 'Admin workspace'],
+    ['doctor', 'Doctor workspace'],
+    ['receptionist', 'Reception workspace'],
+    ['patient', 'Patient workspace'],
+  ])('resumes OAuth verification and redirects the %s after a valid code', async (role, workspace) => {
+    mocks.getPendingOAuthTwoFactor.mockResolvedValue({
+      twofa_required: true, challenge_id: 'oauth-challenge',
+      expires_at: new Date(Date.now() + 300_000).toISOString(),
+    });
+    mocks.verifyTwoFactorLogin.mockResolvedValue({ roles: [role] });
+    renderLoginPage('/login?oauth_2fa=1');
+
+    expect(await screen.findByLabelText('Digit 1')).toBeInTheDocument();
+    expect(mocks.verifyTwoFactorLogin).not.toHaveBeenCalled();
+    expect(screen.queryByText(workspace)).not.toBeInTheDocument();
+
+    for (let i = 1; i <= 6; i++) {
+      fireEvent.change(screen.getByLabelText(`Digit ${i}`), {
+        target: { value: String(i) },
+      });
+    }
+    expect(await screen.findByText(workspace)).toBeInTheDocument();
+    expect(mocks.verifyTwoFactorLogin).toHaveBeenCalledWith({
+      challenge_id: 'oauth-challenge', code: '123456',
+    });
+  });
+
+  it('shows an expiry message and allows a fresh login', async () => {
+    mocks.getPendingOAuthTwoFactor.mockRejectedValue(new ApiError('Expired', 401));
+    renderLoginPage('/login?oauth_2fa=1');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Verification has expired. Please sign in again.',
+    );
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(mocks.verifyTwoFactorLogin).not.toHaveBeenCalled();
+  });
+
+  it('keeps the user on verification after an incorrect code', async () => {
+    mocks.getPendingOAuthTwoFactor.mockResolvedValue({
+      twofa_required: true, challenge_id: 'oauth-challenge', expires_at: '',
+    });
+    mocks.verifyTwoFactorLogin.mockRejectedValue(new ApiError('Invalid code', 401));
+    renderLoginPage('/login?oauth_2fa=1');
+    await screen.findByLabelText('Digit 1');
+    for (let i = 1; i <= 6; i++) {
+      fireEvent.change(screen.getByLabelText(`Digit ${i}`), {
+        target: { value: '0' },
+      });
+    }
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid code');
+    expect(screen.queryByText('Doctor workspace')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Digit 1')).toHaveValue('');
+  });
+
+  it('removes the OAuth resume marker when switching accounts', async () => {
+    mocks.getPendingOAuthTwoFactor.mockResolvedValue({
+      twofa_required: true, challenge_id: 'oauth-challenge', expires_at: '',
+    });
+    renderLoginPage('/login?oauth_2fa=1');
+    await screen.findByLabelText('Digit 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Use a different account' }));
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('location-search').textContent).toBe(''));
+    expect(screen.queryByLabelText('Digit 1')).not.toBeInTheDocument();
+  });
+
+  it('preserves the pending challenge when switching languages', async () => {
+    mocks.getPendingOAuthTwoFactor.mockResolvedValue({
+      twofa_required: true, challenge_id: 'oauth-challenge', expires_at: '',
+    });
+    renderLoginPage('/login?oauth_2fa=1');
+    await screen.findByLabelText('Digit 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Select language' }));
+    fireEvent.click(screen.getByRole('option', { name: 'العربية' }));
+    expect(screen.getByRole('heading', { name: 'التحقق بخطوتين' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Digit 1')).toBeInTheDocument();
+    expect(mocks.getPendingOAuthTwoFactor).toHaveBeenCalledTimes(1);
   });
 });

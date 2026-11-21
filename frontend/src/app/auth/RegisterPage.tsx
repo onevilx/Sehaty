@@ -83,9 +83,8 @@ const REGISTER_COPY: Record<LoginLanguage, RegisterCopy> = {
     password: "Mot de passe",
     showPassword: "Afficher le mot de passe",
     hidePassword: "Masquer le mot de passe",
-    passwordHint: "Utilisez un mot de passe fort et unique.",
-    weakPassword: "Ajoutez un chiffre ou un symbole.",
-    fairPassword: "Ajoutez encore un mot pour le renforcer.",
+    weakPassword:
+      "Mot de passe faible. Ajoutez des majuscules, des chiffres et des symboles pour le renforcer.",
     strongPassword: "Mot de passe solide.",
     createAccount: "Créer un compte",
     haveAccount: "Vous avez déjà un compte ?",

@@ -162,6 +162,25 @@ export class AuthService {
     };
   }
 
+  private async completePrimaryAuthentication(user: AuthenticatedUserRecord) {
+    if (user.twofaEnabled) {
+      const challenge = await this.twoFactorService.issueCode(
+        user.id,
+        user.email,
+        TwoFactorPurpose.LOGIN,
+      );
+      return {
+        requiresTwoFactor: true as const,
+        publicResponse: {
+          twofa_required: true as const,
+          challenge_id: challenge.challengeId,
+          expires_at: challenge.expiresAt,
+        },
+      };
+    }
+    return this.createAuthenticatedSessionResponse(user);
+  }
+
   //register
   async register(dto: RegisterDto) {
     const email = dto.email.trim().toLowerCase();
@@ -286,23 +305,7 @@ export class AuthService {
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    if (user.twofaEnabled) {
-      const challenge = await this.twoFactorService.issueCode(
-        user.id,
-        user.email,
-        TwoFactorPurpose.LOGIN,
-      );
-
-      return {
-        requiresTwoFactor: true as const,
-        publicResponse: {
-          twofa_required: true,
-          challenge_id: challenge.challengeId,
-          expires_at: challenge.expiresAt,
-        },
-      };
-    }
-    return this.createAuthenticatedSessionResponse(user);
+    return this.completePrimaryAuthentication(user);
   }
   //refresh
   async refreshAccessToken(refreshToken: string) {
@@ -826,6 +829,40 @@ export class AuthService {
         },
       });
     });
-    return this.createAuthenticatedSessionResponse(user);
+    return this.completePrimaryAuthentication(user);
+  }
+  async getOAuthTwoFactorChallenge(challengeId: string) {
+    const challenge = await this.prisma.twoFactorChallenge.findFirst({
+      where: {
+        id: challengeId,
+        purpose: TwoFactorPurpose.LOGIN,
+        usedAt: null,
+        expiresAt: {
+          gt: new Date(),
+        },
+        failedAttempts: {
+          lt: 5,
+        },
+        user: {
+          twofaEnabled: true,
+        },
+      },
+      select: {
+        id: true,
+        expiresAt: true,
+      },
+    });
+
+    if (!challenge) {
+      throw new UnauthorizedException(
+        'Verification has expired. Please sign in again.',
+      );
+    }
+
+    return {
+      twofa_required: true as const,
+      challenge_id: challenge.id,
+      expires_at: challenge.expiresAt,
+    };
   }
 }
