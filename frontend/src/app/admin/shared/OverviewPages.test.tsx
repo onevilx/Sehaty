@@ -13,7 +13,14 @@ import AnalyticsPage from "../analytics/AnalyticsPage";
 import OperationsPage from "../operations/OperationsPage";
 import type { AnalyticsData, OperationsData } from "./overview-types";
 
-const mocks = vi.hoisted(() => ({ request: vi.fn(), allowed: true }));
+const mocks = vi.hoisted(() => ({
+  request: vi.fn(),
+  download: vi.fn(),
+  allowed: true,
+}));
+vi.mock("../analytics/analytics-export", () => ({
+  downloadAnalytics: mocks.download,
+}));
 vi.mock("../../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
 }));
@@ -156,6 +163,24 @@ describe("Admin Operations and Analytics", () => {
         "/analytics/overview?range=30&resourceId=machine-1",
       ),
     );
+  });
+
+  it("exports the selected filters through the authorized endpoint and shows download failures", async () => {
+    mount();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Last 30 days" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }));
+    await waitFor(() =>
+      expect(mocks.request).toHaveBeenCalledWith("/analytics/export?range=30"),
+    );
+    await waitFor(() =>
+      expect(mocks.download).toHaveBeenCalledWith(analytics, "csv"),
+    );
+    mocks.request.mockRejectedValueOnce(new Error("export unavailable"));
+    fireEvent.click(screen.getByRole("button", { name: "Export JSON" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Export failed");
+    expect(screen.getByRole("table")).toBeVisible();
   });
 
   it("validates custom dates and applies actual input instead of fixed prototype examples", async () => {

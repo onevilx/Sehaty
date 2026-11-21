@@ -95,8 +95,4 @@ export class AnalyticsService {
       visitMetricsCoverage: 'Recorded from the analytics deployment onwards',
     };
   }
-
-  async getExport() {
-    return { summary: await this.getSummary() };
-  }
 }

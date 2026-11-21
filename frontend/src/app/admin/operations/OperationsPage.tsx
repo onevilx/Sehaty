@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useLoad } from "../../../hooks/useLoad";
+import { useLiveAnalytics } from "../../../hooks/useLiveAnalytics";
 import { InlineState } from "../../../components/ui/InlineState";
 import { SButton } from "../../../components/ui/SButton";
 import { RefreshButton } from "../../../components/ui/RefreshButton";
@@ -30,6 +31,7 @@ function Operations() {
   const { data, loading, error, reload } = useLoad<OperationsData>(
     "/analytics/operations",
   );
+  useLiveAnalytics(reload);
   const number = (value: number | null) => overviewNumber(value, i18n.language);
   if (loading && !data)
     return <OverviewLoading title={t("shell.operations")} />;

@@ -1,3 +1,4 @@
+import { localizeError } from "../../i18n/errors";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -55,9 +56,9 @@ export default function SettingsPage() {
       setChallenge(response);
     } catch (error) {
       if (error instanceof ApiError) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else if (error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else {
         setErrorMessage(t("account.security.sendError"));
       }
@@ -103,9 +104,9 @@ export default function SettingsPage() {
       setCode("");
 
       if (error instanceof ApiError) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else if (error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else {
         setErrorMessage(t("account.security.verifyError"));
       }

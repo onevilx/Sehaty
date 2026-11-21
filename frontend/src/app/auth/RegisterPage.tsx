@@ -1,3 +1,4 @@
+import { localizeError } from "../../i18n/errors";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
@@ -144,6 +145,7 @@ function RegisterForm({
   copy: RegisterCopy;
   arabic: boolean;
 }) {
+  const { t } = useTranslation();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -165,6 +167,18 @@ function RegisterForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading || !fullName.trim() || !email.trim() || !password) return;
+    if (fullName.trim().length < 2 || fullName.trim().length > 100) {
+      setErrorMessage(t("interface.fullNameLength"));
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMessage(t("interface.emailInvalid"));
+      return;
+    }
+    if (password.length < 8 || password.length > 128) {
+      setErrorMessage(t("interface.passwordLength"));
+      return;
+    }
 
     setIsLoading(true);
     setErrorMessage(null);
@@ -174,7 +188,7 @@ function RegisterForm({
       navigate("/dashboard", { replace: true });
     } catch (error) {
       if (error instanceof ApiError || error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else {
         setErrorMessage(copy.unknownError);
       }
@@ -184,7 +198,7 @@ function RegisterForm({
   }
 
   return (
-    <form className="auth-register-form" onSubmit={submit}>
+    <form className="auth-register-form" onSubmit={submit} noValidate>
       <div className="auth-register-fields">
         <LoginInput
           label={copy.fullName}

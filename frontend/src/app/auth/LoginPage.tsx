@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { localizeError } from "../../i18n/errors";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
@@ -22,7 +23,11 @@ import compactSymbol from "../../assets/landing/symbol-compact.svg";
 import { ApiError, startOAuthLogin } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import { getPostLoginDestination } from "../../auth/role-routing";
-import { getLanguageCode, LANGUAGES, type Language } from "../../i18n/languages";
+import {
+  getLanguageCode,
+  LANGUAGES,
+  type Language,
+} from "../../i18n/languages";
 import type {
   OAuthProvider,
   TwoFactorRequiredResponse,
@@ -327,6 +332,7 @@ export function LoginInput({
   hidePasswordLabel?: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   const inputId = useId();
   const [showPassword, setShowPassword] = useState(false);
   const password = type === "password";
@@ -334,7 +340,9 @@ export function LoginInput({
   return (
     <div className="auth-login-field">
       <label htmlFor={inputId}>{label}</label>
-      <div className="auth-login-input-wrap">
+      <div
+        className={`auth-login-input-wrap${password ? " auth-login-password-wrap" : ""}`}
+      >
         <input
           id={inputId}
           type={password && showPassword ? "text" : type}
@@ -351,8 +359,8 @@ export function LoginInput({
             className="auth-login-password-toggle"
             aria-label={
               showPassword
-                ? (hidePasswordLabel ?? "Hide password")
-                : (showPasswordLabel ?? "Show password")
+                ? (hidePasswordLabel ?? t("interface.hidePassword"))
+                : (showPasswordLabel ?? t("interface.showPassword"))
             }
             onClick={() => setShowPassword((value) => !value)}
           >
@@ -376,6 +384,7 @@ function CredentialsForm({
   copy: (typeof LOGIN_COPY)[LoginLanguage];
   onTwoFactorRequired: (challenge: TwoFactorRequiredResponse) => void;
 }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -430,6 +439,10 @@ function CredentialsForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading || !email || !password) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMessage(t("interface.emailInvalid"));
+      return;
+    }
 
     setIsLoading(true);
     setErrorMessage(null);
@@ -447,7 +460,7 @@ function CredentialsForm({
       if (error instanceof ApiError && error.status === 401) {
         setErrorMessage(copy.credentialsError);
       } else if (error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error, copy.unknownError));
       } else {
         setErrorMessage(copy.unknownError);
       }
@@ -457,7 +470,7 @@ function CredentialsForm({
   }
 
   return (
-    <form className="auth-login-form" onSubmit={submit}>
+    <form className="auth-login-form" onSubmit={submit} noValidate>
       <div className="auth-login-fields">
         <LoginInput
           label={copy.email}
@@ -543,6 +556,7 @@ function TwoFactorForm({
   challengeId: string;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -567,7 +581,7 @@ function TwoFactorForm({
     } catch (error) {
       setDigits(Array(6).fill(""));
       if (error instanceof ApiError || error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error, copy.twoFactorError));
       } else {
         setErrorMessage(copy.twoFactorError);
       }
@@ -608,7 +622,7 @@ function TwoFactorForm({
             value={digit}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
-            aria-label={`Digit ${index + 1}`}
+            aria-label={t("interface.codeDigit", { number: index + 1 })}
             disabled={isLoading}
             onChange={(event) => updateDigit(index, event.target.value)}
             onKeyDown={(event) => {

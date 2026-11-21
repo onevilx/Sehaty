@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import documentIcon from "../../assets/dashboard/document.svg";
 import correctionIcon from "../../assets/dashboard/document-correction.svg";
 import PatientDocumentLink from "../appointments/PatientDocumentLink";
+import { getDocumentLabel } from "../booking/booking-labels";
 import type { PatientDocument } from "../appointments/types";
 import { appointmentDetailsPath } from "./dashboard-bookings";
 
@@ -50,13 +51,7 @@ export default function DashboardVisitDocuments({
                   alt=""
                 />
                 <div>
-                  <h4>
-                    {document.docType === "ID"
-                      ? text("Identity document")
-                      : document.docType === "REFERRAL"
-                        ? text("Referral")
-                        : document.docType}
-                  </h4>
+                  <h4>{getDocumentLabel(document.docType)}</h4>
                   <p className="patient-secondary">
                     <bdi>{document.fileName}</bdi>
                   </p>

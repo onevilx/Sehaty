@@ -49,6 +49,12 @@ export function useReceptionTranslation() {
 }
 
 export function receptionStatus(value: string) {
+  const documentTypes: Record<string, string> = {
+    RESULTS: "Test results",
+    INSURANCE: "Insurance document",
+    OTHER: "Other document",
+  };
+  if (documentTypes[value]) return receptionText(documentTypes[value]);
   if (value === "ID") return receptionText("Identity document");
   if (value === "REFERRAL") return receptionText("Medical referral");
   if (value === "CORRECTION_REQUIRED")

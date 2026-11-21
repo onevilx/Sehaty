@@ -44,8 +44,8 @@ If you want to run frontend or backend outside Docker for faster hot-reloading:
 
 ```bash
 # 1. Clone the repo
-git clone <your-repo-url>
-cd Trans
+git clone https://github.com/onevilx/Sehaty.git
+cd Sehaty
 
 # 2. Create your local .env file (only do this once)
 cp .env.example .env
@@ -65,7 +65,7 @@ Default RBAC grants are assigned only when a role is first created. Existing rol
 
 MinIO is built locally from the pinned official source release in `minio/Dockerfile`. The first build downloads Go dependencies and can take several minutes; subsequent builds use the Docker cache. No local Go installation is needed.
 
-The backend uses `http://minio:9000` inside Docker. Set `MINIO_PUBLIC_URL` to the browser-reachable MinIO origin for signed document links (`http://localhost:9000` for local use); both endpoints must refer to the same storage service.
+The backend uses `http://minio:9000` inside Docker. Set `MINIO_PUBLIC_URL=https://localhost` for signed document links through nginx. Backend, frontend proxy, PostgreSQL and MinIO ports are private to the Compose network; browser/script/API access uses nginx HTTPS, and Socket.IO upgrades use WSS. Do not publish port 3000, 5173 or the MinIO API as a workaround: that bypasses the subject's HTTPS requirement.
 
 Once the build finishes, open:
 
@@ -73,7 +73,7 @@ Once the build finishes, open:
 |---------|-----|
 | **Frontend** | `https://localhost` |
 | **Backend API** | `https://localhost/api` |
-| **MinIO Console** | `http://localhost:9001` |
+| **Development email inbox (host only)** | `http://127.0.0.1:8025` |
 
 > ⚠️ **HTTPS Warning**: Because we use self-signed SSL certificates for local development, your browser will show a security warning. Click **Advanced → Proceed to localhost** to bypass it. This is normal and expected.
 
@@ -184,32 +184,38 @@ Trans/
 4. Import `useSocket` from `src/hooks/useSocket.ts` if you need real-time events
 
 ### Running Outside Docker (Hot Reload)
-For faster development, you can run frontend or backend directly:
+For frontend hot reload, keep the Compose backend running behind nginx and use:
 
 **Frontend:**
 ```bash
 cd frontend
-npm install        # only first time
-npm run dev        # starts at http://localhost:5173
+npm ci
+npm run dev        # starts at https://localhost:5173
 ```
 
-**Backend:**
+Vite uses the same local development certificate as nginx. The browser API and
+Socket.IO defaults point to `https://localhost/api` and `https://localhost`.
+Accept the local certificate at `https://localhost` first.
+
+**Backend checks without starting another HTTP server:**
 ```bash
 cd backend
-npm install        # only first time
-npx prisma generate   # generate Prisma types
-npm run start:dev     # starts at http://localhost:3000 with hot reload
+npm ci
+npx prisma generate
+npm test -- --runInBand
+npm run build
 ```
 
-> Note: When running outside Docker, make sure PostgreSQL is running (via Docker or locally) and update `DATABASE_URL` in your `.env` if needed.
-
-These hot reload commands are unchanged. Automatic migration and seeding run in the Docker entrypoint, not on each source edit. Initialize the database with the Docker backend first, then stop it with `docker compose stop backend` before running the local backend on the same port. For a fresh database without starting the Docker backend, export `DATABASE_URL`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD`, then run `npx --no-install prisma migrate deploy` and `npm run seed` from `backend` before `npm run start:dev`.
+Database tools can run inside the backend container, for example
+`docker compose exec backend npx prisma migrate deploy`. Do not expose internal
+HTTP or database ports in the evaluation configuration. A custom backend hot
+reload setup must retain a TLS reverse proxy for every external client.
 
 ---
 
 ## Available Endpoints
 
-### Backend API (Port 3000)
+### Backend API (`https://localhost/api`)
 
 | Method | Route | Module | Description |
 |--------|-------|--------|-------------|
@@ -224,12 +230,14 @@ These hot reload commands are unchanged. Automatic migration and seeding run in 
 | `POST` | `/queue/:entryId/start` | Dev 4 | Start a consultation |
 | `POST` | `/queue/:entryId/complete` | Dev 4 | Complete a consultation |
 | `GET` | `/analytics/summary` | Dev 5 | Dashboard statistics |
-| `GET` | `/analytics/export` | Dev 5 | CSV data export |
+| `GET` | `/analytics/operations` | Dev 5 | Current authorized clinic-day overview |
+| `GET` | `/analytics/overview` | Dev 5 | Authorized aggregate analytics with range/resource filters |
+| `GET` | `/analytics/export` | Dev 5 | Filtered JSON download; dashboard also offers CSV |
 
 Detailed Dev 4 request, response, authorization, and recovery contracts are in
 [`backend/DEV4_API_CONTRACTS.md`](backend/DEV4_API_CONTRACTS.md).
 
-### WebSocket Events (Port 3000)
+### WebSocket Events (through `https://localhost`, upgraded to WSS)
 
 | Event | Direction | Description |
 |-------|-----------|-------------|
@@ -239,6 +247,7 @@ Detailed Dev 4 request, response, authorization, and recovery contracts are in
 | `queue-updated` | Server → Client | Updated staff snapshot for an authorized resource room |
 | `queue-status-updated` | Server → Client | Private patient queue status update |
 | `notification` | Server → Client | Persisted real-time notification sent to the authenticated user's room |
+| `analytics.updated` | Server → Client | Empty invalidation for currently authorized admins; reload the REST overview |
 | `join-chat` | Client → Server | Join an authorized booking chat and receive its history |
 | `send-chat-message` | Client → Server | Persist and broadcast a message using the authenticated sender |
 | `chat-message` | Server → Client | New message for an authorized booking chat room |
@@ -418,3 +427,30 @@ Booking includes `reason: string | null`, separate from document correction or r
 - Existing authorized `GET /booking/:id/staff` exposes it as `booking.reason`, including to the assigned doctor under the existing clinic/status checks. Reception detail and lifecycle summaries include the field. General reception worklists intentionally omit this free text.
 
 The additive migration `20261109120000_add_booking_reason` adds a nullable TEXT column. Existing Bookings retain their data with reason=null. Apply the reviewed migration and regenerate Prisma Client before using the new application code. Ownership and draft/submission locking remain server-enforced.
+
+
+## Dev5 subject 21.2 implementation
+
+The authoritative subject is now [version 21.2](ft_transandance.pdf). Dev5's
+implementation and verification are documented in
+[Dev5 subject alignment](docs/DEV5_SUBJECT_21_2.md).
+
+- Analytics: interactive booking charts, custom date/resource filters, live
+  invalidation and REST recovery, and filtered CSV/JSON downloads.
+- Notifications: persisted confirmations for successful business CRUD actions,
+  recipient-specific clinical events, private chat alerts, unread counts and
+  individual/bulk read controls. No audit-log feature is included.
+- Internationalization: English, Arabic and French; Arabic mirrors the shared
+  layout. New export/notification labels have all three translations.
+- Shared UI: reusable controls in `frontend/src/components/ui`, shared tokens,
+  icons, responsive layouts and accessible dialogs; doctor workspace,
+  consultation editing and finalized patient summaries remain included.
+- Platform: Compose isolates internal services; browsers and scripts use nginx
+  HTTPS/WSS. Signed document links also use the HTTPS origin.
+
+These are implementation evidence, not a certified module score. Team members
+must still complete the required README team roles, curriculum logins, module
+selection/point map, contributions and project-management details. AI assistants
+(Claude/Codex) helped draft portions of Dev5 implementation, tests and
+explanations; generated work must be reviewed, understood and explained by the
+responsible student. The repository history records contributions.

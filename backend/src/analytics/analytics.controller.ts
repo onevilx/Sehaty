@@ -38,8 +38,13 @@ export class AnalyticsController {
 
   /** GET /analytics/export — download as JSON */
   @Get('export')
-  async getExport(@Res() res: Response) {
-    const data = await this.service.getExport();
+  async getExport(
+    @Req() req: Request & { user: JwtPayload },
+    @Query() query: AdminAnalyticsQuery,
+    @Res() res: Response,
+  ) {
+    // Reuse the dashboard's current membership/permission checks and filters.
+    const data = await this.overview.analytics(req.user.sub, query);
     res.setHeader('Content-Type', 'application/json');
     res.setHeader(
       'Content-Disposition',
