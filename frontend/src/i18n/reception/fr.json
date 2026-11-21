@@ -66,6 +66,10 @@
     "defaultTitle": "Mise à jour de la réception",
     "defaultDescription": "Une nouvelle mise à jour vous attend dans votre espace.",
     "types": {
+      "booking_cancelled": {
+        "title": "Rendez-vous annulé",
+        "description": "Un rendez-vous a été annulé."
+      },
       "booking_submitted": {
         "title": "Demande de rendez-vous à examiner",
         "description": "Un patient a envoyé une demande de rendez-vous à examiner par la réception."

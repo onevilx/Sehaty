@@ -21,10 +21,20 @@ import { BookingActor } from './booking-actor';
 import { BookingAccessService } from './booking-access.service';
 
 export type LifecycleEvent = Exclude<BookingEvent, 'submit'>;
-export interface PendingBookingEvent {
-  name: 'booking.approved' | 'booking.rejected';
-  payload: { user_id: string; booking_id: string; reason?: string | null };
+/** Routing context for notification consumers, derived from the locked booking. */
+export interface BookingCancelledEvent {
+  user_id: string;
+  booking_id: string;
+  resource_id: string;
+  slot_id: string | null;
+  previous_status: string;
 }
+export type PendingBookingEvent =
+  | {
+      name: 'booking.approved' | 'booking.rejected';
+      payload: { user_id: string; booking_id: string; reason?: string | null };
+    }
+  | { name: 'booking.cancelled'; payload: BookingCancelledEvent };
 export interface BookingTransitionResult {
   booking: Pick<
     Booking,
@@ -182,6 +192,18 @@ export class BookingLifecycleService {
         payload: { user_id: booking.patientId, booking_id: bookingId },
       });
     }
+    if (event === 'cancel') {
+      result.events.push({
+        name: 'booking.cancelled',
+        payload: {
+          user_id: booking.patientId,
+          booking_id: bookingId,
+          resource_id: booking.resourceId,
+          slot_id: booking.slotId,
+          previous_status: booking.status,
+        },
+      });
+    }
     return result;
   }
 
@@ -204,7 +226,10 @@ export class BookingLifecycleService {
       this.transitionInTransaction(tx, bookingId, event, actor, expectedStatus),
     );
     if (event === 'reject' && reason !== undefined) {
-      for (const pending of result.events) pending.payload.reason = reason;
+      for (const pending of result.events) {
+        if (pending.name === 'booking.rejected')
+          pending.payload.reason = reason;
+      }
     }
     await this.emitAfterCommit(result.events);
     return {

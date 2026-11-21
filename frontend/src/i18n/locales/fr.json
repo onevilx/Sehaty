@@ -415,6 +415,7 @@
     "Settings": "Paramètres"
   },
   "notificationTypes": {
+    "booking.cancelled": "Un rendez-vous a été annulé",
     "booking.submitted": "Une réservation est prête à être examinée",
     "booking.approved": "Votre réservation a été approuvée",
     "booking.rejected": "Votre réservation a été refusée",
