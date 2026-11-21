@@ -134,6 +134,16 @@ describe("Interface language coverage and direction", () => {
       "File d’attente en direct",
     );
   });
+  it("restores French account text alongside other translated modules", async () => {
+    expect(keys(fr.account).sort()).toEqual(keys(en.account).sort());
+    await i18n.changeLanguage("ar");
+    await i18n.changeLanguage("fr");
+    expect(i18n.resolvedLanguage).toBe("fr");
+    expect(document.documentElement.lang).toBe("fr");
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(i18n.t("account.profile.title")).toBe(fr.account.profile.title);
+    expect(i18n.t("notifications.title")).toBe(fr.notifications.title);
+  });
   it("falls back to English for an unsupported locale", async () => {
     await i18n.changeLanguage("ar");
     await i18n.changeLanguage("es");
