@@ -1,0 +1,85 @@
+{
+  "app": {
+    "name": "Sehaty"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "error": "Impossible de charger cette page",
+    "requestFailed": "Veuillez réessayer.",
+    "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "minutes": "min",
+    "noData": "Aucune donnée enregistrée pour le moment.",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "actionFailed": "L’action n’a pas pu être effectuée. Rechargez la page et réessayez.",
+    "close": "Fermer",
+    "featureUnavailable": "Cette fonctionnalité n’est pas encore disponible.",
+    "cancel": "Annuler"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "appointments": "Rendez-vous",
+    "documents": "Documents",
+    "chat": "Messages",
+    "notifications": "Notifications",
+    "search": "Rechercher",
+    "profile": "Profil",
+    "settings": "Paramètres"
+  },
+  "shell": {
+    "roles": {
+      "doctor": "Médecin",
+      "admin": "Administrateur",
+      "patient": "Patient",
+      "receptionist": "Accueil"
+    },
+    "workspaces": {
+      "doctor": "Espace médecin",
+      "admin": "Administration",
+      "patient": "Mon espace santé",
+      "receptionist": "Accueil"
+    },
+    "findCare": "Trouver des soins",
+    "read": "Lu",
+    "unread": "Non lu",
+    "viewNotifications": "Voir toutes les notifications",
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "mobileProfile": "Mon profil",
+    "mobileAccountSettings": "Paramètres du compte",
+    "mobileSignOut": "Se déconnecter",
+    "openMenu": "Ouvrir le menu de navigation",
+    "navigation": "Navigation de l’espace",
+    "breadcrumb": "Fil d’Ariane",
+    "notificationsHelp": "Les mises à jour concernant votre compte et vos soins apparaîtront ici."
+  },
+  "doctor": {
+    "language": "Langue",
+    "collapseSidebar": "Réduire la barre latérale",
+    "expandSidebar": "Développer la barre latérale"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Tout marquer comme lu",
+    "markRead": "Marquer comme lu",
+    "empty": "Vous êtes à jour.",
+    "update": "Nouvelle mise à jour",
+    "appointment": "Voir les rendez-vous",
+    "summary": "Voir le résumé de la visite"
+  },
+  "notificationTypes": {
+    "booking.submitted": "Une réservation est prête à être examinée",
+    "booking.approved": "Votre réservation a été approuvée",
+    "booking.rejected": "Votre réservation a été refusée",
+    "patient.checked_in": "Votre arrivée a été enregistrée",
+    "patient.called": "C’est votre tour",
+    "consultation.started": "Votre consultation a commencé",
+    "consultation.completed": "Votre consultation est terminée",
+    "queue.moved": "Votre position dans la file a changé",
+    "document.correction_requested": "Un document doit être corrigé",
+    "document.replaced": "Votre remplacement est en attente d’examen",
+    "document.accepted": "Votre document a été accepté",
+    "consultation.report.ready": "Le résumé de votre visite est prêt"
+  }
+}

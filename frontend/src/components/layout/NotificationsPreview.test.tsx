@@ -25,9 +25,16 @@ vi.mock("../../auth/AuthContext", () => ({
   }),
 }));
 function CurrentLocation() { const { pathname } = useLocation(); return <output aria-label="Current route">{pathname}</output>; }
-const view = (role: "doctor" | "receptionist" = "doctor") => (
+const view = (
+  role: "doctor" | "receptionist" | "patient" = "doctor",
+  path = role === "doctor"
+    ? "/doctor"
+    : role === "receptionist"
+      ? "/reception"
+      : "/dashboard",
+) => (
   <I18nextProvider i18n={i18n}>
-    <MemoryRouter initialEntries={[role === "doctor" ? "/doctor" : "/reception"]}>
+    <MemoryRouter initialEntries={[path]}>
       <AppShell role={role} />
       <CurrentLocation />
     </MemoryRouter>
@@ -60,6 +67,21 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 describe("Bell notification preview states", () => {
+  it("offers French only in Reception and the patient chat workspace", () => {
+    const reception = render(view("receptionist"));
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+    expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
+    reception.unmount();
+
+    const chat = render(view("patient", "/chat"));
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+    expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
+    chat.unmount();
+
+    render(view("doctor"));
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+    expect(screen.queryByRole("radio", { name: /Français/ })).toBeNull();
+  });
   it("keeps Dev4's receptionist mark-read action and opens the matching review", async () => {
     mocks.state.items = [{ ...item("submitted"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];
     mocks.state.unreadCount = 1;
