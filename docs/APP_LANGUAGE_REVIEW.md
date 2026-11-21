@@ -58,10 +58,15 @@ not rewritten by this review.
 
 ## Verification
 
-- Frontend unit/component tests: **324 passed, 0 failed**.
+- Frontend unit/component tests after integrating main's PR #122:
+  **337 passed, 0 failed** (324 before that integration).
 - Full language browser suite: **18 passed**.
 - After the final document-label/RTL/copy changes: **9 affected browser scenarios
   passed**, including populated notifications in all three languages.
+- The merged-main publication check also passed the 18 language scenarios and
+  10 doctor/notification scenarios. Admin Overview passed all 8 scenarios on its
+  final run; its cohort assertion now compares the active range with its matching
+  API response, and exports assert HTTP 200 as well as downloaded contents.
 - Production frontend build and Docker frontend rebuild/startup passed.
 - `npm run audit:i18n`: **181 reachable source files, 0 hardcoded JSX text/label
   candidates**. This follows static/dynamic app imports, rather than counting
@@ -96,5 +101,7 @@ been manually proofread. Catalog/source coverage alone cannot establish that.
 This report records the demonstrated scope instead of claiming unconditional
 100% coverage of every possible runtime sentence.
 
-Changes remain local and uncommitted; this review does not close issues or
-publish to main.
+Main's PR #122 was integrated before publication, preserving OAuth two-factor
+verification and its new French tests. The merge retained the profile-language
+regression and updated OAuth test expectations for the translated error/OTP labels.
+This review does not close issues; the Git history records publication.
