@@ -135,6 +135,13 @@ and RTL credential/report spacing. See [the language review](APP_LANGUAGE_REVIEW
 for exact coverage, reproduction commands and limits; the earlier counts above
 remain the evidence for the preceding backend/compliance changes.
 
+Before publication, main's PR #122 (OAuth two-factor authentication and French
+support) was merged and the combined source passed **299 backend tests and 337
+frontend tests**, plus both production builds. The language and doctor/
+notification browser suites passed 28 scenarios; the Admin Overview suite passed
+all 8 scenarios after correcting a test that reused a 7-day resource count for a
+30-day cohort. Export checks assert both the HTTP result and downloaded contents.
+
 Vite reports a bundle-size advisory; it is not a browser JavaScript error. No
 backend or frontend dependency upgrades or schema changes were made for this work.
 
