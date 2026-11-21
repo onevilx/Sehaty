@@ -78,7 +78,11 @@ function formatInboxTime(date: string, locale: string) {
       minute: "2-digit",
     }).format(value);
   }
-  if (difference === 1) return locale.startsWith("ar") ? "أمس" : "Yesterday";
+  if (difference === 1) {
+    if (locale.startsWith("ar")) return "أمس";
+    if (locale.startsWith("fr")) return "Hier";
+    return "Yesterday";
+  }
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
