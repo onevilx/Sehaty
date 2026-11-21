@@ -135,19 +135,25 @@ describe("Reception reuses the global Admin shell", () => {
     ).toHaveAttribute("href", "/notifications");
   });
 
-  it("switches Reception labels and direction with the same language menu as Admin", async () => {
+  it("offers French and Arabic in the Reception language menu", async () => {
     view("/reception/messages");
     fireEvent.click(screen.getByRole("button", { name: "Language" }));
     expect(screen.getByRole("radiogroup", { name: "Language" })).toBeVisible();
+    fireEvent.click(screen.getByRole("radio", { name: /Français.*FR/ }));
+    await waitFor(() => expect(document.documentElement.lang).toBe("fr"));
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(screen.getByRole("link", { name: "Messages" })).toHaveAttribute(
+      "href",
+      "/reception/messages",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Langue" }));
     fireEvent.click(screen.getByRole("radio", { name: /العربية.*AR/ }));
     await waitFor(() => expect(document.documentElement.dir).toBe("rtl"));
     expect(screen.getByRole("link", { name: "الرسائل" })).toHaveAttribute(
       "href",
       "/reception/messages",
     );
-    expect(
-      screen.queryByRole("radio", { name: /Français/ }),
-    ).not.toBeInTheDocument();
   });
 
   it("uses the global account menu and actual profile/settings routes", async () => {
