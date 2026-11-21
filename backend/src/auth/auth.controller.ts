@@ -54,6 +54,29 @@ export class AuthController {
       path: '/auth',
     });
   }
+  private setPendingOAuthCookie(
+    response: Response,
+    challengeId: string,
+    expiresAt: Date,
+  ): void {
+    response.cookie('oauth_2fa_challenge', challengeId, {
+      httpOnly: true,
+      secure: this.configService.get<string>('NODE_ENV') === 'production',
+      sameSite: 'lax',
+      path: '/auth',
+      expires: expiresAt,
+    });
+  }
+
+  private clearPendingOAuthCookie(response: Response): void {
+    response.clearCookie('oauth_2fa_challenge', {
+      httpOnly: true,
+      secure: this.configService.get<string>('NODE_ENV') === 'production',
+      sameSite: 'lax',
+      path: '/auth',
+    });
+  }
+
   private setOAuthStateCookie(
     response: Response,
     provider: OAuthProvider,
@@ -153,6 +176,22 @@ export class AuthController {
         code,
       );
       const result = await this.authService.loginWithOAuth(profile);
+      this.clearPendingOAuthCookie(response);
+
+      if (result.requiresTwoFactor) {
+        this.clearRefreshCookie(response);
+        this.setPendingOAuthCookie(
+          response,
+          result.publicResponse.challenge_id,
+          result.publicResponse.expires_at,
+        );
+        response.redirect(
+          HttpStatus.FOUND,
+          this.getFrontendUrl('/login?oauth_2fa=1'),
+        );
+        return;
+      }
+
       this.setRefreshCookie(response, result.refreshToken, result.expiresAt);
       response.redirect(
         HttpStatus.FOUND,
@@ -162,6 +201,30 @@ export class AuthController {
       );
     } catch {
       this.redirectOAuthFailure(response, 'oauth_failed');
+    }
+  }
+
+  @Get('2fa/oauth/pending')
+  async getPendingOAuthTwoFactor(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    response.setHeader('Cache-Control', 'no-store');
+
+    const challengeId: unknown = request.cookies?.oauth_2fa_challenge;
+    if (typeof challengeId !== 'string' || !challengeId) {
+      throw new UnauthorizedException(
+        'Verification has expired. Please sign in again.',
+      );
+    }
+
+    try {
+      return await this.authService.getOAuthTwoFactorChallenge(challengeId);
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        this.clearPendingOAuthCookie(response);
+      }
+      throw error;
     }
   }
 
@@ -265,6 +328,7 @@ export class AuthController {
   ) {
     const result = await this.authService.verifyTwoFactorLogin(dto);
 
+    this.clearPendingOAuthCookie(response);
     this.setRefreshCookie(response, result.refreshToken, result.expiresAt);
 
     return result.publicResponse;

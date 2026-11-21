@@ -15,7 +15,7 @@
   "account": {
     "title": "Paramètres",
     "subtitle": "Vos informations et votre sécurité, en toute simplicité.",
-    "backToWorkspace": "Retour à l’espace de travail",
+    "backToWorkspace": "Retour à votre espace",
     "navigationLabel": "Paramètres du compte",
     "tabs": {
       "profile": "Profil",
@@ -36,15 +36,15 @@
     },
     "profile": {
       "title": "Informations personnelles",
-      "description": "Vos informations essentielles, accessibles et confidentielles.",
+      "description": "Les informations essentielles de votre compte, claires et confidentielles.",
       "accountInformation": "Informations du compte",
       "emailHelp": "Utilisée pour vous connecter.",
-      "updated": "Profil mis à jour.",
+      "updated": "Profil mis à jour avec succès.",
       "updateError": "Impossible de mettre à jour votre profil."
     },
     "preferences": {
       "title": "Préférences",
-      "description": "Personnalisez l’apparence et la langue de Sehaty.",
+      "description": "Choisissez la façon dont Sehaty s’affiche et s’adresse à vous.",
       "languageTitle": "Langue",
       "languageHelp": "L’interface utilisera cette langue après l’enregistrement."
     },
@@ -52,13 +52,13 @@
       "changePhoto": "Changer la photo",
       "remove": "Supprimer la photo",
       "removing": "Suppression…",
-      "upload": "Importer une photo de profil",
-      "uploading": "Importation…",
+      "upload": "Envoyer la photo",
+      "uploading": "Envoi…",
       "invalidType": "Choisissez une image JPEG, PNG ou WebP.",
       "tooLarge": "L’image ne doit pas dépasser 5 Mo.",
-      "updateError": "Impossible de mettre à jour votre photo de profil.",
-      "updated": "Photo de profil mise à jour.",
-      "removed": "Photo de profil supprimée."
+      "updateError": "Impossible de mettre à jour votre photo.",
+      "updated": "Photo mise à jour avec succès.",
+      "removed": "Photo supprimée avec succès."
     },
     "security": {
       "title": "Sécurité",
@@ -68,14 +68,14 @@
       "twoFactorHelp": "Protégez votre compte avec un code à six chiffres envoyé par e-mail.",
       "enabled": "Activée",
       "disabled": "Désactivée",
-      "enable": "Activer l’authentification à deux facteurs",
-      "disable": "Désactiver l’authentification à deux facteurs",
+      "enable": "Activer la 2FA",
+      "disable": "Désactiver la 2FA",
       "sendingCode": "Envoi du code…",
-      "codeSent": "Un code de vérification vous a été envoyé par e-mail.",
+      "codeSent": "Un code de vérification a été envoyé à votre adresse e-mail.",
       "codeLabel": "Code de vérification à six chiffres",
       "verifying": "Vérification…",
-      "confirmEnable": "Confirmer l’activation",
-      "confirmDisable": "Confirmer la désactivation",
+      "confirmEnable": "Confirmer l’activation de la 2FA",
+      "confirmDisable": "Confirmer la désactivation de la 2FA",
       "sendError": "Impossible d’envoyer le code de vérification.",
       "verifyError": "Impossible de vérifier le code."
     }

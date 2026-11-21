@@ -162,7 +162,7 @@ describe("ProfilePage", () => {
   });
 
   it.each(["ar", "fr"] as const)(
-    "saves %s from the Preferences tab",
+    "updates the preferred language to %s from the Preferences tab",
     async (locale) => {
       const localizedUser = { ...user, locale };
       mocks.authenticatedRequest.mockResolvedValue(localizedUser);
@@ -183,6 +183,7 @@ describe("ProfilePage", () => {
         });
       });
 
+      expect(mocks.replaceUser).toHaveBeenCalledWith(localizedUser);
       expect(mocks.changeLanguage).toHaveBeenCalledWith(locale);
     },
   );
