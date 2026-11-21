@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
 import en from "../../i18n/reception/en.json";
 import ar from "../../i18n/reception/ar.json";
+import fr from "../../i18n/reception/fr.json";
 
 import { useReceptionClinic } from "./ReceptionClinicContext";
 
 type TextValues = Record<string, string | number>;
 const messageKeys = new Map<string, string>();
-for (const dictionary of [en, ar]) {
+for (const dictionary of [en, ar, fr]) {
   for (const [key, value] of Object.entries(dictionary)) {
     if (typeof value === "string") messageKeys.set(value, key);
   }
@@ -31,9 +32,10 @@ export function receptionText(
 }
 
 export function receptionLocale() {
-  return (i18n.resolvedLanguage || i18n.language).startsWith("ar")
-    ? "ar-MA"
-    : "en-GB";
+  const language = i18n.resolvedLanguage || i18n.language;
+  if (language.startsWith("ar")) return "ar-MA";
+  if (language.startsWith("fr")) return "fr-MA";
+  return "en-GB";
 }
 
 export function useReceptionTranslation() {
