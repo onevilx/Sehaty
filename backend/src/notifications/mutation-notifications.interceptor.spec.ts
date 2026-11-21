@@ -17,6 +17,7 @@ import request from 'supertest';
 import { of, firstValueFrom, throwError } from 'rxjs';
 import { MutationNotificationsInterceptor } from './mutation-notifications.interceptor';
 import { NotificationsService } from './notifications.service';
+import { MutationStateService } from './mutation-state.service';
 
 @Controller('resources')
 class ResourceProbe {
@@ -33,6 +34,7 @@ class ResourceProbe {
 describe('Committed CRUD notifications', () => {
   const notifications = { create: jest.fn() };
   const events = { emit: jest.fn() };
+  const state = { fingerprint: jest.fn() };
   let app: INestApplication;
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -40,6 +42,7 @@ describe('Committed CRUD notifications', () => {
       providers: [
         { provide: NotificationsService, useValue: notifications },
         { provide: EventEmitter2, useValue: events },
+        { provide: MutationStateService, useValue: state },
         {
           provide: APP_INTERCEPTOR,
           useClass: MutationNotificationsInterceptor,
@@ -101,6 +104,7 @@ describe('Committed CRUD notifications', () => {
     const interceptor = new MutationNotificationsInterceptor(
       notifications as never,
       events as never,
+      state as never,
     );
     const context = (method: string, path: string) =>
       ({
@@ -132,5 +136,24 @@ describe('Committed CRUD notifications', () => {
     ).rejects.toThrow('failed');
     expect(notifications.create).not.toHaveBeenCalled();
     expect(events.emit).not.toHaveBeenCalled();
+  });
+  it('does not notify an unchanged replay even if the response is successful', async () => {
+    state.fingerprint.mockResolvedValue('unchanged-state');
+    await request(app.getHttpServer())
+      .patch('/resources/resource-1')
+      .send({ name: 'same' })
+      .expect(200);
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+  it('does notify a real update and compares persisted state before and after it', async () => {
+    state.fingerprint
+      .mockResolvedValueOnce('before')
+      .mockResolvedValueOnce('after');
+    await request(app.getHttpServer())
+      .patch('/resources/resource-1')
+      .send({ name: 'new' })
+      .expect(200);
+    expect(notifications.create).toHaveBeenCalledTimes(1);
+    expect(state.fingerprint).toHaveBeenCalledTimes(2);
   });
 });

@@ -30,7 +30,11 @@ describe('Dev5 HTTP authorization and input validation', () => {
     summary: jest.fn(),
   };
   const analytics = { getSummary: jest.fn(), getExport: jest.fn() };
-  const overview = { operations: jest.fn(), analytics: jest.fn() };
+  const overview = {
+    operations: jest.fn(),
+    analytics: jest.fn(),
+    assertAccess: jest.fn(),
+  };
   beforeEach(async () => {
     jest.resetAllMocks();
     const module = await Test.createTestingModule({
