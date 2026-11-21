@@ -4,6 +4,9 @@ describe('NotificationsService', () => {
   let service: NotificationsService;
 
   const prismaMock = {
+    booking: { findUnique: jest.fn() },
+    resource: { findUnique: jest.fn() },
+    user: { findMany: jest.fn() },
     notification: {
       create: jest.fn(),
       findMany: jest.fn(),
@@ -134,4 +137,67 @@ describe('NotificationsService', () => {
       });
     },
   );
+  it('sends staff chat alerts only to the booking patient without message content', async () => {
+    const create = jest.spyOn(service, 'create').mockResolvedValue({} as never);
+    prismaMock.booking.findUnique.mockResolvedValue({
+      patientId: 'patient-a',
+      resourceId: 'doctor-a',
+    });
+    await service.onChatMessage({
+      booking_id: 'booking-a',
+      sender_id: 'receptionist',
+    });
+    expect(create).toHaveBeenCalledWith('patient-a', 'chat.message.created', {
+      bookingId: 'booking-a',
+    });
+    expect(prismaMock.user.findMany).not.toHaveBeenCalled();
+  });
+  it('routes patient chat only to current clinic staff, excluding the sender', async () => {
+    const create = jest.spyOn(service, 'create').mockResolvedValue({} as never);
+    prismaMock.booking.findUnique.mockResolvedValue({
+      patientId: 'patient-a',
+      resourceId: 'doctor-a',
+    });
+    prismaMock.resource.findUnique.mockResolvedValue({ clinicId: 'clinic-a' });
+    prismaMock.user.findMany.mockResolvedValue([{ id: 'clinic-a-reception' }]);
+    await service.onChatMessage({
+      booking_id: 'booking-a',
+      sender_id: 'patient-a',
+    });
+    expect(prismaMock.user.findMany).toHaveBeenCalledWith({
+      where: {
+        id: { not: 'patient-a' },
+        OR: [
+          {
+            userRoles: { some: { role: { name: 'admin' } } },
+            clinicMemberships: {
+              some: { clinicId: 'clinic-a', staffRole: 'ADMIN' },
+            },
+          },
+          {
+            userRoles: { some: { role: { name: 'receptionist' } } },
+            clinicMemberships: {
+              some: { clinicId: 'clinic-a', staffRole: 'RECEPTIONIST' },
+            },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith(
+      'clinic-a-reception',
+      'chat.message.created',
+      { bookingId: 'booking-a' },
+    );
+  });
+  it('never sends chat notifications for unknown bookings', async () => {
+    const create = jest.spyOn(service, 'create').mockResolvedValue({} as never);
+    prismaMock.booking.findUnique.mockResolvedValue(null);
+    await service.onChatMessage({
+      booking_id: 'missing',
+      sender_id: 'patient-a',
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
 });

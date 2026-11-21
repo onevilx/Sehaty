@@ -5,7 +5,8 @@ import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 import { adminRoutes } from "./admin/admin.routes";
 
 // Public pages.
-import { LoginPage, RegisterPage } from "./auth/AuthPage";
+import LoginPage from "./auth/LoginPage";
+import RegisterPage from "./auth/RegisterPage";
 // Patient pages.
 import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";

@@ -1,3 +1,4 @@
+import { localizeError } from "../../../i18n/errors";
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
@@ -46,9 +47,7 @@ export function ResourceStatusDialog({
       await onSave(resource.id, { status: candidate });
       onClose();
     } catch (cause) {
-      setError(
-        cause instanceof ApiError ? cause.message : t("catalog.saveFailed"),
-      );
+      setError(localizeError(cause, "catalog.saveFailed"));
     } finally {
       lock.current = false;
       setBusy(false);

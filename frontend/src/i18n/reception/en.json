@@ -1139,5 +1139,10 @@
   "Sort appointments by patient": "Sort appointments by patient",
   "Time": "Time",
   "Rejecting…": "Rejecting…",
-  "Sending…": "Sending…"
+  "Sending…": "Sending…",
+  "Test results": "Test results",
+  "Insurance document": "Insurance document",
+  "Other document": "Other document",
+  "Image": "IMAGE",
+  "File": "FILE"
 }

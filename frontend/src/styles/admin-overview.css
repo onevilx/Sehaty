@@ -826,7 +826,7 @@
 }
 .overview-date-inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   --field-label-size: 16px;
   --field-label-case: none;
@@ -835,6 +835,13 @@
   --input-height: 48px;
   --input-border: #486255;
   --input-bg: white;
+}
+.overview-date-inputs > * {
+  min-width: 0;
+}
+.overview-date-inputs input {
+  min-width: 0;
+  max-width: 100%;
 }
 .overview-calendar-heading {
   display: flex;
@@ -1124,6 +1131,7 @@
     font-size: 12px;
   }
   .overview-date-inputs {
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .overview-dialog-actions {

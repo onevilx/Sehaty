@@ -57,11 +57,11 @@ describe("AdminUserDetailPanel", () => {
 
     expect(await screen.findByText("sara@example.com")).toBeInTheDocument();
     expect(screen.getByText("Roles").nextElementSibling).toHaveTextContent(
-      "receptionist",
+      "Reception",
     );
     expect(
       screen.getByText("Clinic membership").nextElementSibling,
-    ).toHaveTextContent("Sehaty — Maârif, Casablanca — RECEPTIONIST");
+    ).toHaveTextContent("Sehaty — Maârif, Casablanca — Reception");
     expect(screen.queryByLabelText("Staff role")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Save role" }),

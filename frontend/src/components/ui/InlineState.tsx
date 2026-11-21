@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { SButton } from "./SButton";
 
 interface InlineStateProps {
@@ -8,17 +9,54 @@ interface InlineStateProps {
   action?: { label: string; onClick: () => void };
 }
 
-const DEFAULTS: Record<string, { title: string; message: string; icon: string }> = {
+const DEFAULTS: Record<
+  string,
+  { title: string; message: string; icon: string }
+> = {
   loading: { title: "Loading…", message: "", icon: "ph-spinner" },
-  empty: { title: "Nothing here yet", message: "This page will show content once data is available.", icon: "ph-tray" },
-  error: { title: "Something went wrong", message: "We could not load this page. Try refreshing.", icon: "ph-warning" },
-  "403": { title: "Access denied", message: "You do not have permission to view this page.", icon: "ph-lock-key" },
-  "404": { title: "Page not found", message: "The page you're looking for doesn't exist.", icon: "ph-file-dashed" },
-  "500": { title: "Server error", message: "Something went wrong on our end. Please try again.", icon: "ph-cloud-x" },
+  empty: {
+    title: "Nothing here yet",
+    message: "This page will show content once data is available.",
+    icon: "ph-tray",
+  },
+  error: {
+    title: "Something went wrong",
+    message: "We could not load this page. Try refreshing.",
+    icon: "ph-warning",
+  },
+  "403": {
+    title: "Access denied",
+    message: "You do not have permission to view this page.",
+    icon: "ph-lock-key",
+  },
+  "404": {
+    title: "Page not found",
+    message: "The page you're looking for doesn't exist.",
+    icon: "ph-file-dashed",
+  },
+  "500": {
+    title: "Server error",
+    message: "Something went wrong on our end. Please try again.",
+    icon: "ph-cloud-x",
+  },
 };
 
-export function InlineState({ type, title, message, action }: InlineStateProps) {
+export function InlineState({
+  type,
+  title,
+  message,
+  action,
+}: InlineStateProps) {
+  const { t } = useTranslation();
   const d = DEFAULTS[type];
+  const keys = {
+    loading: ["loading", ""],
+    empty: ["emptyTitle", "emptyMessage"],
+    error: ["errorTitle", "errorMessage"],
+    "403": ["forbiddenTitle", "forbiddenMessage"],
+    "404": ["notFoundTitle", "notFoundMessage"],
+    "500": ["serverTitle", "serverMessage"],
+  }[type];
   return (
     <div
       style={{
@@ -40,9 +78,14 @@ export function InlineState({ type, title, message, action }: InlineStateProps) 
         }}
       />
       <div>
-        <h3 style={{ margin: "0 0 4px", fontSize: "18px" }}>{title ?? d.title}</h3>
-        <p className="mut" style={{ margin: 0, fontSize: "13.5px", maxWidth: "44ch" }}>
-          {message ?? d.message}
+        <h3 style={{ margin: "0 0 4px", fontSize: "18px" }}>
+          {title ?? t(`interface.${keys[0]}`)}
+        </h3>
+        <p
+          className="mut"
+          style={{ margin: 0, fontSize: "13.5px", maxWidth: "44ch" }}
+        >
+          {message ?? (keys[1] ? t(`interface.${keys[1]}`) : "")}
         </p>
       </div>
       {action && (
@@ -54,7 +97,13 @@ export function InlineState({ type, title, message, action }: InlineStateProps) 
   );
 }
 
-export function Skeleton({ width = "100%", height = "16px" }: { width?: string; height?: string }) {
+export function Skeleton({
+  width = "100%",
+  height = "16px",
+}: {
+  width?: string;
+  height?: string;
+}) {
   return (
     <div
       style={{

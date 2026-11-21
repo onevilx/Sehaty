@@ -430,5 +430,10 @@
   "You: I’ll check the file and reply here.": "Vous : je vais vérifier le fichier et répondre ici.",
   "Identity document\nReason · The image is blurry.": "Pièce d’identité\nMotif · L’image est floue.",
   "We received your request. We’ll update you here after the review.": "Nous avons reçu votre demande. Nous vous tiendrons au courant ici après son examen.",
-  "Your visit is complete. Your uploaded files remain available in the appointment.": "Votre visite est terminée. Vos fichiers restent accessibles dans le rendez-vous."
+  "Your visit is complete. Your uploaded files remain available in the appointment.": "Votre visite est terminée. Vos fichiers restent accessibles dans le rendez-vous.",
+  "Yesterday": "Hier",
+  "Ultrasound Machine": "Échographe",
+  "Test results": "Résultats d’examens",
+  "Insurance document": "Document d’assurance",
+  "Other document": "Autre document"
 }

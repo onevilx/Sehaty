@@ -1,10 +1,13 @@
 import {
   ForbiddenException,
   Injectable,
+  Logger,
+  Optional,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 export interface ChatActor {
   userId: string;
@@ -13,7 +16,11 @@ export interface ChatActor {
 
 @Injectable()
 export class ChatService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(ChatService.name);
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly events?: EventEmitter2,
+  ) {}
 
   async assertCanAccessBooking(actor: ChatActor, bookingId: string) {
     const booking = await this.prisma.booking.findUnique({
@@ -92,6 +99,15 @@ export class ChatService {
       });
     });
 
+    // Notify after the transaction commits. Message bodies never enter notification payloads.
+    try {
+      await this.events?.emitAsync('chat.message.created', {
+        booking_id: booking.id,
+        sender_id: actor.userId,
+      });
+    } catch {
+      this.logger.error('Chat committed but notification delivery failed');
+    }
     return {
       id: message.id,
       bookingId: message.session.bookingId,

@@ -350,7 +350,7 @@
     "unknownResource": "Ressource inconnue",
     "viewReview": "Voir l’examen",
     "review": "Examiner",
-    "documentsChecked": "{{checked}} documents vérifiés sur {{total}}",
+    "documentsChecked": "Documents vérifiés : {{checked}}/{{total}}",
     "timeMissing": "Heure de visite non renseignée",
     "sentNow": "Envoyé à l’instant",
     "sentMinutes_one": "Envoyé il y a {{count}} min",
@@ -623,7 +623,7 @@
     },
     "documents": {
       "title": "Documents requis",
-      "checked": "{{checked}} documents vérifiés sur {{total}}",
+      "checked": "Documents vérifiés : {{checked}}/{{total}}",
       "noneSelected": "Aucun document sélectionné",
       "noDocument": "Aucun document"
     },
@@ -1127,7 +1127,7 @@
   "in progress": "en cours",
   "of": "sur",
   "waiting": "en attente",
-  "{{checked}} of {{total}} documents checked": "{{checked}} documents vérifiés sur {{total}}",
+  "{{checked}} of {{total}} documents checked": "Documents vérifiés : {{checked}}/{{total}}",
   "{{checked}} of {{total}} files checked": "{{checked}} fichiers vérifiés sur {{total}}",
   "{{name}} preview": "Aperçu de {{name}}",
   "✓ Connected": "✓ Connecté",
@@ -1139,5 +1139,10 @@
   "Sort appointments by patient": "Trier les rendez-vous par patient",
   "Time": "Heure",
   "Rejecting…": "Refus en cours…",
-  "Sending…": "Envoi…"
+  "Sending…": "Envoi…",
+  "Test results": "Résultats d’examens",
+  "Insurance document": "Document d’assurance",
+  "Other document": "Autre document",
+  "Image": "IMAGE",
+  "File": "FICHIER"
 }
