@@ -13,6 +13,18 @@ const action: Notification = {
 };
 afterEach(() => i18n.changeLanguage("en"));
 describe("Notification summaries and destinations", () => {
+  it("gives Admin the existing authorized booking-review route", () => {
+    expect(
+      notificationDestination(
+        {
+          ...action,
+          type: "booking.submitted",
+          payload: { bookingId: "booking/a" },
+        },
+        "admin",
+      ),
+    ).toBe("/reception/reviews/booking%2Fa");
+  });
   it.each([
     ["en", "Deleted: Document"],
     ["ar", "تم الحذف: المستند"],

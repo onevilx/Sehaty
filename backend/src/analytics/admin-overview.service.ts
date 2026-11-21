@@ -25,6 +25,11 @@ const bookingFields = {
 export class AdminOverviewService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Shared entry check for every endpoint exposing private clinic metrics. */
+  async assertAccess(userId: string) {
+    await this.context(userId);
+  }
+
   private async context(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
