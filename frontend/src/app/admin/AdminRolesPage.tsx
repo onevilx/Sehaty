@@ -1,12 +1,11 @@
+import { useTranslation } from "react-i18next";
+import { localizeError } from "../../i18n/errors";
 import { useEffect, useState } from "react";
 
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { InlineState } from "../../components/ui/InlineState";
-import type {
-  AdminRole,
-  AdminRolesResponse,
-} from "./admin-roles.types";
+import type { AdminRole, AdminRolesResponse } from "./admin-roles.types";
 
 function formatLabel(value: string): string {
   return value
@@ -15,6 +14,13 @@ function formatLabel(value: string): string {
 }
 
 export default function AdminRolesPage() {
+  const { t } = useTranslation();
+  const roleLabel = (name: string) =>
+    t(`shell.roles.${name}`, { defaultValue: formatLabel(name) });
+  const actionLabel = (name: string) =>
+    t(`interface.${name}`, { defaultValue: formatLabel(name) });
+  const resourceLabel = (name: string) =>
+    t(`interface.resources.${name}`, { defaultValue: formatLabel(name) });
   const authenticatedRequest = useAuthenticatedRequest();
 
   const [data, setData] = useState<AdminRolesResponse | null>(null);
@@ -31,9 +37,8 @@ export default function AdminRolesPage() {
       setErrorMessage(null);
 
       try {
-        const response = await authenticatedRequest<AdminRolesResponse>(
-          "/admin/roles",
-        );
+        const response =
+          await authenticatedRequest<AdminRolesResponse>("/admin/roles");
 
         if (active) {
           setData(response);
@@ -43,7 +48,7 @@ export default function AdminRolesPage() {
           return;
         }
 
-        setErrorMessage(getErrorMessage(error, "Unable to load roles."));
+        setErrorMessage(localizeError(error, "interface.loadRolesError"));
       } finally {
         if (active) {
           setIsLoading(false);
@@ -88,20 +93,16 @@ export default function AdminRolesPage() {
           ? {
               ...current,
               roles: current.roles.map((currentRole) =>
-                currentRole.id === updatedRole.id
-                  ? updatedRole
-                  : currentRole,
+                currentRole.id === updatedRole.id ? updatedRole : currentRole,
               ),
             }
           : current,
       );
       setSuccessMessage(
-        `${formatLabel(role.name)} permissions updated successfully.`,
+        t("interface.permissionsUpdated", { role: roleLabel(role.name) }),
       );
     } catch (error) {
-      setErrorMessage(
-        getErrorMessage(error, "Unable to update role permissions."),
-      );
+      setErrorMessage(localizeError(error, "interface.updateRolesError"));
     } finally {
       setSavingRoleId(null);
     }
@@ -118,14 +119,14 @@ export default function AdminRolesPage() {
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <div className="k">Admin · Roles</div>
+        <div className="k">{t("interface.adminRoles")}</div>
 
         <h1 style={{ fontSize: "22px", margin: 0 }}>
-          Roles and permissions
+          {t("interface.rolesTitle")}
         </h1>
 
         <p className="mut" style={{ marginBottom: 0 }}>
-          Enable or disable access for each application role.
+          {t("interface.rolesHelp")}
         </p>
       </div>
 
@@ -144,8 +145,8 @@ export default function AdminRolesPage() {
       {data?.permissions.length === 0 ? (
         <InlineState
           type="empty"
-          title="No permissions found"
-          message="Seed the RBAC permissions before managing roles."
+          title={t("interface.noPermissions")}
+          message={t("interface.noPermissionsHelp")}
         />
       ) : (
         <div
@@ -164,11 +165,11 @@ export default function AdminRolesPage() {
           >
             <thead>
               <tr>
-                <th style={headerStyle}>Permission</th>
+                <th style={headerStyle}>{t("interface.permission")}</th>
 
                 {data?.roles.map((role) => (
                   <th key={role.id} style={centeredHeaderStyle}>
-                    {formatLabel(role.name)}
+                    {roleLabel(role.name)}
                   </th>
                 ))}
               </tr>
@@ -178,17 +179,15 @@ export default function AdminRolesPage() {
               {data?.permissions.map((permission) => (
                 <tr key={permission.id}>
                   <td style={cellStyle}>
-                    <strong>{formatLabel(permission.resource)}</strong>
+                    <strong>{resourceLabel(permission.resource)}</strong>
                     <span className="mut" style={{ marginInlineStart: "8px" }}>
-                      {formatLabel(permission.action)}
+                      {actionLabel(permission.action)}
                     </span>
                   </td>
 
                   {data.roles.map((role) => {
                     const checked = role.permission_ids.includes(permission.id);
-                    const label = `${formatLabel(role.name)}: ${formatLabel(
-                      permission.action,
-                    )} ${formatLabel(permission.resource)}`;
+                    const label = `${roleLabel(role.name)}: ${actionLabel(permission.action)} ${resourceLabel(permission.resource)}`;
 
                     return (
                       <td key={role.id} style={centeredCellStyle}>
@@ -213,19 +212,11 @@ export default function AdminRolesPage() {
 
       {savingRoleId && (
         <p className="mut" role="status">
-          Saving permission change…
+          {t("interface.savingPermission")}
         </p>
       )}
     </div>
   );
-}
-
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof ApiError || error instanceof Error) {
-    return error.message;
-  }
-
-  return fallback;
 }
 
 function messageStyle(color: string): React.CSSProperties {

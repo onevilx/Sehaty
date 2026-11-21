@@ -135,7 +135,7 @@ export default function NotificationCenter() {
                       }}
                     >
                       {t(
-                        role === "receptionist"
+                        notification.type === 'chat.message.created' ? 'notifications.openMessage' : role === "receptionist"
                           ? "reception:reviews.title"
                           : notification.type === "consultation.report.ready"
                           ? "notifications.summary"

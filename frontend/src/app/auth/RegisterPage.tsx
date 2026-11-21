@@ -1,4 +1,6 @@
+import { localizeError } from "../../i18n/errors";
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
@@ -8,6 +10,7 @@ import foregroundPlants from "../../assets/landing/plants.svg";
 import patientRoom from "../../assets/landing/room-patient.svg";
 import { ApiError } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
+import { getLanguageCode } from "../../i18n/languages";
 import {
   initialLanguage,
   LanguageMenu,
@@ -69,6 +72,30 @@ const REGISTER_COPY: Record<LoginLanguage, RegisterCopy> = {
     selectLanguage: "Select language",
     unknownError: "Unable to create your account. Please try again.",
   },
+  fr: {
+    back: "Retour à Sehaty",
+    heading: "Votre parcours de soins commence ici.",
+    context: "Créez un compte patient pour vos visites.",
+    fullName: "Nom complet",
+    fullNamePlaceholder: "Votre nom complet",
+    email: "E-mail",
+    emailPlaceholder: "vous@exemple.com",
+    password: "Mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+    weakPassword:
+      "Mot de passe faible. Ajoutez des majuscules, des chiffres et des symboles pour le renforcer.",
+    strongPassword: "Mot de passe solide.",
+    createAccount: "Créer un compte",
+    haveAccount: "Vous avez déjà un compte ?",
+    signIn: "Se connecter",
+    tagline: "Le soin a un côté humain.",
+    contact: "Contact",
+    privacy: "Confidentialité",
+    terms: "Conditions",
+    selectLanguage: "Choisir la langue",
+    unknownError: "Création du compte impossible. Veuillez réessayer.",
+  },
   ar: {
     back: "العودة إلى الرئيسية",
     heading: "تبدأ رعايتك من هنا.",
@@ -117,6 +144,7 @@ function RegisterForm({
   copy: RegisterCopy;
   arabic: boolean;
 }) {
+  const { t } = useTranslation();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -138,6 +166,18 @@ function RegisterForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading || !fullName.trim() || !email.trim() || !password) return;
+    if (fullName.trim().length < 2 || fullName.trim().length > 100) {
+      setErrorMessage(t("interface.fullNameLength"));
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMessage(t("interface.emailInvalid"));
+      return;
+    }
+    if (password.length < 8 || password.length > 128) {
+      setErrorMessage(t("interface.passwordLength"));
+      return;
+    }
 
     setIsLoading(true);
     setErrorMessage(null);
@@ -147,7 +187,7 @@ function RegisterForm({
       navigate("/dashboard", { replace: true });
     } catch (error) {
       if (error instanceof ApiError || error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else {
         setErrorMessage(copy.unknownError);
       }
@@ -157,7 +197,7 @@ function RegisterForm({
   }
 
   return (
-    <form className="auth-register-form" onSubmit={submit}>
+    <form className="auth-register-form" onSubmit={submit} noValidate>
       <div className="auth-register-fields">
         <LoginInput
           label={copy.fullName}
@@ -228,7 +268,10 @@ function RegisterForm({
 }
 
 export default function RegisterPage() {
-  const [language, setLanguage] = useState<LoginLanguage>(initialLanguage);
+  const { i18n } = useTranslation();
+  const language = getLanguageCode(
+    i18n.resolvedLanguage || i18n.language || initialLanguage(),
+  );
   const arabic = language === "ar";
   const copy = REGISTER_COPY[language];
 
@@ -254,7 +297,7 @@ export default function RegisterPage() {
         <SehatyLoginLogo arabic={arabic} />
         <LanguageMenu
           language={language}
-          onChange={setLanguage}
+          onChange={(nextLanguage) => void i18n.changeLanguage(nextLanguage)}
           label={copy.selectLanguage}
         />
       </header>

@@ -62,9 +62,13 @@ vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.authenticatedRequest,
 }));
 
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async () => ({
+  ...(await vi.importActual<typeof import("react-i18next")>("react-i18next")),
   useTranslation: () => ({
-    t: (key: string, fallback?: string) => translations[key] ?? fallback ?? key,
+    t: (key: string, fallback?: string | { defaultValue?: string }) =>
+      translations[key] ??
+      (typeof fallback === "string" ? fallback : fallback?.defaultValue) ??
+      key,
     i18n: {
       changeLanguage: mocks.changeLanguage,
     },
@@ -118,18 +122,14 @@ describe("ProfilePage", () => {
     expect(screen.getAllByText("Development Admin").length).toBeGreaterThan(0);
     expect(screen.getAllByText("admin@sehaty.test").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Admin").length).toBeGreaterThan(0);
-    expect(
-      screen.getByRole("button", { name: "Edit profile" }),
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Edit profile" })).toBeEnabled();
   });
 
   it("disables save when edit mode has no changes", () => {
     renderProfile();
     fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
 
-    expect(screen.getByLabelText("Full name")).toHaveValue(
-      "Development Admin",
-    );
+    expect(screen.getByLabelText("Full name")).toHaveValue("Development Admin");
     expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
@@ -154,34 +154,39 @@ describe("ProfilePage", () => {
     });
 
     expect(mocks.replaceUser).toHaveBeenCalledWith(updatedUser);
-    expect(mocks.changeLanguage).toHaveBeenCalledWith("en");
+    // Editing a name must not reset the language selected in the shared header.
+    expect(mocks.changeLanguage).not.toHaveBeenCalled();
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Profile updated successfully.",
     );
   });
 
-  it("updates the preferred language from the Preferences tab", async () => {
-    const localizedUser = { ...user, locale: "ar" as const };
-    mocks.authenticatedRequest.mockResolvedValue(localizedUser);
-    renderProfile("/profile?section=preferences");
+  it.each(["ar", "fr"] as const)(
+    "updates the preferred language to %s from the Preferences tab",
+    async (locale) => {
+      const localizedUser = { ...user, locale };
+      mocks.authenticatedRequest.mockResolvedValue(localizedUser);
+      renderProfile("/profile?section=preferences");
 
-    fireEvent.change(screen.getByLabelText("Preferred language"), {
-      target: { value: "ar" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith("/users/me", {
-        method: "PATCH",
-        body: JSON.stringify({
-          full_name: "Development Admin",
-          locale: "ar",
-        }),
+      fireEvent.change(screen.getByLabelText("Preferred language"), {
+        target: { value: locale },
       });
-    });
+      fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
-    expect(mocks.changeLanguage).toHaveBeenCalledWith("ar");
-  });
+      await waitFor(() => {
+        expect(mocks.authenticatedRequest).toHaveBeenCalledWith("/users/me", {
+          method: "PATCH",
+          body: JSON.stringify({
+            full_name: "Development Admin",
+            locale,
+          }),
+        });
+      });
+
+      expect(mocks.replaceUser).toHaveBeenCalledWith(localizedUser);
+      expect(mocks.changeLanguage).toHaveBeenCalledWith(locale);
+    },
+  );
 
   it("shows a loading state and disables the field while saving", async () => {
     let resolveRequest!: (value: AuthUser) => void;

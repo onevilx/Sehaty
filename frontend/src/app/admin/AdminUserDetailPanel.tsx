@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { localizeError } from "../../i18n/errors";
 import { useEffect, useState } from "react";
 
 import { ApiError } from "../../api/api-client";
@@ -25,6 +27,7 @@ export default function AdminUserDetailPanel({
   userId,
   onClose,
 }: AdminUserDetailPanelProps) {
+  const { t, i18n } = useTranslation();
   const authenticatedRequest = useAuthenticatedRequest();
   const [user, setUser] = useState<AdminUserDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -51,11 +54,11 @@ export default function AdminUserDetailPanel({
         }
 
         if (error instanceof ApiError) {
-          setErrorMessage(error.message);
+          setErrorMessage(localizeError(error));
         } else if (error instanceof Error) {
-          setErrorMessage(error.message);
+          setErrorMessage(localizeError(error));
         } else {
-          setErrorMessage("Unable to load the user.");
+          setErrorMessage(t("interface.loadUserError"));
         }
       } finally {
         if (active) {
@@ -73,7 +76,7 @@ export default function AdminUserDetailPanel({
 
   return (
     <section
-      aria-label="User details"
+      aria-label={t("interface.userDetails")}
       style={{
         marginTop: "20px",
         padding: "20px",
@@ -95,11 +98,11 @@ export default function AdminUserDetailPanel({
             fontSize: "18px",
           }}
         >
-          User details
+          {t("interface.userDetails")}
         </h2>
 
         <SButton type="button" variant="secondary" onClick={onClose}>
-          Close
+          {t("interface.close")}
         </SButton>
       </div>
 
@@ -120,7 +123,7 @@ export default function AdminUserDetailPanel({
             <SAvatar
               initials={getInitials(user.full_name)}
               src={user.avatar_url}
-              alt={`${user.full_name}'s avatar`}
+              alt={t("interface.avatarAlt", { name: user.full_name })}
               size={48}
             />
 
@@ -139,42 +142,47 @@ export default function AdminUserDetailPanel({
               margin: 0,
             }}
           >
-            <dt>Roles</dt>
-            <dd style={valueStyle}>{user.roles.join(", ")}</dd>
-
-            <dt>Language</dt>
-            <dd style={valueStyle}>{user.locale.toUpperCase()}</dd>
-
-            <dt>Two-factor authentication</dt>
+            <dt>{t("interface.roles")}</dt>
             <dd style={valueStyle}>
-              {user.twofa_enabled ? "Enabled" : "Disabled"}
+              {user.roles
+                .map((role) => t(`shell.roles.${role}`, { defaultValue: role }))
+                .join(", ")}
             </dd>
 
-            <dt>Connected accounts</dt>
+            <dt>{t("interface.language")}</dt>
+            <dd style={valueStyle}>{user.locale.toUpperCase()}</dd>
+
+            <dt>{t("interface.twoFactor")}</dt>
+            <dd style={valueStyle}>
+              {t(
+                user.twofa_enabled ? "interface.enabled" : "interface.disabled",
+              )}
+            </dd>
+
+            <dt>{t("interface.connectedAccounts")}</dt>
             <dd style={valueStyle}>
               {user.connected_accounts.length > 0
                 ? user.connected_accounts.join(", ")
-                : "None"}
+                : t("interface.none")}
             </dd>
 
-            <dt>Clinic membership</dt>
+            <dt>{t("interface.membership")}</dt>
             <dd style={valueStyle}>
               {user.clinic_memberships.length > 0
                 ? user.clinic_memberships
                     .map(
                       (membership) =>
-                        `${membership.clinic.name} — ${membership.staff_role}`,
+                        `${membership.clinic.name} — ${t(`shell.roles.${membership.staff_role.toLowerCase()}`, { defaultValue: membership.staff_role })}`,
                     )
                     .join(", ")
-                : "Patient — no staff membership"}
+                : t("interface.patientMembership")}
             </dd>
 
-            <dt>Created</dt>
+            <dt>{t("interface.created")}</dt>
             <dd style={valueStyle}>
-              {new Date(user.created_at).toLocaleString()}
+              {new Date(user.created_at).toLocaleString(i18n.language)}
             </dd>
           </dl>
-
         </div>
       )}
     </section>

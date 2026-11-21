@@ -66,6 +66,10 @@
     "defaultTitle": "تحديث في الاستقبال",
     "defaultDescription": "يوجد تحديث جديد في مساحة عملك.",
     "types": {
+      "booking_cancelled": {
+        "title": "تم إلغاء الحجز",
+        "description": "تم إلغاء حجز."
+      },
       "booking_submitted": {
         "title": "حجز جاهز للمراجعة",
         "description": "أرسل مريض حجزًا لمراجعته في الاستقبال."
@@ -358,7 +362,7 @@
     "unknownResource": "مورد غير معروف",
     "viewReview": "عرض المراجعة",
     "review": "مراجعة",
-    "documentsChecked": "تم فحص {{checked}} من {{total}} وثائق",
+    "documentsChecked": "المستندات التي روجعت: {{checked}}/{{total}}",
     "timeMissing": "لم يُحدّد وقت الزيارة",
     "sentNow": "أُرسل الآن",
     "sentMinutes_zero": "أُرسل الآن",
@@ -415,7 +419,8 @@
     "visitType": {
       "machine": "حجز جهاز",
       "consultation": "استشارة"
-    }
+    },
+    "sentHours_zero": "أُرسل الآن"
   },
   "visits": {
     "eyebrow": "عمليات الاستقبال",
@@ -638,7 +643,7 @@
     },
     "documents": {
       "title": "الوثائق المطلوبة",
-      "checked": "تم فحص {{checked}} من {{total}} وثائق",
+      "checked": "المستندات التي روجعت: {{checked}}/{{total}}",
       "noneSelected": "لم يتم اختيار وثيقة",
       "noDocument": "لا توجد وثيقة"
     },
@@ -1142,7 +1147,7 @@
   "in progress": "قيد التنفيذ",
   "of": "من",
   "waiting": "قيد الانتظار",
-  "{{checked}} of {{total}} documents checked": "تمت مراجعة {{checked}} من {{total}} مستندات",
+  "{{checked}} of {{total}} documents checked": "المستندات التي روجعت: {{checked}}/{{total}}",
   "{{checked}} of {{total}} files checked": "تمت مراجعة {{checked}} من {{total}} ملفات",
   "{{name}} preview": "معاينة {{name}}",
   "✓ Connected": "✓ متصل",
@@ -1154,5 +1159,10 @@
   "Sort appointments by patient": "ترتيب المواعيد حسب المريض",
   "Time": "الوقت",
   "Rejecting…": "جارٍ رفض الحجز…",
-  "Sending…": "جارٍ الإرسال…"
+  "Sending…": "جارٍ الإرسال…",
+  "Test results": "نتائج الفحوصات",
+  "Insurance document": "وثيقة التأمين",
+  "Other document": "مستند آخر",
+  "Image": "صورة",
+  "File": "ملف"
 }

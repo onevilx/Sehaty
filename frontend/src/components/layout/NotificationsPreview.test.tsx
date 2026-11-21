@@ -67,7 +67,7 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 describe("Bell notification preview states", () => {
-  it("offers French only in Reception and the patient chat workspace", () => {
+  it("offers French across the shared application shell", () => {
     const reception = render(view("receptionist"));
     fireEvent.click(screen.getByRole("button", { name: "Language" }));
     expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
@@ -78,9 +78,10 @@ describe("Bell notification preview states", () => {
     expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
     chat.unmount();
 
-    render(view("doctor"));
+    const doctor = render(view("doctor"));
     fireEvent.click(screen.getByRole("button", { name: "Language" }));
-    expect(screen.queryByRole("radio", { name: /Français/ })).toBeNull();
+    expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
+    doctor.unmount();
   });
   it("keeps Dev4's receptionist mark-read action and opens the matching review", async () => {
     mocks.state.items = [{ ...item("submitted"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];

@@ -101,7 +101,7 @@ function documentStatusLabel(status: DocumentReviewStatus) {
 }
 function getFileTypeLabel(mimeType: string) {
   if (mimeType === "application/pdf") return "PDF";
-  if (mimeType.startsWith("image/")) return "IMAGE";
+  if (mimeType.startsWith("image/")) return receptionText("Image");
 
   if (
     mimeType ===
@@ -110,7 +110,7 @@ function getFileTypeLabel(mimeType: string) {
     return "DOCX";
   }
 
-  return "FILE";
+  return receptionText("File");
 }
 
 const MIN_PDF_SCALE = 0.6;
@@ -831,7 +831,7 @@ export default function BookingReviewPage() {
               <span>
                 {selectedDocument
                   ? getFileTypeLabel(selectedDocument.mimeType)
-                  : "FILE"}
+                  : receptionText("File")}
               </span>
               <a
                 href={previewUrl ?? undefined}

@@ -468,6 +468,7 @@ body:has(.landing-theme)::after {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
   position: relative;
+  overflow: clip;
 }
 .landing-role {
   min-width: 0;
