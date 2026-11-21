@@ -167,6 +167,7 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .patient-appointment-card {
@@ -180,6 +181,7 @@
   border: 1px solid var(--patient-border);
   border-radius: 16px;
   padding: 16px;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .patient-appointment-card[aria-pressed="true"] {
@@ -214,11 +216,13 @@
   color: var(--patient-secondary);
 }
 .patient-detail {
+  min-width: 0;
   padding: 24px;
   display: flex;
   flex-direction: column;
   align-items: start;
   gap: 14px;
+  overflow-wrap: anywhere;
 }
 .patient-detail h2 {
   font-size: 24px;
@@ -285,6 +289,7 @@
 
 .patient-all-documents {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .patient-document-heading {
@@ -303,16 +308,24 @@
 }
 .patient-document-controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--patient-border);
   border-radius: 16px;
   background: white;
 }
+.patient-appointments .patient-document-controls .patient-button {
+  --button-font: 500 15px/24px var(--font-body);
+  --button-padding: 8px 10px;
+  --button-secondary-border: var(--patient-border);
+  border-radius: 10px !important;
+}
 .patient-search-field {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 48px;
   padding-inline: 12px;
   border: 1px solid var(--patient-border);
   border-radius: 10px;
@@ -323,9 +336,10 @@
   outline-offset: -2px;
 }
 .patient-search-field input {
-  min-height: 48px;
-  width: 100%;
+  flex: 1;
+  align-self: stretch;
   min-width: 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -333,6 +347,10 @@
 }
 .patient-search-field input:focus-visible {
   outline: none;
+}
+.patient-search-field input::placeholder {
+  color: var(--patient-secondary);
+  opacity: 1;
 }
 .patient-search-field img {
   flex-shrink: 0;
@@ -360,7 +378,7 @@
   flex-wrap: wrap;
 }
 .patient-document-filters > button {
-  min-width: 144px;
+  min-inline-size: min(144px, 100%);
 }
 .patient-document-filters [aria-pressed="true"] {
   background: var(--patient-calm) !important;
@@ -372,6 +390,12 @@
   align-items: center;
   gap: 12px;
   color: var(--patient-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.patient-document-filter-summary > button {
+  min-inline-size: 64px;
 }
 /* Booking-linked file cards and actions */
 
@@ -380,6 +404,7 @@
   padding: 0;
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .patient-file-card {
@@ -389,6 +414,9 @@
   background: white;
   border: 1px solid var(--patient-border);
   border-radius: 16px;
+}
+.patient-file-card > p {
+  overflow-wrap: anywhere;
 }
 .patient-file-overview {
   display: grid;
@@ -566,8 +594,10 @@
     min-width: 0;
   }
   .patient-document-filters > button {
-    min-width: 0;
-    flex: 1;
+    min-inline-size: min(104px, 100%);
+  }
+  .patient-document-filters > button:first-child {
+    min-inline-size: 56px;
   }
 }
 

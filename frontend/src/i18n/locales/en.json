@@ -415,6 +415,7 @@
     "Settings": "Settings"
   },
   "notificationTypes": {
+    "booking.cancelled": "A booking has been cancelled",
     "booking.submitted": "A booking is ready for review",
     "booking.approved": "Your booking was approved",
     "booking.rejected": "Your booking was rejected",
