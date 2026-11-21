@@ -74,6 +74,53 @@ export class NotificationsService {
   // EVENT LISTENERS — other devs emit these, you catch them here
   // ============================================================
 
+  @OnEvent('chat.message.created')
+  async onChatMessage(data: { booking_id: string; sender_id: string }) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: data.booking_id },
+      select: { patientId: true, resourceId: true },
+    });
+    if (!booking) return;
+    if (data.sender_id !== booking.patientId) {
+      await this.create(booking.patientId, 'chat.message.created', {
+        bookingId: data.booking_id,
+      });
+      return;
+    }
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: { clinicId: true },
+    });
+    if (!resource) return;
+    const staff = await this.prisma.user.findMany({
+      where: {
+        id: { not: data.sender_id },
+        OR: [
+          {
+            userRoles: { some: { role: { name: 'admin' } } },
+            clinicMemberships: {
+              some: { clinicId: resource.clinicId, staffRole: 'ADMIN' },
+            },
+          },
+          {
+            userRoles: { some: { role: { name: 'receptionist' } } },
+            clinicMemberships: {
+              some: { clinicId: resource.clinicId, staffRole: 'RECEPTIONIST' },
+            },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    await Promise.all(
+      staff.map((user) =>
+        this.create(user.id, 'chat.message.created', {
+          bookingId: data.booking_id,
+        }),
+      ),
+    );
+  }
+
   @OnEvent('booking.submitted')
   async onBookingSubmitted(data: { user_id: string; booking_id: string }) {
     const booking = await this.prisma.booking.findUnique({

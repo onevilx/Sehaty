@@ -30,6 +30,13 @@ void i18n
     supportedLngs: LANGUAGES.map(({ code }) => code),
     nonExplicitSupportedLngs: true,
     fallbackLng: "en",
+    // One persisted UI choice across landing, auth, redirects and reloads.
+    // Do not infer a different language from the current route or stale cookies.
+    detection: {
+      order: ["localStorage", "navigator"],
+      lookupLocalStorage: "i18nextLng",
+      caches: ["localStorage"],
+    },
     interpolation: { escapeValue: false },
   })
   .then(() => syncDirection(i18n.resolvedLanguage || i18n.language || "en"));

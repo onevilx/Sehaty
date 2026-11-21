@@ -27,6 +27,11 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe("Patient published visit summaries", () => {
+  it('formats clinic dates in French rather than falling back to English', async () => {
+    await i18n.changeLanguage('fr');
+    directory();
+    expect(screen.getByText('10 novembre 2026')).toBeVisible();
+  });
   it("shows published report metadata, the clinic date and a link to the matching booking", () => {
     directory();
     expect(mocks.load).toHaveBeenCalledWith("/visits");

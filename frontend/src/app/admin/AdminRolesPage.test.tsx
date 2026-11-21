@@ -75,7 +75,7 @@ describe("AdminRolesPage", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Patient")).toBeInTheDocument();
-    expect(screen.getByText("Admin")).toBeInTheDocument();
+    expect(screen.getByText("Administrator")).toBeInTheDocument();
 
     expect(
       screen.getByRole("checkbox", {

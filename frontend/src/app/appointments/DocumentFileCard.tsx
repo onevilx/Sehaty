@@ -1,3 +1,4 @@
+import { getDocumentLabel } from "../booking/booking-labels";
 import { usePatientTranslation, patientStatus } from "../../i18n/patient";
 import type { PatientBooking, PatientDocument } from "./types";
 import { SButton } from "../../components/ui/SButton";
@@ -33,11 +34,7 @@ export default function DocumentFileCard({
             <bdi>{document.fileName}</bdi>
           </h3>
           <p className="patient-secondary">
-            {document.docType === "ID"
-              ? text("Identity document")
-              : document.docType === "REFERRAL"
-                ? text("Referral")
-                : document.docType}
+            {getDocumentLabel(document.docType)}
           </p>
         </div>
         <div>

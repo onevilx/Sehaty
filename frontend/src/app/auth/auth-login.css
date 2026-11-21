@@ -321,9 +321,14 @@ body:has(.auth-login-page)::after {
   line-height: 26px;
 }
 
-.auth-login-field input[type="password"],
-.auth-login-field input[type="text"] {
-  padding-inline-end: 48px;
+.auth-login-password-wrap input {
+  padding-right: 48px;
+}
+
+/* Credentials stay LTR; the visibility control follows the page direction. */
+.auth-login-page[dir="rtl"] .auth-login-password-wrap input {
+  padding-right: 12px;
+  padding-left: 48px;
 }
 
 .auth-login-field input::placeholder {

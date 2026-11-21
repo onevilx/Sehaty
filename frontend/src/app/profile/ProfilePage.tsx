@@ -1,3 +1,4 @@
+import { localizeError } from "../../i18n/errors";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -59,6 +60,7 @@ export default function ProfilePage() {
     setIsSaving(true);
     setErrorMessage(null);
     setSuccessMessage(null);
+    const languageChanged = locale !== user.locale;
 
     const input: UpdateProfileInput = {
       full_name: normalizedFullName,
@@ -74,14 +76,14 @@ export default function ProfilePage() {
       replaceUser(updatedUser);
       setFullName(updatedUser.full_name);
       setLocale(updatedUser.locale);
-      await i18n.changeLanguage(updatedUser.locale);
+      if (languageChanged) await i18n.changeLanguage(updatedUser.locale);
       setSuccessMessage(t("account.profile.updated"));
       setIsEditing(false);
     } catch (error) {
       if (error instanceof ApiError) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else if (error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(localizeError(error));
       } else {
         setErrorMessage(t("account.profile.updateError"));
       }
@@ -178,6 +180,7 @@ export default function ProfilePage() {
             {isEditing ? (
               <form
                 className="account-edit-form"
+                noValidate
                 onSubmit={handleSubmit}
                 aria-busy={isSaving}
               >
@@ -206,9 +209,7 @@ export default function ProfilePage() {
                   <SButton
                     type="submit"
                     disabled={
-                      isSaving ||
-                      !hasChanges ||
-                      normalizedFullName.length < 2
+                      isSaving || !hasChanges || normalizedFullName.length < 2
                     }
                   >
                     {isSaving
