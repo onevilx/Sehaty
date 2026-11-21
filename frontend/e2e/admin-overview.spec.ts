@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 interface Fixture {
   accounts: Record<
@@ -16,7 +17,6 @@ const root = path.resolve(import.meta.dirname, "../..");
 let fixture: Fixture;
 let clinicBookingsToday: number;
 let clinicBookingsTotal: number;
-let clinicResourceCount: number;
 let clinicAttentionCount: number;
 const fixtureCommand = (action: string, input?: string) =>
   execFileSync(
@@ -120,7 +120,6 @@ test.describe("Official Figma Admin Overview with real API data", () => {
       await request.get("/api/analytics/overview", { headers })
     ).json();
     clinicBookingsTotal = analytics.totalBookings;
-    clinicResourceCount = analytics.resources.length;
     expect(
       analytics.resources
         .filter((resource: { id: string }) => ownedIds.has(resource.id))
@@ -247,12 +246,28 @@ test.describe("Official Figma Admin Overview with real API data", () => {
     );
     await expect(page.locator(".overview-resource-bars > li")).toHaveCount(1);
     await page.getByRole("button", { name: "Filter by resource" }).click();
+    // Seven-day and 30-day cohorts can contain different resources. Reconcile
+    // the selected range with its own response instead of the earlier 7-day count.
+    const unfilteredResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/analytics/overview" &&
+        url.searchParams.get("range") === "30" &&
+        !url.searchParams.has("resourceId") &&
+        response.ok()
+      );
+    });
     await page
       .getByRole("button", { name: "All resources", exact: true })
       .click();
+    const unfiltered = await (await unfilteredResponse).json();
     await expect(page.locator(".overview-resource-bars > li")).toHaveCount(
-      clinicResourceCount,
+      unfiltered.resources.length,
     );
+    for (const resource of unfiltered.resources)
+      await expect(page.locator(".overview-resource-bars")).toContainText(
+        resource.name,
+      );
     const header = page.getByRole("columnheader", { name: /Total bookings/ });
     await header.getByRole("button").click();
     await expect(header).toHaveAttribute("aria-sort", "ascending");
@@ -291,6 +306,86 @@ test.describe("Official Figma Admin Overview with real API data", () => {
     ).toBeVisible();
   });
 
+  test("filtered JSON/CSV exports match the dashboard and mutations refresh it live", async ({
+    page,
+    request,
+  }) => {
+    await login(page);
+    const resource = fixture.resources[1];
+    const query = new URLSearchParams({
+      range: "custom",
+      from: fixture.from,
+      to: fixture.today,
+      resourceId: resource.id,
+    });
+    await page.goto(`/admin/analytics?${query}`);
+    await expect(page.getByRole("table")).toBeVisible();
+    const headers = { Authorization: `Bearer ${fixture.accounts.admin.token}` };
+    const expected = await (
+      await request.get(`/api/analytics/overview?${query}`, { headers })
+    ).json();
+    for (const format of ["JSON", "CSV"]) {
+      const exportResponse = page.waitForResponse((response) =>
+        response.url().includes("/api/analytics/export?"),
+      );
+      const downloadPending = page.waitForEvent("download");
+      await page.getByRole("button", { name: `Export ${format}` }).click();
+      expect((await exportResponse).status()).toBe(200);
+      const download = await downloadPending;
+      const contents = readFileSync((await download.path())!, "utf8");
+      if (format === "JSON") expect(JSON.parse(contents)).toEqual(expected);
+      else {
+        expect(contents).toContain('"section","metric"');
+        expect(contents).toContain(`"${resource.id}"`);
+        expect(contents).not.toContain(fixture.accounts.patient.email);
+      }
+    }
+    // A sub-5-second response proves socket invalidation, not the 30-second fallback.
+    const refreshed = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/analytics/overview?") && response.ok(),
+      { timeout: 5000 },
+    );
+    const updatedName = `${resource.name} updated`;
+    const result = await request.patch(`/api/resources/${resource.id}`, {
+      headers,
+      data: { name: updatedName },
+    });
+    expect(result.ok()).toBe(true);
+    await refreshed;
+    await expect(
+      page.getByRole("table").getByRole("link", { name: updatedName }),
+    ).toBeVisible();
+    const notifications = await (
+      await request.get("/api/notifications", { headers })
+    ).json();
+    expect(notifications).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          userId: fixture.accounts.admin.id,
+          type: "action.completed",
+          payload: { entity: "resource", action: "updated" },
+        }),
+      ]),
+    );
+    const patientNotifications = await (
+      await request.get("/api/notifications", {
+        headers: { Authorization: `Bearer ${fixture.accounts.patient.token}` },
+      })
+    ).json();
+    expect(patientNotifications).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          payload: { entity: "resource", action: "updated" },
+        }),
+      ]),
+    );
+    await page.goto("/notifications");
+    await expect(
+      page.getByText("Updated: Resource", { exact: true }),
+    ).toBeVisible();
+  });
+
   test("loading, partial failure and retry keep success and failure states distinct", async ({
     page,
   }) => {
@@ -321,7 +416,14 @@ test.describe("Official Figma Admin Overview with real API data", () => {
     await expect(page.getByText("Analytics could not be loaded")).toBeVisible();
     await expect(page.getByText("No bookings in this period")).toHaveCount(0);
     await page.unroute("**/api/analytics/overview*");
-    await page.getByRole("button", { name: "Retry" }).click();
+    // Reconnect invalidation may already have recovered the page. Click Retry
+    // atomically if still present; either path must restore real data.
+    await page.evaluate(() => {
+      const retry = [...document.querySelectorAll("button")].find(
+        (button) => button.textContent?.trim() === "Retry",
+      );
+      retry?.click();
+    });
     await expect(page.getByRole("table")).toBeVisible();
   });
 
@@ -371,11 +473,69 @@ test.describe("Official Figma Admin Overview with real API data", () => {
       const box = await page.getByRole("dialog").boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      const contained = await page
+        .locator(".overview-date-inputs input")
+        .evaluateAll((inputs) =>
+          inputs.every((input) => {
+            const rect = input.getBoundingClientRect();
+            const dialog = input
+              .closest('[role="dialog"]')!
+              .getBoundingClientRect();
+            return rect.left >= dialog.left && rect.right <= dialog.right;
+          }),
+        );
+      expect(contained).toBe(true);
       await page.keyboard.press("Escape");
     }
     await page.screenshot({
       path: "/tmp/sehaty-admin-analytics-mobile.png",
       fullPage: true,
     });
+  });
+
+  test("French translations, export controls and mobile layout are usable without JavaScript errors", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await login(page);
+    await page.goto("/admin/analytics");
+    await page.getByRole("button", { name: "Language", exact: true }).click();
+    await page.getByRole("radio", { name: "Français FR" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(
+      page.getByRole("heading", { name: "Analyses", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Exporter en CSV" }),
+    ).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBe(true);
+    await page
+      .getByRole("button", { name: "Période personnalisée", exact: true })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const contained = await page
+      .locator(".overview-date-inputs input")
+      .evaluateAll((inputs) =>
+        inputs.every((input) => {
+          const rect = input.getBoundingClientRect();
+          const dialog = input
+            .closest('[role="dialog"]')!
+            .getBoundingClientRect();
+          return rect.left >= dialog.left && rect.right <= dialog.right;
+        }),
+      );
+    expect(contained).toBe(true);
+    await page.screenshot({
+      path: "/tmp/sehaty-analytics-fr-mobile.png",
+      fullPage: true,
+    });
+    expect(errors).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { getDateLocale } from '../../i18n/languages';
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
@@ -23,14 +24,14 @@ function bookingReference(id: string) {
 /** scheduledLocal is already in the clinic's timezone, without an offset. */
 function visitDate(value: string | null, language: string) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat(language.startsWith("ar") ? "ar-MA" : "en-GB", {
+  return new Intl.DateTimeFormat(getDateLocale(language), {
     timeZone: "UTC", day: "numeric", month: "long", year: "numeric",
   }).format(new Date(`${value}Z`));
 }
 
 function visitTime(start: string | null, end: string | null | undefined, language: string) {
   if (!start) return "";
-  const formatter = new Intl.DateTimeFormat(language.startsWith("ar") ? "ar-MA" : "en-GB", {
+  const formatter = new Intl.DateTimeFormat(getDateLocale(language), {
     timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: false,
   });
   return formatter.format(new Date(`${start}Z`)) + (end ? `–${formatter.format(new Date(`${end}Z`))}` : "");
@@ -109,7 +110,7 @@ export default function VisitSummaryPage() {
       ) : <>
         <div className="visit-summary-context-strip">
           <strong>{t("visitSummaries.detail.completedConsultation")} · <bdi>{reference}</bdi></strong>
-          <span>{visitDate(data.scheduledLocal, i18n.language)} · {visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)} · {data.doctor.fullName}</span>
+          <span>{visitDate(data.scheduledLocal, i18n.language)} · <bdi dir="ltr">{visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)}</bdi> · <bdi>{data.doctor.fullName}</bdi></span>
         </div>
         <div className="visit-summary-detail-columns">
           <aside className="visit-summary-appointment-context" aria-label={t("visitSummaries.detail.appointmentDetails")}>
@@ -120,7 +121,7 @@ export default function VisitSummaryPage() {
                 <div><dt>{t("doctor.patient")}</dt><dd>{data.patient?.fullName ?? "—"}</dd></div>
                 <div><dt>{t("studio.reference")}</dt><dd><bdi title={bookingId}>{reference}</bdi></dd></div>
               </dl>
-              <p>{visitDate(data.scheduledLocal, i18n.language)} · {visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)} · {data.clinic?.name ?? t("app.name")}</p>
+              <p>{visitDate(data.scheduledLocal, i18n.language)} · <bdi dir="ltr">{visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)}</bdi> · <bdi>{data.clinic?.name ?? t("app.name")}</bdi></p>
               <div className="visit-summary-context-availability"><h3>{t("visitSummaries.detail.available")}</h3><p>{t("visitSummaries.detail.readApproved")}</p></div>
             </section>
             <section className="visit-summary-about">

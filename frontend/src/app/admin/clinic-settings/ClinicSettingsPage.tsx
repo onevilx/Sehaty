@@ -1,3 +1,4 @@
+import { localizeError } from "../../../i18n/errors";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
@@ -159,6 +160,7 @@ export default function ClinicSettingsPage() {
     timezoneOptions.push({ value: draft.timezone, label: draft.timezone });
   const languageOptions = [
     { value: "en", label: t("clinicSettings.english") },
+    { value: "fr", label: t("clinicSettings.french") },
     { value: "ar", label: t("clinicSettings.arabic") },
   ];
   if (
@@ -247,7 +249,7 @@ export default function ClinicSettingsPage() {
                     <strong>{t(`clinicSettings.${feedback}Title`)}</strong>
                     <p>{t(`clinicSettings.${feedback}Hint`)}</p>
                     {problem?.cause instanceof ApiError && code === 400 && (
-                      <p>{problem.cause.message}</p>
+                      <p>{localizeError(problem.cause)}</p>
                     )}
                   </div>
                   {code === 401 ? (

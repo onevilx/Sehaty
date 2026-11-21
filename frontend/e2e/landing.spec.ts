@@ -132,13 +132,13 @@ test("scrolling tells a reversible illustrated visit story without submitting re
   expect(mutations).toEqual([]);
 });
 
-test("reduced motion supports only English and Arabic", async ({ page }) => {
+test("reduced motion supports the interface language choices", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".landing-pinned-scene")).toHaveCount(0);
   await expect(page.locator(".landing-reduced-story > section")).toHaveCount(8);
   await page.getByRole("button", { name: "Choose language" }).click();
-  await expect(page.getByRole("menuitemradio")).toHaveCount(2);
+  await expect(page.getByRole("menuitemradio")).toHaveCount(3);
   await page.getByRole("menuitemradio", { name: "العربية" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "زيارة واحدة،وكل من يهتم بكعلى تواصل.",
@@ -176,7 +176,7 @@ test("Arabic mobile intermediate frames use the retrieved source geometry", asyn
   }
 });
 
-test("retired cached language falls back to English and auth shares EN/AR switching", async ({
+test("French persists across landing and authentication", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -189,25 +189,22 @@ test("retired cached language falls back to English and auth shares EN/AR switch
     Object.defineProperty(navigator, "languages", { value: ["fr-FR"] });
   });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await page.getByRole("button", { name: "Choose language" }).click();
-  await expect(page.getByRole("menuitemradio")).toHaveCount(2);
-  await page.getByRole("menuitemradio", { name: "العربية" }).click();
   await page.goto("/login");
-  await expect(
-    page.getByRole("heading", { name: "مرحبا بعودتك" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bon retour." })).toBeVisible();
+  await page.getByRole("link", { name: "Créer un compte" }).click();
+  await expect(page.getByRole("heading", { name: "Votre parcours de soins commence ici." })).toBeVisible();
+  await page.getByRole("button", { name: "Choisir la langue" }).click();
+  await expect(page.getByRole("option")).toHaveCount(3);
+  await page.getByRole("option", { name: "العربية" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByRole("button", { name: "Select language" }).click();
-  await expect(page.getByRole("option")).toHaveCount(2);
-  await page.getByRole("option", { name: "English Latin" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Welcome back" }),
-  ).toBeVisible();
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "أهلاً بعودتك." })).toBeVisible();
+  await page.locator(".auth-login-language-trigger").click();
+  await page.getByRole("option", { name: "Français" }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(
-    page.getByRole("heading", { name: "Welcome back" }),
-  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("heading", { name: "Bon retour." })).toBeVisible();
 });

@@ -18,6 +18,7 @@ import { notificationDestination, notificationTitle } from "../../notifications/
 import { SAvatar } from "../ui/SAvatar";
 import { ShellIcon } from "./ShellIcon";
 import { PatientMobileChrome } from "./PatientMobileChrome";
+import { getLanguageCode, LANGUAGES } from "../../i18n/languages";
 import {
   PatientMobileRefreshContext,
   type PatientRefreshAction,
@@ -38,15 +39,6 @@ import "../../styles/shell.css";
 
 type Role = "doctor" | "admin" | "patient" | "receptionist";
 type Destination = { to: string; icon: string; label: string; end?: boolean };
-const defaultLanguageOptions = [
-  ["en", "English"],
-  ["ar", "العربية"],
-] as const;
-const frenchLanguageOptions = [
-  ["en", "English"],
-  ["fr", "Français"],
-  ["ar", "العربية"],
-] as const;
 const destinations: Record<Role, Destination[]> = {
   doctor: [
     {
@@ -430,21 +422,7 @@ export function AppShell({
     .slice(0, 2)
     .map((part) => part[0])
     .join("");
-  const currentLanguage = (i18n.resolvedLanguage || i18n.language).split(
-    "-",
-  )[0];
-  const frenchEnabled =
-    (role === "receptionist" &&
-      (pathname === "/reception" || pathname.startsWith("/reception/"))) ||
-    (role === "patient" && pathname === "/chat");
-  const languageOptions = frenchEnabled
-    ? frenchLanguageOptions
-    : defaultLanguageOptions;
-  useEffect(() => {
-    if (!frenchEnabled && currentLanguage === "fr") {
-      void i18n.changeLanguage("en");
-    }
-  }, [currentLanguage, frenchEnabled, i18n]);
+  const currentLanguage = getLanguageCode(i18n.resolvedLanguage || i18n.language);
   const signOut = async () => {
     setSigningOut(true);
     setLogoutFailed(false);
@@ -515,7 +493,7 @@ export function AppShell({
                   </Dialog.Title>
                   {closeButton}
                 </header>
-                {languageOptions.map(([code, label]) => (
+                {LANGUAGES.map(({ code, label }) => (
                   <Dialog.Close
                     key={code}
                     className="shell-menu-action patient-mobile-language-choice"
@@ -729,7 +707,7 @@ export function AppShell({
               aria-label={t("doctor.language")}
               className="shell-language-options"
             >
-              {languageOptions.map(([code, label]) => (
+              {LANGUAGES.map(({ code, label }) => (
                 <RadioGroup.Item
                   key={code}
                   className="shell-menu-action"

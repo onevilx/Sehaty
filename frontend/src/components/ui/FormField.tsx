@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 interface FormFieldProps {
   label: string;
@@ -21,6 +22,7 @@ export function FormField({
   children,
   style,
 }: FormFieldProps) {
+  const { t } = useTranslation();
   return (
     <div
       style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}
@@ -39,7 +41,7 @@ export function FormField({
         }}
       >
         {label}
-        {required && <span className="mut"> (required)</span>}
+        {required && <span className="mut"> {t("interface.required")}</span>}
       </label>
       {children}
       {error && (

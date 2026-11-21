@@ -9,6 +9,7 @@ import type {
   RefreshResponse,
   VerifyTwoFactorCodeInput,
   OAuthProvider,
+  TwoFactorRequiredResponse,
 } from "./types";
 export { ApiError } from "../api/api-client";
 
@@ -59,4 +60,11 @@ export function verifyTwoFactorLogin(
 
 export function startOAuthLogin(provider: OAuthProvider): void {
   window.location.assign(getApiUrl(`/auth/oauth/${provider}`));
+}
+
+export function getPendingOAuthTwoFactor(): Promise<TwoFactorRequiredResponse> {
+  return apiRequest<TwoFactorRequiredResponse>("/auth/2fa/oauth/pending", {
+    method: "GET",
+    cache: "no-store",
+  });
 }

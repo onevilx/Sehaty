@@ -3,6 +3,7 @@ import i18n from "../../i18n";
 import en from "../../i18n/reception/en.json";
 import ar from "../../i18n/reception/ar.json";
 import fr from "../../i18n/reception/fr.json";
+import { getLanguageCode } from "../../i18n/languages";
 
 import { useReceptionClinic } from "./ReceptionClinicContext";
 
@@ -32,10 +33,8 @@ export function receptionText(
 }
 
 export function receptionLocale() {
-  const language = i18n.resolvedLanguage || i18n.language;
-  if (language.startsWith("ar")) return "ar-MA";
-  if (language.startsWith("fr")) return "fr-MA";
-  return "en-GB";
+  const language = getLanguageCode(i18n.resolvedLanguage || i18n.language);
+  return language === "en" ? "en-GB" : `${language}-MA`;
 }
 
 export function useReceptionTranslation() {
@@ -50,6 +49,12 @@ export function useReceptionTranslation() {
 }
 
 export function receptionStatus(value: string) {
+  const documentTypes: Record<string, string> = {
+    RESULTS: "Test results",
+    INSURANCE: "Insurance document",
+    OTHER: "Other document",
+  };
+  if (documentTypes[value]) return receptionText(documentTypes[value]);
   if (value === "ID") return receptionText("Identity document");
   if (value === "REFERRAL") return receptionText("Medical referral");
   if (value === "CORRECTION_REQUIRED")

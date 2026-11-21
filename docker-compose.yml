@@ -12,8 +12,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -31,9 +29,6 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     command: server /data --console-address ":9001"
-    ports:
-      - "9000:9000"
-      - "9001:9001"
     volumes:
       - miniodata:/data
     healthcheck:
@@ -47,8 +42,7 @@ services:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
   # ---- NestJS Backend ----
   backend:
@@ -63,8 +57,7 @@ services:
       BACKEND_PORT: ${BACKEND_PORT}
       MINIO_ENDPOINT: http://minio:9000
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-https://localhost}
-    ports:
-      - "3000:3000"
+    # Internal HTTP only. Browsers/scripts reach this service through nginx TLS.
     depends_on:
       postgres:
         condition: service_healthy
@@ -82,8 +75,7 @@ services:
         VITE_API_URL: ${VITE_API_URL:-/api}
         VITE_WS_URL: ${VITE_WS_URL:-}
     restart: unless-stopped
-    ports:
-      - "5173:80"
+    # No public HTTP frontend proxy that could bypass nginx TLS for /api.
     depends_on:
       - backend
 

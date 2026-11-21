@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { SocketContext } from './useSocket';
 
 const WS_URL = import.meta.env.VITE_WS_URL ||
-  (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
+  (import.meta.env.DEV ? 'https://localhost' : window.location.origin);
 
 export function SocketProvider({ children }: { children: ReactNode }) {
   const { accessToken, isAuthenticated, loading, refreshAccessToken } = useAuth();
