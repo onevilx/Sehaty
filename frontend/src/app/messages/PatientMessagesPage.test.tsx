@@ -163,6 +163,18 @@ describe("PatientMessagesPage", () => {
     expect(screen.getByRole("button", { name: /المحادثات/i })).toBeVisible();
   });
 
+  it("renders the patient conversation in French with LTR direction", async () => {
+    await i18n.changeLanguage("fr");
+    const { container } = renderPage();
+
+    expect(screen.getByText("Conversations de soins")).toBeVisible();
+    expect(screen.getByLabelText("Vos visites")).toBeVisible();
+    expect(container.querySelector(".patient-care-conversations")).toHaveAttribute(
+      "dir",
+      "ltr",
+    );
+  });
+
   it("provides interactive development data without calling a real chat", async () => {
     renderPage("/chat?demo=1");
 
