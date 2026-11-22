@@ -66,10 +66,15 @@ export class AdminUsersController {
     { action: 'update', resource: 'role' },
   )
   updateUserRoles(
-    @Param('id', ParseUUIDPipe) userId: string,
+    @Param('id', ParseUUIDPipe) targetUserId: string,
     @Body() dto: UpdateUserRolesDto,
+    @Req() request: Request & { user: JwtPayload },
   ) {
-    return this.usersService.updateUserRoles(userId, dto);
+    return this.usersService.updateUserRoles(
+      request.user.sub,
+      targetUserId,
+      dto,
+    );
   }
 
   @Delete(':id')

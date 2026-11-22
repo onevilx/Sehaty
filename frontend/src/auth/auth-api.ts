@@ -59,6 +59,7 @@ export function verifyTwoFactorLogin(
 }
 
 export function startOAuthLogin(provider: OAuthProvider): void {
+  window.sessionStorage.removeItem("sehaty.access_token");
   window.location.assign(getApiUrl(`/auth/oauth/${provider}`));
 }
 
