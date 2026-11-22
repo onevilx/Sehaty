@@ -4,8 +4,11 @@ import {
   ConflictException,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma } from '@prisma/client';
+import { AUTHORIZATION_CHANGED_EVENT } from '../auth/authorization.events';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { AvatarStorageService } from '../storage/avatar-storage.service';
@@ -18,6 +21,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly avatarStorage: AvatarStorageService,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async findMe(userId: string) {
@@ -461,6 +465,18 @@ export class UsersService {
       }
       throw error;
     }
+
+    try {
+      await this.events?.emitAsync(AUTHORIZATION_CHANGED_EVENT, {
+        userIds: [userId],
+      });
+    } catch (error) {
+      this.logger.error(
+        `User roles changed but socket revocation failed for ${userId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+
     return this.findUserById(userId);
   }
 
