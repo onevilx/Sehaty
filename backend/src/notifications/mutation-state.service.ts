@@ -16,11 +16,23 @@ export class MutationStateService {
     const id = request.params.id as string;
     const bookingId = (request.params.bookingId ?? request.params.id) as string;
     let value: unknown;
-    if (route.startsWith('/admin/users/')) {
+    if (route === '/admin/users/:id/roles') {
       value = await this.prisma.userRole.findMany({
         where: { userId: id },
         select: { roleId: true },
         orderBy: { roleId: 'asc' },
+      });
+    } else if (route === '/admin/users/:id') {
+      value = await this.prisma.user.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          avatarUrl: true,
+          locale: true,
+          twofaEnabled: true,
+        },
       });
     } else if (route.startsWith('/admin/roles/')) {
       value = await this.prisma.rolePermission.findMany({
@@ -83,10 +95,12 @@ export class MutationStateService {
       return undefined;
     }
     // Write-only metadata must not turn an unchanged business action into an alert.
-    const normalized = JSON.stringify(value, (key, entry) =>
-      ['updatedAt', 'createdAt', 'version', 'reviewedAt'].includes(key)
-        ? undefined
-        : entry,
+    const normalized = JSON.stringify(
+      value,
+      (key: string, entry: unknown): unknown =>
+        ['updatedAt', 'createdAt', 'version', 'reviewedAt'].includes(key)
+          ? undefined
+          : entry,
     );
     return createHash('sha256').update(normalized).digest('hex');
   }

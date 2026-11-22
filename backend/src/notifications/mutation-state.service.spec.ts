@@ -5,6 +5,7 @@ describe('Meaningful mutation comparison', () => {
     resource: { findUnique: jest.fn() },
     consultation: { findUnique: jest.fn() },
     userRole: { findMany: jest.fn() },
+    user: { findUnique: jest.fn() },
   };
   const request = {
     params: { id: 'resource-a', bookingId: 'booking-a' },
@@ -48,6 +49,50 @@ describe('Meaningful mutation comparison', () => {
     ).toBe(before);
     expect(
       await service.fingerprint('/doctor/consultations/:bookingId', request),
+    ).not.toBe(before);
+  });
+
+  it('compares admin profile updates using the user instead of role assignments', async () => {
+    prisma.user.findUnique
+      .mockResolvedValueOnce({
+        id: 'user-a',
+        email: 'user@example.test',
+        fullName: 'Before',
+      })
+      .mockResolvedValueOnce({
+        id: 'user-a',
+        email: 'user@example.test',
+        fullName: 'After',
+      });
+
+    const adminRequest = {
+      params: { id: 'user-a' },
+    } as never;
+    const before = await service.fingerprint('/admin/users/:id', adminRequest);
+
+    expect(
+      await service.fingerprint('/admin/users/:id', adminRequest),
+    ).not.toBe(before);
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+    expect(prisma.userRole.findMany).not.toHaveBeenCalled();
+  });
+
+  it('detects deletion of an admin-managed user even when the user has no roles', async () => {
+    prisma.user.findUnique
+      .mockResolvedValueOnce({
+        id: 'user-a',
+        email: 'user@example.test',
+        fullName: 'User A',
+      })
+      .mockResolvedValueOnce(null);
+
+    const adminRequest = {
+      params: { id: 'user-a' },
+    } as never;
+    const before = await service.fingerprint('/admin/users/:id', adminRequest);
+
+    expect(
+      await service.fingerprint('/admin/users/:id', adminRequest),
     ).not.toBe(before);
   });
 });
