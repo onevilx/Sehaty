@@ -10,17 +10,34 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { Server, Socket } from 'socket.io';
+import type { DefaultEventsMap } from 'socket.io';
 import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
 import { HttpException, ForbiddenException } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { QueueService } from './queue.service';
 import { ResourcesService } from '../resources/resources.service';
+import { OnEvent } from '@nestjs/event-emitter';
+import { CLINIC_MEMBER_ACCESS_CHANGED_EVENT } from '../clinics/clinic-member.events';
+import type { ClinicMemberAccessChangedEvent } from '../clinics/clinic-member.events';
 
-type AuthenticatedSocket = Socket & {
-  data: {
-    user?: JwtPayload;
-  };
-};
+interface AuthenticatedSocketData {
+  user?: JwtPayload;
+}
+
+type AuthenticatedSocket = Socket<
+  DefaultEventsMap,
+  DefaultEventsMap,
+  DefaultEventsMap,
+  AuthenticatedSocketData
+>;
+
+type AuthenticatedServer = Server<
+  DefaultEventsMap,
+  DefaultEventsMap,
+  DefaultEventsMap,
+  AuthenticatedSocketData
+>;
 
 interface JoinChatPayload {
   bookingId: string;
@@ -38,8 +55,10 @@ type SendChatPayload = SendChatMessageDto;
   namespace: '/',
 })
 export class ChatGateway implements OnGatewayConnection {
+  private readonly logger = new Logger(ChatGateway.name);
+
   @WebSocketServer()
-  server!: Server;
+  server!: AuthenticatedServer;
 
   constructor(
     private readonly chatService: ChatService,
@@ -55,8 +74,60 @@ export class ChatGateway implements OnGatewayConnection {
 
     throw error;
   }
+
+  private async pruneBookingRoom(bookingId: string): Promise<boolean> {
+    const room = `booking:${bookingId}`;
+
+    try {
+      const sockets = await this.server.in(room).fetchSockets();
+
+      await Promise.all(
+        sockets.map(async (socket) => {
+          const user = socket.data.user;
+
+          if (!user) {
+            socket.leave(room);
+            return;
+          }
+
+          try {
+            await this.chatService.assertCanAccessBooking(
+              { userId: user.sub, roles: user.roles },
+              bookingId,
+            );
+          } catch {
+            socket.leave(room);
+          }
+        }),
+      );
+
+      return true;
+    } catch (error) {
+      this.logger.error(
+        `Could not verify chat room access for booking ${bookingId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      return false;
+    }
+  }
+
+  @OnEvent(CLINIC_MEMBER_ACCESS_CHANGED_EVENT)
+  async handleClinicMemberAccessChanged(event: ClinicMemberAccessChangedEvent) {
+    try {
+      const sockets = await this.server
+        .in(`user:${event.userId}`)
+        .fetchSockets();
+      sockets.forEach((socket) => socket.disconnect(true));
+    } catch (error) {
+      this.logger.error(
+        `Could not revoke socket access for user ${event.userId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+  }
   async handleConnection(client: AuthenticatedSocket) {
-    const token = client.handshake.auth?.token;
+    const auth = client.handshake.auth as Record<string, unknown>;
+    const token = auth.token;
 
     if (!token || typeof token !== 'string') {
       client.disconnect();
@@ -188,9 +259,11 @@ export class ChatGateway implements OnGatewayConnection {
         },
       );
 
-      this.server
-        .to(`booking:${message.bookingId}`)
-        .emit('chat-message', message);
+      if (await this.pruneBookingRoom(message.bookingId)) {
+        this.server
+          .to(`booking:${message.bookingId}`)
+          .emit('chat-message', message);
+      }
 
       return message;
     } catch (error) {
@@ -224,11 +297,13 @@ export class ChatGateway implements OnGatewayConnection {
         payload.bookingId,
       );
 
-      client.to(`booking:${payload.bookingId}`).emit('chat-typing', {
-        bookingId: payload.bookingId,
-        userId: user.sub,
-        isTyping: payload.isTyping,
-      });
+      if (await this.pruneBookingRoom(payload.bookingId)) {
+        client.to(`booking:${payload.bookingId}`).emit('chat-typing', {
+          bookingId: payload.bookingId,
+          userId: user.sub,
+          isTyping: payload.isTyping,
+        });
+      }
     } catch (error) {
       this.throwSocketError(error);
     }
