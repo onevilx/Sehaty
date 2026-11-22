@@ -1,5 +1,63 @@
 # Dev5 implementation
 
+## Queue permission, rejection privacy and Analytics review — 2026-11-23
+
+Changes based on main `4f35783`; the evidence below covers this implementation.
+
+- `AppGateway.emitToUser` includes `queue-status-updated` in its current
+  permission policy as `read queue`. QueueService awaits emission. A real
+  already-connected patient's disposable role first permits WAITING, then denies
+  CALLED after grant removal, then permits IN_PROGRESS after restoration.
+  An unrelated socket receives none. Shared roles are never modified by the test.
+- Booking rejection payloads are allowlisted to booking ID and a generic message
+  before new persistence/live delivery. Existing rejection rows are redacted when
+  listed, acknowledged or returned after a deduplication hit, without rewriting
+  stored history. Unit and live PostgreSQL/HTTP/Socket.IO checks cover the boundary.
+  The existing ReceptionService explicitly does not persist its rejection reason
+  on Booking. This patch does not claim that a protected reason view exists; if
+  retaining the reason is required, coordinate its storage/view with the booking
+  and review owners instead of placing it back in a notification payload.
+- Dev1's producer is now merged through PR #130 / closed #127. The real API role
+  revocation test additionally verifies one affected-user `userRoles/updated`
+  notice and an unchanged role-update retry adding none. #128 remains open;
+  #129 cannot close until its remaining Dev2 integration scenarios pass.
+
+### Advanced Analytics Major evidence
+
+The subject 21.2, printed p19, requires these four capabilities:
+
+| Requirement | Current behavior and verification |
+| --- | --- |
+| Interactive charts and graphs | Line-chart points expose values with pointer/keyboard interaction; values dialog, outcome chart, resource bars and sortable breakdown remain available. Real Chrome focus/tooltip and values/sorting tests pass. |
+| Real-time data updates | A separate Reception token approves while Admin stays on Analytics. The browser receives `analytics.updated` and reloads authorized REST data within five seconds. Doctor completion changes completed visits 0→1 and the outcome chart to 100% completed without navigation/manual refresh. Reconnect reloads the selected query and picks up a resource rename performed while offline. |
+| Export functionality | CSV and JSON downloads succeed and match the dashboard's selected date/resource query; JSON equals the REST aggregate and CSV includes the selected resource without patient email. |
+| Customizable date ranges and filters | Seven-day, 30-day and actual custom dates, resource selection/search, invalid dates and empty results are covered. Filters remain selected during automatic updates/reconnect. |
+
+Approval changes status but does not create another booking: a stable total/trend
+after approval is correct. Completion changes the completed/outcome metrics.
+Historical waiting time remains explicitly unavailable because service-start
+history is missing; no fictional average is generated. The four requested
+capabilities need no Analytics redesign. This evidence supports the team's Major
+claim for the verified build; it does not award points or verify a future merge.
+
+Final evidence for this local working tree:
+
+- Backend: 535 tests / 58 suites; frontend: 487 tests / 58 files.
+- Chrome: 15 scenarios across `admin-overview`, `dev5-analytics-delivery`,
+  `dev5-booking-security` and `dev5-permissions` passed.
+- Realtime verifier: 40 checks passed and fixture writes rolled back.
+- Nest/Prisma build and both Compose image builds passed; rebuilt app running.
+- Logs: `/tmp/sehaty-nov23-{backend,frontend,browser,realtime}.log` and
+  `/tmp/sehaty-nov23-{backend-build,docker-build}.log`.
+- Screenshot: `/tmp/sehaty-nov23-analytics-live.png` (disposable data cleaned up).
+
+The first reconnect test only toggled Chromium offline momentarily, which did not
+close its existing WebSocket. The corrected test explicitly closes the browser
+transport while offline and verifies a new REST response after real reconnection.
+The first added unit test used a dynamic import unsupported by this Jest runtime;
+it was corrected to the project's ordinary static Prisma import before the full
+passing backend run. Neither was hidden by weakening the acceptance criteria.
+
 ## Unified booking delivery and socket readiness — 2026-11-22
 
 Based on merged Dev4 PR #126 at `f40255a`. This section supersedes the older
