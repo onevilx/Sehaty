@@ -1316,6 +1316,32 @@
     "previous": "Previous",
     "next": "Next",
     "userDetails": "User details",
+    "userDeletion": {
+      "trigger": "Delete account",
+      "title": "Delete this account?",
+      "description": "Delete {{name}} ({{email}})? This cannot be undone.",
+      "confirm": "Delete account",
+      "success": "User account deleted.",
+      "error": "Unable to delete this account.",
+      "blocked": "This account is linked to clinic or workflow records and cannot be deleted.",
+      "lastAdmin": "The final application administrator cannot be deleted.",
+      "retry": "Account data changed. Refresh the list and try again."
+    },
+    "userProfileEditor": {
+      "title": "Edit user profile",
+      "saved": "User profile updated successfully.",
+      "saveError": "Unable to update this user's profile.",
+      "invalidName": "Enter a full name between 2 and 100 characters."
+    },
+    "userRoleEditor": {
+      "title": "Account roles",
+      "save": "Save roles",
+      "saved": "User roles updated successfully.",
+      "saveError": "Unable to update this user's roles.",
+      "choose": "Select at least one role.",
+      "lastAdmin": "You cannot remove the final application administrator.",
+      "empty": "No roles are available."
+    },
     "close": "Close",
     "connectedAccounts": "Connected accounts",
     "none": "None",
@@ -1331,6 +1357,7 @@
     "permission": "Permission",
     "savingPermission": "Saving permission change…",
     "permissionsUpdated": "{{role}} permissions updated successfully.",
+    "permissionsRefreshError": "Permissions were saved, but your access information could not be refreshed. Reload the page before making more changes.",
     "loadRolesError": "Unable to load roles.",
     "updateRolesError": "Unable to update role permissions.",
     "create": "Create",
@@ -1339,6 +1366,7 @@
     "delete": "Delete",
     "resources": {
       "profile": "Profile",
+      "user": "User",
       "resource": "Resource",
       "slot": "Slot",
       "booking": "Booking",

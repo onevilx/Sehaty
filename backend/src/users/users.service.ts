@@ -120,6 +120,11 @@ export class UsersService {
       throw error;
     }
   }
+  async updateUserByAdmin(targetUserId: string, dto: UpdateMeDto) {
+    await this.updateMe(targetUserId, dto);
+
+    return this.findUserById(targetUserId);
+  }
   async uploadAvatar(userId: string, file: Express.Multer.File) {
     const currentUser = await this.prisma.user.findUnique({
       where: {
@@ -457,5 +462,145 @@ export class UsersService {
       throw error;
     }
     return this.findUserById(userId);
+  }
+
+  async deleteUserByAdmin(
+    actorUserId: string,
+    targetUserId: string,
+  ): Promise<void> {
+    if (actorUserId === targetUserId) {
+      throw new ConflictException(
+        'You cannot delete your own account from Admin Users',
+      );
+    }
+
+    let avatarUrl: string | null;
+
+    try {
+      avatarUrl = await this.prisma.$transaction(
+        async (tx) => {
+          const user = await tx.user.findUnique({
+            where: {
+              id: targetUserId,
+            },
+            select: {
+              id: true,
+              avatarUrl: true,
+              userRoles: {
+                select: {
+                  role: {
+                    select: {
+                      id: true,
+                      name: true,
+                    },
+                  },
+                },
+              },
+              doctorResource: {
+                select: {
+                  id: true,
+                },
+              },
+              _count: {
+                select: {
+                  clinicMemberships: true,
+                  consultations: true,
+                  chatMessages: true,
+                },
+              },
+            },
+          });
+
+          if (!user) {
+            throw new NotFoundException('User not found');
+          }
+
+          const adminRole = user.userRoles.find(
+            ({ role }) => role.name === 'admin',
+          );
+
+          if (adminRole) {
+            const adminCount = await tx.userRole.count({
+              where: {
+                roleId: adminRole.role.id,
+              },
+            });
+
+            if (adminCount <= 1) {
+              throw new ConflictException(
+                'Cannot delete the final application admin',
+              );
+            }
+          }
+
+          const hasDirectDependencies =
+            user.doctorResource !== null ||
+            user._count.clinicMemberships > 0 ||
+            user._count.consultations > 0 ||
+            user._count.chatMessages > 0;
+
+          if (hasDirectDependencies) {
+            throw new ConflictException(
+              'User has linked clinic or workflow records and cannot be deleted',
+            );
+          }
+
+          const [booking, heldSlot, reviewedDocument, assignedChat] =
+            await Promise.all([
+              tx.booking.findFirst({
+                where: { patientId: targetUserId },
+                select: { id: true },
+              }),
+              tx.slot.findFirst({
+                where: { heldByUserId: targetUserId },
+                select: { id: true },
+              }),
+              tx.document.findFirst({
+                where: { reviewedBy: targetUserId },
+                select: { id: true },
+              }),
+              tx.chatSession.findFirst({
+                where: { receptionistId: targetUserId },
+                select: { id: true },
+              }),
+            ]);
+
+          if (booking || heldSlot || reviewedDocument || assignedChat) {
+            throw new ConflictException(
+              'User has linked clinic or workflow records and cannot be deleted',
+            );
+          }
+
+          await tx.user.delete({ where: { id: targetUserId } });
+
+          return user.avatarUrl;
+        },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        },
+      );
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2025') {
+          throw new NotFoundException('User not found');
+        }
+
+        if (error.code === 'P2003') {
+          throw new ConflictException(
+            'User has linked records and cannot be deleted',
+          );
+        }
+
+        if (error.code === 'P2034') {
+          throw new ConflictException(
+            'User data changed concurrently. Please retry',
+          );
+        }
+      }
+
+      throw error;
+    }
+
+    await this.deleteAvatarFileSafely(avatarUrl);
   }
 }
