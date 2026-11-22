@@ -8,10 +8,10 @@ import i18n from "../../i18n";
 import BookingReviewPage from "./BookingReviewPage";
 
 const mocks = vi.hoisted(() => {
-  const socketListeners: Record<string, () => void> = {};
+  const socketListeners: Record<string, (payload?: unknown) => void> = {};
   const socket = {
     connected: true,
-    on: vi.fn((event: string, handler: () => void) => {
+    on: vi.fn((event: string, handler: (payload?: unknown) => void) => {
       socketListeners[event] = handler;
     }),
     off: vi.fn((event: string) => {
@@ -267,5 +267,28 @@ describe("BookingReviewPage", () => {
     });
 
     expect(screen.getByText("Connected")).toBeVisible();
+    expect(mocks.refreshReview).toHaveBeenCalled();
+  });
+
+  it("refreshes only when the open booking receives a realtime update", () => {
+    renderPage();
+
+    act(() => {
+      mocks.socketListeners["booking-updated"]?.({
+        bookingId: "another-booking",
+        resourceId: "resource-1",
+        status: "APPROVED",
+      });
+    });
+    expect(mocks.refreshReview).not.toHaveBeenCalled();
+
+    act(() => {
+      mocks.socketListeners["booking-updated"]?.({
+        bookingId: "booking-1",
+        resourceId: "resource-1",
+        status: "APPROVED",
+      });
+    });
+    expect(mocks.refreshReview).toHaveBeenCalledTimes(1);
   });
 });
