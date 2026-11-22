@@ -8,10 +8,16 @@ import { InlineState } from "../../components/ui/InlineState";
 import { SAvatar } from "../../components/ui/SAvatar";
 import { SButton } from "../../components/ui/SButton";
 import type { AdminUserDetail } from "./admin-users.types";
+import { useAuth } from "../../auth/AuthContext";
+import AdminUserRolesEditor from "./AdminUserRolesEditor";
+import AdminUserProfileEditor from "./AdminUserProfileEditor";
+import AdminUserDeleteControl from "./AdminUserDeleteControl";
 
 interface AdminUserDetailPanelProps {
   userId: string;
   onClose: () => void;
+  onUserUpdated?: (updatedUser: AdminUserDetail) => void;
+  onUserDeleted?: (userId: string) => void;
 }
 
 function getInitials(name: string): string {
@@ -26,13 +32,33 @@ function getInitials(name: string): string {
 export default function AdminUserDetailPanel({
   userId,
   onClose,
+  onUserUpdated,
+  onUserDeleted,
 }: AdminUserDetailPanelProps) {
   const { t, i18n } = useTranslation();
   const authenticatedRequest = useAuthenticatedRequest();
   const [user, setUser] = useState<AdminUserDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { user: currentUser, hasPermission, refreshUser } = useAuth();
+  const canEditProfile = hasPermission("update", "user");
+  const canEditRoles =
+    hasPermission("read", "role") &&
+    hasPermission("read", "permission") &&
+    hasPermission("update", "user") &&
+    hasPermission("update", "role");
 
+  function handleUserSaved(updatedUser: AdminUserDetail) {
+    setUser(updatedUser);
+    onUserUpdated?.(updatedUser);
+    if (updatedUser.id === currentUser?.id) {
+      if (updatedUser.locale !== currentUser.locale) {
+        void i18n.changeLanguage(updatedUser.locale);
+      }
+
+      void refreshUser().catch(() => undefined);
+    }
+  }
   useEffect(() => {
     let active = true;
 
@@ -183,6 +209,29 @@ export default function AdminUserDetailPanel({
               {new Date(user.created_at).toLocaleString(i18n.language)}
             </dd>
           </dl>
+          {canEditProfile && (
+            <AdminUserProfileEditor
+              key={`profile-${user.id}`}
+              user={user}
+              onSaved={handleUserSaved}
+            />
+          )}
+
+          {canEditRoles && (
+            <AdminUserRolesEditor
+              key={`roles-${user.id}`}
+              user={user}
+              onSaved={handleUserSaved}
+            />
+          )}
+
+          {onUserDeleted && (
+            <AdminUserDeleteControl
+              key={`delete-${user.id}`}
+              user={user}
+              onDeleted={onUserDeleted}
+            />
+          )}
         </div>
       )}
     </section>

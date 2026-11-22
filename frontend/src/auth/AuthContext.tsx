@@ -97,9 +97,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshPromiseRef = useRef<Promise<string> | null>(null);
+  const accessTokenRef = useRef(accessToken);
+  const userRefreshRef = useRef<{
+    token: string;
+    promise: Promise<void>;
+  } | null>(null);
 
   const clearSession = useCallback(() => {
     removeAccessToken();
+    accessTokenRef.current = null;
+    userRefreshRef.current = null;
     setAccessToken(null);
     setUser(null);
     setPermissions([]);
@@ -117,12 +124,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refreshRequest = requestAccessTokenRefresh()
       .then((response) => {
         saveAccessToken(response.access_token);
+        accessTokenRef.current = response.access_token;
         setAccessToken(response.access_token);
 
         return response.access_token;
       })
       .catch((error: unknown) => {
-        clearSession();
+        if (error instanceof ApiError && error.status === 401) {
+          clearSession();
+        }
         throw error;
       });
 
@@ -174,6 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
+        accessTokenRef.current = sessionToken;
         setAccessToken(sessionToken);
         setUser(session.user);
         setPermissions(session.permissions);
@@ -198,6 +209,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const establishSession = useCallback(
     async (response: AuthResponse): Promise<AuthUser> => {
       saveAccessToken(response.access_token);
+      accessTokenRef.current = response.access_token;
+      userRefreshRef.current = null;
 
       try {
         const session = await fetchSession(response.access_token);
@@ -255,21 +268,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clearSession]);
 
-  async function refreshUser(): Promise<void> {
-    if (!accessToken) {
-      return;
+  const refreshUser = useCallback((): Promise<void> => {
+    const token = accessTokenRef.current;
+    if (!token) return Promise.resolve();
+    if (userRefreshRef.current?.token === token) {
+      return userRefreshRef.current.promise;
     }
 
-    try {
-      const session = await fetchSession(accessToken);
+    const reload = async (): Promise<void> => {
+      let checkedToken = token;
 
-      setUser(session.user);
-      setPermissions(session.permissions);
-    } catch (error) {
-      clearSession();
-      throw error;
-    }
-  }
+      try {
+        let session: Awaited<ReturnType<typeof fetchSession>>;
+
+        try {
+          session = await fetchSession(checkedToken);
+        } catch (error) {
+          if (!(error instanceof ApiError && error.status === 401)) {
+            throw error;
+          }
+
+          // A late response from a previous session must not renew this one.
+          if (accessTokenRef.current !== checkedToken) return;
+
+          checkedToken = await refreshAccessToken();
+          session = await fetchSession(checkedToken);
+        }
+
+        // Logout or a different login may have happened while these reads ran.
+        if (accessTokenRef.current !== checkedToken) return;
+
+        setAccessToken(checkedToken);
+        setUser(session.user);
+        setPermissions(session.permissions);
+      } catch (error) {
+        if (
+          accessTokenRef.current === checkedToken &&
+          error instanceof ApiError &&
+          error.status === 401
+        ) {
+          clearSession();
+        }
+        throw error;
+      }
+    };
+
+    const sharedReload = reload().finally(() => {
+      if (userRefreshRef.current?.promise === sharedReload) {
+        userRefreshRef.current = null;
+      }
+    });
+    userRefreshRef.current = { token, promise: sharedReload };
+    return sharedReload;
+  }, [clearSession, refreshAccessToken]);
 
   const roles = user?.roles ?? [];
 
