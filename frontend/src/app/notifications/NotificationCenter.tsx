@@ -15,7 +15,7 @@ export default function NotificationCenter() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const role = user?.roles.includes("admin") ? "admin" : user?.roles.includes("receptionist") ? "receptionist" : user?.roles.includes("doctor") ? "doctor" : user?.roles.includes("patient") ? "patient" : "";
-  const { items, unreadCount, loading, error, markRead, markAllRead, reload } =
+  const { items, unreadCount, loading, error, markRead, markAllRead, reload, canRead, canUpdate } =
     useNotifications();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -32,10 +32,11 @@ export default function NotificationCenter() {
     }
   };
   const openNotification = (notification: Notification) => action(async () => {
-    if (!notification.isRead) await markRead(notification.id);
+    if (!notification.isRead && canUpdate) await markRead(notification.id);
     const destination = notificationDestination(notification, role);
     if (destination) navigate(destination);
   });
+  if (!canRead) return <InlineState type="error" title={t("interface.forbiddenTitle")} message={t("interface.forbiddenMessage")} />;
   return (
     <section className="notification-center">
       <div className="workspace-heading">
@@ -43,7 +44,7 @@ export default function NotificationCenter() {
         <SButton
           variant="secondary"
           loading={busy}
-          disabled={busy || loading || !unreadCount}
+          disabled={busy || loading || !unreadCount || !canUpdate}
           onClick={() => void action(markAllRead)}
         >
           {t("notifications.markAll")}
@@ -115,7 +116,7 @@ export default function NotificationCenter() {
                 </div>
               </div>
               <div className="workspace-actions">
-                {!notification.isRead && (
+                {!notification.isRead && canUpdate && (
                   <SButton
                     disabled={busy || loading}
                     variant="secondary"
