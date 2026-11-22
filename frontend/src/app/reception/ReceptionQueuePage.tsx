@@ -39,6 +39,7 @@ export default function ReceptionQueuePage() {
     actionError,
     checkingInId,
     connectionState,
+    canCheckIn,
     refresh,
     checkIn,
   } = useReceptionQueue();
@@ -86,6 +87,7 @@ export default function ReceptionQueuePage() {
           variant="primary"
           type="button"
           className="live-queue-check-in"
+          disabled={!canCheckIn}
           onClick={() => setIsArrivalsOpen(true)}
         >
           {receptionText("Check in patient")}
@@ -187,15 +189,17 @@ export default function ReceptionQueuePage() {
         )}
       </div>
 
-      <ArrivalsDesk
-        arrivals={approvedArrivals}
-        isOpen={isArrivalsOpen}
-        isLoading={isLoading}
-        checkingInId={checkingInId}
-        errorMessage={receptionError(actionError)}
-        onToggle={() => setIsArrivalsOpen((current) => !current)}
-        onCheckIn={checkIn}
-      />
+      {canCheckIn ? (
+        <ArrivalsDesk
+          arrivals={approvedArrivals}
+          isOpen={isArrivalsOpen}
+          isLoading={isLoading}
+          checkingInId={checkingInId}
+          errorMessage={receptionError(actionError)}
+          onToggle={() => setIsArrivalsOpen((current) => !current)}
+          onCheckIn={checkIn}
+        />
+      ) : null}
 
       {selectedQueueItem && (
         <QueuePatientQuickView

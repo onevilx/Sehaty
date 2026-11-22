@@ -84,6 +84,7 @@ describe("ReceptionQueuePage", () => {
       actionError: null,
       checkingInId: null,
       connectionState: "connected",
+      canCheckIn: true,
       refresh: mocks.refresh,
       checkIn: mocks.checkIn,
     });
@@ -120,6 +121,28 @@ describe("ReceptionQueuePage", () => {
     await waitFor(() => {
       expect(mocks.checkIn).toHaveBeenCalledWith("approved-1");
     });
+  });
+
+  it("does not expose check-in actions without queue create permission", () => {
+    mocks.useReceptionQueue.mockReturnValue({
+      resources,
+      approvedArrivals: [],
+      isLoading: false,
+      errorMessage: null,
+      actionError: null,
+      checkingInId: null,
+      connectionState: "connected",
+      canCheckIn: false,
+      refresh: mocks.refresh,
+      checkIn: mocks.checkIn,
+    });
+
+    renderQueuePage();
+
+    expect(
+      screen.getByRole("button", { name: "Check in patient" }),
+    ).toBeDisabled();
+    expect(screen.queryByText("Arrivals & check-in desk")).toBeNull();
   });
 
   it("opens and closes the selected patient's queue details", () => {
