@@ -67,7 +67,10 @@ const patientMessage: ChatMessage = {
 describe("useReceptionChat", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.useAuth.mockReturnValue({ user: { id: "reception-user" } });
+    mocks.useAuth.mockReturnValue({
+      user: { id: "reception-user" },
+      hasPermission: vi.fn().mockReturnValue(true),
+    });
   });
 
   it("joins the selected booking and stores its history", () => {
@@ -165,9 +168,9 @@ describe("useReceptionChat", () => {
     const { result } = renderHook(() => useReceptionChat("booking-1"));
 
     await act(async () => {
-      await expect(result.current.sendMessage("Please try again.")).resolves.toBe(
-        false,
-      );
+      await expect(
+        result.current.sendMessage("Please try again."),
+      ).resolves.toBe(false);
     });
 
     await waitFor(() => {
@@ -175,5 +178,22 @@ describe("useReceptionChat", () => {
         "The reply could not be sent. Please try again.",
       );
     });
+  });
+
+  it("does not join or send when the current permission set denies chat", async () => {
+    const { socket } = createSocketMock();
+    mocks.useSocket.mockReturnValue(socket);
+    mocks.useAuth.mockReturnValue({
+      user: { id: "reception-user" },
+      hasPermission: vi.fn().mockReturnValue(false),
+    });
+
+    const { result } = renderHook(() => useReceptionChat("booking-1"));
+
+    expect(mocks.emit).not.toHaveBeenCalledWith("join-chat", expect.anything());
+    await expect(result.current.sendMessage("Not allowed")).resolves.toBe(
+      false,
+    );
+    expect(mocks.emitWithAck).not.toHaveBeenCalled();
   });
 });
