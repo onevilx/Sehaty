@@ -33,6 +33,7 @@ model User {
   userRoles          UserRole[]
   notifications      Notification[]
   chatMessages       ChatMessage[]
+  receptionChatSessions ChatSession[] @relation("ChatReceptionist")
   clinicMemberships  ClinicMember[]
   TwoFactorChallenge TwoFactorChallenge[]
 
@@ -320,8 +321,10 @@ model ChatSession {
   openedAt       DateTime @default(now()) @map("opened_at")
 
   booking  Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  receptionist User?     @relation("ChatReceptionist", fields: [receptionistId], references: [id], onDelete: SetNull)
   messages ChatMessage[]
 
+  @@index([receptionistId])
   @@map("chat_sessions")
 }
 
