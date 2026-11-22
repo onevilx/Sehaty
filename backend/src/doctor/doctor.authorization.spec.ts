@@ -13,6 +13,7 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { AdminOverviewService } from '../analytics/admin-overview.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PrismaService } from '../prisma/prisma.service';
 
 describe('Dev5 HTTP authorization and input validation', () => {
   let app: INestApplication;
@@ -35,8 +36,23 @@ describe('Dev5 HTTP authorization and input validation', () => {
     analytics: jest.fn(),
     assertAccess: jest.fn(),
   };
+  const prisma = { user: { findUnique: jest.fn() } };
   beforeEach(async () => {
     jest.resetAllMocks();
+    prisma.user.findUnique.mockImplementation(
+      async ({ where }: { where: { id: string } }) => {
+        const role = ['doctor', 'patient', 'admin', 'receptionist'].find(
+          (name) => where.id === `${name}-verified-id`,
+        );
+        return role
+          ? {
+              id: where.id,
+              email: `${role}@sehaty.test`,
+              userRoles: [{ role: { name: role } }],
+            }
+          : null;
+      },
+    );
     const module = await Test.createTestingModule({
       controllers: [
         DoctorController,
@@ -46,6 +62,7 @@ describe('Dev5 HTTP authorization and input validation', () => {
       providers: [
         JwtAuthGuard,
         RolesGuard,
+        { provide: PrismaService, useValue: prisma },
         { provide: DoctorService, useValue: doctor },
         { provide: AnalyticsService, useValue: analytics },
         { provide: AdminOverviewService, useValue: overview },
