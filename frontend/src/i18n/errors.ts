@@ -10,7 +10,13 @@ const messages: Record<string, string> = {
   "Unknown permission IDs": "permissions",
   Unauthorized: "session",
   "Authentication is required": "session",
+  "Access token is required": "session",
+  "Invalid or expired access token": "session",
+  "Invalid or expired refresh token": "session",
+  "Account no longer exists": "session",
   Forbidden: "forbidden",
+  "You do not have permission to access this resource": "forbidden",
+  "You do not have the required permissions": "forbidden",
   "User not found": "userNotFound",
   "Email already in use": "emailInUse",
   "Email already registered": "emailInUse",
@@ -27,6 +33,9 @@ export function localizeError(
   error: unknown,
   fallback = "common.requestFailed",
 ): string {
+  if (error && typeof error === "object" && "status" in error) {
+    if (error.status === 403) return i18n.t("interface.apiErrors.forbidden");
+  }
   const raw =
     typeof error === "string"
       ? error

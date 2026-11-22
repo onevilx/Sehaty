@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { InlineState } from "../../components/ui/InlineState";
+import { useAuth } from "../../auth/AuthContext";
 import { SAvatar } from "../../components/ui/SAvatar";
 import { SButton } from "../../components/ui/SButton";
 import AdminUserDetailPanel from "./AdminUserDetailPanel";
@@ -24,6 +25,8 @@ function getInitials(name: string): string {
 export default function AdminUsersPage() {
   const { t, i18n } = useTranslation();
   const authenticatedRequest = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canRead = hasPermission("read", "user");
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -32,8 +35,11 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [reloadVersion, setReloadVersion] = useState(0);
+  const [deletionNotice, setDeletionNotice] = useState(false);
 
   useEffect(() => {
+    if (!canRead) return;
     let active = true;
 
     async function loadUsers() {
@@ -55,6 +61,14 @@ export default function AdminUsersPage() {
         );
 
         if (active) {
+          const lastPage = Math.max(
+            1,
+            Math.ceil(response.total / response.pageSize),
+          );
+          if (page > lastPage) {
+            setPage(lastPage);
+            return;
+          }
           setData(response);
         }
       } catch (error) {
@@ -81,7 +95,7 @@ export default function AdminUsersPage() {
     return () => {
       active = false;
     };
-  }, [authenticatedRequest, page, search]);
+  }, [authenticatedRequest, page, search, reloadVersion, canRead]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,6 +106,10 @@ export default function AdminUsersPage() {
   const totalPages = data
     ? Math.max(1, Math.ceil(data.total / data.pageSize))
     : 1;
+
+  if (!canRead) {
+    return <InlineState type="403" />;
+  }
 
   if (isLoading && !data) {
     return <InlineState type="loading" />;
@@ -166,6 +184,9 @@ export default function AdminUsersPage() {
       </form>
 
       {errorMessage && <p role="alert">{errorMessage}</p>}
+      {deletionNotice && (
+        <p role="status">{t("interface.userDeletion.success")}</p>
+      )}
 
       {data?.items.length === 0 ? (
         <InlineState
@@ -313,9 +334,42 @@ export default function AdminUsersPage() {
 
       {selectedUserId && (
         <AdminUserDetailPanel
+          key={selectedUserId}
           userId={selectedUserId}
           onClose={() => {
             setSelectedUserId(null);
+          }}
+          onUserUpdated={(updatedUser) => {
+            setData((current) =>
+              current
+                ? {
+                    ...current,
+                    items: current.items.map((item) =>
+                      item.id === updatedUser.id ? updatedUser : item,
+                    ),
+                  }
+                : current,
+            );
+          }}
+          onUserDeleted={(deletedId) => {
+            setSelectedUserId((current) =>
+              current === deletedId ? null : current,
+            );
+            setData((current) => {
+              if (
+                !current ||
+                !current.items.some((item) => item.id === deletedId)
+              ) {
+                return current;
+              }
+              return {
+                ...current,
+                items: current.items.filter((item) => item.id !== deletedId),
+                total: Math.max(0, current.total - 1),
+              };
+            });
+            setDeletionNotice(true);
+            setReloadVersion((current) => current + 1);
           }}
         />
       )}
