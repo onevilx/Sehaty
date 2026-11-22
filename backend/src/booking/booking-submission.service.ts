@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SlotsService } from '../slots/slots.service';
 import { lockPatientBooking } from './booking-lock';
 import { AttachBookingHoldDto } from './dto/attach-booking-hold.dto';
+import { BOOKING_UPDATED_EVENT } from './booking-events';
 
 @Injectable()
 export class BookingSubmissionService {
@@ -130,6 +131,18 @@ export class BookingSubmissionService {
         // Notification failure cannot turn a committed reservation into a failed Submit.
         this.logger.error(
           `Submission committed but event delivery failed for booking ${result.booking.id}`,
+        );
+      }
+      try {
+        await this.events.emitAsync(BOOKING_UPDATED_EVENT, {
+          booking_id: result.booking.id,
+          patient_id: result.booking.patientId,
+          resource_id: result.booking.resourceId,
+          status: result.booking.status,
+        });
+      } catch {
+        this.logger.error(
+          `Submission committed but realtime delivery failed for booking ${result.booking.id}`,
         );
       }
     }
