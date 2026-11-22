@@ -30,8 +30,10 @@ function mergeMessages(
 
 export function useReceptionChat(bookingId: string | null) {
   const socket = useSocket();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const currentUserId = user?.id ?? null;
+  const canReadChat = hasPermission("read", "chat");
+  const canSendChat = hasPermission("create", "chat");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -46,7 +48,7 @@ export function useReceptionChat(bookingId: string | null) {
     setIsPatientTyping(false);
     lastSeenMessageIdRef.current = undefined;
 
-    if (!bookingId) {
+    if (!bookingId || !canReadChat) {
       setIsLoadingHistory(false);
       return;
     }
@@ -78,10 +80,7 @@ export function useReceptionChat(bookingId: string | null) {
     };
 
     const handleTyping = (payload: ChatTypingPayload) => {
-      if (
-        payload.bookingId !== bookingId ||
-        payload.userId === currentUserId
-      ) {
+      if (payload.bookingId !== bookingId || payload.userId === currentUserId) {
         return;
       }
 
@@ -126,13 +125,19 @@ export function useReceptionChat(bookingId: string | null) {
       socket.off("connect", joinChat);
       if (typingExpiryRef.current) clearTimeout(typingExpiryRef.current);
     };
-  }, [bookingId, currentUserId, socket]);
+  }, [bookingId, canReadChat, currentUserId, socket]);
 
   const sendMessage = useCallback(
     async (text: string): Promise<boolean> => {
       const cleanText = text.trim();
 
-      if (!bookingId || !cleanText || !socket.connected || isSending) {
+      if (
+        !bookingId ||
+        !canSendChat ||
+        !cleanText ||
+        !socket.connected ||
+        isSending
+      ) {
         return false;
       }
 
@@ -158,15 +163,15 @@ export function useReceptionChat(bookingId: string | null) {
         setIsSending(false);
       }
     },
-    [bookingId, isSending, socket],
+    [bookingId, canSendChat, isSending, socket],
   );
 
   const sendTyping = useCallback(
     (isTyping: boolean) => {
-      if (!bookingId || !socket.connected) return;
+      if (!bookingId || !canSendChat || !socket.connected) return;
       socket.emit("typing", { bookingId, isTyping });
     },
-    [bookingId, socket],
+    [bookingId, canSendChat, socket],
   );
 
   const clearChatError = useCallback(() => setChatError(null), []);
@@ -178,6 +183,8 @@ export function useReceptionChat(bookingId: string | null) {
     isSending,
     chatError,
     isPatientTyping,
+    canReadChat,
+    canSendChat,
     sendMessage,
     sendTyping,
     clearChatError,

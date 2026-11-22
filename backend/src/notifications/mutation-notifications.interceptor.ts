@@ -89,7 +89,11 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
     const request = context
       .switchToHttp()
       .getRequest<Request & { user?: JwtPayload }>();
-    const route = String(request.route?.path ?? '').replace(/\/$/, '');
+    const registeredRoute = request.route as { path?: unknown } | undefined;
+    const route =
+      typeof registeredRoute?.path === 'string'
+        ? registeredRoute.path.replace(/\/$/, '')
+        : '';
     const policy = mutationNotifications[`${request.method} ${route}`];
     let before: string | undefined;
     let comparisonFailed = false;

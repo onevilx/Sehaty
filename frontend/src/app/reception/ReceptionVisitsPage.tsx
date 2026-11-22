@@ -171,6 +171,7 @@ export default function ReceptionVisitsPage() {
     errorMessage,
     checkingInId,
     actionError,
+    canCheckIn,
     refresh,
     loadDetails,
     checkIn,
@@ -386,7 +387,9 @@ export default function ReceptionVisitsPage() {
 
   function handleVisitAction(visit: ReceptionVisit) {
     if (visit.status === "APPROVED") {
-      void checkIn(visit.id).catch(() => {}); // The hook exposes the inline action error.
+      if (canCheckIn) {
+        void checkIn(visit.id).catch(() => {}); // The hook exposes the inline action error.
+      }
       return;
     }
     if (visit.status === "SUBMITTED" || visit.status === "IN_REVIEW") {
