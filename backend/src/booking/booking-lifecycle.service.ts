@@ -195,6 +195,7 @@ export class BookingLifecycleService {
             patient_id: updated.patientId,
             resource_id: updated.resourceId,
             status: updated.status,
+            previous_status: booking.status,
           },
         },
       ],

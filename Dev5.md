@@ -1,5 +1,31 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Unified realtime integration — 2026-11-22
+
+Merged Dev4 PR #126 (`f40255a`) is integrated. Booking transitions now use the
+same permission-checked `booking.updated` delivery for Patient, Reception and
+Doctor. The separate `booking-updated` sender was replaced with delegation to the
+shared current-state recipient policy, requiring current staff role AND matching
+clinic membership, followed by the current read-booking grant check. Notification
+lifecycle events remain intact and do not cause a second status invalidation.
+Approved cancellation still removes the Doctor appointment correctly.
+
+Reception review/detail/visit pages and arrivals listen to the same event.
+Arrivals reload even before a QueueEntry exists and ignore outdated responses.
+Socket.IO middleware verifies the JWT and current account before accepting the
+connection; restricted operations retain Dev4's current-grant checks. Role/grant/
+membership revocation disconnects remain in place. Expired handshake rejection
+also invokes the shared frontend refresh flow.
+
+Verified on the rebuilt app: 489 backend tests, 458 frontend tests, 19 browser
+scenarios, 40 realtime checks, both builds and i18n audit (186 files / zero label
+candidates). Dev4's two chat migrations applied successfully. Test users/roles
+were cleaned up; shared grants and existing local settings were not reset.
+
+Other owners' notification event producers and broader final team acceptance
+remain separate from this verified integration.
+See the implementation notes below for exact scope and evidence.
+
 ## Dev1 permission integration — 2026-11-22
 
 Pulled merged PR #125 (`29357c2`) before this work. Notifications now enforce

@@ -1,71 +1,173 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { BookingRealtimeService } from './booking-realtime.service';
+import { BookingUpdatesService } from '../gateway/booking-updates.service';
+import { AppGateway } from '../gateway/app.gateway';
+import { PermissionsService } from '../auth/permissions.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { BOOKING_UPDATED_EVENT } from './booking-events';
 
-describe('BookingRealtimeService', () => {
+describe('One authorized booking event delivery path', () => {
+  let app: INestApplication;
+  let events: EventEmitter2;
+  let gateway: AppGateway;
+  const deliveries: { room: string; event: string; payload: unknown }[] = [];
   const prisma = {
+    booking: { findUnique: jest.fn() },
     resource: { findUnique: jest.fn() },
-    clinicMember: { findMany: jest.fn() },
+    user: { findMany: jest.fn(), findUnique: jest.fn() },
   };
-  const gateway = { emitToUser: jest.fn() };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      imports: [EventEmitterModule.forRoot()],
+      providers: [
+        BookingRealtimeService,
+        BookingUpdatesService,
+        PermissionsService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: AppGateway,
+          useFactory: (permissions: PermissionsService) =>
+            new AppGateway(permissions),
+          inject: [PermissionsService],
+        },
+      ],
+    }).compile();
+    app = module.createNestApplication();
+    app.useLogger(false);
+    await app.init();
+    events = module.get(EventEmitter2);
+    gateway = module.get(AppGateway);
+    gateway.server = {
+      to: (room: string) => ({
+        emit: (event: string, payload: unknown) =>
+          deliveries.push({ room, event, payload }),
+      }),
+    } as never;
   });
-
-  it('sends minimal booking updates only to the patient and current reception staff', async () => {
-    prisma.resource.findUnique.mockResolvedValue({ clinicId: 'clinic-1' });
-    prisma.clinicMember.findMany.mockResolvedValue([
-      { userId: 'reception-1' },
-      { userId: 'admin-1' },
-      { userId: 'reception-1' },
-    ]);
-    const service = new BookingRealtimeService(
-      prisma as never,
-      gateway as never,
-    );
-
-    await service.handleBookingUpdated({
-      booking_id: 'booking-1',
-      patient_id: 'patient-1',
-      resource_id: 'resource-1',
+  afterAll(() => app.close());
+  beforeEach(() => {
+    jest.resetAllMocks();
+    deliveries.length = 0;
+    prisma.booking.findUnique.mockResolvedValue({
+      id: 'booking-a',
+      patientId: 'patient-a',
+      resourceId: 'resource-a',
       status: 'APPROVED',
     });
-
-    expect(prisma.clinicMember.findMany).toHaveBeenCalledWith({
-      where: {
-        clinicId: 'clinic-1',
-        staffRole: { in: ['RECEPTIONIST', 'ADMIN'] },
-      },
-      select: { userId: true },
+    prisma.resource.findUnique.mockResolvedValue({
+      clinicId: 'clinic-a',
+      type: 'DOCTOR',
+      userId: 'doctor-a',
     });
-    expect(gateway.emitToUser).toHaveBeenCalledTimes(3);
-    for (const userId of ['patient-1', 'reception-1', 'admin-1']) {
-      expect(gateway.emitToUser).toHaveBeenCalledWith(
-        userId,
-        'booking-updated',
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'reception-a' },
+      { id: 'revoked-grant' },
+      { id: 'doctor-a' },
+    ]);
+    prisma.user.findUnique.mockImplementation(async ({ where }) => ({
+      id: where.id,
+      email: 'fixture@test',
+      userRoles: [
         {
-          bookingId: 'booking-1',
-          resourceId: 'resource-1',
+          role: {
+            name: 'fixture',
+            rolePermissions:
+              where.id === 'revoked-grant'
+                ? []
+                : [{ permission: { action: 'read', resource: 'booking' } }],
+          },
+        },
+      ],
+    }));
+  });
+  const publish = (status = 'APPROVED', previous_status?: string) =>
+    events.emitAsync(BOOKING_UPDATED_EVENT, {
+      booking_id: 'booking-a',
+      patient_id: 'untrusted-patient',
+      resource_id: 'untrusted-resource',
+      status,
+      previous_status,
+    });
+  it('uses committed DB routing and delivers once to authorized Patient, Reception and Doctor only', async () => {
+    await publish('REJECTED'); // The database, not an old event snapshot, is authoritative.
+    await events.emitAsync('booking.approved', { booking_id: 'booking-a' });
+    expect(deliveries.map((d) => d.room)).toEqual([
+      'user:patient-a',
+      'user:reception-a',
+      'user:doctor-a',
+    ]);
+    for (const delivery of deliveries)
+      expect(delivery).toMatchObject({
+        event: 'booking.updated',
+        payload: {
+          bookingId: 'booking-a',
+          resourceId: 'resource-a',
           status: 'APPROVED',
         },
-      );
-    }
+      });
+    expect(prisma.user.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.user.findMany).toHaveBeenCalledWith({
+      where: {
+        OR: expect.arrayContaining([
+          {
+            userRoles: { some: { role: { name: 'admin' } } },
+            clinicMemberships: {
+              some: { clinicId: 'clinic-a', staffRole: 'ADMIN' },
+            },
+          },
+          {
+            userRoles: { some: { role: { name: 'receptionist' } } },
+            clinicMemberships: {
+              some: { clinicId: 'clinic-a', staffRole: 'RECEPTIONIST' },
+            },
+          },
+          {
+            id: 'doctor-a',
+            userRoles: { some: { role: { name: 'doctor' } } },
+            clinicMemberships: {
+              some: { clinicId: 'clinic-a', staffRole: 'DOCTOR' },
+            },
+          },
+        ]),
+      },
+      select: { id: true },
+    });
   });
-
-  it('does not broadcast when the booking resource no longer exists', async () => {
-    prisma.resource.findUnique.mockResolvedValue(null);
-    const service = new BookingRealtimeService(
-      prisma as never,
-      gateway as never,
-    );
-
-    await service.handleBookingUpdated({
-      booking_id: 'booking-1',
-      patient_id: 'patient-1',
-      resource_id: 'missing-resource',
+  it('rechecks grants on every event instead of trusting an established personal room', async () => {
+    await publish();
+    deliveries.length = 0;
+    prisma.user.findUnique.mockResolvedValue({ id: 'revoked', userRoles: [] });
+    await publish();
+    expect(deliveries).toEqual([]);
+  });
+  it('preserves Doctor removal updates after an approved cancellation', async () => {
+    prisma.booking.findUnique.mockResolvedValue({
+      id: 'booking-a',
+      patientId: 'patient-a',
+      resourceId: 'resource-a',
       status: 'CANCELLED',
     });
-
-    expect(prisma.clinicMember.findMany).not.toHaveBeenCalled();
-    expect(gateway.emitToUser).not.toHaveBeenCalled();
+    await publish('CANCELLED', 'APPROVED');
+    expect(deliveries.some((d) => d.room === 'user:doctor-a')).toBe(true);
+    expect(deliveries[0].payload).toEqual({
+      bookingId: 'booking-a',
+      resourceId: 'resource-a',
+      status: 'CANCELLED',
+    });
   });
+  it.each(['DRAFT', 'missing booking', 'missing resource'])(
+    'does not deliver %s data',
+    async (state) => {
+      if (state === 'DRAFT')
+        prisma.booking.findUnique.mockResolvedValue({ status: 'DRAFT' });
+      if (state === 'missing booking')
+        prisma.booking.findUnique.mockResolvedValue(null);
+      if (state === 'missing resource')
+        prisma.resource.findUnique.mockResolvedValue(null);
+      await publish();
+      expect(deliveries).toEqual([]);
+    },
+  );
 });

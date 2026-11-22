@@ -63,7 +63,7 @@ describe("useReceptionReviews", () => {
     );
 
     act(() => {
-      socketMocks.listeners.get("booking-updated")?.({
+      socketMocks.listeners.get("booking.updated")?.({
         bookingId: "booking-2",
         resourceId: "resource-1",
         status: "APPROVED",

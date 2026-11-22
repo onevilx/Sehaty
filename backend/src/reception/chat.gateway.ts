@@ -2,6 +2,7 @@ import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -58,7 +59,7 @@ type SendChatPayload = SendChatMessageDto;
   cors: { origin: '*', credentials: true },
   namespace: '/',
 })
-export class ChatGateway implements OnGatewayConnection {
+export class ChatGateway implements OnGatewayConnection, OnGatewayInit {
   private readonly logger = new Logger(ChatGateway.name);
 
   @WebSocketServer()
@@ -182,42 +183,63 @@ export class ChatGateway implements OnGatewayConnection {
     }
   }
 
-  async handleConnection(client: AuthenticatedSocket) {
+  afterInit(server: AuthenticatedServer) {
+    server.use((client, next) => {
+      void this.authenticate(client).then(
+        () => next(),
+        () => next(new Error('Unauthorized')),
+      );
+    });
+  }
+
+  private async authenticate(client: AuthenticatedSocket) {
     const auth = client.handshake.auth as Record<string, unknown>;
     const token = auth.token;
 
     if (!token || typeof token !== 'string') {
+      throw new ForbiddenException('Access token is required');
+    }
+
+    const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+
+    if (
+      typeof payload.sub !== 'string' ||
+      !payload.sub ||
+      typeof payload.email !== 'string' ||
+      !payload.email ||
+      !Array.isArray(payload.roles) ||
+      !payload.roles.every((role) => typeof role === 'string')
+    ) {
+      throw new ForbiddenException('Invalid access token');
+    }
+
+    // An unexpired token can outlive account deletion or role changes. Resolve
+    // the current account before granting even the personal room on reconnect.
+    const currentUser = await this.permissionsService.assertAll(
+      payload.sub,
+      [],
+    );
+    client.data.user = {
+      ...payload,
+      email: currentUser.email,
+      roles: currentUser.roles,
+    };
+    await client.join(`user:${payload.sub}`);
+  }
+
+  handleConnection(client: AuthenticatedSocket) {
+    const user = client.data.user;
+    if (!user) {
       client.disconnect();
       return;
     }
-
-    try {
-      const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-
-      if (
-        typeof payload.sub !== 'string' ||
-        !payload.sub ||
-        typeof payload.email !== 'string' ||
-        !payload.email ||
-        !Array.isArray(payload.roles) ||
-        !payload.roles.every((role) => typeof role === 'string')
-      ) {
-        client.disconnect();
-        return;
-      }
-
-      client.data.user = payload;
-      await client.join(`user:${payload.sub}`);
-      if (typeof payload.exp === 'number') {
-        const timer = setTimeout(
-          () => client.disconnect(),
-          Math.min(Math.max(0, payload.exp * 1000 - Date.now()), 2147483647),
-        );
-        timer.unref();
-        client.once('disconnect', () => clearTimeout(timer));
-      }
-    } catch {
-      client.disconnect();
+    if (typeof user.exp === 'number') {
+      const timer = setTimeout(
+        () => client.disconnect(),
+        Math.min(Math.max(0, user.exp * 1000 - Date.now()), 2147483647),
+      );
+      timer.unref();
+      client.once('disconnect', () => clearTimeout(timer));
     }
   }
 
