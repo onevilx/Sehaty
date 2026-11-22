@@ -10,17 +10,38 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { Server, Socket } from 'socket.io';
+import type { DefaultEventsMap } from 'socket.io';
 import { ChatService } from './chat.service';
 import { SendChatMessageDto } from './dto/send-chat-msg.dto';
 import { HttpException, ForbiddenException } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { QueueService } from './queue.service';
 import { ResourcesService } from '../resources/resources.service';
+import { OnEvent } from '@nestjs/event-emitter';
+import { CLINIC_MEMBER_ACCESS_CHANGED_EVENT } from '../clinics/clinic-member.events';
+import type { ClinicMemberAccessChangedEvent } from '../clinics/clinic-member.events';
+import { PermissionsService } from '../auth/permissions.service';
+import type { RequiredPermission } from '../auth/decorators/permissions.decorator';
+import { AUTHORIZATION_CHANGED_EVENT } from '../auth/authorization.events';
+import type { AuthorizationChangedEvent } from '../auth/authorization.events';
 
-type AuthenticatedSocket = Socket & {
-  data: {
-    user?: JwtPayload;
-  };
-};
+interface AuthenticatedSocketData {
+  user?: JwtPayload;
+}
+
+type AuthenticatedSocket = Socket<
+  DefaultEventsMap,
+  DefaultEventsMap,
+  DefaultEventsMap,
+  AuthenticatedSocketData
+>;
+
+type AuthenticatedServer = Server<
+  DefaultEventsMap,
+  DefaultEventsMap,
+  DefaultEventsMap,
+  AuthenticatedSocketData
+>;
 
 interface JoinChatPayload {
   bookingId: string;
@@ -38,14 +59,17 @@ type SendChatPayload = SendChatMessageDto;
   namespace: '/',
 })
 export class ChatGateway implements OnGatewayConnection {
+  private readonly logger = new Logger(ChatGateway.name);
+
   @WebSocketServer()
-  server!: Server;
+  server!: AuthenticatedServer;
 
   constructor(
     private readonly chatService: ChatService,
     private readonly jwtService: JwtService,
     private readonly queueService: QueueService,
     private readonly resourcesService: ResourcesService,
+    private readonly permissionsService: PermissionsService,
   ) {}
 
   private throwSocketError(error: unknown): never {
@@ -55,8 +79,112 @@ export class ChatGateway implements OnGatewayConnection {
 
     throw error;
   }
+
+  private async authorizeCurrentUser(
+    client: AuthenticatedSocket,
+    requirements: readonly RequiredPermission[],
+  ) {
+    const cachedUser = client.data.user;
+
+    if (!cachedUser) {
+      client.disconnect();
+      return null;
+    }
+
+    const currentUser = await this.permissionsService.assertAll(
+      cachedUser.sub,
+      requirements,
+    );
+
+    client.data.user = {
+      ...cachedUser,
+      email: currentUser.email,
+      roles: currentUser.roles,
+    };
+
+    return {
+      userId: currentUser.id,
+      roles: currentUser.roles,
+    };
+  }
+
+  private async pruneBookingRoom(bookingId: string): Promise<boolean> {
+    const room = `booking:${bookingId}`;
+
+    try {
+      const sockets = await this.server.in(room).fetchSockets();
+
+      await Promise.all(
+        sockets.map(async (socket) => {
+          const user = socket.data.user;
+
+          if (!user) {
+            socket.leave(room);
+            return;
+          }
+
+          try {
+            const currentUser = await this.permissionsService.assertAll(
+              user.sub,
+              [{ action: 'read', resource: 'chat' }],
+            );
+            await this.chatService.assertCanAccessBooking(
+              { userId: currentUser.id, roles: currentUser.roles },
+              bookingId,
+            );
+          } catch {
+            socket.leave(room);
+          }
+        }),
+      );
+
+      return true;
+    } catch (error) {
+      this.logger.error(
+        `Could not verify chat room access for booking ${bookingId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      return false;
+    }
+  }
+
+  @OnEvent(CLINIC_MEMBER_ACCESS_CHANGED_EVENT)
+  async handleClinicMemberAccessChanged(event: ClinicMemberAccessChangedEvent) {
+    try {
+      const sockets = await this.server
+        .in(`user:${event.userId}`)
+        .fetchSockets();
+      sockets.forEach((socket) => socket.disconnect(true));
+    } catch (error) {
+      this.logger.error(
+        `Could not revoke socket access for user ${event.userId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+  }
+
+  @OnEvent(AUTHORIZATION_CHANGED_EVENT)
+  async handleAuthorizationChanged(event: AuthorizationChangedEvent) {
+    try {
+      const userIds = [...new Set(event.userIds)];
+      const socketGroups = await Promise.all(
+        userIds.map((userId) =>
+          this.server.in(`user:${userId}`).fetchSockets(),
+        ),
+      );
+
+      socketGroups.flat().forEach((socket) => socket.disconnect(true));
+    } catch (error) {
+      this.logger.error(
+        'Could not revoke sockets after an authorization change',
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+  }
+
   async handleConnection(client: AuthenticatedSocket) {
-    const token = client.handshake.auth?.token;
+    const auth = client.handshake.auth as Record<string, unknown>;
+    const token = auth.token;
 
     if (!token || typeof token !== 'string') {
       client.disconnect();
@@ -99,15 +227,13 @@ export class ChatGateway implements OnGatewayConnection {
     @MessageBody() payload: JoinChatPayload,
   ) {
     try {
-      const user = client.data.user;
-
-      if (!user) {
-        client.disconnect();
-        return;
-      }
+      const actor = await this.authorizeCurrentUser(client, [
+        { action: 'read', resource: 'chat' },
+      ]);
+      if (!actor) return;
 
       const messages = await this.chatService.getHistory(
-        { userId: user.sub, roles: user.roles },
+        actor,
         payload.bookingId,
         payload.lastSeenMessageId,
       );
@@ -130,20 +256,20 @@ export class ChatGateway implements OnGatewayConnection {
     @MessageBody() payload: JoinQueuePayload,
   ) {
     try {
-      const user = client.data.user;
-      if (!user) {
-        client.disconnect();
-        return;
-      }
-      const hasStaffAccess = user.roles.some(
-        (role: string) => role === 'admin' || role === 'receptionist',
+      const actor = await this.authorizeCurrentUser(client, [
+        { action: 'read', resource: 'queue' },
+      ]);
+      if (!actor) return;
+
+      const hasStaffAccess = actor.roles.some(
+        (role) => role === 'admin' || role === 'receptionist',
       );
       if (!hasStaffAccess) {
-        if (!user.roles.includes('doctor')) {
+        if (!actor.roles.includes('doctor')) {
           throw new ForbiddenException('you cannot view this queue');
         }
         const resource = await this.resourcesService.findDoctorResourceByUserId(
-          user.sub,
+          actor.userId,
         );
 
         if (resource.id !== payload.resourceId) {
@@ -151,10 +277,7 @@ export class ChatGateway implements OnGatewayConnection {
         }
       }
       const snapshot = await this.queueService.getQueueSnapshot(
-        {
-          userId: user.sub,
-          roles: user.roles,
-        },
+        actor,
         payload.resourceId,
       );
       await client.join(`resource:${payload.resourceId}`);
@@ -171,26 +294,23 @@ export class ChatGateway implements OnGatewayConnection {
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: SendChatPayload,
   ) {
-    if (!client.data.user) {
-      client.disconnect();
-      return;
-    }
     try {
-      const message = await this.chatService.sendMessage(
-        {
-          userId: client.data.user.sub,
-          roles: client.data.user.roles,
-        },
-        {
-          bookingId: payload.bookingId,
-          text: payload.text,
-          kind: payload.kind,
-        },
-      );
+      const actor = await this.authorizeCurrentUser(client, [
+        { action: 'create', resource: 'chat' },
+      ]);
+      if (!actor) return;
 
-      this.server
-        .to(`booking:${message.bookingId}`)
-        .emit('chat-message', message);
+      const message = await this.chatService.sendMessage(actor, {
+        bookingId: payload.bookingId,
+        text: payload.text,
+        kind: payload.kind,
+      });
+
+      if (await this.pruneBookingRoom(message.bookingId)) {
+        this.server
+          .to(`booking:${message.bookingId}`)
+          .emit('chat-message', message);
+      }
 
       return message;
     } catch (error) {
@@ -208,27 +328,21 @@ export class ChatGateway implements OnGatewayConnection {
       isTyping: boolean;
     },
   ) {
-    const user = client.data.user;
-
-    if (!user) {
-      client.disconnect();
-      return;
-    }
-
     try {
-      await this.chatService.assertCanAccessBooking(
-        {
-          userId: user.sub,
-          roles: user.roles,
-        },
-        payload.bookingId,
-      );
+      const actor = await this.authorizeCurrentUser(client, [
+        { action: 'create', resource: 'chat' },
+      ]);
+      if (!actor) return;
 
-      client.to(`booking:${payload.bookingId}`).emit('chat-typing', {
-        bookingId: payload.bookingId,
-        userId: user.sub,
-        isTyping: payload.isTyping,
-      });
+      await this.chatService.assertCanAccessBooking(actor, payload.bookingId);
+
+      if (await this.pruneBookingRoom(payload.bookingId)) {
+        client.to(`booking:${payload.bookingId}`).emit('chat-typing', {
+          bookingId: payload.bookingId,
+          userId: actor.userId,
+          isTyping: payload.isTyping,
+        });
+      }
     } catch (error) {
       this.throwSocketError(error);
     }

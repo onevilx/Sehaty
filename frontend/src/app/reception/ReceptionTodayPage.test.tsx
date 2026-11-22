@@ -148,6 +148,7 @@ describe("ReceptionTodayPage", () => {
       actionError: null,
       checkingInId: null,
       connectionState: "connected",
+      canCheckIn: true,
       refresh: mocks.refresh,
       checkIn: mocks.checkIn,
     });

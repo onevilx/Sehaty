@@ -246,6 +246,7 @@ export default function ReceptionMessagesPage() {
     isSending,
     chatError,
     isPatientTyping,
+    canSendChat,
     sendMessage,
     sendTyping,
     clearChatError,
@@ -614,6 +615,7 @@ export default function ReceptionMessagesPage() {
 
                 <textarea
                   value={draft}
+                  disabled={!canSendChat}
                   onChange={(event) => updateDraft(event.target.value)}
                   placeholder={t("messages.composer.placeholder")}
                   aria-label={t("messages.composer.placeholder")}
@@ -626,6 +628,7 @@ export default function ReceptionMessagesPage() {
                     type="submit"
                     disabled={
                       !selectedConversation.bookingId ||
+                      !canSendChat ||
                       !draft.trim() ||
                       connectionState !== "connected" ||
                       isSending

@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
@@ -8,10 +15,10 @@ import i18n from "../../i18n";
 import BookingReviewPage from "./BookingReviewPage";
 
 const mocks = vi.hoisted(() => {
-  const socketListeners: Record<string, () => void> = {};
+  const socketListeners: Record<string, (payload?: unknown) => void> = {};
   const socket = {
     connected: true,
-    on: vi.fn((event: string, handler: () => void) => {
+    on: vi.fn((event: string, handler: (payload?: unknown) => void) => {
       socketListeners[event] = handler;
     }),
     off: vi.fn((event: string) => {
@@ -129,7 +136,10 @@ describe("BookingReviewPage", () => {
     vi.clearAllMocks();
     await i18n.changeLanguage("en");
     mocks.socket.connected = true;
-    mocks.useAuth.mockReturnValue({ accessToken: "access-token" });
+    mocks.useAuth.mockReturnValue({
+      accessToken: "access-token",
+      hasPermission: vi.fn().mockReturnValue(true),
+    });
     mocks.useBookingReview.mockReturnValue({
       review,
       isLoading: false,
@@ -137,11 +147,7 @@ describe("BookingReviewPage", () => {
       refreshReview: mocks.refreshReview,
     });
     mocks.useReceptionReviews.mockReturnValue({
-      bookings: [
-        { id: "booking-0" },
-        { id: "booking-1" },
-        { id: "booking-2" },
-      ],
+      bookings: [{ id: "booking-0" }, { id: "booking-1" }, { id: "booking-2" }],
     });
     mocks.authenticatedRequest.mockImplementation((path: string) => {
       if (path === "/booking/booking-1/staff/documents/document-1") {
@@ -256,6 +262,26 @@ describe("BookingReviewPage", () => {
     ).toBeDisabled();
   });
 
+  it("disables review and chat actions when permissions are removed", () => {
+    mocks.useAuth.mockReturnValue({
+      accessToken: "access-token",
+      hasPermission: vi.fn().mockReturnValue(false),
+    });
+
+    renderPage();
+
+    expect(
+      screen.getByRole("button", { name: "Message patient" }),
+    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Mark accepted" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Request correction" }),
+    ).toBeDisabled();
+  });
+
   it("reflects the real socket connection state", () => {
     mocks.socket.connected = false;
     renderPage();
@@ -267,5 +293,28 @@ describe("BookingReviewPage", () => {
     });
 
     expect(screen.getByText("Connected")).toBeVisible();
+    expect(mocks.refreshReview).toHaveBeenCalled();
+  });
+
+  it("refreshes only when the open booking receives a realtime update", () => {
+    renderPage();
+
+    act(() => {
+      mocks.socketListeners["booking-updated"]?.({
+        bookingId: "another-booking",
+        resourceId: "resource-1",
+        status: "APPROVED",
+      });
+    });
+    expect(mocks.refreshReview).not.toHaveBeenCalled();
+
+    act(() => {
+      mocks.socketListeners["booking-updated"]?.({
+        bookingId: "booking-1",
+        resourceId: "resource-1",
+        status: "APPROVED",
+      });
+    });
+    expect(mocks.refreshReview).toHaveBeenCalledTimes(1);
   });
 });

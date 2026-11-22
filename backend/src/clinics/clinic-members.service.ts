@@ -5,15 +5,24 @@ import { Prisma, StaffRole } from '@prisma/client';
 import {
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { UpdateClinicMemberDto } from './dto/update-clinic-member.dto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import {
+  CLINIC_MEMBER_ACCESS_CHANGED_EVENT,
+  ClinicMemberAccessChangedEvent,
+} from './clinic-member.events';
 
 @Injectable()
 export class ClinicMemberService {
+  private readonly logger = new Logger(ClinicMemberService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly clinicsService: ClinicsService,
+    private readonly events: EventEmitter2,
   ) {}
 
   async listMembers() {
@@ -52,7 +61,7 @@ export class ClinicMemberService {
     };
 
     try {
-      return await this.prisma.$transaction(
+      const member = await this.prisma.$transaction(
         async (tx) => {
           const user = await tx.user.findUnique({
             where: { email: dto.email },
@@ -129,6 +138,11 @@ export class ClinicMemberService {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
         },
       );
+      await this.emitAccessChangedAfterCommit({
+        clinicId: clinic.id,
+        userId: member.user.id,
+      });
+      return member;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
@@ -147,7 +161,7 @@ export class ClinicMemberService {
   async updateMemberRole(id: string, dto: UpdateClinicMemberDto) {
     const clinic = await this.clinicsService.findCurrent();
 
-    return this.runMemberWrite(async (tx) => {
+    const member = await this.runMemberWrite(async (tx) => {
       const member = await tx.clinicMember.findFirst({
         where: {
           id,
@@ -192,12 +206,17 @@ export class ClinicMemberService {
         },
       });
     });
+    await this.emitAccessChangedAfterCommit({
+      clinicId: clinic.id,
+      userId: member.user.id,
+    });
+    return member;
   }
 
   async removeMember(id: string) {
     const clinic = await this.clinicsService.findCurrent();
 
-    return this.runMemberWrite(async (tx) => {
+    const result = await this.runMemberWrite(async (tx) => {
       const member = await tx.clinicMember.findFirst({
         where: {
           id,
@@ -218,10 +237,28 @@ export class ClinicMemberService {
         },
       });
       return {
-        id: member.id,
-        removed: true,
+        response: { id: member.id, removed: true },
+        userId: member.userId,
       };
     });
+    await this.emitAccessChangedAfterCommit({
+      clinicId: clinic.id,
+      userId: result.userId,
+    });
+    return result.response;
+  }
+
+  private async emitAccessChangedAfterCommit(
+    event: ClinicMemberAccessChangedEvent,
+  ) {
+    try {
+      await this.events.emitAsync(CLINIC_MEMBER_ACCESS_CHANGED_EVENT, event);
+    } catch (error) {
+      this.logger.error(
+        `Membership changed but socket revocation failed for user ${event.userId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
   }
 
   private async runMemberWrite<T>(
