@@ -35,6 +35,8 @@ vi.mock("../../hooks/useLoad", () => ({
 }));
 vi.mock("../../notifications/NotificationProvider", () => ({
   useNotifications: () => ({
+    canRead: true,
+    canUpdate: true,
     unreadCount: 7,
     items: [],
     loading: false,

@@ -18,14 +18,17 @@ export { SaveConsultationDto } from './consultation.dto';
 import { DoctorService } from './doctor.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 type AuthRequest = { user: JwtPayload };
 
 @Controller('doctor')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles('doctor')
+@RequirePermissions({ action: 'read', resource: 'booking' })
 export class DoctorController {
   constructor(private readonly service: DoctorService) {}
   @Get('day')
@@ -53,6 +56,7 @@ export class DoctorController {
     return this.service.report(req.user.sub, id);
   }
   @Post('consultations/:bookingId/finalize')
+  @RequirePermissions({ action: 'update', resource: 'booking' })
   finalize(
     @Req() req: AuthRequest,
     @Param('bookingId') id: string,
@@ -65,6 +69,7 @@ export class DoctorController {
     return this.service.consultation(req.user.sub, id);
   }
   @Put('consultations/:bookingId')
+  @RequirePermissions({ action: 'update', resource: 'booking' })
   save(
     @Req() req: AuthRequest,
     @Param('bookingId') id: string,
@@ -75,8 +80,9 @@ export class DoctorController {
 }
 
 @Controller('visits')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles('patient')
+@RequirePermissions({ action: 'read', resource: 'booking' })
 export class PatientSummaryController {
   constructor(private readonly service: DoctorService) {}
   @Get()

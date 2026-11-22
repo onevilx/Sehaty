@@ -51,48 +51,23 @@ describe('Meaningful mutation comparison', () => {
       await service.fingerprint('/doctor/consultations/:bookingId', request),
     ).not.toBe(before);
   });
-
-  it('compares admin profile updates using the user instead of role assignments', async () => {
+  it('compares admin profile edits independently of roles and detects deletion', async () => {
     prisma.user.findUnique
-      .mockResolvedValueOnce({
-        id: 'user-a',
-        email: 'user@example.test',
-        fullName: 'Before',
-      })
-      .mockResolvedValueOnce({
-        id: 'user-a',
-        email: 'user@example.test',
-        fullName: 'After',
-      });
-
-    const adminRequest = {
-      params: { id: 'user-a' },
-    } as never;
-    const before = await service.fingerprint('/admin/users/:id', adminRequest);
-
-    expect(
-      await service.fingerprint('/admin/users/:id', adminRequest),
-    ).not.toBe(before);
-    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
-    expect(prisma.userRole.findMany).not.toHaveBeenCalled();
-  });
-
-  it('detects deletion of an admin-managed user even when the user has no roles', async () => {
-    prisma.user.findUnique
-      .mockResolvedValueOnce({
-        id: 'user-a',
-        email: 'user@example.test',
-        fullName: 'User A',
-      })
+      .mockResolvedValueOnce({ id: 'target', fullName: 'Before', locale: 'en' })
+      .mockResolvedValueOnce({ id: 'target', fullName: 'Before', locale: 'en' })
+      .mockResolvedValueOnce({ id: 'target', fullName: 'After', locale: 'en' })
       .mockResolvedValueOnce(null);
-
-    const adminRequest = {
-      params: { id: 'user-a' },
-    } as never;
-    const before = await service.fingerprint('/admin/users/:id', adminRequest);
-
-    expect(
-      await service.fingerprint('/admin/users/:id', adminRequest),
-    ).not.toBe(before);
+    const before = await service.fingerprint('/admin/users/:id', request);
+    expect(await service.fingerprint('/admin/users/:id', request)).toBe(before);
+    const edited = await service.fingerprint('/admin/users/:id', request);
+    expect(edited).not.toBe(before);
+    expect(await service.fingerprint('/admin/users/:id', request)).not.toBe(
+      edited,
+    );
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: 'resource-a' },
+      select: { id: true, fullName: true, locale: true },
+    });
+    expect(prisma.userRole.findMany).not.toHaveBeenCalled();
   });
 });
