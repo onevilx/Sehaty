@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import i18n from "../../i18n";
+import { useSocket } from "../../hooks/useSocket";
 import { loadBookingPages } from "./loadBookingPages";
+import type { BookingUpdatedPayload } from "./realtime-types";
 
 export interface StaffReviewBooking {
   id: string;
@@ -24,6 +26,7 @@ export interface StaffReviewBooking {
 
 export function useReceptionReviews() {
   const authenticatedRequest = useAuthenticatedRequest();
+  const socket = useSocket();
 
   const [bookings, setBookings] = useState<StaffReviewBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -31,6 +34,19 @@ export function useReceptionReviews() {
 
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((current) => current + 1), []);
+
+  useEffect(() => {
+    const handleBookingUpdated = (_payload: BookingUpdatedPayload) => refresh();
+    const handleReconnect = () => refresh();
+
+    socket.on("booking-updated", handleBookingUpdated);
+    socket.on("connect", handleReconnect);
+
+    return () => {
+      socket.off("booking-updated", handleBookingUpdated);
+      socket.off("connect", handleReconnect);
+    };
+  }, [refresh, socket]);
 
   useEffect(() => {
     let isCancelled = false;

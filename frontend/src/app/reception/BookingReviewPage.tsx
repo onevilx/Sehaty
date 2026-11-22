@@ -24,6 +24,7 @@ import { useSocket } from "../../hooks/useSocket";
 import { useReceptionReviews } from "./useReceptionReviews";
 
 import { useBookingReview } from "./useBookingReview";
+import type { BookingUpdatedPayload } from "./realtime-types";
 
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -214,18 +215,26 @@ export default function BookingReviewPage() {
   }, [review?.booking.id]);
 
   useEffect(() => {
-    const handleConnect = () => setIsSocketConnected(true);
+    const handleConnect = () => {
+      setIsSocketConnected(true);
+      refreshReview();
+    };
     const handleDisconnect = () => setIsSocketConnected(false);
+    const handleBookingUpdated = (payload: BookingUpdatedPayload) => {
+      if (payload.bookingId === bookingId) refreshReview();
+    };
 
     setIsSocketConnected(socket.connected);
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
+    socket.on("booking-updated", handleBookingUpdated);
 
     return () => {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
+      socket.off("booking-updated", handleBookingUpdated);
     };
-  }, [socket]);
+  }, [bookingId, refreshReview, socket]);
 
   const selectedDocumentForPreview =
     review?.documents.find((document) => document.id === selectedDocumentId) ??

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import i18n from "../../i18n";
+import { useSocket } from "../../hooks/useSocket";
 import { loadBookingPages } from "./loadBookingPages";
+import type { BookingUpdatedPayload } from "./realtime-types";
 import type {
   ReceptionVisit,
   ReceptionVisitDetails,
@@ -21,6 +23,7 @@ const STAFF_STATUSES = [
 
 export function useReceptionVisits() {
   const authenticatedRequest = useAuthenticatedRequest();
+  const socket = useSocket();
   const [visits, setVisits] = useState<ReceptionVisit[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -56,6 +59,23 @@ export function useReceptionVisits() {
     void refresh();
     return () => { generation.current++; };
   }, [refresh]);
+
+  useEffect(() => {
+    const handleBookingUpdated = (_payload: BookingUpdatedPayload) => {
+      void refresh();
+    };
+    const handleReconnect = () => {
+      void refresh();
+    };
+
+    socket.on("booking-updated", handleBookingUpdated);
+    socket.on("connect", handleReconnect);
+
+    return () => {
+      socket.off("booking-updated", handleBookingUpdated);
+      socket.off("connect", handleReconnect);
+    };
+  }, [refresh, socket]);
 
   const loadDetails = useCallback(
     (bookingId: string) =>
