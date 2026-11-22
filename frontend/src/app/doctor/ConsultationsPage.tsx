@@ -3,6 +3,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
+import { useBookingUpdates } from "../../hooks/useBookingUpdates";
 import type { ConsultationHistory, FinalizedReport, VisitView } from "./types";
 import { InlineState } from "../../components/ui/InlineState";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
@@ -22,6 +23,7 @@ function Details({
   const { data, loading, error, reload } = useLoad<VisitView>(
     `/doctor/consultations/${encodeURIComponent(bookingId)}`,
   );
+  useBookingUpdates(reload, { bookingId });
   const [showReport, setShowReport] = useState(false);
   const local = (value?: string | null) =>
     value
@@ -221,6 +223,7 @@ export default function ConsultationsPage() {
     `/doctor/consultations?${query.toString()}`,
   );
   const selected = params.get("booking");
+  useBookingUpdates(reload);
   const months = Array.from({ length: 24 }, (_, index) => {
     const d = new Date();
     d.setUTCDate(1);

@@ -101,6 +101,10 @@ const adminPermissions: PermissionSeed[] = [
   { action: 'read', resource: 'permission' },
   { action: 'read', resource: 'role' },
   { action: 'update', resource: 'role' },
+
+  { action: 'read', resource: 'user' },
+  { action: 'update', resource: 'user' },
+  { action: 'delete', resource: 'user' },
 ];
 
 const grants: Record<RoleName, PermissionSeed[]> = {
