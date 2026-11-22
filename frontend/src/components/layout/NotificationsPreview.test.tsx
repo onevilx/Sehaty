@@ -24,10 +24,23 @@ vi.mock("../../auth/AuthContext", () => ({
     logout: mocks.logout,
   }),
 }));
-function CurrentLocation() { const { pathname } = useLocation(); return <output aria-label="Current route">{pathname}</output>; }
-const view = (role: "doctor" | "receptionist" | "admin" = "doctor") => (
+function CurrentLocation() {
+  const { pathname } = useLocation();
+  return <output aria-label="Current route">{pathname}</output>;
+}
+
+const view = (
+  role: "doctor" | "receptionist" | "patient" | "admin" = "doctor",
+  path = role === "doctor"
+    ? "/doctor"
+    : role === "receptionist"
+      ? "/reception"
+      : role === "admin"
+        ? "/admin"
+        : "/dashboard",
+) => (
   <I18nextProvider i18n={i18n}>
-    <MemoryRouter initialEntries={[role === "doctor" ? "/doctor" : "/reception"]}>
+    <MemoryRouter initialEntries={[path]}>
       <AppShell role={role} />
       <CurrentLocation />
     </MemoryRouter>
@@ -62,6 +75,23 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 describe("Bell notification preview states", () => {
+  it("offers French across the shared application shell", () => {
+    const reception = render(view("receptionist"));
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+    expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
+    reception.unmount();
+
+    const chat = render(view("patient", "/chat"));
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+    expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
+    chat.unmount();
+
+    const doctor = render(view("doctor"));
+    fireEvent.click(screen.getByRole("button", { name: "Language" }));
+    expect(screen.getByRole("radio", { name: /Français.*FR/ })).toBeVisible();
+    doctor.unmount();
+  });
+
   it("opens a submitted booking review from the Admin bell", async () => {
     mocks.state.items = [{ ...item("admin-review"), type: "booking.submitted", payload: { bookingId: "booking-a" } }];
     mocks.state.unreadCount = 1;

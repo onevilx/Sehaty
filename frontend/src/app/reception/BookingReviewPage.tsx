@@ -20,10 +20,12 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import { useSocket } from "../../hooks/useSocket";
 import { useReceptionReviews } from "./useReceptionReviews";
 
 import { useBookingReview } from "./useBookingReview";
+import type { BookingUpdatedPayload } from "./realtime-types";
 
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -119,6 +121,9 @@ const PDF_SCALE_STEP = 0.2;
 
 export default function BookingReviewPage() {
   const { timeZone, clinicName } = useReceptionTranslation();
+  const { hasPermission } = useAuth();
+  const canUpdateReview = hasPermission("update", "review");
+  const canCreateChat = hasPermission("create", "chat");
   const navigate = useNavigate();
   const { bookingId } = useParams<{ bookingId: string }>();
   const { review, isLoading, errorMessage, refreshReview } =
@@ -214,18 +219,26 @@ export default function BookingReviewPage() {
   }, [review?.booking.id]);
 
   useEffect(() => {
-    const handleConnect = () => setIsSocketConnected(true);
+    const handleConnect = () => {
+      setIsSocketConnected(true);
+      refreshReview();
+    };
     const handleDisconnect = () => setIsSocketConnected(false);
+    const handleBookingUpdated = (payload: BookingUpdatedPayload) => {
+      if (payload.bookingId === bookingId) refreshReview();
+    };
 
     setIsSocketConnected(socket.connected);
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
+    socket.on("booking-updated", handleBookingUpdated);
 
     return () => {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
+      socket.off("booking-updated", handleBookingUpdated);
     };
-  }, [socket]);
+  }, [bookingId, refreshReview, socket]);
 
   const selectedDocumentForPreview =
     review?.documents.find((document) => document.id === selectedDocumentId) ??
@@ -377,7 +390,7 @@ export default function BookingReviewPage() {
         : pdfScale;
 
   async function acceptSelectedDocument() {
-    if (!selectedDocument || isSaving) return;
+    if (!canUpdateReview || !selectedDocument || isSaving) return;
 
     setIsSaving(true);
     setActionError(null);
@@ -429,7 +442,12 @@ export default function BookingReviewPage() {
 
     const reason = correctionReason.trim();
 
-    if (!selectedDocument || reason.length < 3 || isSaving) {
+    if (
+      !canUpdateReview ||
+      !selectedDocument ||
+      reason.length < 3 ||
+      isSaving
+    ) {
       return;
     }
 
@@ -482,7 +500,7 @@ export default function BookingReviewPage() {
   }
 
   async function approveBooking() {
-    if (!allDocumentsAccepted || isSaving) return;
+    if (!canUpdateReview || !allDocumentsAccepted || isSaving) return;
 
     setIsSaving(true);
     setActionError(null);
@@ -515,7 +533,7 @@ export default function BookingReviewPage() {
 
     const reason = rejectionReason.trim();
 
-    if (reason.length < 3 || isSaving) return;
+    if (!canUpdateReview || reason.length < 3 || isSaving) return;
 
     setIsSaving(true);
     setActionError(null);
@@ -668,6 +686,7 @@ export default function BookingReviewPage() {
             variant="ghost"
             type="button"
             className="booking-review-message-patient"
+            disabled={!canCreateChat}
             onClick={() =>
               navigate(
                 `/reception/messages?bookingId=${encodeURIComponent(review.booking.id)}`,
@@ -681,7 +700,12 @@ export default function BookingReviewPage() {
             type="button"
             className="booking-review-reject"
             onClick={() => setShowRejectForm(true)}
-            disabled={isSaving || isCompleted || bookingDecision !== null}
+            disabled={
+              !canUpdateReview ||
+              isSaving ||
+              isCompleted ||
+              bookingDecision !== null
+            }
           >
             {receptionText("Reject")}
           </SButton>
@@ -692,6 +716,7 @@ export default function BookingReviewPage() {
             onClick={approveBooking}
             disabled={
               isSaving ||
+              !canUpdateReview ||
               isCompleted ||
               !allDocumentsAccepted ||
               bookingDecision !== null
@@ -738,7 +763,11 @@ export default function BookingReviewPage() {
               <SButton
                 variant="destructive"
                 type="submit"
-                disabled={isSaving || rejectionReason.trim().length < 3}
+                disabled={
+                  !canUpdateReview ||
+                  isSaving ||
+                  rejectionReason.trim().length < 3
+                }
               >
                 {isSaving
                   ? receptionText("Rejecting…")
@@ -1042,6 +1071,7 @@ export default function BookingReviewPage() {
               onClick={acceptSelectedDocument}
               disabled={
                 isSaving ||
+                !canUpdateReview ||
                 isCompleted ||
                 !selectedDocument ||
                 selectedDocumentStatus === "accepted"
@@ -1061,6 +1091,7 @@ export default function BookingReviewPage() {
               onClick={() => setShowCorrectionForm(true)}
               disabled={
                 isSaving ||
+                !canUpdateReview ||
                 isCompleted ||
                 !selectedDocument ||
                 selectedDocumentStatus === "correction"
@@ -1105,7 +1136,11 @@ export default function BookingReviewPage() {
                 <SButton
                   variant="primary"
                   type="submit"
-                  disabled={isSaving || correctionReason.trim().length < 3}
+                  disabled={
+                    !canUpdateReview ||
+                    isSaving ||
+                    correctionReason.trim().length < 3
+                  }
                 >
                   {isSaving
                     ? receptionText("Sending…")

@@ -19,6 +19,8 @@ import { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { DocumentsService } from './documents.service';
 import { UploadDocumentDto } from './dto/upload-document.dto';
@@ -32,13 +34,14 @@ import { bookingActor } from '../booking/booking-actor';
 type AuthenticatedRequest = Request & { user: JwtPayload };
 
 @Controller('booking')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles('patient')
 export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
 
   @Get(':id/staff/documents/:docId')
   @Roles('receptionist', 'admin', 'doctor')
+  @RequirePermissions({ action: 'read', resource: 'document' })
   getStaffPreview(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('docId', ParseUUIDPipe) docId: string,
@@ -54,6 +57,7 @@ export class DocumentsController {
   @Post(':id/staff/documents/:docId/review')
   @HttpCode(200)
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'update', resource: 'review' })
   reviewDocument(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('docId', ParseUUIDPipe) docId: string,

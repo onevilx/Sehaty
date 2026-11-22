@@ -10,6 +10,7 @@ import { ChatGateway } from './chat.gateway';
 import { ChatService } from './chat.service';
 import { QueueService } from './queue.service';
 import { ResourcesService } from '../resources/resources.service';
+import { PermissionsService } from '../auth/permissions.service';
 
 const queueServiceMock = {
   getQueueSnapshot: jest.fn(),
@@ -19,7 +20,18 @@ const resourcesServiceMock = {
   findDoctorResourceByUserId: jest.fn(),
 };
 
+const permissionsServiceMock = {
+  assertAll: jest.fn(),
+};
+
+const fetchSocketsMock = jest.fn();
+const roomEmitMock = jest.fn();
+const serverInMock = jest.fn(() => ({ fetchSockets: fetchSocketsMock }));
+const serverToMock = jest.fn(() => ({ emit: roomEmitMock }));
+const currentRoles = new Map<string, string[]>();
+
 function makeClient(userId: string, roles: string[]) {
+  currentRoles.set(userId, roles);
   return {
     data: {
       user: {
@@ -59,6 +71,18 @@ describe('ChatGateway', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    currentRoles.clear();
+    permissionsServiceMock.assertAll.mockImplementation((userId: string) =>
+      Promise.resolve({
+        id: userId,
+        email: `${userId}@sehaty.test`,
+        roles: currentRoles.get(userId) ?? [],
+      }),
+    );
+    serverInMock.mockImplementation(() => ({
+      fetchSockets: fetchSocketsMock,
+    }));
+    serverToMock.mockImplementation(() => ({ emit: roomEmitMock }));
 
     const module = await Test.createTestingModule({
       providers: [
@@ -67,10 +91,16 @@ describe('ChatGateway', () => {
         { provide: JwtService, useValue: jwtServiceMock },
         { provide: QueueService, useValue: queueServiceMock },
         { provide: ResourcesService, useValue: resourcesServiceMock },
+        { provide: PermissionsService, useValue: permissionsServiceMock },
       ],
     }).compile();
 
     gateway = module.get(ChatGateway);
+    gateway.server = {
+      in: serverInMock,
+      to: serverToMock,
+    } as never;
+    fetchSocketsMock.mockResolvedValue([]);
   });
 
   it('should be defined', () => {
@@ -221,5 +251,150 @@ describe('ChatGateway', () => {
     expect(queueServiceMock.getQueueSnapshot).not.toHaveBeenCalled();
     expect(client.join).not.toHaveBeenCalled();
     expect(client.emit).not.toHaveBeenCalled();
+  });
+
+  it('evicts a socket whose current chat permission was removed before broadcasting', async () => {
+    const client = makeClient('patient-1', ['patient']);
+    const authorizedSocket = {
+      data: {
+        user: {
+          sub: 'patient-1',
+          email: 'patient@sehaty.test',
+          roles: ['patient'],
+        },
+      },
+      leave: jest.fn(),
+    };
+    const removedSocket = {
+      data: {
+        user: {
+          sub: 'removed-staff',
+          email: 'removed@sehaty.test',
+          roles: ['receptionist'],
+        },
+      },
+      leave: jest.fn(),
+    };
+    const message = {
+      id: 'message-1',
+      bookingId: 'booking-1',
+      sessionId: 'session-1',
+      senderId: 'patient-1',
+      text: 'Hello',
+      kind: 'text',
+      sentAt: new Date(),
+    };
+
+    chatServiceMock.sendMessage.mockResolvedValue(message);
+    fetchSocketsMock.mockResolvedValue([authorizedSocket, removedSocket]);
+    currentRoles.set('patient-1', ['patient']);
+    currentRoles.set('removed-staff', ['receptionist']);
+    permissionsServiceMock.assertAll.mockImplementation((userId: string) =>
+      userId === 'removed-staff'
+        ? Promise.reject(new ForbiddenException())
+        : Promise.resolve({
+            id: userId,
+            email: `${userId}@sehaty.test`,
+            roles: currentRoles.get(userId) ?? [],
+          }),
+    );
+    chatServiceMock.assertCanAccessBooking.mockResolvedValue({
+      id: 'booking-1',
+    });
+
+    await gateway.handleSendChatMessage(client as never, {
+      bookingId: 'booking-1',
+      text: 'Hello',
+      kind: 'text',
+    });
+
+    expect(serverInMock).toHaveBeenCalledWith('booking:booking-1');
+    expect(removedSocket.leave).toHaveBeenCalledWith('booking:booking-1');
+    expect(authorizedSocket.leave).not.toHaveBeenCalled();
+    expect(serverToMock).toHaveBeenCalledWith('booking:booking-1');
+    expect(roomEmitMock).toHaveBeenCalledWith('chat-message', message);
+  });
+
+  it('disconnects existing sockets when clinic membership access changes', async () => {
+    const socket = { disconnect: jest.fn() };
+    fetchSocketsMock.mockResolvedValue([socket]);
+
+    await gateway.handleClinicMemberAccessChanged({
+      clinicId: 'clinic-1',
+      userId: 'staff-1',
+    });
+
+    expect(serverInMock).toHaveBeenCalledWith('user:staff-1');
+    expect(socket.disconnect).toHaveBeenCalledWith(true);
+  });
+
+  it('uses current database roles instead of cached socket roles', async () => {
+    const client = makeClient('staff-1', ['receptionist']);
+    currentRoles.set('staff-1', ['patient']);
+
+    await expect(
+      gateway.handleJoinQueue(client as never, { resourceId: 'resource-1' }),
+    ).rejects.toThrow(WsException);
+
+    expect(permissionsServiceMock.assertAll).toHaveBeenCalledWith('staff-1', [
+      { action: 'read', resource: 'queue' },
+    ]);
+    expect(queueServiceMock.getQueueSnapshot).not.toHaveBeenCalled();
+    expect(client.join).not.toHaveBeenCalledWith('resource:resource-1');
+  });
+
+  it('rejects a protected message after chat permission is removed', async () => {
+    const client = makeClient('staff-1', ['receptionist']);
+    permissionsServiceMock.assertAll.mockRejectedValue(
+      new ForbiddenException('Permission removed'),
+    );
+
+    await expect(
+      gateway.handleSendChatMessage(client as never, {
+        bookingId: 'booking-1',
+        text: 'This must not be saved',
+        kind: 'text',
+      }),
+    ).rejects.toThrow(WsException);
+
+    expect(permissionsServiceMock.assertAll).toHaveBeenCalledWith('staff-1', [
+      { action: 'create', resource: 'chat' },
+    ]);
+    expect(chatServiceMock.sendMessage).not.toHaveBeenCalled();
+    expect(roomEmitMock).not.toHaveBeenCalled();
+  });
+
+  it('does not join a restricted chat room after read permission is removed', async () => {
+    const client = makeClient('staff-1', ['receptionist']);
+    permissionsServiceMock.assertAll.mockRejectedValue(
+      new ForbiddenException('Permission removed'),
+    );
+
+    await expect(
+      gateway.handleJoinChat(client as never, { bookingId: 'booking-1' }),
+    ).rejects.toThrow(WsException);
+
+    expect(permissionsServiceMock.assertAll).toHaveBeenCalledWith('staff-1', [
+      { action: 'read', resource: 'chat' },
+    ]);
+    expect(chatServiceMock.getHistory).not.toHaveBeenCalled();
+    expect(client.join).not.toHaveBeenCalledWith('booking:booking-1');
+  });
+
+  it('disconnects already-connected sockets after role permissions change', async () => {
+    const firstSocket = { disconnect: jest.fn() };
+    const secondSocket = { disconnect: jest.fn() };
+    fetchSocketsMock
+      .mockResolvedValueOnce([firstSocket])
+      .mockResolvedValueOnce([secondSocket]);
+
+    await gateway.handleAuthorizationChanged({
+      userIds: ['staff-1', 'staff-2'],
+    });
+
+    expect(serverInMock).toHaveBeenCalledWith('user:staff-1');
+    expect(serverInMock).toHaveBeenCalledWith('user:staff-2');
+    expect(firstSocket.disconnect).toHaveBeenCalledWith(true);
+    expect(secondSocket.disconnect).toHaveBeenCalledWith(true);
   });
 });

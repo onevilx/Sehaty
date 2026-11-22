@@ -101,6 +101,7 @@ describe("ReceptionVisitsPage", () => {
       errorMessage: null,
       checkingInId: null,
       actionError: null,
+      canCheckIn: true,
       refresh: mocks.refresh,
       loadDetails: mocks.loadDetails,
       checkIn: mocks.checkIn,
