@@ -122,7 +122,7 @@ export class NotificationsService {
     }
 
     // Push live to the user's personal room
-    this.gateway.emitToUser(userId, 'notification', notification);
+    await this.gateway.emitToUser(userId, 'notification', notification);
 
     return notification;
   }

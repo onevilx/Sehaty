@@ -10,6 +10,7 @@ const { EventEmitterModule } = require('@nestjs/event-emitter');
 const { ValidationPipe } = require('@nestjs/common');
 const { JwtAuthGuard } = require('../dist/src/auth/guards/jwt-auth.guard');
 const { RolesGuard } = require('../dist/src/auth/guards/roles.guard');
+const { PermissionsService } = require('../dist/src/auth/permissions.service');
 const { DoctorService } = require('../dist/src/doctor/doctor.service');
 const {
   DoctorController,
@@ -104,6 +105,7 @@ async function verify(tx) {
       AdminOverviewService,
       JwtAuthGuard,
       RolesGuard,
+      PermissionsService,
       { provide: PrismaService, useValue: scoped },
       { provide: JwtService, useValue: jwt },
     ],

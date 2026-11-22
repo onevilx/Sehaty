@@ -177,7 +177,7 @@ function Utility({
 export function NotificationsPreview({ role = "patient", onOpen }: { role?: Role; onOpen?: () => void }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { items, unreadCount, loading, error, reload, markRead, markAllRead } =
+  const { items, unreadCount, loading, error, reload, markRead, markAllRead, canRead, canUpdate } =
     useNotifications();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -185,7 +185,7 @@ export function NotificationsPreview({ role = "patient", onOpen }: { role?: Role
     setBusy(true);
     setFailed(false);
     try {
-      if (!item.isRead) await markRead(item.id);
+      if (!item.isRead && canUpdate) await markRead(item.id);
       const destination = notificationDestination(item, role);
       if (destination) {
         navigate(destination);
@@ -208,6 +208,7 @@ export function NotificationsPreview({ role = "patient", onOpen }: { role?: Role
       setBusy(false);
     }
   };
+  if (!canRead) return <p role="alert">{t("interface.forbiddenMessage")}</p>;
   return (
     <>
       {(error || failed) && (
@@ -266,7 +267,7 @@ export function NotificationsPreview({ role = "patient", onOpen }: { role?: Role
       {items.length > 0 && (
         <button
           className="shell-menu-action shell-menu-primary"
-          disabled={busy || loading || !unreadCount}
+          disabled={busy || loading || !unreadCount || !canUpdate}
           aria-busy={busy || loading}
           onClick={() => void markAll()}
         >
