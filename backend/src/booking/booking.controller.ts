@@ -16,6 +16,8 @@ import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { BookingReasonDto } from './dto/booking-reason.dto';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingService } from './booking.service';
@@ -34,7 +36,7 @@ type AuthenticatedRequest = Request & {
 };
 
 @Controller('booking')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles('patient')
 export class BookingController {
   constructor(
@@ -47,6 +49,7 @@ export class BookingController {
 
   @Get(':id/staff')
   @Roles('receptionist', 'admin', 'doctor')
+  @RequirePermissions({ action: 'read', resource: 'booking' })
   getForStaff(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
@@ -57,6 +60,7 @@ export class BookingController {
   @Post(':id/actions')
   @HttpCode(200)
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'update', resource: 'review' })
   action(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
@@ -87,6 +91,7 @@ export class BookingController {
 
   @Get()
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'read', resource: 'review' })
   listForStaff(
     @Req() req: AuthenticatedRequest,
     @Query() query: ListStaffBookingsDto,
