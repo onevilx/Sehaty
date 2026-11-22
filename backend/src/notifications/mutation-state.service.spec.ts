@@ -5,6 +5,7 @@ describe('Meaningful mutation comparison', () => {
     resource: { findUnique: jest.fn() },
     consultation: { findUnique: jest.fn() },
     userRole: { findMany: jest.fn() },
+    user: { findUnique: jest.fn() },
   };
   const request = {
     params: { id: 'resource-a', bookingId: 'booking-a' },
@@ -49,5 +50,24 @@ describe('Meaningful mutation comparison', () => {
     expect(
       await service.fingerprint('/doctor/consultations/:bookingId', request),
     ).not.toBe(before);
+  });
+  it('compares admin profile edits independently of roles and detects deletion', async () => {
+    prisma.user.findUnique
+      .mockResolvedValueOnce({ id: 'target', fullName: 'Before', locale: 'en' })
+      .mockResolvedValueOnce({ id: 'target', fullName: 'Before', locale: 'en' })
+      .mockResolvedValueOnce({ id: 'target', fullName: 'After', locale: 'en' })
+      .mockResolvedValueOnce(null);
+    const before = await service.fingerprint('/admin/users/:id', request);
+    expect(await service.fingerprint('/admin/users/:id', request)).toBe(before);
+    const edited = await service.fingerprint('/admin/users/:id', request);
+    expect(edited).not.toBe(before);
+    expect(await service.fingerprint('/admin/users/:id', request)).not.toBe(
+      edited,
+    );
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: 'resource-a' },
+      select: { id: true, fullName: true, locale: true },
+    });
+    expect(prisma.userRole.findMany).not.toHaveBeenCalled();
   });
 });
