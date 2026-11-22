@@ -20,6 +20,9 @@ describe('RolesService', () => {
     permission: {
       findMany: jest.fn(),
     },
+    userRole: {
+      findMany: jest.fn(),
+    },
     $transaction: jest.fn(),
   };
 
@@ -37,6 +40,7 @@ describe('RolesService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.userRole.findMany.mockResolvedValue([]);
 
     prisma.$transaction.mockImplementation(
       async (
@@ -150,5 +154,38 @@ describe('RolesService', () => {
       ],
     });
     expect(result.permission_ids).toEqual([readProfile.id, updateProfile.id]);
+  });
+
+  it('notifies affected sockets only after role permissions commit', async () => {
+    const events = { emitAsync: jest.fn().mockResolvedValue(undefined) };
+    service = new RolesService(
+      prisma as unknown as PrismaService,
+      events as never,
+    );
+    prisma.role.findUnique
+      .mockResolvedValueOnce({ id: 'role-patient' })
+      .mockResolvedValueOnce({
+        id: 'role-patient',
+        name: 'patient',
+        rolePermissions: [{ permission: readProfile }],
+      });
+    prisma.permission.findMany.mockResolvedValue([readProfile]);
+    prisma.userRole.findMany.mockResolvedValue([
+      { userId: 'patient-1' },
+      { userId: 'patient-2' },
+    ]);
+
+    await service.updateRolePermissions('role-patient', {
+      permission_ids: [readProfile.id],
+    });
+
+    expect(events.emitAsync).toHaveBeenCalledWith(
+      'auth.authorization.changed',
+      { userIds: ['patient-1', 'patient-2'] },
+    );
+    expect(prisma.userRole.findMany).toHaveBeenCalledWith({
+      where: { roleId: 'role-patient' },
+      select: { userId: true },
+    });
   });
 });

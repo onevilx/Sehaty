@@ -10,7 +10,9 @@ import {
   Req,
 } from '@nestjs/common';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ReceptionService } from './reception.service';
 import { ReviewActionDto } from './dto/review-action.dto';
@@ -22,7 +24,7 @@ import { bookingActor } from '../booking/booking-actor';
 type AuthenticatedRequest = Request & { user: JwtPayload };
 
 @Controller('reviews')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 export class ReceptionController {
   constructor(
     private readonly receptionService: ReceptionService,
@@ -31,6 +33,7 @@ export class ReceptionController {
   @HttpCode(HttpStatus.OK)
   @Post(':id/action')
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'update', resource: 'review' })
   reviewAction(
     @Param('id') bookingId: string,
     @Body() dto: ReviewActionDto,
@@ -45,6 +48,7 @@ export class ReceptionController {
 
   @Get('next')
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'read', resource: 'review' })
   getNextBookingForReview(@Req() req: AuthenticatedRequest) {
     return this.receptionService.getNextBookingForReview(
       bookingActor(req.user),
@@ -53,6 +57,7 @@ export class ReceptionController {
 
   @Get(':id')
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'read', resource: 'review' })
   getBookingById(
     @Param('id') bookingId: string,
     @Req() req: AuthenticatedRequest,
@@ -65,6 +70,7 @@ export class ReceptionController {
 
   @Post(':id/queue')
   @Roles('receptionist', 'admin')
+  @RequirePermissions({ action: 'create', resource: 'queue' })
   enqueueBooking(
     @Param('id') bookingId: string,
     @Req() req: AuthenticatedRequest,
