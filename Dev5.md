@@ -1,5 +1,34 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Dev1 permission integration — 2026-11-22
+
+Pulled merged PR #125 (`29357c2`) before this work. Notifications now enforce
+current `read notification` / `update notification` grants. Doctor reads and
+patient visit summaries require `read booking`; consultation save/finalize require
+`update booking`, using Dev1's existing permission vocabulary. All current role,
+assigned-doctor, clinic and ownership checks remain in force. Analytics retains
+its current DB admin, analytics grant and clinic-membership checks.
+
+The frontend uses the shared permission helper to clear inaccessible notification
+state and disable unauthorized mark-read/Doctor editing actions, while keeping
+the authenticated request helper's permission-refresh behavior. Read-only users
+can open notification destinations without attempting to mark them read.
+
+The two new Admin edit/delete routes have explicit notification policies. Their
+state comparison checks editable profile fields and account existence separately
+from role changes. Unchanged edits and failed deletions send no success notice;
+confirmation payloads contain only entity/action, never profile or clinical values.
+
+Dev5 personal `notification`, `booking.updated` and `analytics.updated` delivery
+rechecks current read permission before every emission, including older sockets.
+Chat/queue restricted-room revocation remains a Dev4 integration task; these HTTP
+and personal-event checks do not implement room eviction. See the precise handoff
+and verification at the top of `docs/DEV5_IMPLEMENTATION.md`.
+
+This follow-up preserves the user's pre-existing `.env.example` edit separately
+from the implementation commit. Shared-module completion still requires the
+Dev4 integration described above.
+
 ## Remaining module fixes — 2026-11-21
 
 Latest main `68861ea` (Dev3 booking/document fixes, issue #123) was integrated

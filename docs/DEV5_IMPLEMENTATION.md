@@ -1,5 +1,88 @@
 # Dev5 implementation
 
+## Dev1 permission integration — 2026-11-22
+
+Integrated main `29357c2` (merged PR #125) without conflicts before implementing
+this follow-up. The remaining cross-owner socket work is listed below.
+
+| Routes | Current configured permission |
+| --- | --- |
+| `GET /notifications`, `/notifications/unread-count` | `read notification` |
+| `POST /notifications/:id/read`, `/notifications/read-all` | `update notification` |
+| Doctor day/week, patient/history/consultation/report reads | `read booking` |
+| Doctor consultation save and finalize | `update booking` |
+| Patient `/visits` and `/visits/:bookingId` | `read booking` |
+
+These use the shared `PermissionsGuard`/`PermissionsService`, after current HTTP
+identity and role validation. No new consultation permission namespace or default
+grants are invented. The Doctor service's linked resource, assigned-doctor,
+current clinic membership and clinical-state checks are unchanged. Notifications
+remain scoped to the verified owner's ID. Analytics still uses its existing
+current admin + `read analytics` + clinic membership policy.
+
+Frontend `NotificationProvider` uses `hasPermission` and the existing authenticated
+request helper. Losing read access clears cached data and ignores late/live
+results; update access controls mark-read operations. Read-only users can still
+open an authorized destination without marking the notice read. Consultation
+Studio combines its existing server capabilities with `update booking` for
+editing, saving and finalization. Server guards remain authoritative; 403 responses
+refresh frontend grants through Dev1's helper and never retry the denied write.
+
+### Admin mutation confirmations
+
+Explicit policies now cover `PATCH /admin/users/:id` (profile updated) and
+`DELETE /admin/users/:id` (account deleted). `MutationStateService` compares only
+`id`, `fullName`, `locale` for those routes, separately from `/roles`. A successful
+unchanged edit yields no notice; deletion is recognized by existence changing to
+null. Failed/forbidden deletes never enter the success path. Notifications go to
+the verified actor and contain only generic entity/action values. Editable
+profile values and clinical content are never included in these payloads.
+
+### Socket boundary and Dev4 handoff
+
+`AppGateway.emitToUser` is now async for Dev5 events: `notification`,
+`booking.updated`, `analytics.updated` recheck the recipient's current respective
+read grant through `PermissionsService` before emitting. Missing accounts, denied
+grants and lookup errors suppress delivery. A denied live notification remains
+persisted for later authorized retrieval. The gateway module imports AuthModule;
+notification creation and booking updates await delivery checks.
+
+This does **not** secure chat/queue resource rooms or remove their members. Main's
+`ChatGateway` still stores JWT role claims. The inspected, unmerged Dev4 branch
+`DEV4-FRONTEND` at `614df22` adds clinic-membership disconnects and booking-room
+pruning, but current-role/current-permission revocation also needs integration.
+Dev4 should resolve current account/roles/grants for handshake and each restricted
+operation; on role/grant/membership revocation or deletion, remove or disconnect
+all affected sockets before further restricted broadcasts. Deny failed lookups.
+These changes and owner-event producers still need merged integration tests.
+
+Also align booking event delivery before merging that branch: its producer sends
+`booking-updated`, while the shared Dev5/Doctor contract uses `booking.updated`.
+Avoid parallel incompatible delivery paths; preserve current role AND clinic
+recipient checks. This handoff was inspected/documented, not sent to teammates.
+
+### Verified locally
+
+- Backend: 459 tests / 51 suites, including current-grant removal on every covered
+  route, revoked Doctor role, unchanged profile edits, failed/forbidden deletions,
+  private-payload exclusion and notification coverage.
+- Frontend: 446 tests / 53 files, including notification permission removal and
+  late-response isolation, read-only navigation and disabled Doctor editing.
+- 16 Playwright scenarios pass against the rebuilt app/PostgreSQL: the existing
+  15 Doctor/notification/platform scenarios plus a real HTTP/Socket.IO grant
+  revocation scenario. It uses a disposable account/role, preserves shared grants,
+  rejects revoked reads/writes with the same issued token, suppresses notification
+  payloads on an existing socket, and confirms persisted delivery after restoration.
+- Existing realtime verification: 40 checks pass, writes rolled back. Its module
+  fixture now registers the real shared PermissionsService dependency.
+- Nest/Prisma and Vite builds pass; i18n audit: 185 reachable files, zero hardcoded
+  JSX label candidates. Existing Vite chunk-size advisory remains.
+
+Logs: `/tmp/sehaty-dev1-permissions-{backend,frontend,browser,realtime}.log` and
+`/tmp/sehaty-dev1-permissions-{backend,frontend}-build.log`. No schema migration,
+shared-role reset, new translations or issue closure in this follow-up. User
+`.env.example` modifications remain untouched and excluded from publication.
+
 ## Remaining module fixes and owner handoff — 2026-11-21
 
 Based on main `68861ea` and [issue #123](https://github.com/onevilx/Sehaty/issues/123).

@@ -5,12 +5,14 @@ import {
   useNotifications,
   type Notification,
 } from "./NotificationProvider";
+import { ApiError } from "../api/api-client";
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   auth: {
     user: { id: "patient-a" } as { id: string } | null,
     isAuthenticated: true,
+    hasPermission: vi.fn(),
   },
   handlers: new Map<string, (...args: any[]) => void>(),
   socket: { on: vi.fn(), off: vi.fn() },
@@ -38,6 +40,7 @@ beforeEach(() => {
   mocks.handlers.clear();
   mocks.auth.user = { id: "patient-a" };
   mocks.auth.isAuthenticated = true;
+  mocks.auth.hasPermission.mockReturnValue(true);
   serverItems = [{ ...first }];
   serverCount = 7;
   mocks.socket.on.mockImplementation((name, handler) => {
@@ -66,6 +69,57 @@ beforeEach(() => {
 });
 
 describe("NotificationProvider", () => {
+  it("does not request notifications or subscribe to live payloads without read permission", async () => {
+    mocks.auth.hasPermission.mockReturnValue(false);
+    const { result } = mount();
+    await act(async () => result.current.reload());
+    expect(result.current.canRead).toBe(false);
+    expect(result.current.items).toEqual([]);
+    expect(mocks.request).not.toHaveBeenCalled();
+    expect(mocks.handlers.has("notification")).toBe(false);
+  });
+  it("clears cached notifications and ignores in-flight results after read access is removed", async () => {
+    const { result, rerender } = mount();
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    const incoming = mocks.handlers.get("notification")!;
+    let resolve!: (value: Notification[]) => void;
+    mocks.request.mockImplementation((path: string) => path === "/notifications"
+      ? new Promise((done) => { resolve = done; })
+      : Promise.resolve({ count: 7 }));
+    let pending!: Promise<void>;
+    act(() => { pending = result.current.reload(); });
+    mocks.auth.hasPermission.mockReturnValue(false);
+    rerender();
+    await act(async () => {
+      incoming({ ...first, id: "late-live" });
+      resolve([first]);
+      await pending;
+    });
+    expect(result.current.items).toEqual([]);
+    expect(result.current.unreadCount).toBe(0);
+    expect(mocks.handlers.has("notification")).toBe(false);
+  });
+  it("keeps read-only access but blocks both mark-read methods without a write grant", async () => {
+    mocks.auth.hasPermission.mockImplementation((action) => action === "read");
+    const { result } = mount();
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    mocks.request.mockClear();
+    await act(async () => {
+      await expect(result.current.markRead(first.id)).rejects.toMatchObject({ status: 403 });
+      await expect(result.current.markAllRead()).rejects.toMatchObject({ status: 403 });
+    });
+    expect(mocks.request).not.toHaveBeenCalled();
+    expect(result.current.items[0].isRead).toBe(false);
+  });
+  it("clears private cached results on an HTTP permission denial", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    mocks.request.mockRejectedValue(new ApiError("Revoked", 403));
+    await act(async () => result.current.reload());
+    expect(result.current.items).toEqual([]);
+    expect(result.current.unreadCount).toBe(0);
+    expect(result.current.error).toBe(true);
+  });
   it("marks only the clicked notification and leaves another unread", async () => {
     serverItems = [{ ...first }, { ...first, id: "n-2" }];
     serverCount = 2;

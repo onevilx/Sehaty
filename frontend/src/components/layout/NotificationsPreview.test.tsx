@@ -62,6 +62,8 @@ beforeEach(async () => {
   vi.clearAllMocks();
   await i18n.changeLanguage("en");
   mocks.state = {
+    canRead: true,
+    canUpdate: true,
     items: [],
     unreadCount: 0,
     loading: false,
