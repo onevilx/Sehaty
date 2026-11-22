@@ -182,6 +182,10 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
       ignoreHTTPSErrors: true,
     });
     const patient = await patientContext.newPage();
+    const receptionContext = await browser.newContext({
+      ignoreHTTPSErrors: true,
+    });
+    const reception = await receptionContext.newPage();
     const sockets: Socket[] = [];
     try {
       const staff = await connected("receptionist");
@@ -204,6 +208,12 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
       ).toContainText("review");
       const row = page.getByTestId(`booking-${fixture.bookingId}`);
       await expect(row).toHaveCount(0);
+      await login(reception, "receptionist");
+      await reception.goto("/reception/visits");
+      const receptionRow = reception
+        .locator(".visits-table-row")
+        .filter({ hasText: fixture.resourceName });
+      await expect(receptionRow).toContainText("In review");
       const headers = { Authorization: `Bearer ${fixture.users.admin.token}` };
       const alerts = async (role: string) => {
         const response = await request.get("/api/notifications", {
@@ -221,6 +231,7 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
       for (const response of await Promise.all([approve(), approve()]))
         expect(response.ok()).toBe(true);
       await expect(row).toContainText("Approved");
+      await expect(receptionRow).toContainText("Approved");
       await expect
         .poll(
           async () =>
@@ -242,6 +253,9 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
       expect((await approve()).ok()).toBe(true);
       expect((await alerts("admin")).length).toBe(actorBefore);
       expect(
+        staffUpdates.filter((event) => event.status === "APPROVED"),
+      ).toHaveLength(1);
+      expect(
         (await alerts("patient")).filter(
           (n: any) => n.type === "booking.approved",
         ),
@@ -256,6 +270,7 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
       ).toBe(true);
       expect((await alerts("admin")).length).toBe(actorBefore);
       await page.context().setOffline(true);
+      await receptionContext.setOffline(true);
       const enqueue = await request.post(
         `/api/reviews/${fixture.bookingId}/queue`,
         { headers },
@@ -273,7 +288,9 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
         ).ok(),
       ).toBe(true);
       await page.context().setOffline(false);
+      await receptionContext.setOffline(false);
       await expect(row).toContainText("In progress");
+      await expect(receptionRow).toContainText("In progress");
       expect(
         (
           await request.post(`/api/queue/${entry.id}/complete`, {
@@ -282,6 +299,7 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
         ).ok(),
       ).toBe(true);
       await expect(row).toContainText("Done");
+      await expect(receptionRow).toContainText("Done");
       await expect
         .poll(() => staffUpdates.some((event) => event.status === "DONE"))
         .toBe(true);
@@ -302,6 +320,7 @@ test.describe("Dev5 remaining module fixes with PostgreSQL and separate sessions
       for (const socket of sockets) socket.disconnect();
       await page.context().setOffline(false);
       await patientContext.close();
+      await receptionContext.close();
     }
   });
 

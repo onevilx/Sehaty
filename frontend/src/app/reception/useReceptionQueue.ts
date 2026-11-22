@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
@@ -83,6 +83,7 @@ export function useReceptionQueue() {
   const { hasPermission } = useAuth();
   const socket = useSocket();
   const canCheckIn = hasPermission("create", "queue");
+  const generation = useRef(0);
   const [resourceCatalog, setResourceCatalog] = useState<ResourceRecord[]>([]);
   const [snapshots, setSnapshots] = useState<Record<string, QueueSnapshot>>({});
   const [bookings, setBookings] = useState<StaffBooking[]>([]);
@@ -95,6 +96,7 @@ export function useReceptionQueue() {
   );
 
   const loadQueue = useCallback(async () => {
+    const current = ++generation.current;
     setIsLoading(true);
     setErrorMessage(null);
 
@@ -136,22 +138,27 @@ export function useReceptionQueue() {
           : new Error("Unable to access clinic queues");
       }
 
+      if (current !== generation.current) return;
       setResourceCatalog(accessibleResources);
       setSnapshots(nextSnapshots);
       setBookings(bookingPage.items);
     } catch (error) {
+      if (current !== generation.current) return;
       setErrorMessage(
         error instanceof Error
           ? error.message
           : i18n.t("queue.errorTitle", { ns: "reception" }),
       );
     } finally {
-      setIsLoading(false);
+      if (current === generation.current) setIsLoading(false);
     }
   }, [authenticatedRequest]);
 
   useEffect(() => {
     void loadQueue();
+    return () => {
+      generation.current++;
+    };
   }, [loadQueue]);
 
   useEffect(() => {
@@ -167,6 +174,10 @@ export function useReceptionQueue() {
     };
     const handleDisconnect = () => setConnectionState("reconnecting");
     const handleConnectError = () => setConnectionState("disconnected");
+    // Approval/cancellation can change arrivals before any QueueEntry exists.
+    const handleBookingUpdated = () => {
+      void loadQueue();
+    };
     const handleSnapshot = (snapshot: QueueSnapshot) => {
       setSnapshots((current) => ({
         ...current,
@@ -180,6 +191,7 @@ export function useReceptionQueue() {
     socket.on("connect_error", handleConnectError);
     socket.on("queue-snapshot", handleSnapshot);
     socket.on("queue-updated", handleSnapshot);
+    socket.on("booking.updated", handleBookingUpdated);
 
     if (socket.connected) joinResourceRooms();
 
@@ -189,6 +201,7 @@ export function useReceptionQueue() {
       socket.off("connect_error", handleConnectError);
       socket.off("queue-snapshot", handleSnapshot);
       socket.off("queue-updated", handleSnapshot);
+      socket.off("booking.updated", handleBookingUpdated);
     };
   }, [loadQueue, resourceCatalog, socket]);
 

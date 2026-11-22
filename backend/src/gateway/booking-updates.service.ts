@@ -3,6 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppGateway } from './app.gateway';
+import { BOOKING_UPDATED_EVENT } from '../booking/booking-events';
 
 /** Committed domain events invalidate authorized REST views; never send clinical content. */
 @Injectable()
@@ -12,15 +13,10 @@ export class BookingUpdatesService {
     private readonly gateway: AppGateway,
   ) {}
 
-  @OnEvent('booking.submitted')
-  @OnEvent('booking.approved')
-  @OnEvent('booking.rejected')
-  @OnEvent('booking.cancelled')
+  // Status transitions arrive once through BookingRealtimeService after commit.
+  // These events below change other visible data without a booking transition.
   @OnEvent('booking.status.changed')
-  @OnEvent('patient.checked_in')
   @OnEvent('patient.called')
-  @OnEvent('consultation.started')
-  @OnEvent('consultation.completed')
   @OnEvent('consultation.report.ready')
   async changed(event: { booking_id: string; previous_status?: string }) {
     if (!event || typeof event.booking_id !== 'string') return;
@@ -80,7 +76,7 @@ export class BookingUpdatesService {
       ...staff.map(({ id }) => id),
     ]);
     for (const userId of recipients) {
-      await this.gateway.emitToUser(userId, 'booking.updated', {
+      await this.gateway.emitToUser(userId, BOOKING_UPDATED_EVENT, {
         bookingId: booking.id,
         resourceId: booking.resourceId,
         status: booking.status,

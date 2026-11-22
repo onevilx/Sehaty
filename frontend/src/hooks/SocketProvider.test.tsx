@@ -52,6 +52,21 @@ beforeEach(() => {
 });
 
 describe("SocketProvider", () => {
+  it("refreshes an expired handshake rejection once, but does not refresh for network failures", async () => {
+    mocks.auth.refreshAccessToken.mockResolvedValue("token-a");
+    mountSocket();
+    const rejected = socket.on.mock.calls.find(
+      ([name]) => name === "connect_error",
+    )![1];
+    await act(async () => rejected(new Error("Transport unavailable")));
+    expect(mocks.auth.refreshAccessToken).not.toHaveBeenCalled();
+    await act(async () => rejected(new Error("Unauthorized")));
+    expect(mocks.auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(mocks.auth.refreshUser).toHaveBeenCalledTimes(1);
+    expect(socket.connect).toHaveBeenCalledTimes(2);
+    await act(async () => rejected(new Error("Unauthorized")));
+    expect(mocks.auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+  });
   it.each([
     { loading: true, isAuthenticated: true, accessToken: "token-a" },
     { loading: false, isAuthenticated: false, accessToken: "token-a" },

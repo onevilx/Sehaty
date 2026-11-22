@@ -5,4 +5,5 @@ export interface BookingUpdatedEvent {
   patient_id: string;
   resource_id: string;
   status: string;
+  previous_status?: string;
 }

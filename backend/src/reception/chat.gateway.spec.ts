@@ -107,6 +107,85 @@ describe('ChatGateway', () => {
     expect(gateway).toBeDefined();
   });
 
+  function handshake(client: unknown) {
+    return new Promise<void>((resolve, reject) => {
+      gateway.afterInit({
+        use: (middleware: Function) =>
+          middleware(client, (error?: Error) =>
+            error ? reject(error) : resolve(),
+          ),
+      } as never);
+    });
+  }
+
+  it('reconnects with current account roles instead of old JWT role claims', async () => {
+    const client = makeClient('former-staff', ['patient']);
+    const connection = {
+      ...client,
+      handshake: { auth: { token: 'still-valid' } },
+    };
+    jwtServiceMock.verifyAsync.mockResolvedValue({
+      sub: 'former-staff',
+      email: 'old@test',
+      roles: ['receptionist'],
+    });
+    await handshake(connection);
+    expect(permissionsServiceMock.assertAll).toHaveBeenCalledWith(
+      'former-staff',
+      [],
+    );
+    expect(connection.data.user.roles).toEqual(['patient']);
+    expect(connection.join).toHaveBeenCalledWith('user:former-staff');
+  });
+
+  it('does not grant a personal room when the account lookup fails on reconnect', async () => {
+    const client = makeClient('deleted', []);
+    const connection = {
+      ...client,
+      handshake: { auth: { token: 'still-valid' } },
+    };
+    jwtServiceMock.verifyAsync.mockResolvedValue({
+      sub: 'deleted',
+      email: 'old@test',
+      roles: ['admin'],
+    });
+    permissionsServiceMock.assertAll.mockRejectedValue(
+      new NotFoundException('Account removed'),
+    );
+    await expect(handshake(connection)).rejects.toThrow('Unauthorized');
+    expect(connection.join).not.toHaveBeenCalled();
+  });
+
+  it('does not accept a connection before its current-account lookup finishes', async () => {
+    const client = {
+      ...makeClient('patient-1', ['patient']),
+      handshake: { auth: { token: 'valid' } },
+    };
+    jwtServiceMock.verifyAsync.mockResolvedValue({
+      sub: 'patient-1',
+      email: 'a@test',
+      roles: ['patient'],
+    });
+    let finish!: (value: unknown) => void;
+    permissionsServiceMock.assertAll.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    let accepted = false;
+    const pending = handshake(client).then(() => {
+      accepted = true;
+    });
+    await Promise.resolve();
+    expect(accepted).toBe(false);
+    expect(client.join).not.toHaveBeenCalled();
+    finish({ id: 'patient-1', email: 'a@test', roles: ['patient'] });
+    await pending;
+    expect(accepted).toBe(true);
+    expect(client.join).toHaveBeenCalledWith('user:patient-1');
+  });
+
   it('allows a doctor to join their linked resource', async () => {
     const client = makeClient('doctor-1', ['doctor']);
 
