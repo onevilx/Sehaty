@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
@@ -129,7 +136,10 @@ describe("BookingReviewPage", () => {
     vi.clearAllMocks();
     await i18n.changeLanguage("en");
     mocks.socket.connected = true;
-    mocks.useAuth.mockReturnValue({ accessToken: "access-token" });
+    mocks.useAuth.mockReturnValue({
+      accessToken: "access-token",
+      hasPermission: vi.fn().mockReturnValue(true),
+    });
     mocks.useBookingReview.mockReturnValue({
       review,
       isLoading: false,
@@ -137,11 +147,7 @@ describe("BookingReviewPage", () => {
       refreshReview: mocks.refreshReview,
     });
     mocks.useReceptionReviews.mockReturnValue({
-      bookings: [
-        { id: "booking-0" },
-        { id: "booking-1" },
-        { id: "booking-2" },
-      ],
+      bookings: [{ id: "booking-0" }, { id: "booking-1" }, { id: "booking-2" }],
     });
     mocks.authenticatedRequest.mockImplementation((path: string) => {
       if (path === "/booking/booking-1/staff/documents/document-1") {
@@ -251,6 +257,26 @@ describe("BookingReviewPage", () => {
       screen.getByRole("button", { name: "Approve booking" }),
     ).toBeDisabled();
     expect(screen.getByRole("button", { name: "Accepted" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Request correction" }),
+    ).toBeDisabled();
+  });
+
+  it("disables review and chat actions when permissions are removed", () => {
+    mocks.useAuth.mockReturnValue({
+      accessToken: "access-token",
+      hasPermission: vi.fn().mockReturnValue(false),
+    });
+
+    renderPage();
+
+    expect(
+      screen.getByRole("button", { name: "Message patient" }),
+    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Mark accepted" }),
+    ).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Request correction" }),
     ).toBeDisabled();
