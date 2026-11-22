@@ -45,7 +45,7 @@ export class DomainNotificationsListener {
     );
   }
 
-  @OnEvent('user.roles.changed')
+  @OnEvent('user.roles.changed', { suppressErrors: false })
   async roles(event: UserChangeEvent) {
     if (!this.valid(event) || typeof event.user_id !== 'string') return;
     await this.affectedUser(event, 'userRoles', 'updated');
