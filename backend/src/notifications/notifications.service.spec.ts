@@ -9,6 +9,7 @@ describe('NotificationsService', () => {
     user: { findMany: jest.fn() },
     notification: {
       create: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
       findMany: jest.fn(),
       update: jest.fn(),
       updateMany: jest.fn(),
@@ -20,7 +21,8 @@ describe('NotificationsService', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.restoreAllMocks();
+    jest.resetAllMocks();
     service = new NotificationsService(
       prismaMock as never,
       gatewayMock as never,
@@ -49,6 +51,7 @@ describe('NotificationsService', () => {
 
     expect(prismaMock.notification.create).toHaveBeenCalledWith({
       data: {
+        id: expect.any(String),
         userId: 'patient-1',
         type: 'patient.called',
         payload: {
@@ -65,6 +68,16 @@ describe('NotificationsService', () => {
   });
 
   it('creates an approval notification with booking context', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      patientId: 'patient-1',
+      resourceId: 'machine-1',
+      status: 'APPROVED',
+    });
+    prismaMock.resource.findUnique.mockResolvedValue({
+      type: 'MACHINE',
+      clinicId: 'clinic-main',
+      userId: null,
+    });
     const createSpy = jest
       .spyOn(service, 'create')
       .mockResolvedValue({} as never);

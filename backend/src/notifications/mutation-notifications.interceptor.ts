@@ -6,10 +6,11 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { mergeMap, Observable } from 'rxjs';
+import { defer, mergeMap, Observable } from 'rxjs';
 import type { Request } from 'express';
 import { NotificationsService } from './notifications.service';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { MutationStateService } from './mutation-state.service';
 
 /** Explicit HTTP coverage; existing clinical events keep their recipient-specific notifications. */
 export const mutationNotifications: Record<
@@ -58,12 +59,27 @@ export const mutationNotifications: Record<
   'POST /slots/:id/book': ['slot', 'updated'],
 };
 
+// These transitions cannot return to their previous state. Persisted keys also
+// collapse concurrent retries that both read the old state before either commits.
+const oncePerTransition = new Set([
+  '/booking/:id/cancel',
+  '/booking/:id/submit',
+  '/booking/:id/actions',
+  '/reviews/:id/action',
+  '/reviews/:id/queue',
+  '/queue/:entryId/call',
+  '/queue/:entryId/start',
+  '/queue/:entryId/complete',
+  '/doctor/consultations/:bookingId/finalize',
+]);
+
 @Injectable()
 export class MutationNotificationsInterceptor implements NestInterceptor {
   private readonly logger = new Logger(MutationNotificationsInterceptor.name);
   constructor(
     private readonly notifications: NotificationsService,
     private readonly events: EventEmitter2,
+    private readonly state: MutationStateService,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -73,7 +89,21 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
       .getRequest<Request & { user?: JwtPayload }>();
     const route = String(request.route?.path ?? '').replace(/\/$/, '');
     const policy = mutationNotifications[`${request.method} ${route}`];
-    return next.handle().pipe(
+    let before: string | undefined;
+    let comparisonFailed = false;
+    return defer(async () => {
+      if (policy) {
+        try {
+          before = await this.state.fingerprint(route, request);
+        } catch {
+          comparisonFailed = true;
+          this.logger.error(
+            'Mutation notification comparison could not be read',
+          );
+        }
+      }
+    }).pipe(
+      mergeMap(() => next.handle()),
       mergeMap(async (result: unknown) => {
         // Runs after the controller promise / transaction resolves; failures never reach here.
         if (
@@ -92,12 +122,46 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
         const recipient =
           request.user?.sub ??
           (typeof registeredUser === 'string' ? registeredUser : undefined);
-        if (policy && recipient) {
+        // The replacement event already acknowledges the patient and notifies reviewers.
+        if (
+          policy &&
+          recipient &&
+          !comparisonFailed &&
+          route !== '/booking/:id/documents/:docId/replacement'
+        ) {
           try {
-            await this.notifications.create(recipient, 'action.completed', {
+            const after = await this.state.fingerprint(route, request);
+            if (before !== undefined && before === after) return result;
+            if (
+              route.endsWith('/slots/generate') &&
+              result &&
+              typeof result === 'object' &&
+              (result as { created?: number }).created === 0 &&
+              (result as { deleted?: number }).deleted === 0
+            )
+              return result;
+            const payload = {
               entity: policy[0],
               action: policy[1],
-            });
+            };
+            if (before !== undefined && oncePerTransition.has(route)) {
+              const subject =
+                request.params.entryId ??
+                request.params.bookingId ??
+                request.params.id;
+              await this.notifications.create(
+                recipient,
+                'action.completed',
+                payload,
+                JSON.stringify([policy[0], subject, before, after]),
+              );
+            } else {
+              await this.notifications.create(
+                recipient,
+                'action.completed',
+                payload,
+              );
+            }
           } catch {
             // The domain write has committed: do not return a misleading failure/retry.
             this.logger.error(
