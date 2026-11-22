@@ -1,4 +1,8 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AvatarStorageService } from '../storage/avatar-storage.service';
 import { UsersService } from './users.service';
@@ -50,6 +54,7 @@ describe('UsersService admin user management', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    events.emitAsync.mockReset().mockResolvedValue(undefined);
 
     prisma.$transaction.mockImplementation(async (input: unknown) => {
       if (typeof input === 'function') {
@@ -215,8 +220,19 @@ describe('UsersService admin user management', () => {
     prisma.userRole.deleteMany.mockResolvedValue({ count: 1 });
     prisma.userRole.createMany.mockResolvedValue({ count: 2 });
     prisma.refreshSession.deleteMany.mockResolvedValue({ count: 1 });
+    let committed = false;
+    prisma.$transaction.mockImplementationOnce(
+      async (operation: (tx: typeof prisma) => Promise<unknown>) => {
+        const result = await operation(prisma);
+        committed = true;
+        return result;
+      },
+    );
+    events.emitAsync.mockImplementation(async () => {
+      expect(committed).toBe(true);
+    });
 
-    const result = await service.updateUserRoles('user-1', {
+    const result = await service.updateUserRoles('admin-1', 'user-1', {
       role_ids: [patientRoleId, adminRoleId],
     });
 
@@ -236,7 +252,193 @@ describe('UsersService admin user management', () => {
       'auth.authorization.changed',
       { userIds: ['user-1'] },
     );
+    expect(events.emitAsync).toHaveBeenCalledWith('user.roles.changed', {
+      event_id: expect.stringMatching(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      ),
+      actor_id: 'admin-1',
+      user_id: 'user-1',
+      changed: true,
+    });
+    expect(events.emitAsync).toHaveBeenCalledTimes(2);
     expect(result.roles).toEqual(['patient', 'admin']);
+  });
+
+  it.each(['identical', 'reordered'] as const)(
+    'preserves assignments and sessions without events for %s role sets',
+    async (order) => {
+      const patient = {
+        id: '08ee104e-b76e-4f25-bb26-a1b534df8117',
+        name: 'patient',
+      };
+      const doctor = {
+        id: 'aa7cedb4-e47c-42b1-a588-5fc4c4fce620',
+        name: 'doctor',
+      };
+      prisma.user.findUnique
+        .mockResolvedValueOnce({
+          id: 'user-1',
+          userRoles: [{ role: patient }, { role: doctor }],
+        })
+        .mockResolvedValueOnce({
+          ...storedUser,
+          userRoles: [{ role: patient }, { role: doctor }],
+          accounts: [],
+          clinicMemberships: [],
+        });
+      // Database result order is independent of the requested order.
+      prisma.role.findMany.mockResolvedValue([doctor, patient]);
+
+      const result = await service.updateUserRoles('admin-1', 'user-1', {
+        role_ids:
+          order === 'identical'
+            ? [patient.id, doctor.id]
+            : [doctor.id, patient.id],
+      });
+
+      expect(result.roles).toEqual(['patient', 'doctor']);
+      expect(prisma.userRole.deleteMany).not.toHaveBeenCalled();
+      expect(prisma.userRole.createMany).not.toHaveBeenCalled();
+      expect(prisma.refreshSession.deleteMany).not.toHaveBeenCalled();
+      expect(events.emitAsync).not.toHaveBeenCalled();
+    },
+  );
+
+  it('treats different role IDs as a change even when the role count is equal', async () => {
+    const patient = {
+      id: '08ee104e-b76e-4f25-bb26-a1b534df8117',
+      name: 'patient',
+    };
+    const doctor = {
+      id: 'aa7cedb4-e47c-42b1-a588-5fc4c4fce620',
+      name: 'doctor',
+    };
+    prisma.user.findUnique
+      .mockResolvedValueOnce({
+        id: 'user-1',
+        userRoles: [{ role: patient }],
+      })
+      .mockResolvedValueOnce({
+        ...storedUser,
+        userRoles: [{ role: doctor }],
+        accounts: [],
+        clinicMemberships: [],
+      });
+    prisma.role.findMany.mockResolvedValue([doctor]);
+
+    const result = await service.updateUserRoles('admin-1', 'user-1', {
+      role_ids: [doctor.id],
+    });
+
+    expect(result.roles).toEqual(['doctor']);
+    expect(prisma.userRole.createMany).toHaveBeenCalledWith({
+      data: [{ userId: 'user-1', roleId: doctor.id }],
+    });
+    expect(prisma.refreshSession.deleteMany).toHaveBeenCalledWith({
+      where: { userId: 'user-1' },
+    });
+    expect(events.emitAsync).toHaveBeenCalledWith(
+      'auth.authorization.changed',
+      { userIds: ['user-1'] },
+    );
+  });
+
+  it('uses different event IDs for separate changes, including a return to an earlier role', async () => {
+    const patient = {
+      id: '08ee104e-b76e-4f25-bb26-a1b534df8117',
+      name: 'patient',
+    };
+    const doctor = {
+      id: 'aa7cedb4-e47c-42b1-a588-5fc4c4fce620',
+      name: 'doctor',
+    };
+    const patientUser = {
+      ...storedUser,
+      userRoles: [{ role: patient }],
+      accounts: [],
+      clinicMemberships: [],
+    };
+    const doctorUser = {
+      ...patientUser,
+      userRoles: [{ role: doctor }],
+    };
+    prisma.user.findUnique
+      .mockResolvedValueOnce(patientUser)
+      .mockResolvedValueOnce(doctorUser)
+      .mockResolvedValueOnce(doctorUser)
+      .mockResolvedValueOnce(patientUser);
+    prisma.role.findMany
+      .mockResolvedValueOnce([doctor])
+      .mockResolvedValueOnce([patient]);
+
+    await service.updateUserRoles('admin-1', 'user-1', {
+      role_ids: [doctor.id],
+    });
+    await service.updateUserRoles('admin-1', 'user-1', {
+      role_ids: [patient.id],
+    });
+
+    const eventIds = events.emitAsync.mock.calls
+      .filter(([name]) => name === 'user.roles.changed')
+      .map(([, payload]) => payload.event_id);
+    expect(eventIds).toHaveLength(2);
+    expect(eventIds[0]).not.toBe(eventIds[1]);
+  });
+
+  it('validates unknown role IDs before treating the resolved roles as unchanged', async () => {
+    const patient = {
+      id: '08ee104e-b76e-4f25-bb26-a1b534df8117',
+      name: 'patient',
+    };
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      userRoles: [{ role: patient }],
+    });
+    prisma.role.findMany.mockResolvedValue([patient]);
+
+    await expect(
+      service.updateUserRoles('admin-1', 'user-1', {
+        role_ids: [patient.id, '9707b2e4-5c61-46c0-9b14-03c9a6ad507e'],
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(prisma.userRole.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.userRole.createMany).not.toHaveBeenCalled();
+    expect(prisma.refreshSession.deleteMany).not.toHaveBeenCalled();
+    expect(events.emitAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not emit any events when transaction commit fails after its writes', async () => {
+    const patient = {
+      id: '08ee104e-b76e-4f25-bb26-a1b534df8117',
+      name: 'patient',
+    };
+    const doctor = {
+      id: 'aa7cedb4-e47c-42b1-a588-5fc4c4fce620',
+      name: 'doctor',
+    };
+    const failure = new Error('Transaction commit failed');
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      userRoles: [{ role: patient }],
+    });
+    prisma.role.findMany.mockResolvedValue([doctor]);
+    prisma.$transaction.mockImplementationOnce(
+      async (operation: (tx: typeof prisma) => Promise<unknown>) => {
+        await operation(prisma);
+        throw failure;
+      },
+    );
+
+    await expect(
+      service.updateUserRoles('admin-1', 'user-1', {
+        role_ids: [doctor.id],
+      }),
+    ).rejects.toBe(failure);
+
+    expect(prisma.refreshSession.deleteMany).toHaveBeenCalled();
+    expect(events.emitAsync).not.toHaveBeenCalled();
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(1);
   });
 
   it('does not allow removal of the final application admin', async () => {
@@ -260,11 +462,13 @@ describe('UsersService admin user management', () => {
     prisma.userRole.count.mockResolvedValue(1);
 
     await expect(
-      service.updateUserRoles('user-1', {
+      service.updateUserRoles('admin-1', 'user-1', {
         role_ids: [doctorRoleId],
       }),
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(prisma.userRole.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.refreshSession.deleteMany).not.toHaveBeenCalled();
+    expect(events.emitAsync).not.toHaveBeenCalled();
   });
 });
