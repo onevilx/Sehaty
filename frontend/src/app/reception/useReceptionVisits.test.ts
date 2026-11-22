@@ -19,6 +19,9 @@ const socketMocks = vi.hoisted(() => {
 vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => request,
 }));
+vi.mock("../../auth/AuthContext", () => ({
+  useAuth: () => ({ hasPermission: () => true }),
+}));
 vi.mock("../../hooks/useSocket", () => ({
   useSocket: () => socketMocks.socket,
 }));

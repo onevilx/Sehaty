@@ -1,18 +1,25 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { io } from 'socket.io-client';
-import { useAuth } from '../auth/AuthContext';
-import { SocketContext } from './useSocket';
+import { useEffect, useState, type ReactNode } from "react";
+import { io } from "socket.io-client";
+import { useAuth } from "../auth/AuthContext";
+import { SocketContext } from "./useSocket";
 
-const WS_URL = import.meta.env.VITE_WS_URL ||
-  (import.meta.env.DEV ? 'https://localhost' : window.location.origin);
+const WS_URL =
+  import.meta.env.VITE_WS_URL ||
+  (import.meta.env.DEV ? "https://localhost" : window.location.origin);
 
 export function SocketProvider({ children }: { children: ReactNode }) {
-  const { accessToken, isAuthenticated, loading, refreshAccessToken } = useAuth();
+  const {
+    accessToken,
+    isAuthenticated,
+    loading,
+    refreshAccessToken,
+    refreshUser,
+  } = useAuth();
 
   const [socket] = useState(() =>
     io(WS_URL, {
       autoConnect: false,
-      transports: ['websocket', 'polling'],
+      transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
@@ -38,30 +45,40 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     let active = true;
     let refreshAttempted = false;
     const disconnected = (reason: string) => {
-      if (reason !== 'io server disconnect' || refreshAttempted) return;
+      if (reason !== "io server disconnect" || refreshAttempted) return;
       refreshAttempted = true;
-      void refreshAccessToken().then((token) => {
-        // A changed token reconnects through the effect; an identical token
-        // needs an explicit retry because AuthContext may not rerender.
-        if (active && token === accessToken) {
-          socket.auth = { token };
-          socket.connect();
-        }
-      }).catch(() => { /* AuthContext clears a failed session. */ });
+      void refreshAccessToken()
+        .then(async (token) => {
+          await refreshUser();
+          // A changed token reconnects through the effect; an identical token
+          // needs an explicit retry because AuthContext may not rerender.
+          if (active && token === accessToken) {
+            socket.auth = { token };
+            socket.connect();
+          }
+        })
+        .catch(() => {
+          /* AuthContext clears a failed session. */
+        });
     };
-    socket.on('disconnect', disconnected);
+    socket.on("disconnect", disconnected);
     socket.connect();
 
     return () => {
       active = false;
-      socket.off('disconnect', disconnected);
+      socket.off("disconnect", disconnected);
       resetConnection();
     };
-  }, [socket, accessToken, isAuthenticated, loading, refreshAccessToken]);
+  }, [
+    socket,
+    accessToken,
+    isAuthenticated,
+    loading,
+    refreshAccessToken,
+    refreshUser,
+  ]);
 
   return (
-    <SocketContext.Provider value={socket}>
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>
   );
 }

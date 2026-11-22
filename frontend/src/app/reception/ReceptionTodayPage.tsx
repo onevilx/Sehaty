@@ -129,6 +129,7 @@ export default function ReceptionTodayPage() {
     actionError,
     checkingInId,
     connectionState,
+    canCheckIn,
     refresh,
     checkIn,
   } = useReceptionQueue();
@@ -183,6 +184,7 @@ export default function ReceptionTodayPage() {
   }).format(now);
 
   const openCheckIn = (bookingId?: string) => {
+    if (!canCheckIn) return;
     setSelectedArrivalId(bookingId ?? null);
     setIsCheckInOpen(true);
   };
@@ -203,7 +205,7 @@ export default function ReceptionTodayPage() {
           variant="primary"
           type="button"
           className="today-primary-button today-heading-checkin"
-          disabled={queueLoading || Boolean(queueError)}
+          disabled={!canCheckIn || queueLoading || Boolean(queueError)}
           onClick={() => openCheckIn()}
         >
           {receptionText("Check in patient")}
@@ -572,15 +574,17 @@ export default function ReceptionTodayPage() {
         {receptionText("The right next step, at the right moment.")}
       </p>
 
-      <TodayCheckInDialog
-        arrivals={approvedArrivals}
-        initialBookingId={selectedArrivalId}
-        checkingInId={checkingInId}
-        errorMessage={receptionError(actionError)}
-        isOpen={isCheckInOpen}
-        onCheckIn={checkIn}
-        onClose={() => setIsCheckInOpen(false)}
-      />
+      {canCheckIn ? (
+        <TodayCheckInDialog
+          arrivals={approvedArrivals}
+          initialBookingId={selectedArrivalId}
+          checkingInId={checkingInId}
+          errorMessage={receptionError(actionError)}
+          isOpen={isCheckInOpen}
+          onCheckIn={checkIn}
+          onClose={() => setIsCheckInOpen(false)}
+        />
+      ) : null}
 
       {selectedReviewId && (
         <TodayQuickReview

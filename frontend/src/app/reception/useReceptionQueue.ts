@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import i18n from "../../i18n";
 import { useSocket } from "../../hooks/useSocket";
 import type {
@@ -79,7 +80,9 @@ function normalizeResourceStatus(
 
 export function useReceptionQueue() {
   const authenticatedRequest = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
   const socket = useSocket();
+  const canCheckIn = hasPermission("create", "queue");
   const [resourceCatalog, setResourceCatalog] = useState<ResourceRecord[]>([]);
   const [snapshots, setSnapshots] = useState<Record<string, QueueSnapshot>>({});
   const [bookings, setBookings] = useState<StaffBooking[]>([]);
@@ -87,10 +90,9 @@ export function useReceptionQueue() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [checkingInId, setCheckingInId] = useState<string | null>(null);
-  const [connectionState, setConnectionState] =
-    useState<QueueConnectionState>(
-      socket.connected ? "connected" : "reconnecting",
-    );
+  const [connectionState, setConnectionState] = useState<QueueConnectionState>(
+    socket.connected ? "connected" : "reconnecting",
+  );
 
   const loadQueue = useCallback(async () => {
     setIsLoading(true);
@@ -98,9 +100,7 @@ export function useReceptionQueue() {
 
     try {
       const [resourcePage, bookingPage] = await Promise.all([
-        authenticatedRequest<ResourcePage>(
-          "/resources?page=1&pageSize=100",
-        ),
+        authenticatedRequest<ResourcePage>("/resources?page=1&pageSize=100"),
         authenticatedRequest<StaffBookingPage>(
           "/booking?status=APPROVED,IN_QUEUE,IN_PROGRESS&page=1&pageSize=100",
         ),
@@ -246,6 +246,8 @@ export function useReceptionQueue() {
 
   const checkIn = useCallback(
     async (bookingId: string) => {
+      if (!canCheckIn) return;
+
       setCheckingInId(bookingId);
       setActionError(null);
 
@@ -264,7 +266,7 @@ export function useReceptionQueue() {
         setCheckingInId(null);
       }
     },
-    [authenticatedRequest, loadQueue],
+    [authenticatedRequest, canCheckIn, loadQueue],
   );
 
   return {
@@ -275,6 +277,7 @@ export function useReceptionQueue() {
     actionError,
     checkingInId,
     connectionState,
+    canCheckIn,
     refresh: loadQueue,
     checkIn,
   };
