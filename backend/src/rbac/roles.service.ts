@@ -1,14 +1,23 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
+import { AUTHORIZATION_CHANGED_EVENT } from '../auth/authorization.events';
 import { UpdateRolePermissionsDto } from './dto/update-role-permissions.dto';
 
 @Injectable()
 export class RolesService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(RolesService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly events?: EventEmitter2,
+  ) {}
 
   async listRoles() {
     const [roles, permissions] = await this.prisma.$transaction([
@@ -100,6 +109,24 @@ export class RolesService {
         });
       }
     });
+
+    try {
+      const affectedUsers = await this.prisma.userRole.findMany({
+        where: { roleId },
+        select: { userId: true },
+      });
+
+      if (affectedUsers.length > 0) {
+        await this.events?.emitAsync(AUTHORIZATION_CHANGED_EVENT, {
+          userIds: affectedUsers.map(({ userId }) => userId),
+        });
+      }
+    } catch (error) {
+      this.logger.error(
+        `Role permissions changed but socket revocation failed for ${roleId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
 
     const updatedRole = await this.prisma.role.findUnique({
       where: {
