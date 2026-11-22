@@ -44,8 +44,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     socket.auth = { token: accessToken };
     let active = true;
     let refreshAttempted = false;
-    const disconnected = (reason: string) => {
-      if (reason !== "io server disconnect" || refreshAttempted) return;
+    const recoverSession = () => {
+      if (refreshAttempted) return;
       refreshAttempted = true;
       void refreshAccessToken()
         .then(async (token) => {
@@ -61,12 +61,20 @@ export function SocketProvider({ children }: { children: ReactNode }) {
           /* AuthContext clears a failed session. */
         });
     };
+    const disconnected = (reason: string) => {
+      if (reason === "io server disconnect") recoverSession();
+    };
+    const connectionError = (error: Error) => {
+      if (error.message === "Unauthorized") recoverSession();
+    };
     socket.on("disconnect", disconnected);
+    socket.on("connect_error", connectionError);
     socket.connect();
 
     return () => {
       active = false;
       socket.off("disconnect", disconnected);
+      socket.off("connect_error", connectionError);
       resetConnection();
     };
   }, [

@@ -1,5 +1,89 @@
 # Dev5 implementation
 
+## Unified booking delivery and socket readiness — 2026-11-22
+
+Based on merged Dev4 PR #126 at `f40255a`. This section supersedes the older
+unmerged-Dev4/event-name warnings below for this integration.
+
+### One booking policy and wire event
+
+`BookingRealtimeService` consumes the committed `booking.updated` domain event
+and delegates to the existing `BookingUpdatesService`. It no longer selects
+membership-only recipients or sends the unguarded `booking-updated` wire event.
+The shared policy reads the current booking/resource from the DB, ignoring event
+patient/resource/status routing snapshots. It scopes staff by current role AND
+matching clinic membership and includes the linked Doctor only for visible states.
+`AppGateway` rechecks each recipient's current `read booking` grant before sending
+the minimal `{bookingId, resourceId, status}` payload into their personal room.
+
+`BookingLifecycleService` adds its locked `previous_status` to the internal event
+so an approved cancellation still invalidates the Doctor's former appointment.
+That field is not sent to clients. The duplicate realtime subscriptions to booking
+and queue notification lifecycle events were removed; notification consumers keep
+their existing events unchanged. Call/report-ready invalidations still refresh
+visible data that changes without a booking-state transition. The optional older
+`booking.status.changed` domain contract remains supported.
+
+Reception review lists, open review, visit lists and queue arrivals now consume
+`booking.updated`, matching Doctor/Patient. Approval refreshes arrivals even when
+there is no QueueEntry or queue event yet. Reception queue data uses generation
+checks to prevent a slower old response restoring cancelled/checked-in arrivals.
+Existing authorized queue snapshots and reconnect refresh remain intact.
+
+### Authentication completes before a socket becomes usable
+
+Adding a current-account read inside `handleConnection` exposed a live race:
+Socket.IO had already announced connection, allowing the first client event to
+arrive before authentication completed. Authentication now runs in namespace
+middleware registered by `ChatGateway.afterInit`: validate JWT, resolve current
+account/roles, join the verified personal room, then accept the connection. A
+missing/deleted account or invalid/missing/expired JWT receives `connect_error`
+with `Unauthorized`. Token-expiry disconnect timers remain in `handleConnection`.
+Per-operation current-grant checks, clinic scopes, booking-room pruning and Dev4's
+role/grant/membership revocation disconnects are preserved.
+
+The frontend recovers once from an `Unauthorized` handshake rejection through its
+existing token/session refresh flow. Network failures retain normal transport
+reconnection behavior. Unit coverage delays the DB read to prove connection cannot
+be accepted early. Realtime verification now expects authentication failure at
+handshake rather than a connection that is immediately disconnected.
+
+### Verification
+
+- 489 backend tests / 55 suites, including real event-listener/shared-delivery
+  integration, current permissions, one delivery per status transition, trusted DB
+  routing, cancelled Doctor updates and middleware readiness/current identity.
+- 458 frontend tests / 55 files, including Reception arrivals, reconnect recovery,
+  obsolete-response protection and rejected-handshake session refresh.
+- 19 Playwright scenarios on rebuilt Docker/PostgreSQL. New cases remove the staff
+  role or clinic membership through the real APIs, verify room eviction, reconnect
+  with the old JWT and deny queue/booking access and private updates. Grant removal
+  on a disposable role also blocks an already-connected socket. Legitimate staff
+  receive one canonical event. The workflow checks Doctor, Patient and Reception
+  refresh after approval/completion and Doctor/Reception recovery after offline
+  changes. Concurrent first chat messages persist once in a single OPEN session.
+- Existing 40-check realtime security/integration script passes with rollback.
+- Nest/Prisma and Vite builds pass. i18n audit: 186 reachable files, zero hardcoded
+  JSX label candidates. Existing bundle-size advisory remains.
+
+The first live run exposed the readiness race and a test account lacking newly
+configured Admin mutation grants. The race was fixed in middleware. Tests grant
+only their disposable Admin a temporary role for those operations, preserving
+shared configured grants; final complete rerun passes. Final fixture checks:
+`testUsers=0`, `testRoles=0`, chat-message/session counts match the pre-test counts.
+
+Docker bootstrap applied Dev4 migrations `20261121000000_enforce_single_open_chat_session`
+and `20261122000000_link_chat_session_receptionist`. No volume reset or new migration
+was introduced by this follow-up. The app is left running on `https://localhost`.
+The user's `.env.example` changes remain untouched.
+
+Evidence: `/tmp/sehaty-unified-booking-{backend,frontend,browser,realtime}.log`,
+`/tmp/sehaty-unified-booking-{backend,frontend}-build.log` and
+`/tmp/sehaty-unified-booking-i18n.log`. This closes the reviewed local booking-event
+integration bug; it does not certify other owners' notification producer coverage,
+Linux clean-install/design sign-off or the entire team's module score. No issue
+closure or teammate message has been performed in this follow-up.
+
 ## Dev1 permission integration — 2026-11-22
 
 Integrated main `29357c2` (merged PR #125) without conflicts before implementing

@@ -46,7 +46,7 @@ describe("useReceptionVisits realtime recovery", () => {
     );
 
     act(() => {
-      socketMocks.listeners.get("booking-updated")?.({
+      socketMocks.listeners.get("booking.updated")?.({
         bookingId: "booking-2",
         resourceId: "resource-1",
         status: "IN_PROGRESS",

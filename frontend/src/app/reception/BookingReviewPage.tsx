@@ -231,12 +231,12 @@ export default function BookingReviewPage() {
     setIsSocketConnected(socket.connected);
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
-    socket.on("booking-updated", handleBookingUpdated);
+    socket.on("booking.updated", handleBookingUpdated);
 
     return () => {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
-      socket.off("booking-updated", handleBookingUpdated);
+      socket.off("booking.updated", handleBookingUpdated);
     };
   }, [bookingId, refreshReview, socket]);
 

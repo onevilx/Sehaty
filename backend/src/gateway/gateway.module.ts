@@ -7,6 +7,6 @@ import { AuthModule } from '../auth/auth.module';
 @Module({
   imports: [AuthModule],
   providers: [AppGateway, BookingUpdatesService],
-  exports: [AppGateway],
+  exports: [AppGateway, BookingUpdatesService],
 })
 export class GatewayModule {}
