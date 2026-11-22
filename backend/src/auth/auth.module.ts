@@ -9,6 +9,8 @@ import type { JwtDuration } from './types/jwt-duration.type';
 import { MailModule } from '../mail/mail.module';
 import { TwoFactorService } from './two-factor.service';
 import { OAuthService } from './oauth/oauth.service';
+import { PermissionsGuard } from './guards/permissions.guard';
+import { PermissionsService } from './permissions.service';
 
 @Module({
   imports: [
@@ -34,9 +36,17 @@ import { OAuthService } from './oauth/oauth.service';
     AuthService,
     JwtAuthGuard,
     RolesGuard,
+    PermissionsService,
+    PermissionsGuard,
     TwoFactorService,
     OAuthService,
   ],
-  exports: [JwtModule, JwtAuthGuard, RolesGuard],
+  exports: [
+    JwtModule,
+    JwtAuthGuard,
+    RolesGuard,
+    PermissionsService,
+    PermissionsGuard,
+  ],
 })
 export class AuthModule {}

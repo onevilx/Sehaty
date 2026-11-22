@@ -1,60 +1,42 @@
 import { useCallback } from "react";
 
 import { useAuth } from "../auth/AuthContext";
-import {
-  ApiError,
-  apiRequest,
-} from "./api-client";
+import { ApiError, apiRequest } from "./api-client";
 
 type AuthenticatedRequest = <T>(
   path: string,
   options?: RequestInit,
 ) => Promise<T>;
 
-export function useAuthenticatedRequest():
-  AuthenticatedRequest {
-  const {
-    accessToken,
-    refreshAccessToken,
-  } = useAuth();
+export function useAuthenticatedRequest(): AuthenticatedRequest {
+  const { accessToken, refreshAccessToken, refreshUser } = useAuth();
 
   return useCallback<AuthenticatedRequest>(
-    async (path, options = {}) => {
+    async <T>(path: string, options: RequestInit = {}): Promise<T> => {
       if (!accessToken) {
-        throw new ApiError(
-          "Authentication is required",
-          401,
-        );
+        throw new ApiError("Authentication is required", 401);
       }
 
       try {
-        return await apiRequest(
-          path,
-          options,
-          accessToken,
-        );
-      } catch (error) {
-        const accessTokenExpired =
-          error instanceof ApiError &&
-          error.status === 401;
+        try {
+          return await apiRequest<T>(path, options, accessToken);
+        } catch (error) {
+          if (!(error instanceof ApiError && error.status === 401)) {
+            throw error;
+          }
 
-        if (!accessTokenExpired) {
-          throw error;
+          const newAccessToken = await refreshAccessToken();
+          return await apiRequest<T>(path, options, newAccessToken);
         }
-
-        const newAccessToken =
-          await refreshAccessToken();
-
-        return apiRequest(
-          path,
-          options,
-          newAccessToken,
-        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 403) {
+          // Reload roles/grants, but never retry a forbidden operation.
+          // Preserve the original denial if the reload itself fails.
+          await refreshUser().catch(() => undefined);
+        }
+        throw error;
       }
     },
-    [
-      accessToken,
-      refreshAccessToken,
-    ],
+    [accessToken, refreshAccessToken, refreshUser],
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { InlineState } from "../../components/ui/InlineState";
+import { useAuth } from "../../auth/AuthContext";
 import type { AdminRole, AdminRolesResponse } from "./admin-roles.types";
 
 function formatLabel(value: string): string {
@@ -22,14 +23,20 @@ export default function AdminRolesPage() {
   const resourceLabel = (name: string) =>
     t(`interface.resources.${name}`, { defaultValue: formatLabel(name) });
   const authenticatedRequest = useAuthenticatedRequest();
+  const { user, hasPermission, refreshUser } = useAuth();
+  const canRead =
+    hasPermission("read", "role") && hasPermission("read", "permission");
+  const canEdit = hasPermission("update", "role");
 
   const [data, setData] = useState<AdminRolesResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [savingRoleId, setSavingRoleId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [syncFailed, setSyncFailed] = useState(false);
 
   useEffect(() => {
+    if (!canRead) return;
     let active = true;
 
     async function loadRoles() {
@@ -61,10 +68,10 @@ export default function AdminRolesPage() {
     return () => {
       active = false;
     };
-  }, [authenticatedRequest]);
+  }, [authenticatedRequest, canRead]);
 
   async function togglePermission(role: AdminRole, permissionId: string) {
-    if (savingRoleId || !data) {
+    if (savingRoleId || isLoading || !data || !canEdit || syncFailed) {
       return;
     }
 
@@ -101,11 +108,23 @@ export default function AdminRolesPage() {
       setSuccessMessage(
         t("interface.permissionsUpdated", { role: roleLabel(role.name) }),
       );
+      if (user?.roles.some((name) => name === updatedRole.name)) {
+        try {
+          await refreshUser();
+        } catch {
+          // The write succeeded. Do not label a failed access reload as a failed save.
+          setSyncFailed(true);
+        }
+      }
     } catch (error) {
       setErrorMessage(localizeError(error, "interface.updateRolesError"));
     } finally {
       setSavingRoleId(null);
     }
+  }
+
+  if (!canRead) {
+    return <InlineState type="403" />;
   }
 
   if (isLoading && !data) {
@@ -140,6 +159,9 @@ export default function AdminRolesPage() {
         <p role="status" style={messageStyle("var(--color-success, #16794b)")}>
           {successMessage}
         </p>
+      )}
+      {syncFailed && (
+        <p role="alert">{t("interface.permissionsRefreshError")}</p>
       )}
 
       {data?.permissions.length === 0 ? (
@@ -195,7 +217,12 @@ export default function AdminRolesPage() {
                           type="checkbox"
                           aria-label={label}
                           checked={checked}
-                          disabled={savingRoleId !== null}
+                          disabled={
+                            isLoading ||
+                            savingRoleId !== null ||
+                            !canEdit ||
+                            syncFailed
+                          }
                           onChange={() => {
                             void togglePermission(role, permission.id);
                           }}
