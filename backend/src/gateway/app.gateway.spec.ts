@@ -16,6 +16,7 @@ describe('Dev5 live delivery checks current permissions', () => {
     ['notification', 'notification'],
     ['booking.updated', 'booking'],
     ['analytics.updated', 'analytics'],
+    ['queue-status-updated', 'queue'],
   ])(
     'checks read-%s on every emission, including existing connections',
     async (event, resource) => {
