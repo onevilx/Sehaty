@@ -38,6 +38,7 @@ type AuthenticatedRequest = Request & {
 @Controller('booking')
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles('patient')
+@RequirePermissions({ action: 'read', resource: 'booking' })
 export class BookingController {
   constructor(
     private readonly bookingService: BookingService,
@@ -75,6 +76,7 @@ export class BookingController {
   }
 
   @Post(':id/cancel')
+  @RequirePermissions({ action: 'update', resource: 'booking' })
   @HttpCode(200)
   cancel(
     @Param('id', ParseUUIDPipe) id: string,
@@ -100,6 +102,7 @@ export class BookingController {
   }
 
   @Post(':id/submit')
+  @RequirePermissions({ action: 'update', resource: 'booking' })
   @HttpCode(200)
   submit(
     @Param('id', ParseUUIDPipe) id: string,
@@ -110,6 +113,7 @@ export class BookingController {
   }
 
   @Post('from-hold')
+  @RequirePermissions({ action: 'create', resource: 'booking' })
   createFromHold(
     @Req() req: AuthenticatedRequest,
     @Body() dto: AttachBookingHoldDto,
@@ -118,6 +122,7 @@ export class BookingController {
   }
 
   @Post(':id/hold')
+  @RequirePermissions({ action: 'update', resource: 'booking' })
   attachHold(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
@@ -135,11 +140,13 @@ export class BookingController {
   }
 
   @Post()
+  @RequirePermissions({ action: 'create', resource: 'booking' })
   create(@Req() req: AuthenticatedRequest, @Body() dto: CreateBookingDto) {
     return this.bookingService.create(req.user.sub, dto);
   }
 
   @Patch(':id')
+  @RequirePermissions({ action: 'update', resource: 'booking' })
   updateReason(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,

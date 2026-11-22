@@ -42,6 +42,7 @@ export default function BookingActions({
             className="booking-primary"
             block
             disabled={
+              !workspace.canEdit ||
               Boolean(workspace.busy) ||
               workspace.required === null ||
               workspace.missing.length > 0
@@ -68,6 +69,7 @@ export default function BookingActions({
           className="booking-primary"
           block
           disabled={
+            !workspace.canReserve ||
             Boolean(workspace.busy) ||
             !workspace.selected ||
             workspace.resource.status !== "ONLINE"
@@ -94,7 +96,7 @@ export default function BookingActions({
         <SButton
           className="patient-button"
           variant="ghost"
-          disabled={Boolean(workspace.busy)}
+          disabled={Boolean(workspace.busy) || !workspace.canRelease}
           onClick={() => {
             if (
               window.confirm(

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import type {
   PatientBooking,
   PatientDocument,
@@ -11,11 +12,19 @@ const DOCUMENT_REQUEST_BATCH_SIZE = 4;
 /** Aggregate only the supplied owned Bookings; preserve partial successes. */
 export function useMyDocuments(bookings: PatientBooking[]) {
   const request = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canRead = hasPermission("read", "document");
   const [results, setResults] = useState<BookingDocumentGroup[]>([]);
   const [failed, setFailed] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
   useEffect(() => {
+    if (!canRead) {
+      setResults([]);
+      setFailed([]);
+      setLoading(false);
+      return;
+    }
     let active = true;
     const controller = new AbortController();
     setLoading(true);
@@ -64,9 +73,9 @@ export function useMyDocuments(bookings: PatientBooking[]) {
       active = false;
       controller.abort();
     };
-  }, [bookings, request, reload]);
+  }, [bookings, request, reload, canRead]);
   return {
-    results,
+    results: canRead ? results : [],
     failed,
     loading,
     refresh: () => setReload((value) => value + 1),

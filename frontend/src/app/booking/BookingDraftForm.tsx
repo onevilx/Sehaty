@@ -31,14 +31,14 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
           rows={3}
           maxLength={MAX_BOOKING_REASON_LENGTH}
           value={workspace.reason}
-          disabled={Boolean(workspace.busy)}
+          disabled={Boolean(workspace.busy) || !workspace.canEdit}
           onChange={(event) => workspace.setReason(event.target.value)}
         />
       </FormField>
       <SButton
         className="patient-button"
         variant="secondary"
-        disabled={Boolean(workspace.busy)}
+        disabled={Boolean(workspace.busy) || !workspace.canEdit}
         onClick={() => void workspace.save()}
       >
         {text("Save information")}
@@ -75,7 +75,9 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
                 <SButton
                   className="patient-button"
                   variant="ghost"
-                  disabled={Boolean(workspace.busy) || !ownHold}
+                  disabled={
+                    Boolean(workspace.busy) || !ownHold || !workspace.canRemove
+                  }
                   onClick={() => {
                     if (
                       window.confirm(
@@ -106,7 +108,9 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
               id={`upload-${docType}`}
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.docx"
-              disabled={!ownHold || Boolean(workspace.busy)}
+              disabled={
+                !ownHold || Boolean(workspace.busy) || !workspace.canUpload
+              }
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = "";
