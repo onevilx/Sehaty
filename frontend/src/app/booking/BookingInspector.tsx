@@ -122,7 +122,7 @@ export default function BookingInspector({
             <SButton
               className="patient-button"
               variant="secondary"
-              disabled={Boolean(workspace.busy)}
+              disabled={Boolean(workspace.busy) || !workspace.canAssociate}
               onClick={() => void workspace.retryAttach()}
             >
               {text("Retry draft association")}

@@ -4,6 +4,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { SocketContext } from "../../hooks/useSocket";
 import type { Notification } from "../../notifications/NotificationProvider";
 import type { PatientBooking } from "./types";
+import type { BookingUpdate } from "../../hooks/useBookingUpdates";
 
 const BOOKING_STATUS_NOTIFICATIONS = new Set([
   "booking.approved",
@@ -35,7 +36,8 @@ function mergeBookings(
 /** Load the owned Booking array; resource names are optional display enrichment. */
 export function usePatientBookings() {
   const request = useAuthenticatedRequest();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const canRead = hasPermission("read", "booking");
   const userId = user?.id;
   const socket = useContext(SocketContext);
   const [state, setState] = useState<BookingState>({
@@ -49,6 +51,11 @@ export function usePatientBookings() {
     {},
   );
   useEffect(() => {
+    if (!canRead) {
+      setResourceNames({});
+      setState({ userId, bookings: [], loading: false, error: null });
+      return;
+    }
     let active = true;
     const controller = new AbortController();
     let listVersion = 0;
@@ -114,6 +121,10 @@ export function usePatientBookings() {
         return;
       }
 
+      await refetchBooking(bookingId);
+    }
+
+    async function refetchBooking(bookingId: string) {
       const requestId = Symbol();
       detailRequests.set(bookingId, requestId);
       try {
@@ -143,17 +154,29 @@ export function usePatientBookings() {
       if (active) void loadBookings();
     }
 
+    function bookingUpdated(event: BookingUpdate) {
+      if (
+        active &&
+        userId &&
+        typeof event?.bookingId === "string" &&
+        event.bookingId
+      )
+        void refetchBooking(event.bookingId);
+    }
+
     socket?.on("notification", updateBooking);
+    socket?.on("booking.updated", bookingUpdated);
     socket?.on("connect", reconnect);
     void loadBookings();
     return () => {
       active = false;
       controller.abort();
       socket?.off("notification", updateBooking);
+      socket?.off("booking.updated", bookingUpdated);
       socket?.off("connect", reconnect);
     };
-  }, [request, reload, socket, userId]);
-  const ownsState = state.userId === userId;
+  }, [request, reload, socket, userId, canRead]);
+  const ownsState = state.userId === userId && canRead;
   const bookings = ownsState ? state.bookings : [];
   useEffect(() => {
     let active = true;
@@ -178,8 +201,12 @@ export function usePatientBookings() {
   return {
     bookings,
     resourceNames: ownsState ? resourceNames : {},
-    loading: Boolean(userId) && (!ownsState || state.loading),
-    error: ownsState ? state.error : null,
+    loading: canRead && Boolean(userId) && (!ownsState || state.loading),
+    error: !canRead
+      ? "You do not have the required permissions"
+      : ownsState
+        ? state.error
+        : null,
     refresh: () => setReload((value) => value + 1),
   };
 }

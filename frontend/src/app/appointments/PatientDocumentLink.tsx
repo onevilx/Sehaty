@@ -1,6 +1,7 @@
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import { SButton } from "../../components/ui/SButton";
 
 /** Keep private signed URLs in this component's memory, never in browser storage. */
@@ -18,6 +19,8 @@ export default function PatientDocumentLink({
   const { text } = usePatientTranslation();
 
   const request = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canRead = hasPermission("read", "document");
   const [link, setLink] = useState<{ url: string; expiresAt: number } | null>(
     null,
   );
@@ -34,7 +37,7 @@ export default function PatientDocumentLink({
     setBusy(false);
     setDownloading(false);
     return () => controller.abort();
-  }, [bookingId, documentId, request]);
+  }, [bookingId, documentId, request, canRead]);
 
   useEffect(() => {
     if (!link) return;
@@ -65,6 +68,7 @@ export default function PatientDocumentLink({
   }
 
   async function prepareLink() {
+    if (!canRead) return;
     const controller = lifetime.current;
     if (!controller || controller.signal.aborted || busy || downloading) return;
     setBusy(true);
@@ -86,6 +90,7 @@ export default function PatientDocumentLink({
   }
 
   async function download() {
+    if (!canRead) return;
     const controller = lifetime.current;
     if (!controller || controller.signal.aborted || busy || downloading) return;
     setDownloading(true);
@@ -124,7 +129,7 @@ export default function PatientDocumentLink({
   return (
     <div className="patient-private-link">
       <div className="patient-file-actions">
-        {link ? (
+        {link && canRead ? (
           <a
             className="patient-document-link"
             href={link.url}
@@ -139,7 +144,7 @@ export default function PatientDocumentLink({
             className="patient-button"
             variant="secondary"
             loading={busy}
-            disabled={downloading}
+            disabled={downloading || !canRead}
             onClick={() => void prepareLink()}
           >
             {busy ? text("Preparing preview…") : text("View document")}
@@ -149,7 +154,7 @@ export default function PatientDocumentLink({
           className="patient-button"
           variant="secondary"
           loading={downloading}
-          disabled={busy}
+          disabled={busy || !canRead}
           onClick={() => void download()}
         >
           {text("Download")}
