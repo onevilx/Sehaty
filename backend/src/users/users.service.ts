@@ -14,6 +14,8 @@ import { UpdateMeDto } from './dto/update-me.dto';
 import { AvatarStorageService } from '../storage/avatar-storage.service';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UpdateUserRolesDto } from './dto/update-user-roles.dto';
+import { randomUUID } from 'node:crypto';
+import type { UserChangeEvent } from '../notifications/domain-notifications.listener';
 
 @Injectable()
 export class UsersService {
@@ -369,9 +371,15 @@ export class UsersService {
       created_at: user.createdAt,
     };
   }
-  async updateUserRoles(userId: string, dto: UpdateUserRolesDto) {
+  async updateUserRoles(
+    actorUserId: string,
+    userId: string,
+    dto: UpdateUserRolesDto,
+  ) {
+    let rolesChanged = false;
+
     try {
-      await this.prisma.$transaction(
+      rolesChanged = await this.prisma.$transaction(
         async (tx) => {
           const user = await tx.user.findUnique({
             where: {
@@ -416,6 +424,20 @@ export class UsersService {
             );
           }
 
+          const currentRoleIds = new Set(
+            user.userRoles.map(({ role }) => role.id),
+          );
+          const requestedRoleIds = new Set(
+            requestedRoles.map((role) => role.id),
+          );
+          const rolesAreUnchanged =
+            currentRoleIds.size === requestedRoleIds.size &&
+            [...requestedRoleIds].every((roleId) => currentRoleIds.has(roleId));
+
+          if (rolesAreUnchanged) {
+            return false;
+          }
+
           const currentAdminRole = user.userRoles.find(
             ({ role }) => role.name === 'admin',
           );
@@ -451,6 +473,8 @@ export class UsersService {
               userId,
             },
           });
+
+          return true;
         },
         {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
@@ -466,17 +490,41 @@ export class UsersService {
       throw error;
     }
 
-    try {
-      await this.events?.emitAsync(AUTHORIZATION_CHANGED_EVENT, {
-        userIds: [userId],
-      });
-    } catch (error) {
-      this.logger.error(
-        `User roles changed but socket revocation failed for ${userId}`,
-        error instanceof Error ? error.stack : undefined,
-      );
-    }
+    if (rolesChanged) {
+      const roleChangeEvent: UserChangeEvent = {
+        event_id: randomUUID(),
+        actor_id: actorUserId,
+        user_id: userId,
+        changed: true,
+      };
 
+      try {
+        await this.events?.emitAsync(AUTHORIZATION_CHANGED_EVENT, {
+          userIds: [userId],
+        });
+      } catch (error) {
+        this.logger.error(
+          `User roles changed but socket revocation failed for ${userId}`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      }
+
+      const maxAttempts = 3;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          await this.events?.emitAsync('user.roles.changed', roleChangeEvent);
+          break;
+        } catch (error) {
+          if (attempt === maxAttempts) {
+            this.logger.error(
+              `Role-change notification failed after ${maxAttempts} attempts for event ${roleChangeEvent.event_id}`,
+              error instanceof Error ? error.stack : undefined,
+            );
+          }
+        }
+      }
+    }
     return this.findUserById(userId);
   }
 
