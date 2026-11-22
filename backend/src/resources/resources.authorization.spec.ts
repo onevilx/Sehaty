@@ -12,6 +12,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PrismaService } from '../prisma/prisma.service';
 import { ResourcesController } from './resources.controller';
 import { ResourcesService } from './resources.service';
 
@@ -30,6 +31,7 @@ describe('ResourcesController authorization', () => {
   const jwtServiceMock = {
     verifyAsync: jest.fn(),
   };
+  const prismaMock = { user: { findUnique: jest.fn() } };
 
   const createDto = {
     clinicId: 'clinic-1',
@@ -40,12 +42,29 @@ describe('ResourcesController authorization', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    prismaMock.user.findUnique.mockImplementation(
+      async ({ where }: { where: { id: string } }) => {
+        const rolesByAccount: Record<string, string[]> = {
+          'patient-1': ['patient'],
+          'admin-1': ['admin'],
+        };
+        const roles = rolesByAccount[where.id];
+        return roles
+          ? {
+              id: where.id,
+              email: `${where.id}@example.test`,
+              userRoles: roles.map((name) => ({ role: { name } })),
+            }
+          : null;
+      },
+    );
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ResourcesController],
       providers: [
         JwtAuthGuard,
         RolesGuard,
+        { provide: PrismaService, useValue: prismaMock },
         {
           provide: ResourcesService,
           useValue: resourcesServiceMock,
