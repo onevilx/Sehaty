@@ -65,6 +65,7 @@ describe('BookingLifecycleService realtime events', () => {
       patient_id: 'patient-1',
       resource_id: 'resource-1',
       status: 'APPROVED',
+      previous_status: 'IN_REVIEW',
     });
     expect(emitter.emitAsync).toHaveBeenCalledWith('booking.approved', {
       user_id: 'patient-1',

@@ -70,11 +70,11 @@ export function useReceptionVisits() {
       void refresh();
     };
 
-    socket.on("booking-updated", handleBookingUpdated);
+    socket.on("booking.updated", handleBookingUpdated);
     socket.on("connect", handleReconnect);
 
     return () => {
-      socket.off("booking-updated", handleBookingUpdated);
+      socket.off("booking.updated", handleBookingUpdated);
       socket.off("connect", handleReconnect);
     };
   }, [refresh, socket]);

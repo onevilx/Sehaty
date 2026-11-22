@@ -39,11 +39,11 @@ export function useReceptionReviews() {
     const handleBookingUpdated = (_payload: BookingUpdatedPayload) => refresh();
     const handleReconnect = () => refresh();
 
-    socket.on("booking-updated", handleBookingUpdated);
+    socket.on("booking.updated", handleBookingUpdated);
     socket.on("connect", handleReconnect);
 
     return () => {
-      socket.off("booking-updated", handleBookingUpdated);
+      socket.off("booking.updated", handleBookingUpdated);
       socket.off("connect", handleReconnect);
     };
   }, [refresh, socket]);

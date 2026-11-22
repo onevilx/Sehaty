@@ -300,7 +300,7 @@ describe("BookingReviewPage", () => {
     renderPage();
 
     act(() => {
-      mocks.socketListeners["booking-updated"]?.({
+      mocks.socketListeners["booking.updated"]?.({
         bookingId: "another-booking",
         resourceId: "resource-1",
         status: "APPROVED",
@@ -309,7 +309,7 @@ describe("BookingReviewPage", () => {
     expect(mocks.refreshReview).not.toHaveBeenCalled();
 
     act(() => {
-      mocks.socketListeners["booking-updated"]?.({
+      mocks.socketListeners["booking.updated"]?.({
         bookingId: "booking-1",
         resourceId: "resource-1",
         status: "APPROVED",

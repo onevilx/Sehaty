@@ -24,6 +24,8 @@ const {
 const { JwtService } = require('@nestjs/jwt');
 const { io } = require('socket.io-client');
 const { AppGateway } = require('../dist/src/gateway/app.gateway');
+const { BookingUpdatesService } = require('../dist/src/gateway/booking-updates.service');
+const { BookingRealtimeService } = require('../dist/src/booking/booking-realtime.service');
 const { ChatGateway } = require('../dist/src/reception/chat.gateway');
 const { ChatService } = require('../dist/src/reception/chat.service');
 const { QueueService } = require('../dist/src/reception/queue.service');
@@ -91,6 +93,8 @@ async function verify(tx) {
     ],
     providers: [
       AppGateway,
+      BookingUpdatesService,
+      BookingRealtimeService,
       ChatGateway,
       ChatService,
       QueueService,
@@ -480,9 +484,10 @@ async function verify(tx) {
       socket.on('connect', () =>
         socket.emit('join-queue', { resourceId: resource.id }),
       );
-      const disconnected = event(socket, 'disconnect');
+      const rejected = event(socket, 'connect_error');
       socket.connect();
-      assert.equal(await disconnected, 'io server disconnect');
+      assert.equal((await rejected).message, 'Unauthorized');
+      assert.equal(socket.connected, false);
       assert.equal(usable, false);
       pass(`${name} handshake JWT cannot establish a usable connection`);
     }
