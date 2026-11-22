@@ -191,9 +191,13 @@ describe('AdminUsersController authorization', () => {
       .expect(200)
       .expect({ id: userId, roles: ['admin'] });
 
-    expect(usersService.updateUserRoles).toHaveBeenCalledWith(userId, {
-      role_ids: [roleId],
-    });
+    expect(usersService.updateUserRoles).toHaveBeenCalledWith(
+      'admin-1',
+      userId,
+      {
+        role_ids: [roleId],
+      },
+    );
   });
 
   it('forbids a patient from replacing user roles', async () => {
