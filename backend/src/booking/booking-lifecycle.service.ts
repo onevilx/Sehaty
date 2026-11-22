@@ -19,6 +19,7 @@ import { BLOCKING_DOCUMENT_STATUSES } from '../documents/document-review.constan
 import { lockBooking } from './booking-lock';
 import { BookingActor } from './booking-actor';
 import { BookingAccessService } from './booking-access.service';
+import { BOOKING_UPDATED_EVENT, BookingUpdatedEvent } from './booking-events';
 
 export type LifecycleEvent = Exclude<BookingEvent, 'submit'>;
 /** Routing context for notification consumers, derived from the locked booking. */
@@ -30,6 +31,10 @@ export interface BookingCancelledEvent {
   previous_status: string;
 }
 export type PendingBookingEvent =
+  | {
+      name: typeof BOOKING_UPDATED_EVENT;
+      payload: BookingUpdatedEvent;
+    }
   | {
       name: 'booking.approved' | 'booking.rejected';
       payload: { user_id: string; booking_id: string; reason?: string | null };
@@ -182,7 +187,17 @@ export class BookingLifecycleService {
     const result: BookingTransitionResult = {
       booking: this.summary(updated),
       changed: true,
-      events: [],
+      events: [
+        {
+          name: BOOKING_UPDATED_EVENT,
+          payload: {
+            booking_id: updated.id,
+            patient_id: updated.patientId,
+            resource_id: updated.resourceId,
+            status: updated.status,
+          },
+        },
+      ],
     };
     if (event === 'reject' || event === 'cancel')
       result.restoration = await this.slots.restoreForBooking(tx, bookingId);

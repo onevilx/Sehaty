@@ -11,6 +11,7 @@ import { BookingStaffService } from './booking-staff.service';
 import { BookingAccessModule } from './booking-access.module';
 import { BookingLifecycleService } from './booking-lifecycle.service';
 import { BookingFsmService } from '../reception/booking-fsm.service';
+import { BookingRealtimeService } from './booking-realtime.service';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { BookingFsmService } from '../reception/booking-fsm.service';
     BookingSubmissionService,
     BookingStaffService,
     BookingLifecycleService,
+    BookingRealtimeService,
     BookingFsmService,
   ],
   exports: [
