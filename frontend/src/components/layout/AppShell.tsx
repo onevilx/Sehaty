@@ -250,7 +250,7 @@ export function NotificationsPreview({ role = "patient", onOpen }: { role?: Role
               </span>
               <div>
                 <strong>
-                  {notificationTitle(item, t, role === "receptionist")}
+                  {notificationTitle(item, t, role === "receptionist" || role === "admin")}
                 </strong>
                 {item.payload.reason && <p>{item.payload.reason}</p>}
                 <small>

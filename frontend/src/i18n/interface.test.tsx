@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "./index";
 import { localizeError } from "./errors";
+import { ApiError } from "../api/api-client";
 import AdminUsersPage from "../app/admin/AdminUsersPage";
 import AdminRolesPage from "../app/admin/AdminRolesPage";
 import { InlineState } from "../components/ui/InlineState";
@@ -11,6 +12,13 @@ import { SToast } from "../components/ui/SToast";
 const request = vi.hoisted(() => vi.fn());
 vi.mock("../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => request,
+}));
+vi.mock("../auth/AuthContext", () => ({
+  useAuth: () => ({
+    user: { roles: ["admin"] },
+    hasPermission: () => true,
+    refreshUser: async () => undefined,
+  }),
 }));
 beforeEach(async () => {
   vi.resetAllMocks();
@@ -22,6 +30,35 @@ afterEach(async () => {
 });
 
 describe("Translated active screens and shared controls", () => {
+  it.each(["en", "fr", "ar"])(
+    "localizes session and permission errors while keeping transport errors unchanged in %s",
+    async (language) => {
+      await i18n.changeLanguage(language);
+      const denied = new ApiError(
+        "You do not have the required permissions",
+        403,
+      );
+      expect(localizeError(denied)).toBe(
+        i18n.t("interface.apiErrors.forbidden"),
+      );
+      expect(denied.status).toBe(403);
+      expect(denied.message).toBe("You do not have the required permissions");
+      expect(localizeError(new ApiError("Account no longer exists", 401))).toBe(
+        i18n.t("interface.apiErrors.session"),
+      );
+    },
+  );
+  it("preserves credential and verification explanations for 401 responses", () => {
+    expect(localizeError(new ApiError("Invalid email or password", 401))).toBe(
+      i18n.t("interface.apiErrors.credentials"),
+    );
+    expect(
+      localizeError(
+        new ApiError("Invalid code", 401),
+        "Incorrect code. Please try again.",
+      ),
+    ).toBe("Incorrect code. Please try again.");
+  });
   it("switches the user directory from French to Arabic without another data request", async () => {
     request.mockResolvedValue({
       items: [

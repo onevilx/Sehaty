@@ -1,5 +1,26 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Remaining module fixes — 2026-11-21
+
+Latest main `68861ea` (Dev3 booking/document fixes, issue #123) was integrated
+before these changes. `/analytics/summary` now shares Overview's current admin,
+analytics permission and clinic-membership check. Notification confirmations
+compare meaningful persisted state; lifecycle/event retries use persisted
+per-recipient keys, and Admin notifications open the existing booking review.
+Booking changes invalidate authorized personal rooms with `booking.updated`;
+Doctor Workspace, consultation history/details and Studio reload through REST
+and recover after reconnect without overwriting unsaved clinical drafts.
+
+The Dev1/Dev2 event consumers are ready; producers in those modules remain their
+owners' work. Dev3's merged cancellation/replacement delivery was verified with
+separate sessions. Dev4 owns Reception refresh integration and chat fixes.
+English/French/Arabic and RTL are preserved. Friends/Presence, Organization and
+User Interaction remain pending team decisions.
+
+See the current integration contract and verification at the top of
+`docs/DEV5_IMPLEMENTATION.md`. Full shared-module acceptance still depends on the
+owner integrations listed above; passing Dev5 checks does not close those tasks.
+
 ## Subject 21.2 alignment — 2026-11-20
 
 This update supersedes the earlier EN/AR-only decision and the old analytics MVP

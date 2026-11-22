@@ -1,5 +1,111 @@
 # Dev5 implementation
 
+## Remaining module fixes and owner handoff — 2026-11-21
+
+Based on main `68861ea` and [issue #123](https://github.com/onevilx/Sehaty/issues/123).
+This section supersedes earlier claims that the legacy summary was sufficiently
+protected or that every successful HTTP response necessarily deserves an alert.
+
+### Analytics
+
+`GET /analytics/summary` calls `AdminOverviewService.assertAccess` before reading
+metrics. Summary, Overview, Operations and Export all require the current DB
+admin role, `read analytics`, and clinic-main ADMIN membership. Summary retains
+its original recorded-event metrics and response shape. No dashboard rebuild.
+
+### Notification delivery and unchanged operations
+
+`MutationStateService` hashes meaningful persisted state before and after an
+HTTP write. An unchanged result, timestamp-only update, consultation-version-only
+save, or slot generation creating/deleting zero slots produces no generic notice.
+Snapshots never appear in notification payloads. Failed writes still do not emit
+success. Replacement-document acknowledgements come from the existing document
+listener, avoiding a second generic patient notice.
+
+`NotificationsService.create` accepts an optional stable fourth `eventKey`.
+The existing Notification primary key provides a persisted, per-user/type
+uniqueness constraint; retries return the existing notice, preserving read state
+and avoiding another live push. One-way booking/queue transitions also key the
+actor confirmation, so concurrent retries do not create multiple confirmations.
+Lifecycle notices key by booking/type; document notices include review version
+so later correction cycles remain distinct. Ordinary new messages/actions are
+not collapsed merely because they have similar text.
+
+Approval alerts reach the booking's actual patient and its currently authorized
+linked Doctor. Dev3's cancellation and replacement listeners retain clinic/role
+scoping. Admin submission/replacement notices open `/reception/reviews/:bookingId`,
+which already accepts clinic Admins. A Doctor cancellation notice opens the
+Workspace because the cancelled consultation no longer permits clinical access.
+
+### Event contract for Dev1 and Dev2
+
+Consumers are implemented in `backend/src/notifications/domain-notifications.listener.ts`.
+These are the handoff contracts for producers, not a claim that the other owners
+have already emitted them. Emit after commit, only for a meaningful change, and
+reuse `event_id` on delivery retries. IDs come from verified actor/domain state;
+do not send role lists, passwords, document bytes or medical content.
+
+| Owner | Event | Payload |
+| --- | --- | --- |
+| Dev1 | `user.roles.changed` | `event_id`, `actor_id`, affected `user_id`, `changed: true` |
+| Dev2 | `clinic.membership.changed` | Same fields plus `clinic_id`, `action: created/updated/deleted` |
+| Dev2 | `resource.changed` | `event_id`, `actor_id`, `resource_id`, `changed: true`, `action`; optional `previous_doctor_user_id` for reassignment |
+| Dev2 | `schedule.changed` | Same resource payload, retaining the affected resource ID after schedule deletion |
+
+Changed/removed members still receive their own access-change notice. Resource
+and schedule notices go to current matching clinic Admin/Reception and the linked
+Doctor with current DOCTOR membership. On reassignment the owner can also provide
+the previous Doctor's user ID for a generic access-change notice; that recipient
+must still have the clinic DOCTOR role/membership. The actor is excluded from these additional
+deliveries because HTTP already acknowledges that actor. Moves between resources must
+be represented by owner events for each affected resource; producer integration
+and its exact before/after policy remain with the domain owner.
+
+### Shared booking invalidation and Doctor refresh
+
+`BookingUpdatesService` consumes committed submission/approval/rejection/cancellation,
+check-in/call/start/completion/report-ready events and the optional shared
+`booking.status.changed` event (`booking_id`, optional `previous_status`). It
+resolves the current booking and current DB roles/memberships before emitting
+`booking.updated` only to authorized personal rooms:
+
+```ts
+{ bookingId: string, resourceId: string, status: string }
+```
+
+Patient and matching clinic Admin/Reception receive the invalidation. The linked
+Doctor receives it for visible appointment states, including removal after an
+approved cancellation. No broadcast or client-selected room grants are added.
+
+`useBookingUpdates` coalesces bursts, filters resource/booking scopes, serializes
+automatic requests and reloads on connect/focus/visibility recovery. Doctor
+Workspace, history, open details and Studio use it. Existing dirty-draft protection
+keeps unsaved clinical notes during background refresh. The REST endpoints remain
+the authorized source of truth. Dev3 owns Patient integration, Dev4 Reception and
+its outstanding chat-session/authorization/validation fixes.
+
+### Verification and remaining dependencies
+
+Real Chrome/PostgreSQL tests in `frontend/e2e/dev5-platform.spec.ts` verify both
+analytics access outcomes, Admin review navigation, corrected-document recipient
+delivery and unchanged review retries, concurrent/repeated approval, unchanged
+resource edits, Doctor/Patient refresh, Doctor reconnect recovery, minimal staff
+events, unrelated-user isolation, and Dev3 cancellation recipient delivery.
+Fixtures are generated and cleaned; the separate realtime regression rolls its
+writes back. Unit tests also cover notification replay/read-state preservation,
+document review cycles, role/membership/resource consumer contracts and dirty drafts.
+
+Verified locally: 324 backend tests (43 suites), 343 frontend tests (48 files),
+five new platform browser scenarios, ten existing Doctor/notification browser
+scenarios, and 40 realtime security/integration checks. Nest/Prisma and Vite
+production builds pass. The interface audit checks 182 reachable files with zero
+hardcoded JSX label candidates. Vite's existing bundle-size advisory remains.
+
+This does not certify the unmerged Dev1/Dev2 producers or Dev4 Reception/chat work.
+The existing in-process event system is retained; this does not add a durable
+outbox. There are no schema migrations, dependency upgrades, language redesigns,
+Friends/Presence, Organization or User Interaction features in this change.
+
 ## Current subject alignment — 2026-11-20
 
 See [Dev5 subject 21.2 alignment](DEV5_SUBJECT_21_2.md) for the current

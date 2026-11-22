@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AppGateway } from '../gateway/app.gateway';
 import { Prisma } from '@prisma/client';
 import type { BookingCancelledEvent } from '../booking/booking-lifecycle.service';
+import { createHash } from 'node:crypto';
 
 @Injectable()
 export class NotificationsService {
@@ -60,10 +61,65 @@ export class NotificationsService {
     userId: string,
     type: string,
     payload: Record<string, unknown> = {},
+    eventKey?: string,
   ) {
-    const notification = await this.prisma.notification.create({
-      data: { userId, type, payload: payload as any },
-    });
+    // Lifecycle transitions occur once per booking. Document review cycles have
+    // their own version, so a later correction is not mistaken for a replay.
+    if (
+      !eventKey &&
+      typeof payload.bookingId === 'string' &&
+      [
+        'booking.submitted',
+        'booking.approved',
+        'booking.rejected',
+        'booking.cancelled',
+        'patient.checked_in',
+        'patient.called',
+        'consultation.started',
+        'consultation.completed',
+        'consultation.report.ready',
+      ].includes(type)
+    )
+      eventKey = payload.bookingId;
+    if (
+      !eventKey &&
+      type.startsWith('document.') &&
+      typeof payload.documentId === 'string'
+    ) {
+      const document = await this.prisma.document.findUnique({
+        where: { id: payload.documentId },
+        select: { reviewVersion: true },
+      });
+      if (document)
+        eventKey = `${payload.documentId}:${document.reviewVersion}`;
+    }
+    // Use the existing primary key as the persisted idempotency constraint.
+    // Its user/type namespace keeps delivery independent for every recipient.
+    const hex = eventKey
+      ? createHash('sha256')
+          .update(JSON.stringify([userId, type, eventKey]))
+          .digest('hex')
+      : undefined;
+    const id = hex
+      ? `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`
+      : undefined;
+    let notification;
+    try {
+      notification = await this.prisma.notification.create({
+        data: { ...(id ? { id } : {}), userId, type, payload: payload as any },
+      });
+    } catch (error) {
+      if (
+        id &&
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        return this.prisma.notification.findUniqueOrThrow({
+          where: { id, userId },
+        });
+      }
+      throw error;
+    }
 
     // Push live to the user's personal room
     this.gateway.emitToUser(userId, 'notification', notification);
@@ -290,10 +346,41 @@ export class NotificationsService {
 
   @OnEvent('booking.approved')
   async onBookingApproved(data: { user_id: string; booking_id: string }) {
-    await this.create(data.user_id, 'booking.approved', {
-      bookingId: data.booking_id,
-      message: 'Your booking has been approved!',
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: data.booking_id },
+      select: { patientId: true, resourceId: true, status: true },
     });
+    if (
+      !booking ||
+      !['APPROVED', 'IN_QUEUE', 'IN_PROGRESS', 'DONE'].includes(booking.status)
+    )
+      return;
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: booking.resourceId },
+      select: { userId: true, type: true, clinicId: true },
+    });
+    const doctors =
+      resource?.type === 'DOCTOR' && resource.userId
+        ? await this.prisma.user.findMany({
+            where: {
+              id: resource.userId,
+              userRoles: { some: { role: { name: 'doctor' } } },
+              clinicMemberships: {
+                some: { clinicId: resource.clinicId, staffRole: 'DOCTOR' },
+              },
+            },
+            select: { id: true },
+          })
+        : [];
+    await Promise.all(
+      [...new Set([booking.patientId, ...doctors.map(({ id }) => id)])].map(
+        (id) =>
+          this.create(id, 'booking.approved', {
+            bookingId: data.booking_id,
+            message: 'Your booking has been approved!',
+          }),
+      ),
+    );
   }
 
   @OnEvent('booking.rejected')

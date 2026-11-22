@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "./useLoad";
+import { useBookingUpdates } from "../../hooks/useBookingUpdates";
 import type { VisitView, Note, FinalizedReport } from "./types";
 import { ApiError } from "../../api/api-client";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
@@ -41,6 +42,7 @@ export default function ConsultationPage() {
     `/doctor/consultations/${encodeURIComponent(bookingId)}`,
   );
   const request = useAuthenticatedRequest();
+  useBookingUpdates(reload, { bookingId });
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
