@@ -80,7 +80,7 @@ export class BookingUpdatesService {
       ...staff.map(({ id }) => id),
     ]);
     for (const userId of recipients) {
-      this.gateway.emitToUser(userId, 'booking.updated', {
+      await this.gateway.emitToUser(userId, 'booking.updated', {
         bookingId: booking.id,
         resourceId: booking.resourceId,
         status: booking.status,

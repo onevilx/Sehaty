@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../auth/AuthContext";
 import { useLoad } from "./useLoad";
 import { useBookingUpdates } from "../../hooks/useBookingUpdates";
 import type { VisitView, Note, FinalizedReport } from "./types";
@@ -37,6 +38,8 @@ const emptyDraft: Draft = {
 
 export default function ConsultationPage() {
   const { bookingId = "" } = useParams();
+  const { hasPermission } = useAuth();
+  const canWrite = hasPermission("update", "booking");
   const { t, i18n } = useTranslation();
   const { data, loading, error, reload } = useLoad<VisitView>(
     `/doctor/consultations/${encodeURIComponent(bookingId)}`,
@@ -87,7 +90,7 @@ export default function ConsultationPage() {
     setFeedback(null);
   };
   const persist = async () => {
-    if (!data?.canEdit || busy) return false;
+    if (!canWrite || !data?.canEdit || busy) return false;
     setBusy(true);
     setFeedback(null);
     try {
@@ -115,7 +118,7 @@ export default function ConsultationPage() {
     }
   };
   const openReview = async () => {
-    if (busy) return;
+    if (!canWrite || busy) return;
     if (!draft.note.trim()) {
       setFeedback("studio.summaryRequired");
       sharedSection.current?.scrollIntoView({ block: "start" });
@@ -126,7 +129,7 @@ export default function ConsultationPage() {
     if (ready) setReview(true);
   };
   const finalize = async () => {
-    if (busy) return;
+    if (!canWrite || busy) return;
     setBusy(true);
     setFeedback(null);
     try {
@@ -164,14 +167,14 @@ export default function ConsultationPage() {
         type="button"
         className="studio-field-value"
         aria-label={`${t("studio.edit")} ${t(`studio.fields.${key}.label`)}`}
-        disabled={busy || !data.canEdit}
+        disabled={busy || !canWrite || !data.canEdit}
         onClick={() => {
           setEditText(draft[key]);
           setEdit(key);
         }}
       >
         <span>{draft[key] || t("studio.emptyField")}</span>
-        <b>{t(data.canEdit ? "studio.edit" : "studio.readOnly")}</b>
+        <b>{t(canWrite && data.canEdit ? "studio.edit" : "studio.readOnly")}</b>
       </button>
     </div>
   );
@@ -260,7 +263,7 @@ export default function ConsultationPage() {
               <p>{t("studio.sharingHelp")}</p>
               <SButton
                 variant="secondary"
-                disabled={!data.canEdit || busy || !draft.clinicalReason.trim()}
+                disabled={!canWrite || !data.canEdit || busy || !draft.clinicalReason.trim()}
                 onClick={() => setShareReason(true)}
               >
                 {t("studio.reviewReason")}
@@ -268,7 +271,7 @@ export default function ConsultationPage() {
               {draft.sharedReason !== null && (
                 <SButton
                   variant="ghost"
-                  disabled={!data.canEdit || busy}
+                  disabled={!canWrite || !data.canEdit || busy}
                   onClick={() => change({ sharedReason: null })}
                 >
                   {t("studio.removeReason")}
@@ -310,13 +313,13 @@ export default function ConsultationPage() {
           <SButton
             variant="secondary"
             loading={busy}
-            disabled={!data.canEdit}
+            disabled={!canWrite || !data.canEdit}
             onClick={() => void persist()}
           >
             {t("studio.save")}
           </SButton>
           <SButton
-            disabled={busy || (!data.canEdit && !data.canFinalize)}
+            disabled={!canWrite || busy || (!data.canEdit && !data.canFinalize)}
             onClick={() => void openReview()}
           >
             {t(
@@ -348,7 +351,7 @@ export default function ConsultationPage() {
         <div className="workspace-actions">
           <SButton
             onClick={() => {
-              if (edit) change({ [edit]: editText });
+              if (canWrite && edit) change({ [edit]: editText });
               setEdit(null);
             }}
           >
@@ -404,7 +407,7 @@ export default function ConsultationPage() {
           >
             {t("studio.backEditing")}
           </SButton>
-          <SButton loading={busy} onClick={() => void finalize()}>
+          <SButton disabled={!canWrite} loading={busy} onClick={() => void finalize()}>
             {t("studio.finalizeComplete")}
           </SButton>
         </div>

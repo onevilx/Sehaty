@@ -27,6 +27,8 @@ const view = () => (
 );
 beforeEach(() => {
   mocks.state = {
+    canRead: true,
+    canUpdate: true,
     items: [],
     unreadCount: 0,
     loading: true,
@@ -42,6 +44,24 @@ afterEach(async () => {
 });
 
 describe("Notification center localized states", () => {
+  it("shows an access message instead of cached data without read permission", () => {
+    mocks.state.canRead = false;
+    mocks.state.items = [{ id: "private", payload: { reason: "Private reason" } }];
+    render(view());
+    expect(screen.getByText(i18n.t("interface.forbiddenMessage"))).toBeVisible();
+    expect(screen.queryByText("Private reason")).toBeNull();
+  });
+  it("opens a read-only notification without trying to mark it read", async () => {
+    mocks.state.canUpdate = false;
+    mocks.state.loading = false;
+    mocks.state.unreadCount = 1;
+    mocks.state.items = [{ id: "first", type: "booking.approved", payload: { bookingId: "booking-a" }, isRead: false, createdAt: "2026-11-19T09:00:00Z" }];
+    render(view());
+    expect(screen.getByRole("button", { name: i18n.t("notifications.markAll") })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: i18n.t("notifications.markRead") })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: i18n.t("notifications.appointment") }));
+    await waitFor(() => expect(mocks.state.markRead).not.toHaveBeenCalled());
+  });
   it("marks only the selected notification when its title is clicked", async () => {
     mocks.state.loading = false;
     mocks.state.unreadCount = 2;

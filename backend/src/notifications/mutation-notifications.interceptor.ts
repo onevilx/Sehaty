@@ -30,6 +30,8 @@ export const mutationNotifications: Record<
   'PATCH /clinic/members/:id': ['membership', 'updated'],
   'DELETE /clinic/members/:id': ['membership', 'deleted'],
   'PATCH /admin/users/:id/roles': ['userRoles', 'updated'],
+  'PATCH /admin/users/:id': ['profile', 'updated'],
+  'DELETE /admin/users/:id': ['account', 'deleted'],
   'PATCH /admin/roles/:id/permissions': ['permissions', 'updated'],
   'PATCH /users/me': ['profile', 'updated'],
   'POST /users/me/avatar': ['avatar', 'updated'],
