@@ -31,6 +31,10 @@ describe('UsersService admin user management', () => {
     deleteAvatarByUrl: jest.fn(),
   };
 
+  const events = {
+    emitAsync: jest.fn().mockResolvedValue(undefined),
+  };
+
   const createdAt = new Date('2026-11-01T10:00:00.000Z');
 
   const storedUser = {
@@ -49,7 +53,10 @@ describe('UsersService admin user management', () => {
 
     prisma.$transaction.mockImplementation(async (input: unknown) => {
       if (typeof input === 'function') {
-        return input(prisma);
+        const transaction = input as (
+          client: typeof prisma,
+        ) => Promise<unknown>;
+        return transaction(prisma);
       }
 
       return Promise.all(input as Promise<unknown>[]);
@@ -58,6 +65,7 @@ describe('UsersService admin user management', () => {
     service = new UsersService(
       prisma as unknown as PrismaService,
       avatarStorage as unknown as AvatarStorageService,
+      events as never,
     );
   });
 
@@ -196,10 +204,7 @@ describe('UsersService admin user management', () => {
       })
       .mockResolvedValueOnce({
         ...storedUser,
-        userRoles: [
-          { role: { name: 'patient' } },
-          { role: { name: 'admin' } },
-        ],
+        userRoles: [{ role: { name: 'patient' } }, { role: { name: 'admin' } }],
         accounts: [],
         clinicMemberships: [],
       });
@@ -227,6 +232,10 @@ describe('UsersService admin user management', () => {
     expect(prisma.refreshSession.deleteMany).toHaveBeenCalledWith({
       where: { userId: 'user-1' },
     });
+    expect(events.emitAsync).toHaveBeenCalledWith(
+      'auth.authorization.changed',
+      { userIds: ['user-1'] },
+    );
     expect(result.roles).toEqual(['patient', 'admin']);
   });
 
