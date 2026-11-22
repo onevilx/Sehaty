@@ -32,7 +32,8 @@ export class AnalyticsController {
 
   /** GET /analytics/summary */
   @Get('summary')
-  async getSummary() {
+  async getSummary(@Req() req: Request & { user: JwtPayload }) {
+    await this.overview.assertAccess(req.user.sub);
     return this.service.getSummary();
   }
 

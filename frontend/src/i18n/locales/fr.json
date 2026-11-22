@@ -1316,6 +1316,32 @@
     "previous": "Précédent",
     "next": "Suivant",
     "userDetails": "Détails de l’utilisateur",
+    "userDeletion": {
+      "trigger": "Supprimer le compte",
+      "title": "Supprimer ce compte ?",
+      "description": "Supprimer le compte de {{name}} ({{email}}) ? Cette action est irréversible.",
+      "confirm": "Supprimer le compte",
+      "success": "Le compte utilisateur a été supprimé.",
+      "error": "Impossible de supprimer ce compte.",
+      "blocked": "Ce compte est lié à des données de la clinique ou de ses activités et ne peut pas être supprimé.",
+      "lastAdmin": "Le dernier administrateur de l’application ne peut pas être supprimé.",
+      "retry": "Les données du compte ont changé. Actualisez la liste et réessayez."
+    },
+    "userProfileEditor": {
+      "title": "Modifier le profil de l’utilisateur",
+      "saved": "Le profil de l’utilisateur a été mis à jour.",
+      "saveError": "Impossible de modifier le profil de cet utilisateur.",
+      "invalidName": "Saisissez un nom complet de 2 à 100 caractères."
+    },
+    "userRoleEditor": {
+      "title": "Rôles du compte",
+      "save": "Enregistrer les rôles",
+      "saved": "Les rôles de l’utilisateur ont été mis à jour.",
+      "saveError": "Impossible de modifier les rôles de cet utilisateur.",
+      "choose": "Sélectionnez au moins un rôle.",
+      "lastAdmin": "Vous ne pouvez pas retirer le dernier administrateur de l’application.",
+      "empty": "Aucun rôle n’est disponible."
+    },
     "close": "Fermer",
     "connectedAccounts": "Comptes liés",
     "none": "Aucun",
@@ -1331,6 +1357,7 @@
     "permission": "Permission",
     "savingPermission": "Enregistrement de la permission…",
     "permissionsUpdated": "Les permissions du rôle {{role}} ont été mises à jour.",
+    "permissionsRefreshError": "Les permissions ont été enregistrées, mais vos accès n’ont pas pu être actualisés. Rechargez la page avant de modifier d’autres permissions.",
     "loadRolesError": "Impossible de charger les rôles.",
     "updateRolesError": "Impossible de modifier les permissions du rôle.",
     "create": "Créer",
@@ -1339,6 +1366,7 @@
     "delete": "Supprimer",
     "resources": {
       "profile": "Profil",
+      "user": "Utilisateur",
       "resource": "Ressource",
       "slot": "Créneau",
       "booking": "Réservation",

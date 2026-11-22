@@ -37,7 +37,12 @@ export function notificationDestination(item: Notification, role: string) {
     // Admin has no patient/reception chat workspace; do not send them to a denied route.
     return null;
   }
-  if (role === "receptionist") return `/reception/reviews/${bookingId}`;
+  if (role === "receptionist" || role === "admin")
+    return `/reception/reviews/${bookingId}`;
+  if (role === "doctor")
+    return item.type === "booking.cancelled"
+      ? "/doctor"
+      : `/doctor/consultations/${bookingId}`;
   if (role === "patient" && item.type !== "booking.submitted") {
     return item.type === "consultation.report.ready"
       ? `/visits/${bookingId}`
