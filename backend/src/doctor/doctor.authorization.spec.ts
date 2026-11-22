@@ -13,6 +13,7 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { AdminOverviewService } from '../analytics/admin-overview.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsService } from '../auth/permissions.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 describe('Dev5 HTTP authorization and input validation', () => {
@@ -37,8 +38,12 @@ describe('Dev5 HTTP authorization and input validation', () => {
     assertAccess: jest.fn(),
   };
   const prisma = { user: { findUnique: jest.fn() } };
+  let grants: string[];
+  let currentRole: string | undefined;
   beforeEach(async () => {
     jest.resetAllMocks();
+    grants = ['read', 'update'];
+    currentRole = undefined;
     prisma.user.findUnique.mockImplementation(
       async ({ where }: { where: { id: string } }) => {
         const role = ['doctor', 'patient', 'admin', 'receptionist'].find(
@@ -48,7 +53,16 @@ describe('Dev5 HTTP authorization and input validation', () => {
           ? {
               id: where.id,
               email: `${role}@sehaty.test`,
-              userRoles: [{ role: { name: role } }],
+              userRoles: [
+                {
+                  role: {
+                    name: currentRole ?? role,
+                    rolePermissions: grants.map((action) => ({
+                      permission: { action, resource: 'booking' },
+                    })),
+                  },
+                },
+              ],
             }
           : null;
       },
@@ -62,6 +76,7 @@ describe('Dev5 HTTP authorization and input validation', () => {
       providers: [
         JwtAuthGuard,
         RolesGuard,
+        PermissionsService,
         { provide: PrismaService, useValue: prisma },
         { provide: DoctorService, useValue: doctor },
         { provide: AnalyticsService, useValue: analytics },
@@ -260,6 +275,52 @@ describe('Dev5 HTTP authorization and input validation', () => {
       .get('/visits/booking-1')
       .set('Authorization', 'Bearer doctor')
       .expect(403);
+  });
+  it.each([
+    ['get', '/doctor/day', 'day', 'read'],
+    ['get', '/doctor/week', 'week', 'read'],
+    ['get', '/doctor/patients', 'patients', 'read'],
+    ['get', '/doctor/patients/patient-1', 'patient', 'read'],
+    ['get', '/doctor/consultations', 'history', 'read'],
+    ['get', '/doctor/consultations/booking-1', 'consultation', 'read'],
+    ['get', '/doctor/consultations/booking-1/report', 'report', 'read'],
+    ['put', '/doctor/consultations/booking-1', 'save', 'update'],
+    ['post', '/doctor/consultations/booking-1/finalize', 'finalize', 'update'],
+  ] as const)(
+    'blocks %s %s immediately after its grant is removed',
+    async (method, path, operation, action) => {
+      grants = grants.filter((grant) => grant !== action);
+      await request(app.getHttpServer())
+        [method](path)
+        .set('Authorization', 'Bearer doctor')
+        .send(
+          method === 'put'
+            ? { note: 'private', instructions: '' }
+            : { version: 1 },
+        )
+        .expect(403);
+      expect(doctor[operation]).not.toHaveBeenCalled();
+    },
+  );
+  it.each(['/visits', '/visits/booking-1'])(
+    'blocks %s after the patient read-booking grant is removed',
+    async (path) => {
+      grants = [];
+      await request(app.getHttpServer())
+        .get(path)
+        .set('Authorization', 'Bearer patient')
+        .expect(403);
+      expect(doctor.summaries).not.toHaveBeenCalled();
+      expect(doctor.summary).not.toHaveBeenCalled();
+    },
+  );
+  it('does not trust an old doctor role in the token', async () => {
+    currentRole = 'patient';
+    await request(app.getHttpServer())
+      .get('/doctor/day')
+      .set('Authorization', 'Bearer doctor')
+      .expect(403);
+    expect(doctor.day).not.toHaveBeenCalled();
   });
   it('requires JWT for analytics', async () => {
     await request(app.getHttpServer()).get('/analytics/summary').expect(401);

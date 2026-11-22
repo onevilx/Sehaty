@@ -13,10 +13,12 @@ import { ApiError } from "../../api/api-client";
 import { SocketContext } from "../../hooks/useSocket";
 import type { Socket } from "socket.io-client";
 const mocks = vi.hoisted(() => ({
+  hasPermission: vi.fn(),
   load: vi.fn(),
   request: vi.fn(),
   reload: vi.fn(),
 }));
+vi.mock("../../auth/AuthContext", () => ({ useAuth: () => ({ hasPermission: mocks.hasPermission }) }));
 vi.mock("./useLoad", () => ({ useLoad: mocks.load }));
 vi.mock("../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
@@ -51,6 +53,7 @@ async function edit(key: string, value: string) {
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.hasPermission.mockReturnValue(true);
   view = {
     booking: {
       id: "booking-a",
@@ -76,6 +79,16 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 describe("Figma Consultation Studio", () => {
+  it("disables editing and finalization when the booking update permission is removed", () => {
+    const { rerender } = renderPage();
+    expect(screen.getByRole("button", { name: "studio.save" })).toBeEnabled();
+    mocks.hasPermission.mockReturnValue(false);
+    rerender(<MemoryRouter><ConsultationPage /></MemoryRouter>);
+    expect(screen.getByRole("button", { name: "studio.save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "studio.reviewComplete" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "studio.edit studio.fields.clinicalReason.label" })).toBeDisabled();
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
   it("keeps an unsaved clinical draft when a live booking update reloads server data", async () => {
     const handlers = new Map<string, (event?: unknown) => void>();
     const socket = {

@@ -22,6 +22,8 @@ vi.mock("../../auth/AuthContext", () => ({
 }));
 vi.mock("../../notifications/NotificationProvider", () => ({
   useNotifications: () => ({
+    canRead: true,
+    canUpdate: true,
     items: [],
     unreadCount: 0,
     loading: false,
