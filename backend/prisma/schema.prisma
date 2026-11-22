@@ -27,6 +27,8 @@ model User {
   createdAt      DateTime       @default(now()) @map("created_at")
   doctorResource Resource?
   consultations  Consultation[]
+  patientBookings Booking[] @relation("BookingPatient")
+  reviewedDocuments Document[] @relation("DocumentReviewer")
 
   accounts           Account[]
   refreshSessions    RefreshSession[]
@@ -281,12 +283,14 @@ model Booking {
   createdAt  DateTime @default(now()) @map("created_at")
 
   slot         Slot?         @relation(fields: [slotId], references: [id])
+  patient      User          @relation("BookingPatient", fields: [patientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   consultation Consultation?
   documents    Document[]
   hold         BookingHold?
   chatSessions ChatSession[]
   queueEntries QueueEntry[]
 
+  @@index([patientId])
   @@map("bookings")
 }
 
@@ -306,7 +310,9 @@ model Document {
   createdAt DateTime @default(now()) @map("created_at")
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("DocumentReviewer", fields: [reviewedBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
+  @@index([reviewedBy])
   @@map("documents")
 }
 
