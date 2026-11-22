@@ -19,6 +19,11 @@ const resourcesServiceMock = {
   findDoctorResourceByUserId: jest.fn(),
 };
 
+const fetchSocketsMock = jest.fn();
+const roomEmitMock = jest.fn();
+const serverInMock = jest.fn(() => ({ fetchSockets: fetchSocketsMock }));
+const serverToMock = jest.fn(() => ({ emit: roomEmitMock }));
+
 function makeClient(userId: string, roles: string[]) {
   return {
     data: {
@@ -59,6 +64,10 @@ describe('ChatGateway', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    serverInMock.mockImplementation(() => ({
+      fetchSockets: fetchSocketsMock,
+    }));
+    serverToMock.mockImplementation(() => ({ emit: roomEmitMock }));
 
     const module = await Test.createTestingModule({
       providers: [
@@ -71,6 +80,11 @@ describe('ChatGateway', () => {
     }).compile();
 
     gateway = module.get(ChatGateway);
+    gateway.server = {
+      in: serverInMock,
+      to: serverToMock,
+    } as never;
+    fetchSocketsMock.mockResolvedValue([]);
   });
 
   it('should be defined', () => {
@@ -221,5 +235,72 @@ describe('ChatGateway', () => {
     expect(queueServiceMock.getQueueSnapshot).not.toHaveBeenCalled();
     expect(client.join).not.toHaveBeenCalled();
     expect(client.emit).not.toHaveBeenCalled();
+  });
+
+  it('evicts a removed clinic member before broadcasting a chat message', async () => {
+    const client = makeClient('patient-1', ['patient']);
+    const authorizedSocket = {
+      data: {
+        user: {
+          sub: 'patient-1',
+          email: 'patient@sehaty.test',
+          roles: ['patient'],
+        },
+      },
+      leave: jest.fn(),
+    };
+    const removedSocket = {
+      data: {
+        user: {
+          sub: 'removed-staff',
+          email: 'removed@sehaty.test',
+          roles: ['receptionist'],
+        },
+      },
+      leave: jest.fn(),
+    };
+    const message = {
+      id: 'message-1',
+      bookingId: 'booking-1',
+      sessionId: 'session-1',
+      senderId: 'patient-1',
+      text: 'Hello',
+      kind: 'text',
+      sentAt: new Date(),
+    };
+
+    chatServiceMock.sendMessage.mockResolvedValue(message);
+    fetchSocketsMock.mockResolvedValue([authorizedSocket, removedSocket]);
+    chatServiceMock.assertCanAccessBooking.mockImplementation(
+      ({ userId }: { userId: string }) =>
+        userId === 'removed-staff'
+          ? Promise.reject(new ForbiddenException())
+          : Promise.resolve({ id: 'booking-1' }),
+    );
+
+    await gateway.handleSendChatMessage(client as never, {
+      bookingId: 'booking-1',
+      text: 'Hello',
+      kind: 'text',
+    });
+
+    expect(serverInMock).toHaveBeenCalledWith('booking:booking-1');
+    expect(removedSocket.leave).toHaveBeenCalledWith('booking:booking-1');
+    expect(authorizedSocket.leave).not.toHaveBeenCalled();
+    expect(serverToMock).toHaveBeenCalledWith('booking:booking-1');
+    expect(roomEmitMock).toHaveBeenCalledWith('chat-message', message);
+  });
+
+  it('disconnects existing sockets when clinic membership access changes', async () => {
+    const socket = { disconnect: jest.fn() };
+    fetchSocketsMock.mockResolvedValue([socket]);
+
+    await gateway.handleClinicMemberAccessChanged({
+      clinicId: 'clinic-1',
+      userId: 'staff-1',
+    });
+
+    expect(serverInMock).toHaveBeenCalledWith('user:staff-1');
+    expect(socket.disconnect).toHaveBeenCalledWith(true);
   });
 });
