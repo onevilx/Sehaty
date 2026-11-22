@@ -16,23 +16,18 @@ export class MutationStateService {
     const id = request.params.id as string;
     const bookingId = (request.params.bookingId ?? request.params.id) as string;
     let value: unknown;
-    if (route === '/admin/users/:id/roles') {
+    if (route === '/admin/users/:id') {
+      // Profile changes and deletion are independent of role assignments. Only
+      // compare editable fields/existence; never copy their values into a notice.
+      value = await this.prisma.user.findUnique({
+        where: { id },
+        select: { id: true, fullName: true, locale: true },
+      });
+    } else if (route === '/admin/users/:id/roles') {
       value = await this.prisma.userRole.findMany({
         where: { userId: id },
         select: { roleId: true },
         orderBy: { roleId: 'asc' },
-      });
-    } else if (route === '/admin/users/:id') {
-      value = await this.prisma.user.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          email: true,
-          fullName: true,
-          avatarUrl: true,
-          locale: true,
-          twofaEnabled: true,
-        },
       });
     } else if (route.startsWith('/admin/roles/')) {
       value = await this.prisma.rolePermission.findMany({
