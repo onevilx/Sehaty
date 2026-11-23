@@ -3050,6 +3050,29 @@ button.today-kpi {
   line-height: 22px;
 }
 
+.booking-review-rejection-summary {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  border: 1px solid rgb(146 60 50 / 24%);
+  border-radius: 10px;
+  background: rgb(146 60 50 / 6%);
+}
+
+.booking-review-rejection-summary strong {
+  display: block;
+  color: #71342d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.booking-review-rejection-summary p {
+  margin: 4px 0 0;
+  color: var(--reception-text);
+  font-size: 14px;
+  line-height: 22px;
+  white-space: pre-wrap;
+}
+
 .booking-review-decision-buttons {
   display: flex;
   align-items: center;
@@ -3204,6 +3227,26 @@ button.today-kpi {
   font-size: 12px;
   font-style: normal;
   font-weight: 500;
+}
+
+.booking-visit-reason {
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid var(--reception-border);
+}
+
+.booking-visit-reason > span {
+  color: var(--reception-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.booking-visit-reason > p {
+  margin: 4px 0 0;
+  color: var(--reception-text);
+  font-size: 14px;
+  line-height: 21px;
+  white-space: pre-wrap;
 }
 
 .booking-required-documents {
