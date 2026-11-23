@@ -22,6 +22,13 @@ import { ApiError } from "../../../api/api-client";
 import ResourceCatalogPage from "./ResourceCatalogPage";
 import type { Resource } from "../shared/clinic.types";
 
+const denied = vi.hoisted(() => new Set<string>());
+vi.mock("../../../auth/AuthContext", () => ({
+  useAuth: () => ({
+    hasPermission: (action: string, resource: string) =>
+      !denied.has(`${action}:${resource}`),
+  }),
+}));
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("../../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
@@ -74,6 +81,7 @@ const loaded = () =>
   screen.findByRole("region", { name: "Resource directory" });
 
 beforeEach(async () => {
+  denied.clear();
   await i18n.changeLanguage("en");
   records = [
     { ...makeResource("doctor-a", "Amina Doctor", "DOCTOR"), userId: "user-a" },
@@ -426,4 +434,45 @@ describe("Admin resource catalog", () => {
       true,
     );
   });
+});
+
+it("keeps the catalog readable but disables mutations without configured resource grants", async () => {
+  for (const action of ["create", "update", "delete"])
+    denied.add(`${action}:resource`);
+  denied.add("read:clinic_member");
+  view();
+  await loaded();
+  expect(screen.getByRole("button", { name: "+ Add resource" })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Edit service time for Zara Doctor" }),
+  ).toBeDisabled();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Actions for Zara Doctor" }),
+  );
+  expect(screen.getByRole("button", { name: "Edit resource" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Change status" })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Retire Resource" }),
+  ).toBeDisabled();
+  expect(
+    mocks.request.mock.calls.some(([path]) => path === "/clinic/members"),
+  ).toBe(false);
+  expect(writes()).toHaveLength(0);
+});
+
+it("disables submission if create permission disappears while a resource form is open", async () => {
+  view();
+  await loaded();
+  fireEvent.click(screen.getByRole("button", { name: "+ Add resource" }));
+  const dialog = screen.getByRole("dialog", { name: "Add resource" });
+  denied.add("create:resource");
+  fireEvent.change(
+    within(dialog).getByRole("textbox", { name: /Resource name/ }),
+    { target: { value: "Changed draft" } },
+  );
+  expect(
+    within(dialog).getByRole("button", { name: "Create resource" }),
+  ).toBeDisabled();
+  expect(within(dialog).getByRole("button", { name: "Close" })).toBeEnabled();
+  expect(writes()).toHaveLength(0);
 });

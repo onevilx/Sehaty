@@ -15,6 +15,13 @@ import ScheduleSlotsPage from "./ScheduleSlotsPage";
 import type { Resource } from "../shared/clinic.types";
 import type { Schedule } from "./schedule-slots.types";
 
+const denied = vi.hoisted(() => new Set<string>());
+vi.mock("../../../auth/AuthContext", () => ({
+  useAuth: () => ({
+    hasPermission: (action: string, resource: string) =>
+      !denied.has(`${action}:${resource}`),
+  }),
+}));
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("../../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
@@ -64,6 +71,7 @@ const writes = () =>
   );
 
 beforeEach(async () => {
+  denied.clear();
   await i18n.changeLanguage("en");
   currentResource = { ...resource };
   rules = [
@@ -461,4 +469,38 @@ describe("Admin Schedule & Slots", () => {
     });
     await screen.findByText("Generation report");
   });
+});
+
+it("disables schedule, duration and generation mutations independently of read access", async () => {
+  for (const grant of [
+    "update:resource",
+    "create:schedule",
+    "update:schedule",
+    "delete:schedule",
+    "update:slot",
+  ])
+    denied.add(grant);
+  view();
+  await loaded();
+  expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Generate Slots" })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Add working hours for Monday" }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Edit Monday hours 09:00–10:00" }),
+  ).toBeDisabled();
+  expect(writes()).toHaveLength(0);
+});
+
+it("allows deleting an existing rule without granting schedule update", async () => {
+  denied.add("update:schedule");
+  view();
+  await loaded();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Edit Monday hours 09:00–10:00" }),
+  );
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Remove" })).toBeEnabled();
+  expect(writes()).toHaveLength(0);
 });

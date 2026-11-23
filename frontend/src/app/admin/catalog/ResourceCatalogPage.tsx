@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
@@ -50,6 +51,10 @@ export default function ResourceCatalogPage() {
   return <Catalog key={clinic.data.id} clinic={clinic.data} />;
 }
 function Catalog({ clinic }: { clinic: Clinic }) {
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission("create", "resource");
+  const canUpdate = hasPermission("update", "resource");
+  const canDelete = hasPermission("delete", "resource");
   const { t, i18n } = useTranslation();
   const catalog = useResourceCatalog(clinic.id);
   const [params, setParams] = useSearchParams();
@@ -129,7 +134,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
     setRetiring(resource);
   }
   async function retire() {
-    if (!retiring || retirementLock.current) return;
+    if (!canDelete || !retiring || retirementLock.current) return;
     retirementLock.current = true;
     setRetireBusy(true);
     setRetireError("");
@@ -173,7 +178,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
             }}
           />
           <SButton
-            disabled={!catalog.data || catalog.loading}
+            disabled={!canCreate || !catalog.data || catalog.loading}
             onClick={() => setEditor({ mode: "create" })}
           >
             {t("catalog.addResource")}
@@ -335,6 +340,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                     <button
                       type="button"
                       className="catalog-duration-action"
+                      disabled={!canUpdate}
                       aria-label={t("catalog.editDurationFor", {
                         name: resource.name,
                       })}
@@ -379,6 +385,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                           <Popover.Close asChild>
                             <button
                               type="button"
+                              disabled={!canUpdate}
                               onClick={() =>
                                 setEditor({ mode: "edit", resource })
                               }
@@ -390,6 +397,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                           <Popover.Close asChild>
                             <button
                               type="button"
+                              disabled={!canUpdate}
                               onClick={() =>
                                 setEditor({ mode: "status", resource })
                               }
@@ -419,7 +427,9 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                             <button
                               type="button"
                               className="catalog-destructive"
-                              disabled={resource.status === "RETIRED"}
+                              disabled={
+                                !canDelete || resource.status === "RETIRED"
+                              }
                               onClick={() => openRetirement(resource)}
                             >
                               <CatalogIcon name="trash" />
@@ -511,7 +521,11 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                   {t("common.cancel")}
                 </SButton>
               </AlertDialog.Cancel>
-              <SButton loading={retireBusy} onClick={() => void retire()}>
+              <SButton
+                disabled={!canDelete}
+                loading={retireBusy}
+                onClick={() => void retire()}
+              >
                 {t("catalog.retireResource")}
               </SButton>
             </footer>

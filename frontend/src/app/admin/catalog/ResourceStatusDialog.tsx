@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -22,6 +23,8 @@ export function ResourceStatusDialog({
   onSave: (id: string, input: Partial<ResourceInput>) => Promise<Resource>;
 }) {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canUpdate = hasPermission("update", "resource");
   const [candidate, setCandidate] = useState<ResourceStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -39,7 +42,7 @@ export function ResourceStatusDialog({
     } else onClose();
   }
   async function save() {
-    if (!candidate || lock.current) return;
+    if (!canUpdate || !candidate || lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -115,6 +118,7 @@ export function ResourceStatusDialog({
                   type="button"
                   key={status}
                   aria-pressed={status === resource.status}
+                  disabled={!canUpdate}
                   onClick={() => setCandidate(status)}
                 >
                   {t(`catalog.statusLabels.${status}`)}
@@ -132,7 +136,11 @@ export function ResourceStatusDialog({
               {t("common.cancel")}
             </SButton>
             {candidate && (
-              <SButton loading={busy} onClick={() => void save()}>
+              <SButton
+                disabled={!canUpdate}
+                loading={busy}
+                onClick={() => void save()}
+              >
                 {t("catalog.changeStatus")}
               </SButton>
             )}
