@@ -728,6 +728,19 @@ export default function BookingReviewPage() {
           </SButton>
         </div>
 
+        {review.booking.status === "REJECTED" && (
+          <section
+            className="booking-review-rejection-summary"
+            aria-label={receptionText("Rejection explanation")}
+          >
+            <strong>{receptionText("Rejection explanation")}</strong>
+            <p dir="auto">
+              {review.booking.rejectionReason ||
+                receptionText("No rejection explanation was recorded.")}
+            </p>
+          </section>
+        )}
+
         {actionError && (
           <p className="booking-review-action-error" role="alert">
             {receptionError(actionError)}
@@ -802,6 +815,13 @@ export default function BookingReviewPage() {
             </b>
             <span>{clinicName}</span>
             <em>{formatStatus(review.booking.status)}</em>
+            <div className="booking-visit-reason">
+              <span>{receptionText("Appointment reason")}</span>
+              <p dir="auto">
+                {review.booking.reason ||
+                  receptionText("No appointment reason was provided.")}
+              </p>
+            </div>
           </section>
 
           <div className="booking-review-divider" />

@@ -24,6 +24,7 @@ export interface StaffBookingReview {
     slotId: string | null;
     type: string;
     reason: string | null;
+    rejectionReason: string | null;
     status: string;
     createdAt: string;
   };
