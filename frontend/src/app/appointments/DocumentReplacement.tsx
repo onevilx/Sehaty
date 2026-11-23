@@ -1,6 +1,7 @@
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useId, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import { SButton } from "../../components/ui/SButton";
 import { validateUpload } from "../booking/booking-validation";
 import type { PatientDocument } from "./types";
@@ -22,6 +23,8 @@ export default function DocumentReplacement({
   const { text } = usePatientTranslation();
 
   const request = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canReplace = hasPermission("create", "document");
   const inputId = useId();
   const busy = useRef(false);
   const [file, setFile] = useState<File | null>(null);
@@ -33,7 +36,7 @@ export default function DocumentReplacement({
     document.reviewVersion! <= 2147483646;
 
   async function replace() {
-    if (busy.current || !file || !hasVersion) return;
+    if (busy.current || !file || !hasVersion || !canReplace) return;
     setError(null);
     try {
       validateUpload(file);
@@ -92,7 +95,7 @@ export default function DocumentReplacement({
             id={inputId}
             type="file"
             accept=".pdf,.jpg,.jpeg,.png,.docx"
-            disabled={pending}
+            disabled={pending || !canReplace}
             onChange={(event) => {
               setFile(event.target.files?.[0] ?? null);
               setError(null);
@@ -103,7 +106,7 @@ export default function DocumentReplacement({
           </p>
           <SButton
             className="patient-button"
-            disabled={!file}
+            disabled={!file || !canReplace}
             loading={pending}
             onClick={() => void replace()}
           >

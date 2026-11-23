@@ -2,6 +2,7 @@ import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useRef, useState } from "react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import { SButton } from "../../components/ui/SButton";
 import type { PatientBooking } from "./types";
 
@@ -35,6 +36,8 @@ export default function AppointmentCancellation({
   const { text } = usePatientTranslation();
 
   const request = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canCancel = hasPermission("update", "booking");
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +51,11 @@ export default function AppointmentCancellation({
     return () => window.clearInterval(timer);
   }, [eligibleStatus, booking.slot?.startAt]);
 
-  if (!eligibleStatus) return null;
+  if (!eligibleStatus || !canCancel) return null;
   const unavailable = cancellationUnavailable(booking, now);
 
   async function cancel() {
-    if (busy.current) return;
+    if (busy.current || !canCancel) return;
     // Recheck at click time in case the confirmation dialog crossed the cutoff.
     const reason = cancellationUnavailable(booking, Date.now());
     if (reason) {

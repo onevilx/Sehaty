@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { ApiError } from "../../api/api-client";
+import { useAuth } from "../../auth/AuthContext";
 import type {
   AttachedHold,
   Clinic,
@@ -24,6 +25,16 @@ export function useBookingWorkspace(
   bookingId: string | null,
   onDraftReady: (booking: PatientBooking) => void,
 ) {
+  const { hasPermission } = useAuth();
+  const canEdit = hasPermission("update", "booking");
+  const canRelease = hasPermission("update", "slot");
+  const canReadDocuments = hasPermission("read", "document");
+  const canUpload = hasPermission("create", "document") && canReadDocuments;
+  const canRemove = hasPermission("delete", "document");
+  function requirePermission(action: string, resource: string) {
+    if (!hasPermission(action, resource))
+      throw new ApiError("You do not have the required permissions", 403);
+  }
   const authenticatedRequest = useAuthenticatedRequest();
   const latestRequest = useRef(authenticatedRequest);
   latestRequest.current = authenticatedRequest;
@@ -38,6 +49,8 @@ export function useBookingWorkspace(
   const [resource, setResource] = useState<Resource | null>(null);
   const [clinic, setClinic] = useState<Clinic | null>(null);
   const [booking, setBooking] = useState<PatientBooking | null>(null);
+  const canAssociate = hasPermission(booking ? "update" : "create", "booking");
+  const canReserve = canAssociate && hasPermission("update", "slot");
   const [documents, setDocuments] = useState<PatientDocument[]>([]);
   const [required, setRequired] = useState<string[] | null>(null);
   const [reason, setReason] = useState("");
@@ -218,6 +231,7 @@ export function useBookingWorkspace(
   }
   // Hold acquisition and draft association are separate API operations.
   async function attach(owned: OwnedToken) {
+    requirePermission(booking ? "update" : "create", "booking");
     const result = await request<AttachedHold>(
       booking ? `/booking/${booking.id}/hold` : "/booking/from-hold",
       { method: "POST", body: JSON.stringify(owned) },
@@ -241,6 +255,8 @@ export function useBookingWorkspace(
   }
   function acquire() {
     return run("Securing your time…", async () => {
+      requirePermission(booking ? "update" : "create", "booking");
+      requirePermission("update", "slot");
       if (
         !selected ||
         active ||
@@ -268,6 +284,7 @@ export function useBookingWorkspace(
   }
   function release() {
     return run("Releasing your time…", async () => {
+      requirePermission("update", "slot");
       if (!token)
         throw new Error(
           "This page does not have the hold token. The hold will expire automatically.",
@@ -278,7 +295,12 @@ export function useBookingWorkspace(
           body: JSON.stringify({ holdToken: token.holdToken }),
         });
       } catch (cause) {
-        if (!(cause instanceof ApiError && cause.status === 403)) throw cause;
+        if (!(
+          cause instanceof ApiError &&
+          cause.status === 403 &&
+          cause.message === "You cannot release this slot"
+        ))
+          throw cause;
       }
       holdGeneration.current++;
       setToken(null);
@@ -293,6 +315,7 @@ export function useBookingWorkspace(
   }
   // Save, upload, review and submit use the same owned draft.
   async function saveReason() {
+    requirePermission("update", "booking");
     if (!booking || booking.status !== "DRAFT")
       throw new Error("Only a draft can be edited.");
     if (reason.length > MAX_BOOKING_REASON_LENGTH)
@@ -325,6 +348,7 @@ export function useBookingWorkspace(
 
   function upload(docType: string, file: File) {
     return run("Uploading document…", async () => {
+      requirePermission("create", "document");
       if (!booking || !editable || !active || !token)
         throw new Error("Get a valid hold before uploading documents.");
       validateUpload(file);
@@ -349,6 +373,7 @@ export function useBookingWorkspace(
   }
   function remove(docId: string) {
     return run("Removing document…", async () => {
+      requirePermission("delete", "document");
       if (!booking || !editable)
         throw new Error("Only a draft can remove documents.");
       await request(
@@ -432,7 +457,7 @@ export function useBookingWorkspace(
     resource,
     clinic,
     booking,
-    documents,
+    documents: canReadDocuments ? documents : [],
     required,
     reason,
     setReason,
@@ -441,6 +466,12 @@ export function useBookingWorkspace(
     remaining,
     active,
     editable,
+    canEdit,
+    canAssociate,
+    canReserve,
+    canRelease,
+    canUpload,
+    canRemove,
     selected,
     choose,
     week,

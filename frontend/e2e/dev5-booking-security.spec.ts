@@ -128,6 +128,40 @@ for (const loss of ["role", "membership"] as const) {
         ).toBe(200);
       }
       expect(await revoked).toBe("io server disconnect");
+      if (loss === "role") {
+        const targetHeaders = {
+          Authorization: `Bearer ${fixture.users.receptionist.token}`,
+        };
+        const affectedNotices = async () => {
+          const response = await request.get("/api/notifications", {
+            headers: targetHeaders,
+          });
+          expect(response.ok()).toBe(true);
+          return (await response.json()).filter(
+            (notice: any) =>
+              notice.type === "action.completed" &&
+              notice.payload.entity === "userRoles",
+          );
+        };
+        const notices = await affectedNotices();
+        expect(notices).toHaveLength(1);
+        expect(notices[0].payload).toEqual({
+          entity: "userRoles",
+          action: "updated",
+        });
+        expect(
+          (
+            await request.patch(
+              `/api/admin/users/${fixture.users.receptionist.id}/roles`,
+              {
+                headers,
+                data: { role_ids: [references.patientRole] },
+              },
+            )
+          ).status(),
+        ).toBe(200);
+        expect(await affectedNotices()).toEqual(notices);
+      }
       const reconnected = next(staff, "connect");
       staff.connect();
       await reconnected;
@@ -192,13 +226,11 @@ test("concurrent first chat messages share one open session and arrive once", as
     patient.on("chat-message", (message) => received.push(message));
     const messages = await Promise.all(
       sockets.map((socket, index) =>
-        socket
-          .timeout(5000)
-          .emitWithAck("send-chat-message", {
-            bookingId: fixture.bookingId,
-            text: `Disposable concurrent message ${index}`,
-            kind: "text",
-          }),
+        socket.timeout(5000).emitWithAck("send-chat-message", {
+          bookingId: fixture.bookingId,
+          text: `Disposable concurrent message ${index}`,
+          kind: "text",
+        }),
       ),
     );
     expect(new Set(messages.map((message) => message.id)).size).toBe(2);

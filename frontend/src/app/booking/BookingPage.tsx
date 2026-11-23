@@ -14,9 +14,12 @@ import "../appointments/appointments.css";
 import "./booking.css";
 
 export default function BookingPage() {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const entry = params.get("resourceId") || params.get("bookingId");
+  if (!hasPermission("read", "booking"))
+    return <InlineState type="error" title={t("interface.forbiddenTitle")} />;
   if (!entry) return <Navigate to="/search" replace />;
   return <BookingWorkspace key={`${user?.id}:${entry}`} />;
 }
