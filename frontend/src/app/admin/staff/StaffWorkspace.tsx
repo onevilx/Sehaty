@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
@@ -53,6 +54,11 @@ export function StaffWorkspace({
   onOpenMember: (member: ClinicMember) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canAdd =
+    hasPermission("create", "clinic_member") && hasPermission("read", "user");
+  const canUpdate = hasPermission("update", "clinic_member");
+  const canRemove = hasPermission("delete", "clinic_member");
   const request = useAuthenticatedRequest();
   const [pane, setPane] = useState(
     intent.mode === "add" ? "add" : intent.mode === "role" ? "role" : "details",
@@ -129,6 +135,7 @@ export function StaffWorkspace({
     return null;
   }
   function beginRemove() {
+    if (!canRemove) return;
     if (!member || !directory.data) {
       setReview("stale");
       return;
@@ -155,7 +162,7 @@ export function StaffWorkspace({
     } else close();
   }
   async function findAccount() {
-    if (lock.current) return;
+    if (!canAdd || lock.current) return;
     const normalized = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
       setEmailError(true);
@@ -216,6 +223,7 @@ export function StaffWorkspace({
     }
   }
   function reviewRole() {
+    if (!canUpdate) return;
     if (!draftRole) {
       setRoleError(true);
       return;
@@ -238,6 +246,7 @@ export function StaffWorkspace({
     if (
       lock.current ||
       !writable ||
+      !(kind === "add" ? canAdd : kind === "role" ? canUpdate : canRemove) ||
       (kind === "add" && !account) ||
       (kind !== "remove" && !draftRole)
     )
@@ -431,7 +440,7 @@ export function StaffWorkspace({
                         aria-describedby={
                           emailError ? "staff-email-error" : undefined
                         }
-                        disabled={Boolean(busy || committed)}
+                        disabled={Boolean(busy || committed) || !canAdd}
                         onChange={(event) => {
                           setEmail(event.target.value);
                           setEmailError(false);
@@ -454,7 +463,7 @@ export function StaffWorkspace({
                       type="submit"
                       className="staff-find"
                       loading={busy === "lookup"}
-                      disabled={Boolean(busy || committed)}
+                      disabled={Boolean(busy || committed) || !canAdd}
                       icon={<StaffIcon name="find" />}
                     >
                       {t("adminStaff.find")}
@@ -481,7 +490,7 @@ export function StaffWorkspace({
                       setDraftRole(role);
                       setRoleError(false);
                     }}
-                    disabled={!account || !writable}
+                    disabled={!account || !writable || !canAdd}
                     error={roleError}
                   />
                   {roleError && (
@@ -525,7 +534,7 @@ export function StaffWorkspace({
                       <StaffRoleSelector
                         value={draftRole}
                         onChange={setDraftRole}
-                        disabled={!writable}
+                        disabled={!writable || !canUpdate}
                       />
                       <p>{t("adminStaff.roleSync")}</p>
                     </>
@@ -610,7 +619,7 @@ export function StaffWorkspace({
               {pane === "details" ? (
                 <>
                   <SButton
-                    disabled={!writable || !member}
+                    disabled={!writable || !canUpdate || !member}
                     onClick={() => {
                       setPane("role");
                       setDraftRole(member!.staffRole as StaffRole);
@@ -621,7 +630,7 @@ export function StaffWorkspace({
                   <SButton
                     variant="ghost"
                     className="staff-danger"
-                    disabled={!writable || !member}
+                    disabled={!writable || !canRemove || !member}
                     onClick={beginRemove}
                     icon={<StaffIcon name="remove" />}
                   >
@@ -642,6 +651,7 @@ export function StaffWorkspace({
                     loading={busy === "save"}
                     disabled={
                       !writable ||
+                      !(pane === "add" ? canAdd : canUpdate) ||
                       (pane === "add" && !account) ||
                       (pane === "role" &&
                         (!member || draftRole === member.staffRole))
@@ -703,7 +713,10 @@ export function StaffWorkspace({
                   <SButton
                     className={`staff-commit ${review === "remove" ? "staff-remove-commit" : ""}`}
                     loading={Boolean(busy)}
-                    disabled={!writable}
+                    disabled={
+                      !writable ||
+                      !(review === "remove" ? canRemove : canUpdate)
+                    }
                     onClick={() => void save(review)}
                   >
                     {t(
@@ -859,6 +872,11 @@ function StaffAlert({
   className?: string;
 }) {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canAdd =
+    hasPermission("create", "clinic_member") && hasPermission("read", "user");
+  const canUpdate = hasPermission("update", "clinic_member");
+  const canRemove = hasPermission("delete", "clinic_member");
   const content = useRef<HTMLDivElement>(null);
   return (
     <AlertDialog.Root
