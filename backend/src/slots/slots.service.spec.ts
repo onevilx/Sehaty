@@ -1,8 +1,13 @@
+import { Prisma } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SlotsService } from './slots.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { ConflictException, ForbiddenException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 describe('SlotsService', () => {
   let service: SlotsService;
@@ -225,5 +230,16 @@ describe('SlotsService', () => {
         holdExpiresAt: expect.any(Date),
       },
     });
+  });
+  it('rejects a holder deleted after authentication with 401 instead of 500', async () => {
+    prismaMock.$transaction.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('Missing hold owner', {
+        code: 'P2003',
+        clientVersion: '5.22.0',
+      }),
+    );
+    await expect(service.hold('slot-1', 'deleted-user')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });

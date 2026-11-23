@@ -26,7 +26,9 @@ export default function SettingsPage() {
   const [isRequesting, setIsRequesting] = useState(false);
   const [code, setCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [successState, setSuccessState] = useState<
+    "enabled" | "disabled" | null
+  >(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!user) {
@@ -40,7 +42,7 @@ export default function SettingsPage() {
 
     setIsRequesting(true);
     setErrorMessage(null);
-    setSuccessMessage(null);
+    setSuccessState(null);
     setCode("");
 
     const action = user.twofa_enabled ? "disable" : "enable";
@@ -76,7 +78,7 @@ export default function SettingsPage() {
 
     setIsVerifying(true);
     setErrorMessage(null);
-    setSuccessMessage(null);
+    setSuccessState(null);
 
     const action = user.twofa_enabled ? "disable" : "enable";
 
@@ -99,7 +101,7 @@ export default function SettingsPage() {
 
       setChallenge(null);
       setCode("");
-      setSuccessMessage(response.message);
+      setSuccessState(response.twofa_enabled ? "enabled" : "disabled");
     } catch (error) {
       setCode("");
 
@@ -212,7 +214,9 @@ export default function SettingsPage() {
           )}
 
           {errorMessage && <p role="alert">{errorMessage}</p>}
-          {successMessage && <p role="status">{successMessage}</p>}
+          {successState && (
+            <p role="status">{t(`account.security.${successState}Message`)}</p>
+          )}
         </div>
       </section>
     </AccountSettingsShell>

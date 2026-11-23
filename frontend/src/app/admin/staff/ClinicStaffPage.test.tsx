@@ -21,6 +21,13 @@ import { ApiError } from "../../../api/api-client";
 import i18n from "../../../i18n";
 import type { ClinicMember, Resource } from "../shared/clinic.types";
 import ClinicStaffPage from "./ClinicStaffPage";
+const denied = vi.hoisted(() => new Set<string>());
+vi.mock("../../../auth/AuthContext", () => ({
+  useAuth: () => ({
+    hasPermission: (action: string, resource: string) =>
+      !denied.has(`${action}:${resource}`),
+  }),
+}));
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("../../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
@@ -79,6 +86,7 @@ afterAll(() => {
 });
 afterEach(cleanup);
 beforeEach(async () => {
+  denied.clear();
   await i18n.changeLanguage("en");
   members = [member("admin", "ADMIN"), member("doctor", "DOCTOR")];
   resources = [
@@ -246,10 +254,9 @@ it("links existing Users and Roles pages and the assigned resource", async () =>
   view();
   await loaded();
   const d = await open();
-  expect(within(d).getByRole("link", { name: "Open Users directory" })).toHaveAttribute(
-    "href",
-    "/admin/users",
-  );
+  expect(
+    within(d).getByRole("link", { name: "Open Users directory" }),
+  ).toHaveAttribute("href", "/admin/users");
   expect(
     within(d).getByRole("link", { name: "View role permissions" }),
   ).toHaveAttribute("href", "/admin/roles");
@@ -491,4 +498,20 @@ it("locks duplicate saves and closing during requests", async () => {
   await act(async () => release());
   await screen.findByText("Staff member added.");
   expect(writes()).toHaveLength(1);
+});
+
+it("keeps member details available while disabling staff create/update/delete without grants", async () => {
+  for (const action of ["create", "update", "delete"])
+    denied.add(`${action}:clinic_member`);
+  view();
+  await loaded();
+  expect(screen.getByRole("button", { name: "+ Add Staff" })).toBeDisabled();
+  const drawer = await open();
+  expect(
+    within(drawer).getByRole("button", { name: "Change Clinic Role" }),
+  ).toBeDisabled();
+  expect(
+    within(drawer).getByRole("button", { name: "Remove from Clinic" }),
+  ).toBeDisabled();
+  expect(writes()).toHaveLength(0);
 });
