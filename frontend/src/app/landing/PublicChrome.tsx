@@ -54,7 +54,11 @@ export function PublicHeader({
           </Link>
         )}
         {!simple && (
-          <DropdownMenu.Root open={menuOpen} onOpenChange={setMenuOpen}>
+          <DropdownMenu.Root
+            dir={i18n.dir()}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+          >
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
@@ -66,7 +70,7 @@ export function PublicHeader({
             </DropdownMenu.Trigger>
             <DropdownMenu.Content
               className="landing-mobile-menu"
-              align={arabic ? "start" : "end"}
+              align="end"
               sideOffset={8}
             >
               <DropdownMenu.Item asChild>

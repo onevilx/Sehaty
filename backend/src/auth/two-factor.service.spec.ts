@@ -12,6 +12,9 @@ describe('TwoFactorService', () => {
   let service: TwoFactorService;
 
   const prisma = {
+    user: {
+      findUnique: jest.fn(),
+    },
     twoFactorChallenge: {
       create: jest.fn(),
       deleteMany: jest.fn(),
@@ -26,6 +29,7 @@ describe('TwoFactorService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.user.findUnique.mockResolvedValue({ locale: 'en' });
 
     service = new TwoFactorService(
       prisma as unknown as PrismaService,
@@ -63,6 +67,26 @@ describe('TwoFactorService', () => {
     expect(result.challengeId).toBe('challenge-1');
     expect(result.expiresAt).toBeInstanceOf(Date);
   });
+
+  it.each(['en', 'fr', 'ar'])(
+    'uses the persisted recipient locale %s',
+    async (locale) => {
+      prisma.user.findUnique.mockResolvedValue({ locale });
+      prisma.twoFactorChallenge.create.mockResolvedValue({ id: 'challenge-1' });
+
+      await service.issueCode(
+        'user-1',
+        'patient@sehaty.test',
+        TwoFactorPurpose.LOGIN,
+      );
+
+      expect(mailService.sendTwoFactorCode).toHaveBeenCalledWith(
+        'patient@sehaty.test',
+        expect.stringMatching(/^\d{6}$/),
+        locale,
+      );
+    },
+  );
 
   it('removes the challenge when email delivery fails', async () => {
     prisma.twoFactorChallenge.create.mockResolvedValue({
@@ -245,9 +269,9 @@ describe('TwoFactorService', () => {
       .mockResolvedValueOnce(challenge);
     prisma.twoFactorChallenge.updateMany.mockResolvedValue({ count: 1 });
 
-    await expect(
-      service.verifyLoginCode('challenge-1', code),
-    ).resolves.toBe('user-1');
+    await expect(service.verifyLoginCode('challenge-1', code)).resolves.toBe(
+      'user-1',
+    );
   });
 
   it('does not accept an enable challenge for login', async () => {

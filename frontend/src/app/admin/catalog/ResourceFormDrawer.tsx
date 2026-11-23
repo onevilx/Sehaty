@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useRef, useState, type FormEvent } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
@@ -43,6 +44,11 @@ export function ResourceFormDrawer({
   ) => Promise<Resource>;
 }) {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canSave = hasPermission(
+    editor.mode === "create" ? "create" : "update",
+    "resource",
+  );
   const initial = {
     name: editor.resource?.name ?? "",
     type: editor.resource?.type ?? ("DOCTOR" as Resource["type"]),
@@ -111,7 +117,7 @@ export function ResourceFormDrawer({
     else onClose();
   }
   async function save() {
-    if (saving.current) return;
+    if (!canSave || saving.current) return;
     saving.current = true;
     setBusy(true);
     setError("");
@@ -133,6 +139,7 @@ export function ResourceFormDrawer({
   }
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (!canSave) return;
     setSubmitted(true);
     if (
       !draft.name.trim() ||
@@ -188,7 +195,10 @@ export function ResourceFormDrawer({
             <form onSubmit={submit} noValidate>
               <div className="catalog-form-body">
                 {creating ? (
-                  <fieldset className="catalog-type-selector" disabled={busy}>
+                  <fieldset
+                    className="catalog-type-selector"
+                    disabled={busy || !canSave}
+                  >
                     <legend>{t("catalog.resourceType")}</legend>
                     <div>
                       {(["DOCTOR", "MACHINE"] as const).map((type) => (
@@ -246,7 +256,7 @@ export function ResourceFormDrawer({
                     id="catalog-name"
                     value={draft.name}
                     dir="auto"
-                    disabled={busy}
+                    disabled={busy || !canSave}
                     aria-required="true"
                     placeholder={t(
                       draft.type === "DOCTOR"
@@ -287,7 +297,7 @@ export function ResourceFormDrawer({
                     inputMode="numeric"
                     placeholder={t("catalog.enterMinutes")}
                     value={draft.duration}
-                    disabled={busy}
+                    disabled={busy || !canSave}
                     aria-required="true"
                     aria-invalid={Boolean(durationError)}
                     aria-describedby={
@@ -318,7 +328,7 @@ export function ResourceFormDrawer({
                       field
                       id="catalog-status"
                       label={t("catalog.initialStatus")}
-                      disabled={busy}
+                      disabled={busy || !canSave}
                       value={draft.status}
                       options={RESOURCE_STATUSES.map((value) => ({
                         value,
@@ -342,7 +352,7 @@ export function ResourceFormDrawer({
                       field
                       id="catalog-assignment"
                       label={t("catalog.assignedDoctorOptional")}
-                      disabled={busy}
+                      disabled={busy || !canSave}
                       value={draft.userId || "_none"}
                       options={assignmentOptions}
                       onChange={(value) =>
@@ -370,7 +380,7 @@ export function ResourceFormDrawer({
                 <SButton variant="secondary" disabled={busy} onClick={close}>
                   {t("common.cancel")}
                 </SButton>
-                <SButton type="submit" loading={busy}>
+                <SButton type="submit" loading={busy} disabled={!canSave}>
                   {t(
                     creating
                       ? "catalog.createResource"
@@ -401,7 +411,7 @@ export function ResourceFormDrawer({
                   type="button"
                   className="catalog-close"
                   aria-label={t("common.close")}
-                  disabled={busy}
+                  disabled={busy || !canSave}
                 >
                   <CatalogIcon name="close" />
                 </button>
@@ -452,7 +462,11 @@ export function ResourceFormDrawer({
                   {t("common.cancel")}
                 </SButton>
               </AlertDialog.Cancel>
-              <SButton onClick={() => void save()} loading={busy}>
+              <SButton
+                disabled={!canSave}
+                onClick={() => void save()}
+                loading={busy}
+              >
                 {t("catalog.saveChanges")}
               </SButton>
             </footer>

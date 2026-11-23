@@ -142,6 +142,7 @@ export class ClinicMemberService {
         clinicId: clinic.id,
         userId: member.user.id,
       });
+
       return member;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -160,57 +161,62 @@ export class ClinicMemberService {
 
   async updateMemberRole(id: string, dto: UpdateClinicMemberDto) {
     const clinic = await this.clinicsService.findCurrent();
-
-    const member = await this.runMemberWrite(async (tx) => {
+    const result = await this.runMemberWrite(async (tx) => {
       const member = await tx.clinicMember.findFirst({
-        where: {
-          id,
-          clinicId: clinic.id,
+        where: { id, clinicId: clinic.id },
+        include: {
+          user: { select: { id: true, fullName: true, email: true } },
         },
       });
-      if (!member) {
-        throw new NotFoundException('Clinic member not found');
-      }
-
+      if (!member) throw new NotFoundException('Clinic member not found');
+      const roles = await tx.userRole.findMany({
+        where: {
+          userId: member.userId,
+          role: {
+            name: { in: ['patient', 'doctor', 'receptionist', 'admin'] },
+          },
+        },
+        select: { role: { select: { name: true } } },
+      });
+      const nextRole = dto.staffRole.toLowerCase();
+      const changed =
+        member.staffRole !== dto.staffRole ||
+        roles.length !== 1 ||
+        roles[0].role.name !== nextRole;
+      if (!changed)
+        return {
+          member: {
+            id: member.id,
+            staffRole: member.staffRole,
+            user: member.user,
+          },
+          changed: false,
+        };
       await this.protectFinalAdmin(
         tx,
         clinic.id,
         member.staffRole,
         dto.staffRole,
       );
-
-      await this.syncApplicationRole(
-        tx,
-        member.userId,
-        dto.staffRole.toLowerCase(),
-      );
-
-      return tx.clinicMember.update({
-        where: {
-          id,
-          clinicId: clinic.id,
-        },
-        data: {
-          staffRole: dto.staffRole,
-        },
+      await this.syncApplicationRole(tx, member.userId, nextRole);
+      const updated = await tx.clinicMember.update({
+        where: { id, clinicId: clinic.id },
+        data: { staffRole: dto.staffRole },
         select: {
           id: true,
           staffRole: true,
-          user: {
-            select: {
-              id: true,
-              fullName: true,
-              email: true,
-            },
-          },
+          user: { select: { id: true, fullName: true, email: true } },
         },
       });
+      return { member: updated, changed: true };
     });
-    await this.emitAccessChangedAfterCommit({
-      clinicId: clinic.id,
-      userId: member.user.id,
-    });
-    return member;
+    if (result.changed) {
+      await this.emitAccessChangedAfterCommit({
+        clinicId: clinic.id,
+        userId: result.member.user.id,
+      });
+    }
+    return result.member;
   }
 
   async removeMember(id: string) {
@@ -245,6 +251,7 @@ export class ClinicMemberService {
       clinicId: clinic.id,
       userId: result.userId,
     });
+
     return result.response;
   }
 

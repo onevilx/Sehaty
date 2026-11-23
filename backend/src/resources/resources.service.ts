@@ -97,7 +97,7 @@ export class ResourcesService {
   }
   async create(dto: CreateResourceDto) {
     try {
-      return await this.prisma.$transaction(
+      const resource = await this.prisma.$transaction(
         async (tx) => {
           const clinic = await tx.clinic.findUnique({
             where: { id: dto.clinicId },
@@ -118,6 +118,8 @@ export class ResourcesService {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
         },
       );
+
+      return resource;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
@@ -151,7 +153,7 @@ export class ResourcesService {
       throw new BadRequestException('At least one field must be provided');
     }
     try {
-      return await this.prisma.$transaction(
+      const result = await this.prisma.$transaction(
         async (tx) => {
           const resource = await tx.resource.findUnique({
             where: { id },
@@ -178,15 +180,20 @@ export class ResourcesService {
             nextUserId,
           );
 
-          return tx.resource.update({
-            where: { id },
-            data: dto,
-          });
+          const changed = Object.entries(dto).some(
+            ([key, value]) =>
+              value !== undefined &&
+              resource[key as keyof typeof resource] !== value,
+          );
+          if (!changed) return resource;
+          return tx.resource.update({ where: { id }, data: dto });
         },
         {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
         },
       );
+
+      return result;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
@@ -205,15 +212,7 @@ export class ResourcesService {
   }
 
   async remove(id: string) {
-    await this.findOne(id);
-    return this.prisma.resource.update({
-      where: {
-        id,
-      },
-      data: {
-        status: 'RETIRED',
-      },
-    });
+    return this.update(id, { status: 'RETIRED' });
   }
 
   private async validateDoctorUser(
