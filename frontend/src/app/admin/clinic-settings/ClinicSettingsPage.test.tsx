@@ -21,6 +21,13 @@ import { ApiError } from "../../../api/api-client";
 import i18n from "../../../i18n";
 import ClinicSettingsPage from "./ClinicSettingsPage";
 import type { ClinicSettings } from "./clinic-settings.types";
+const denied = vi.hoisted(() => new Set<string>());
+vi.mock("../../../auth/AuthContext", () => ({
+  useAuth: () => ({
+    hasPermission: (action: string, resource: string) =>
+      !denied.has(`${action}:${resource}`),
+  }),
+}));
 const mocks = vi.hoisted(() => ({ request: vi.fn(), reload: vi.fn() }));
 vi.mock("../../../api/useAuthenticatedRequest", () => ({
   useAuthenticatedRequest: () => mocks.request,
@@ -45,6 +52,7 @@ afterAll(() => {
 });
 afterEach(cleanup);
 beforeEach(async () => {
+  denied.clear();
   await i18n.changeLanguage("en");
   clinic = {
     id: "clinic-main",
@@ -187,15 +195,21 @@ it("confirms timezone changes before sending PATCH and preserves cancellation", 
     timezone: "Europe/Paris",
   });
 });
-it.each([["Arabic", "ar"], ["French", "fr"]])("saves %s as the default language and keeps the current interface language", async (label, code) => {
-  view();
-  await loaded();
-  await select("Default language", label);
-  save();
-  await screen.findByText("Clinic settings updated.");
-  expect(clinic.defaultLanguage).toBe(code);
-  expect(i18n.language).toBe("en");
-});
+it.each([
+  ["Arabic", "ar"],
+  ["French", "fr"],
+])(
+  "saves %s as the default language and keeps the current interface language",
+  async (label, code) => {
+    view();
+    await loaded();
+    await select("Default language", label);
+    save();
+    await screen.findByText("Clinic settings updated.");
+    expect(clinic.defaultLanguage).toBe(code);
+    expect(i18n.language).toBe("en");
+  },
+);
 it("discards pending fields through Cancel without a write", async () => {
   view();
   await loaded();
@@ -402,4 +416,13 @@ it("finishes a queued navigation once after a pending save completes", async () 
   await act(async () => release());
   await screen.findByRole("heading", { name: "Catalog destination" });
   expect(writes()).toHaveLength(1);
+});
+
+it("shows clinic settings read-only when the registered update:resource grant is absent", async () => {
+  denied.add("update:resource");
+  view();
+  await loaded();
+  expect(screen.getByRole("textbox", { name: "Clinic name *" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  expect(writes()).toHaveLength(0);
 });

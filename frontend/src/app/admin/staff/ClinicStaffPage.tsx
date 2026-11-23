@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { useMemo, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,11 @@ import "../../../styles/admin-staff.css";
 
 export default function ClinicStaffPage() {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canCreate =
+    hasPermission("create", "clinic_member") && hasPermission("read", "user");
+  const canUpdate = hasPermission("update", "clinic_member");
+  const canDelete = hasPermission("delete", "clinic_member");
   const clinic = useAdminClinic();
   const directory = useClinicStaff(clinic.data?.id);
   const [query, setQuery] = useState("");
@@ -92,7 +98,10 @@ export default function ClinicStaffPage() {
             loading={loading}
             onClick={() => void directory.reload()}
           />
-          <SButton disabled={!writable} onClick={() => open({ mode: "add" })}>
+          <SButton
+            disabled={!writable || !canCreate}
+            onClick={() => open({ mode: "add" })}
+          >
             {t("adminStaff.add")}
           </SButton>
         </div>
@@ -272,14 +281,13 @@ export default function ClinicStaffPage() {
                                 {t("adminStaff.viewDetails")}
                               </DropdownMenu.Item>
                               <DropdownMenu.Item asChild>
-                                <Link
-                                  to="/admin/users"
-                                >
+                                <Link to="/admin/users">
                                   <StaffIcon name="account" />
                                   {t("adminStaff.account")}
                                 </Link>
                               </DropdownMenu.Item>
                               <DropdownMenu.Item
+                                disabled={!canUpdate}
                                 onSelect={() => open({ mode: "role", member })}
                               >
                                 <StaffIcon name="edit" />
@@ -287,6 +295,7 @@ export default function ClinicStaffPage() {
                               </DropdownMenu.Item>
                               <DropdownMenu.Item
                                 className="staff-danger"
+                                disabled={!canDelete}
                                 onSelect={() =>
                                   open({ mode: "remove", member })
                                 }
@@ -328,7 +337,7 @@ export default function ClinicStaffPage() {
                 </div>
                 <SButton
                   variant="ghost"
-                  disabled={!writable}
+                  disabled={!writable || !canCreate}
                   onClick={() => open({ mode: "add" })}
                 >
                   {t("adminStaff.addStaff")}

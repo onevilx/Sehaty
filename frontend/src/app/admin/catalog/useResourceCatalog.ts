@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../../api/useAuthenticatedRequest";
 import type { ClinicMember, Resource } from "../shared/clinic.types";
@@ -10,6 +11,8 @@ export type ResourceInput = Pick<
 
 export function useResourceCatalog(clinicId: string) {
   const request = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canReadMembers = hasPermission("read", "clinic_member");
   const [data, setData] = useState<{
     resources: Resource[];
     members: ClinicMember[];
@@ -30,7 +33,9 @@ export function useResourceCatalog(clinicId: string) {
       // Collect both sets before deriving clinic counts or applying local filters.
       const [resources, members] = await Promise.all([
         loadClinicResources(request, clinicId, abort.signal),
-        request<ClinicMember[]>("/clinic/members", { signal: abort.signal }),
+        canReadMembers
+          ? request<ClinicMember[]>("/clinic/members", { signal: abort.signal })
+          : Promise.resolve([] as ClinicMember[]),
       ]);
       if (generation.current !== current || abort.signal.aborted) return false;
       setData({
@@ -46,7 +51,7 @@ export function useResourceCatalog(clinicId: string) {
       if (generation.current === current && !abort.signal.aborted)
         setLoading(false);
     }
-  }, [clinicId, request]);
+  }, [clinicId, request, canReadMembers]);
   useEffect(() => {
     setData(null);
     void reload();
