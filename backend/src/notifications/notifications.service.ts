@@ -13,6 +13,25 @@ export class NotificationsService {
     private readonly gateway: AppGateway,
   ) {}
 
+  /** Older rejection rows may contain free text. Never return it through alerts. */
+  private safeNotification<
+    T extends { type: string; payload: Prisma.JsonValue },
+  >(notification: T): T {
+    if (notification.type !== 'booking.rejected') return notification;
+    const payload = notification.payload;
+    const bookingId =
+      payload && typeof payload === 'object' && !Array.isArray(payload)
+        ? payload.bookingId
+        : undefined;
+    return {
+      ...notification,
+      payload: {
+        ...(typeof bookingId === 'string' ? { bookingId } : {}),
+        message: 'Your booking has been rejected.',
+      },
+    };
+  }
+
   async unreadCount(userId: string) {
     return {
       count: await this.prisma.notification.count({
@@ -23,20 +42,24 @@ export class NotificationsService {
 
   /** Get all notifications for a user (newest first) */
   async findAllForUser(userId: string) {
-    return this.prisma.notification.findMany({
+    const notifications = await this.prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
+    return notifications.map((notification) =>
+      this.safeNotification(notification),
+    );
   }
 
   /** Mark a notification as read */
   async markAsRead(id: string, userId: string) {
     try {
-      return await this.prisma.notification.update({
+      const notification = await this.prisma.notification.update({
         where: { id, userId },
         data: { isRead: true },
       });
+      return this.safeNotification(notification);
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -63,6 +86,12 @@ export class NotificationsService {
     payload: Record<string, unknown> = {},
     eventKey?: string,
   ) {
+    if (type === 'booking.rejected') {
+      payload = this.safeNotification({
+        type,
+        payload: payload as Prisma.JsonObject,
+      }).payload as Record<string, unknown>;
+    }
     // Lifecycle transitions occur once per booking. Document review cycles have
     // their own version, so a later correction is not mistaken for a replay.
     if (
@@ -114,9 +143,10 @@ export class NotificationsService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        return this.prisma.notification.findUniqueOrThrow({
+        const existing = await this.prisma.notification.findUniqueOrThrow({
           where: { id, userId },
         });
+        return this.safeNotification(existing);
       }
       throw error;
     }
@@ -392,7 +422,6 @@ export class NotificationsService {
     await this.create(data.user_id, 'booking.rejected', {
       bookingId: data.booking_id,
       message: 'Your booking has been rejected.',
-      reason: data.reason ?? null,
     });
   }
 

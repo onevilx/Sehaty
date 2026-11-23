@@ -1,5 +1,51 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Latest review — 2026-11-23
+
+Pulled main through `4f35783`, including Dev1's merged role-change producer
+(PR #130, issue #127 now closed). A real Admin role-update request now verifies
+one generic notice for the affected user and no extra notice on an unchanged
+retry. Dev2 producers (#128) and full integration acceptance (#129) remain open.
+
+The shared gateway now checks current `read queue` before personal
+`queue-status-updated` delivery, including already connected sockets. QueueService
+awaits that check. Booking rejection alerts store/send only the booking ID and
+generic message; list, acknowledgement and deduplication responses also redact
+older rejection payloads. Existing rows are not rewritten. The booking workflow
+currently does NOT persist the rejection reason separately; retaining it on a
+protected booking page remains an owner integration decision, not a finished feature.
+
+Advanced Analytics has all four subject 21.2 p19 features: interactive charts,
+automatic updates, CSV/JSON exports and custom date/resource filters. Chrome
+verified a separate Reception account approving a booking while Admin stayed on
+Analytics, followed by Doctor completion updating the completed count and outcome
+chart within five seconds. A socket frame confirms event delivery rather than
+the 30-second fallback. Reconnect fetched a resource change made while offline.
+No Analytics redesign or missing-feature implementation was necessary.
+
+Validation: 535 backend tests (58 suites), 487 frontend tests (58 files), 15 Chrome
+scenarios and 40 realtime checks passed. Nest/Prisma and Compose production builds
+passed. Disposable users and roles were cleaned up. These are implementation
+checks, not awarded module points. This change includes the fixes, tests and
+evidence; the user's separate `.env.example` edit is excluded.
+
+### Release verification and fresh deployment rehearsal — 2026-11-23
+
+The final code passed the same 535 backend tests, 487 frontend tests, 15 Chrome
+scenarios and 40 realtime checks again, plus both production builds.
+A separate Compose project with empty PostgreSQL/MinIO volumes applied all 18
+migrations and bootstrapped its clinic, RBAC and Admin. HTTPS, frontend assets,
+login/refresh, WSS authentication/updates, private multipart uploads and signed
+downloads, Doctor finalization and patient-summary privacy all passed there.
+Restart preserved accounts, password, notifications, stored documents and an
+intentionally revoked permission. The disposable project published no host ports;
+its containers, network, volumes and temporary credentials were removed afterward.
+The normal local application and user data were retained.
+
+This verifies fresh deployment in Docker's Linux containers on this Mac; a separate
+Linux host was not tested. Remaining owner work is #128 → #129 notification
+integration and protected rejection reasons in #132, plus final team acceptance.
+
 ## Unified realtime integration — 2026-11-22
 
 Merged Dev4 PR #126 (`f40255a`) is integrated. Booking transitions now use the
