@@ -35,6 +35,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       notification: 'notification',
       'booking.updated': 'booking',
       'analytics.updated': 'analytics',
+      'queue-status-updated': 'queue',
     }[event];
     if (resource) {
       try {
