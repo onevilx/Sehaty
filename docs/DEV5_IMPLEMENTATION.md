@@ -1,5 +1,24 @@
 # Dev5 implementation
 
+## Notification scope reduction — 2026-11-23
+
+At Dev2's request, remove only the unused additional membership, resource and
+schedule notification listeners, recipient lookup policies and event interfaces.
+Their producer integration is no longer required by the current plan. Keep
+`user.roles.changed` and its affected-user delivery/retry contract, all existing
+HTTP mutation confirmations and clinical/workflow notifications, notification
+persistence/live delivery and deduplication. The independent
+`clinic.member.access.changed` security event and its socket revocation remain
+unchanged. No schema, permission, frontend or producer changes are part of this
+cleanup. Earlier references to waiting for Dev2 producer integration are superseded.
+
+Verification: all 532 remaining backend tests in 58 suites pass, including the
+registered role-change listener/retry integration, notification route coverage,
+delivery/deduplication and clinic-membership socket revocation. The three removed
+tests exercised only the withdrawn recipient flows. Nest/Prisma build and
+`git diff --check` pass. No references to the removed event names/types/policy
+remain in tracked files. Logs: `/tmp/sehaty-notification-scope-{backend,build}.log`.
+
 ## Queue permission, rejection privacy and Analytics review — 2026-11-23
 
 Changes based on main `4f35783`; the evidence below covers this implementation.
@@ -19,8 +38,8 @@ Changes based on main `4f35783`; the evidence below covers this implementation.
   and review owners instead of placing it back in a notification payload.
 - Dev1's producer is now merged through PR #130 / closed #127. The real API role
   revocation test additionally verifies one affected-user `userRoles/updated`
-  notice and an unchanged role-update retry adding none. #128 remains open;
-  #129 cannot close until its remaining Dev2 integration scenarios pass.
+  notice and an unchanged role-update retry adding none. The additional Dev2
+  producer integration was subsequently withdrawn in the scope reduction above.
 
 ### Advanced Analytics Major evidence
 
@@ -92,9 +111,9 @@ no embedded credentials and was run only in the disposable environment.
 
 This is a fresh-database deployment rehearsal inside Docker's Linux containers
 on the existing Mac, not a claim that an independent Linux host or fresh image
-build on that host was verified. Owner notification producers in #128 and full
-#129 acceptance, protected rejection-reason storage/display in #132, and final
-team acceptance remain outstanding.
+build on that host was verified. Protected rejection-reason storage/display in
+#132 and final team acceptance remain outstanding; the additional Dev2 producer
+plan was withdrawn as described above.
 
 ## Unified booking delivery and socket readiness — 2026-11-22
 
@@ -300,29 +319,21 @@ scoping. Admin submission/replacement notices open `/reception/reviews/:bookingI
 which already accepts clinic Admins. A Doctor cancellation notice opens the
 Workspace because the cancelled consultation no longer permits clinical access.
 
-### Event contract for Dev1 and Dev2
+### Retained role-change event contract
 
 Consumers are implemented in `backend/src/notifications/domain-notifications.listener.ts`.
-These are the handoff contracts for producers, not a claim that the other owners
-have already emitted them. Emit after commit, only for a meaningful change, and
-reuse `event_id` on delivery retries. IDs come from verified actor/domain state;
+Dev1's merged producer emits after commit, only for a meaningful change, and
+reuses `event_id` on delivery retries. IDs come from verified actor/domain state;
 do not send role lists, passwords, document bytes or medical content.
 
 | Owner | Event | Payload |
 | --- | --- | --- |
 | Dev1 | `user.roles.changed` | `event_id`, `actor_id`, affected `user_id`, `changed: true` |
-| Dev2 | `clinic.membership.changed` | Same fields plus `clinic_id`, `action: created/updated/deleted` |
-| Dev2 | `resource.changed` | `event_id`, `actor_id`, `resource_id`, `changed: true`, `action`; optional `previous_doctor_user_id` for reassignment |
-| Dev2 | `schedule.changed` | Same resource payload, retaining the affected resource ID after schedule deletion |
 
-Changed/removed members still receive their own access-change notice. Resource
-and schedule notices go to current matching clinic Admin/Reception and the linked
-Doctor with current DOCTOR membership. On reassignment the owner can also provide
-the previous Doctor's user ID for a generic access-change notice; that recipient
-must still have the clinic DOCTOR role/membership. The actor is excluded from these additional
-deliveries because HTTP already acknowledges that actor. Moves between resources must
-be represented by owner events for each affected resource; producer integration
-and its exact before/after policy remain with the domain owner.
+The affected account receives a generic role-change notice with a stable retry
+key. The actor is excluded from this additional delivery because HTTP already
+acknowledges that actor. Existing membership/resource/schedule HTTP confirmations
+remain; the withdrawn events add no extra affected-user or staff broadcasts.
 
 ### Shared booking invalidation and Doctor refresh
 
@@ -356,7 +367,7 @@ resource edits, Doctor/Patient refresh, Doctor reconnect recovery, minimal staff
 events, unrelated-user isolation, and Dev3 cancellation recipient delivery.
 Fixtures are generated and cleaned; the separate realtime regression rolls its
 writes back. Unit tests also cover notification replay/read-state preservation,
-document review cycles, role/membership/resource consumer contracts and dirty drafts.
+document review cycles, the retained role-change consumer contract and dirty drafts.
 
 Verified locally: 324 backend tests (43 suites), 343 frontend tests (48 files),
 five new platform browser scenarios, ten existing Doctor/notification browser
@@ -364,7 +375,8 @@ scenarios, and 40 realtime security/integration checks. Nest/Prisma and Vite
 production builds pass. The interface audit checks 182 reachable files with zero
 hardcoded JSX label candidates. Vite's existing bundle-size advisory remains.
 
-This does not certify the unmerged Dev1/Dev2 producers or Dev4 Reception/chat work.
+These historical results do not certify later owner changes; see the newer
+integration verification and scope updates above.
 The existing in-process event system is retained; this does not add a durable
 outbox. There are no schema migrations, dependency upgrades, language redesigns,
 Friends/Presence, Organization or User Interaction features in this change.
