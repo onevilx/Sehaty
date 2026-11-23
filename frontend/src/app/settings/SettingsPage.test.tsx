@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -6,14 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../api/api-client";
 import { useAuth } from "../../auth/AuthContext";
@@ -73,9 +67,7 @@ describe("SettingsPage two-factor authentication", () => {
     renderSettings();
 
     expect(screen.getByText("Disabled")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Enable 2FA" }),
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Enable 2FA" })).toBeEnabled();
   });
 
   it("requests an enable code and displays the verification form", async () => {
@@ -87,9 +79,7 @@ describe("SettingsPage two-factor authentication", () => {
 
     renderSettings();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Enable 2FA" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Enable 2FA" }));
 
     await waitFor(() => {
       expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
@@ -117,9 +107,7 @@ describe("SettingsPage two-factor authentication", () => {
 
     renderSettings();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Enable 2FA" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Enable 2FA" }));
 
     const codeInput = await screen.findByLabelText(
       "Six-digit verification code",
@@ -173,9 +161,7 @@ describe("SettingsPage two-factor authentication", () => {
 
     renderSettings();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Disable 2FA" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Disable 2FA" }));
 
     await waitFor(() => {
       expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
@@ -191,6 +177,71 @@ describe("SettingsPage two-factor authentication", () => {
     ).toBeDisabled();
   });
 
+  async function completeSettingChange(language: string, enabled: boolean) {
+    await i18n.changeLanguage(language);
+    mocks.useAuth.mockReturnValue({
+      user: { ...user, twofa_enabled: !enabled },
+      replaceUser: mocks.replaceUser,
+    } as unknown as ReturnType<typeof useAuth>);
+    mocks.authenticatedRequest
+      .mockResolvedValueOnce({
+        message: "Verification code sent",
+        challenge_id: "challenge-1",
+        expires_at: "2026-11-08T12:05:00.000Z",
+      })
+      .mockResolvedValueOnce({
+        message: `Two-factor authentication ${enabled ? "enabled" : "disabled"}`,
+        twofa_enabled: enabled,
+      });
+    renderSettings();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: i18n.t(`account.security.${enabled ? "enable" : "disable"}`),
+      }),
+    );
+    fireEvent.change(
+      await screen.findByLabelText(i18n.t("account.security.codeLabel")),
+      {
+        target: { value: "123456" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: i18n.t(
+          `account.security.${enabled ? "confirmEnable" : "confirmDisable"}`,
+        ),
+      }),
+    );
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent(
+        i18n.t(`account.security.${enabled ? "enabled" : "disabled"}Message`),
+      );
+    });
+    return screen.getByRole("status");
+  }
+
+  it.each(
+    ["en", "fr", "ar"].flatMap((language) =>
+      [true, false].map((enabled) => ({ language, enabled })),
+    ),
+  )(
+    "localizes $language confirmation when enabled=$enabled",
+    async ({ language, enabled }) => {
+      const status = await completeSettingChange(language, enabled);
+      expect(status).toHaveTextContent(
+        i18n.t(`account.security.${enabled ? "enabled" : "disabled"}Message`),
+      );
+    },
+  );
+
+  it("updates an existing confirmation when the UI language changes", async () => {
+    const status = await completeSettingChange("en", true);
+    await act(async () => {
+      await i18n.changeLanguage("ar");
+    });
+    expect(status).toHaveTextContent(i18n.t("account.security.enabledMessage"));
+  });
+
   it("displays backend errors", async () => {
     mocks.authenticatedRequest.mockRejectedValue(
       new ApiError("Email delivery failed", 503),
@@ -198,9 +249,7 @@ describe("SettingsPage two-factor authentication", () => {
 
     renderSettings();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Enable 2FA" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Enable 2FA" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Email delivery failed",

@@ -15,7 +15,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 
   if (compact)
     return (
-      <DropdownMenu.Root>
+      <DropdownMenu.Root dir={i18n.dir()}>
         <DropdownMenu.Trigger asChild>
           <button
             type="button"

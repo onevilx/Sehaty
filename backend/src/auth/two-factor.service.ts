@@ -54,7 +54,11 @@ export class TwoFactorService {
     });
 
     try {
-      await this.mailService.sendTwoFactorCode(email, code);
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { locale: true },
+      });
+      await this.mailService.sendTwoFactorCode(email, code, user?.locale);
     } catch {
       await this.prisma.twoFactorChallenge.deleteMany({
         where: {
