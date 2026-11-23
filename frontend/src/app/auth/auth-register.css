@@ -1,5 +1,6 @@
 .auth-register-page {
-  min-height: 1000px;
+  min-height: max(1000px, 100dvh);
+  padding-bottom: 10px;
 }
 
 .auth-register-card {
@@ -56,38 +57,25 @@
 }
 
 .auth-register-page > .auth-login-tagline {
-  position: absolute;
-  top: 938px;
-  margin: 0;
+  margin: auto 0 0;
+  padding-top: 28px;
 }
 
 .auth-register-page > .auth-login-footer {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  margin: 0;
-  transform: translateX(-50%);
+  margin: 8px 0 0;
 }
 
 @media (max-width: 767px) {
   .auth-register-page {
-    min-height: 878px;
+    min-height: max(878px, 100dvh);
   }
 
   .auth-register-page[dir="rtl"] {
-    min-height: 850px;
+    min-height: max(850px, 100dvh);
   }
 
   .auth-register-card,
   .auth-register-page[dir="rtl"] .auth-register-card {
     margin-top: 104px;
-  }
-
-  .auth-register-page > .auth-login-tagline {
-    top: 802px;
-  }
-
-  .auth-register-page[dir="rtl"] > .auth-login-tagline {
-    top: 774px;
   }
 }
