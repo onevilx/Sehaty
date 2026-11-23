@@ -132,6 +132,7 @@ body:has(.landing-theme)::after {
 }
 .language-options,
 .landing-mobile-menu {
+  text-align: start;
   background: #fff;
   color: #104f46;
   border: 1px solid #d3ded4;

@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SButton } from "../../../components/ui/SButton";
@@ -32,6 +33,7 @@ export function ResourceWeekGrid({
   selectedId?: string;
 }) {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
   const [listView, setListView] = useState(false);
   const bounds = timelineBounds(
     intervals,
@@ -81,7 +83,7 @@ export function ResourceWeekGrid({
                     <button
                       type="button"
                       className="wb-icon-button"
-                      disabled={busy}
+                      disabled={busy || !hasPermission("create", "schedule")}
                       aria-label={t("scheduleSlots.addHoursFor", { day })}
                       onClick={() => onEdit(i + 1)}
                     >
@@ -103,7 +105,11 @@ export function ResourceWeekGrid({
                           type="button"
                           className="wb-rule"
                           key={rule.id}
-                          disabled={busy}
+                          disabled={
+                            busy ||
+                            (!hasPermission("update", "schedule") &&
+                              !hasPermission("delete", "schedule"))
+                          }
                           aria-label={t("scheduleSlots.editHoursFor", {
                             day,
                             time: `${rule.startTime}–${rule.endTime}`,

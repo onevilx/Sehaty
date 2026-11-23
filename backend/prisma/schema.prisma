@@ -27,6 +27,7 @@ model User {
   createdAt      DateTime       @default(now()) @map("created_at")
   doctorResource Resource?
   consultations  Consultation[]
+  heldSlots      Slot[] @relation("SlotHoldOwner")
   patientBookings Booking[] @relation("BookingPatient")
   reviewedDocuments Document[] @relation("DocumentReviewer")
 
@@ -252,6 +253,7 @@ model Slot {
   status SlotStatus @default(AVAILABLE)
 
   heldByUserId  String?   @map("held_by_user_id")
+  heldByUser    User?     @relation("SlotHoldOwner", fields: [heldByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   holdToken     String?   @unique @map("hold_token")
   holdExpiresAt DateTime? @map("hold_expires_at")
 
@@ -266,6 +268,7 @@ model Slot {
   @@unique([resourceId, startAt, endAt])
   @@index([resourceId, startAt])
   @@index([resourceId, status, startAt])
+  @@index([heldByUserId])
   @@map("slots")
 }
 

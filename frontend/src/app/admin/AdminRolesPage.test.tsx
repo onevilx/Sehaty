@@ -4,20 +4,21 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
+import { createMemoryRouter, Link, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
+import i18n from "../../i18n";
 import { ApiError } from "../../api/api-client";
 import AdminRolesPage from "./AdminRolesPage";
 import type { AdminRolesResponse } from "./admin-roles.types";
 
 const mocks = vi.hoisted(() => ({
-  authenticatedRequest: vi.fn(),
+  request: vi.fn(),
   hasPermission: vi.fn(),
   refreshUser: vi.fn(),
   user: { roles: ["admin"] },
 }));
-
 vi.mock("../../auth/AuthContext", () => ({
   useAuth: () => ({
     user: mocks.user,
@@ -25,260 +26,448 @@ vi.mock("../../auth/AuthContext", () => ({
     refreshUser: mocks.refreshUser,
   }),
 }));
-
 vi.mock("../../api/useAuthenticatedRequest", () => ({
-  useAuthenticatedRequest: () => mocks.authenticatedRequest,
+  useAuthenticatedRequest: () => mocks.request,
 }));
-
-const readProfile = {
-  id: "permission-read-profile",
-  action: "read",
-  resource: "profile",
-};
-
+const readProfile = { id: "read-profile", action: "read", resource: "profile" };
 const updateProfile = {
-  id: "permission-update-profile",
+  id: "update-profile",
   action: "update",
   resource: "profile",
 };
-
+const readUser = { id: "read-user", action: "read", resource: "user" };
+const deleteUser = { id: "delete-user", action: "delete", resource: "user" };
+const permissions = [readProfile, updateProfile, readUser, deleteUser];
 const response: AdminRolesResponse = {
   roles: [
     {
-      id: "role-patient",
+      id: "patient",
       name: "patient",
       permissions: [readProfile],
       permission_ids: [readProfile.id],
     },
     {
-      id: "role-admin",
+      id: "admin",
       name: "admin",
-      permissions: [readProfile, updateProfile],
-      permission_ids: [readProfile.id, updateProfile.id],
+      permissions,
+      permission_ids: permissions.map((p) => p.id),
     },
   ],
-  permissions: [readProfile, updateProfile],
+  permissions,
 };
+const checkbox = (name = "Patient: Update Profile") =>
+  screen.getByRole("checkbox", { name, exact: true });
+const writes = () =>
+  mocks.request.mock.calls.filter(([, options]) => options?.method === "PATCH");
+function mount() {
+  const router = createMemoryRouter([
+    {
+      path: "/",
+      element: (
+        <>
+          <AdminRolesPage />
+          <Link to="/elsewhere">Leave page</Link>
+        </>
+      ),
+    },
+    { path: "/elsewhere", element: <h1>Another page</h1> },
+  ]);
+  render(<RouterProvider router={router} />);
+  return router;
+}
+async function ready() {
+  await screen.findByRole("checkbox", { name: "Patient: Read Profile" });
+}
+function review() {
+  fireEvent.click(
+    screen.getByRole("button", { name: "Review changes", exact: true }),
+  );
+}
+function saveButton() {
+  return within(screen.getByRole("dialog")).getByRole("button", {
+    name: "Save changes",
+    exact: true,
+  });
+}
+function updated(ids: string[], name = "patient") {
+  return {
+    ...response.roles.find((r) => r.name === name)!,
+    permission_ids: ids,
+    permissions: permissions.filter((p) => ids.includes(p.id)),
+  };
+}
 
 describe("AdminRolesPage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetAllMocks();
+    await i18n.changeLanguage("en");
     mocks.hasPermission.mockReturnValue(true);
     mocks.refreshUser.mockResolvedValue(undefined);
     mocks.user = { roles: ["admin"] };
-    mocks.authenticatedRequest.mockResolvedValue(response);
+    mocks.request.mockResolvedValue(response);
   });
+  afterEach(cleanup);
 
-  afterEach(() => {
-    cleanup();
-  });
-
-  it("loads and displays the role-permission matrix", async () => {
-    render(<AdminRolesPage />);
-
+  it("renders live grouped roles and newer User actions without inventing permissions", async () => {
+    mount();
+    await ready();
     expect(
-      await screen.findByRole("heading", {
-        name: "Roles and permissions",
-      }),
+      screen.getByRole("heading", { name: "Roles & Permissions" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Patient")).toBeInTheDocument();
-    expect(screen.getByText("Administrator")).toBeInTheDocument();
-
+    expect(checkbox("Patient: Read Profile")).toBeChecked();
+    expect(checkbox()).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: /^Users/ }));
+    expect(checkbox("Patient: Read Users")).not.toBeChecked();
+    expect(checkbox("Patient: Delete Users")).not.toBeChecked();
     expect(
-      screen.getByRole("checkbox", {
-        name: "Patient: Read Profile",
-      }),
-    ).toBeChecked();
-    expect(
-      screen.getByRole("checkbox", {
-        name: "Patient: Update Profile",
-      }),
-    ).not.toBeChecked();
+      screen.queryByRole("checkbox", { name: /Create Users/ }),
+    ).not.toBeInTheDocument();
   });
 
-  it("enables a permission and uses the updated server response", async () => {
-    mocks.authenticatedRequest
+  it("edits locally, reviews additions and saves the complete set including IDs hidden by search", async () => {
+    mocks.request
       .mockResolvedValueOnce(response)
-      .mockResolvedValueOnce({
-        ...response.roles[0],
-        permissions: [readProfile, updateProfile],
-        permission_ids: [readProfile.id, updateProfile.id],
-      });
-
-    render(<AdminRolesPage />);
-
-    const checkbox = await screen.findByRole("checkbox", {
-      name: "Patient: Update Profile",
+      .mockResolvedValueOnce(updated([readProfile.id, updateProfile.id]));
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    expect(writes()).toHaveLength(0);
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "Update" },
     });
-
-    fireEvent.click(checkbox);
-
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
-        "/admin/roles/role-patient/permissions",
+    expect(
+      screen.queryByRole("checkbox", { name: "Patient: Read Profile" }),
+    ).not.toBeInTheDocument();
+    review();
+    expect(screen.getByRole("dialog")).toHaveTextContent("Profile · Update");
+    fireEvent.click(saveButton());
+    await screen.findByText("Patient permissions updated successfully.");
+    expect(writes()).toEqual([
+      [
+        "/admin/roles/patient/permissions",
         {
           method: "PATCH",
           body: JSON.stringify({
             permission_ids: [readProfile.id, updateProfile.id],
           }),
         },
-      );
-    });
-
-    expect(
-      await screen.findByText(/permissions updated successfully/i),
-    ).toBeInTheDocument();
-    expect(checkbox).toBeChecked();
+      ],
+    ]);
+    expect(checkbox()).toBeChecked();
   });
 
-  it("disables an assigned permission", async () => {
-    mocks.authenticatedRequest
+  it("reviews removals and saves an empty permitted non-admin selection", async () => {
+    mocks.request
       .mockResolvedValueOnce(response)
-      .mockResolvedValueOnce({
-        ...response.roles[0],
-        permissions: [],
-        permission_ids: [],
-      });
+      .mockResolvedValueOnce(updated([]));
+    mount();
+    await ready();
+    fireEvent.click(checkbox("Patient: Read Profile"));
+    review();
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Permissions to remove",
+    );
+    fireEvent.click(saveButton());
+    await screen.findByText("Patient permissions updated successfully.");
+    expect(writes()[0][1].body).toBe(JSON.stringify({ permission_ids: [] }));
+  });
 
-    render(<AdminRolesPage />);
-
+  it("selects or clears a real group without clearing other hidden groups", async () => {
+    mount();
+    await ready();
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "Users" },
+    });
     fireEvent.click(
-      await screen.findByRole("checkbox", {
-        name: "Patient: Read Profile",
-      }),
+      screen.getByRole("button", { name: "Select all Users permissions" }),
     );
-
-    await waitFor(() => {
-      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
-        "/admin/roles/role-patient/permissions",
-        expect.objectContaining({
-          body: JSON.stringify({
-            permission_ids: [],
-          }),
-        }),
-      );
+    expect(checkbox("Patient: Read Users")).toBeChecked();
+    expect(checkbox("Patient: Delete Users")).toBeChecked();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear Users permissions" }),
+    );
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "Profile" },
     });
+    expect(checkbox("Patient: Read Profile")).toBeChecked();
+    expect(writes()).toHaveLength(0);
   });
 
-  it("keeps the matrix unchanged and displays backend errors", async () => {
-    mocks.authenticatedRequest
+  it("bulk actions affect the complete group even when an action search hides some checkboxes", async () => {
+    mount();
+    await ready();
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "Delete" },
+    });
+    expect(
+      screen.queryByRole("checkbox", { name: "Patient: Read Users" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select all Users permissions" }),
+    );
+    review();
+    expect(screen.getByRole("dialog")).toHaveTextContent("Users · Read");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Users · Delete");
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("preserves failed drafts and retries the same permission set", async () => {
+    mocks.request
       .mockResolvedValueOnce(response)
-      .mockRejectedValueOnce(new ApiError("Unknown permission IDs", 400));
-
-    render(<AdminRolesPage />);
-
-    const checkbox = await screen.findByRole("checkbox", {
-      name: "Patient: Update Profile",
-    });
-
-    fireEvent.click(checkbox);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Unknown permission IDs",
-    );
-    expect(checkbox).not.toBeChecked();
+      .mockRejectedValueOnce(new ApiError("Server unavailable", 500))
+      .mockResolvedValueOnce(updated([readProfile.id, updateProfile.id]));
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    review();
+    fireEvent.click(saveButton());
+    await screen.findByRole("alert");
+    fireEvent.click(saveButton());
+    await screen.findByText("Patient permissions updated successfully.");
+    expect(writes()).toHaveLength(2);
+    expect(writes()[0][1].body).toBe(writes()[1][1].body);
+    expect(checkbox()).toBeChecked();
   });
 
-  it("keeps the matrix read-only without update role", async () => {
-    mocks.hasPermission.mockImplementation(
-      (action: string) => action === "read",
-    );
-    render(<AdminRolesPage />);
-    const checkbox = await screen.findByRole("checkbox", {
-      name: "Patient: Update Profile",
-    });
-    expect(checkbox).toBeDisabled();
-    fireEvent.click(checkbox);
-    expect(mocks.authenticatedRequest).toHaveBeenCalledTimes(1);
-  });
-
-  it.each(["role", "permission"])(
-    "denies catalog access without read %s and makes no request",
-    async (resource) => {
-      mocks.hasPermission.mockImplementation(
-        (action: string, target: string) =>
-          !(action === "read" && target === resource),
-      );
-      render(<AdminRolesPage />);
-      expect(screen.getByText("Access denied")).toBeInTheDocument();
-      expect(mocks.authenticatedRequest).not.toHaveBeenCalled();
-    },
-  );
-
-  it("reloads the caller's permissions after editing their own role and disables revoked editing", async () => {
-    mocks.authenticatedRequest
+  it("requires Admin confirmation then refreshes the caller's current access", async () => {
+    mocks.request
       .mockResolvedValueOnce(response)
-      .mockResolvedValueOnce({
-        ...response.roles[1],
-        permissions: [],
-        permission_ids: [],
-      });
+      .mockResolvedValueOnce(
+        updated([updateProfile.id, readUser.id, deleteUser.id], "admin"),
+      );
     mocks.refreshUser.mockImplementation(async () => {
       mocks.hasPermission.mockImplementation(
         (action: string) => action === "read",
       );
     });
-    render(<AdminRolesPage />);
+    mount();
+    await ready();
+    fireEvent.click(screen.getByRole("button", { name: "Admin", exact: true }));
+    fireEvent.click(checkbox("Admin: Read Profile"));
+    review();
+    expect(saveButton()).toBeDisabled();
     fireEvent.click(
-      await screen.findByRole("checkbox", {
-        name: "Administrator: Read Profile",
+      screen.getByRole("checkbox", {
+        name: "I confirm these Admin permission changes.",
       }),
     );
-    await waitFor(() => expect(mocks.refreshUser).toHaveBeenCalledTimes(1));
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(mocks.refreshUser).toHaveBeenCalledOnce());
     await waitFor(() =>
-      expect(
-        screen.getByRole("checkbox", { name: "Patient: Read Profile" }),
-      ).toBeDisabled(),
+      expect(checkbox("Admin: Update Profile")).toBeDisabled(),
     );
-    expect(mocks.authenticatedRequest).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "permissions updated successfully",
-    );
+    expect(
+      screen.getByText("Admin permissions updated successfully."),
+    ).toBeInTheDocument();
   });
 
-  it("does not reload the caller's permissions when editing another role", async () => {
-    mocks.authenticatedRequest
+  it("does not refresh the caller's access when saving another role", async () => {
+    mocks.request
       .mockResolvedValueOnce(response)
-      .mockResolvedValueOnce({
-        ...response.roles[0],
-        permissions: [],
-        permission_ids: [],
-      });
-    render(<AdminRolesPage />);
-    fireEvent.click(
-      await screen.findByRole("checkbox", { name: "Patient: Read Profile" }),
-    );
-    await screen.findByRole("status");
+      .mockResolvedValueOnce(updated([]));
+    mount();
+    await ready();
+    fireEvent.click(checkbox("Patient: Read Profile"));
+    review();
+    fireEvent.click(saveButton());
+    await screen.findByText("Patient permissions updated successfully.");
     expect(mocks.refreshUser).not.toHaveBeenCalled();
   });
 
-  it("reports a successful save separately from a failed access reload and pauses editing", async () => {
-    mocks.authenticatedRequest
+  it("reports committed success separately from failed access refresh and pauses editing", async () => {
+    mocks.request
       .mockResolvedValueOnce(response)
-      .mockResolvedValueOnce({
-        ...response.roles[1],
-        permissions: [],
-        permission_ids: [],
-      });
+      .mockResolvedValueOnce(
+        updated([updateProfile.id, readUser.id, deleteUser.id], "admin"),
+      );
     mocks.refreshUser.mockRejectedValue(new Error("Network unavailable"));
-    render(<AdminRolesPage />);
+    mount();
+    await ready();
+    fireEvent.click(screen.getByRole("button", { name: "Admin", exact: true }));
+    fireEvent.click(checkbox("Admin: Read Profile"));
+    review();
     fireEvent.click(
-      await screen.findByRole("checkbox", {
-        name: "Administrator: Read Profile",
+      screen.getByRole("checkbox", {
+        name: "I confirm these Admin permission changes.",
       }),
     );
+    fireEvent.click(saveButton());
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Permissions were saved, but your access information could not be refreshed.",
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "permissions updated successfully",
+      "Permissions were saved",
     );
     expect(
-      screen.getByRole("checkbox", { name: "Administrator: Read Profile" }),
-    ).not.toBeChecked();
+      screen.getByText("Admin permissions updated successfully."),
+    ).toBeInTheDocument();
+    expect(checkbox("Admin: Read Profile")).not.toBeChecked();
+    expect(checkbox("Admin: Update Profile")).toBeDisabled();
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("makes the editor read-only without update role", async () => {
+    mocks.hasPermission.mockImplementation(
+      (action: string) => action === "read",
+    );
+    mount();
+    await ready();
+    expect(checkbox()).toBeDisabled();
+    fireEvent.click(checkbox());
+    expect(writes()).toHaveLength(0);
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Editing requires permission",
+    );
+  });
+
+  it.each(["role", "permission"])(
+    "denies access without read %s without fetching the catalog",
+    (resource) => {
+      mocks.hasPermission.mockImplementation(
+        (action: string, target: string) =>
+          !(action === "read" && target === resource),
+      );
+      mount();
+      expect(screen.getByText("Access denied")).toBeInTheDocument();
+      expect(mocks.request).not.toHaveBeenCalled();
+    },
+  );
+
+  it("asks before dirty role switches and preserves edits when staying", async () => {
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByRole("button", { name: "Admin", exact: true }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Save changes before switching?",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Stay" }));
+    expect(checkbox()).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Admin", exact: true }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Discard changes", exact: true }),
+    );
     expect(
-      screen.getByRole("checkbox", { name: "Patient: Read Profile" }),
-    ).toBeDisabled();
-    expect(mocks.authenticatedRequest).toHaveBeenCalledTimes(2);
+      screen.getByRole("heading", { name: "Admin", exact: true }),
+    ).toBeInTheDocument();
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("saves the current role before completing a requested switch", async () => {
+    mocks.request
+      .mockResolvedValueOnce(response)
+      .mockResolvedValueOnce(updated([readProfile.id, updateProfile.id]));
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByRole("button", { name: "Admin", exact: true }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save changes", exact: true }),
+    );
+    fireEvent.click(saveButton());
+    await screen.findByRole("heading", { name: "Admin", exact: true });
+    expect(writes()[0][0]).toBe("/admin/roles/patient/permissions");
+  });
+
+  it("discards only after confirmation and restores the last saved set", async () => {
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Discard", exact: true }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cancel", exact: true }),
+    );
+    expect(checkbox()).toBeChecked();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Discard", exact: true }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Discard changes", exact: true }),
+    );
+    expect(checkbox()).not.toBeChecked();
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("guards in-app navigation and continues after discarding", async () => {
+    const router = mount();
+    await ready();
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByRole("link", { name: "Leave page" }));
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "Save changes before leaving?",
+    );
+    expect(router.state.location.pathname).toBe("/");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Discard changes", exact: true }),
+    );
+    await screen.findByText("Another page");
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("saves before completing blocked navigation", async () => {
+    mocks.request
+      .mockResolvedValueOnce(response)
+      .mockResolvedValueOnce(updated([readProfile.id, updateProfile.id]));
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByRole("link", { name: "Leave page" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save changes", exact: true }),
+    );
+    fireEvent.click(saveButton());
+    await screen.findByText("Another page");
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("locks duplicate saves and modal dismissal while a write is pending", async () => {
+    let finish!: (value: unknown) => void;
+    mocks.request.mockResolvedValueOnce(response).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    mount();
+    await ready();
+    fireEvent.click(checkbox());
+    review();
+    const button = saveButton();
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    expect(writes()).toHaveLength(1);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    finish(updated([readProfile.id, updateProfile.id]));
+    await screen.findByText("Patient permissions updated successfully.");
+  });
+
+  it("retries a failed load and displays genuine empty roles", async () => {
+    mocks.request
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce({ roles: [], permissions: [] });
+    mount();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Retry", exact: true }),
+    );
+    await screen.findByText("No roles or permissions available");
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears an empty search without changing permissions", async () => {
+    mount();
+    await ready();
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "nonexistent-module" },
+    });
+    expect(screen.getByText("No matching permissions")).toBeInTheDocument();
+    fireEvent.click(
+      screen
+        .getAllByRole("button", { name: "Clear search", exact: true })
+        .at(-1)!,
+    );
+    expect(checkbox("Patient: Read Profile")).toBeChecked();
+    expect(writes()).toHaveLength(0);
   });
 });

@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useSearchParams } from "react-router";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
@@ -62,6 +63,11 @@ export default function ScheduleSlotsPage() {
 }
 
 function ScheduleSlots({ clinic }: { clinic: Clinic }) {
+  const { hasPermission } = useAuth();
+  const canUpdateResource = hasPermission("update", "resource");
+  const canCreateSchedule = hasPermission("create", "schedule");
+  const canUpdateSchedule = hasPermission("update", "schedule");
+  const canDeleteSchedule = hasPermission("delete", "schedule");
   const { t, i18n } = useTranslation();
   const request = useAuthenticatedRequest();
   const [params, setParams] = useSearchParams();
@@ -178,6 +184,14 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
     setEditorDirty(false);
   };
   function openEditor(next: Editor) {
+    if (
+      next.kind === "duration"
+        ? !canUpdateResource
+        : next.schedule
+          ? !canUpdateSchedule && !canDeleteSchedule
+          : !canCreateSchedule
+    )
+      return;
     if (editorDirty) {
       setPendingEditor(next);
       return;
@@ -260,6 +274,7 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
   const working = Boolean(week.busy);
   const controlsDisabled = working || week.loading;
   const canGenerate =
+    hasPermission("update", "slot") &&
     data?.resource.status === "ONLINE" &&
     !editor &&
     !week.loading &&
@@ -414,7 +429,7 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
                   </div>
                   <SButton
                     variant="secondary"
-                    disabled={controlsDisabled}
+                    disabled={controlsDisabled || !canUpdateResource}
                     onClick={() => openEditor({ kind: "duration" })}
                   >
                     {t("scheduleSlots.edit")}

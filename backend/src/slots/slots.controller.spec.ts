@@ -6,6 +6,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { SlotsController } from './slots.controller';
 import { SlotsService } from './slots.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
 
 describe('SlotsController', () => {
   let controller: SlotsController;
@@ -30,6 +31,8 @@ describe('SlotsController', () => {
       .useValue({
         canActivate: () => true,
       })
+      .overrideGuard(PermissionsGuard)
+      .useValue({ canActivate: () => true })
       .compile();
 
     controller = module.get<SlotsController>(SlotsController);
