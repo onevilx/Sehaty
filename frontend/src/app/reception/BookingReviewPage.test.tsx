@@ -73,6 +73,7 @@ const review = {
     slotId: "slot-1",
     type: "consultation",
     reason: null,
+    rejectionReason: null,
     status: "SUBMITTED",
     createdAt: "2026-11-12T09:00:00.000Z",
   },
@@ -260,6 +261,84 @@ describe("BookingReviewPage", () => {
     expect(
       screen.getByRole("button", { name: "Request correction" }),
     ).toBeDisabled();
+  });
+
+  it("submits the trimmed rejection explanation through the protected review action", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "Reason for rejecting this booking",
+      }),
+      {
+        target: {
+          value: "  The requested visit cannot be supported safely.  ",
+        },
+      },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm rejection" }));
+
+    await waitFor(() => {
+      expect(mocks.authenticatedRequest).toHaveBeenCalledWith(
+        "/reviews/booking-1/action",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "reject",
+            reason: "The requested visit cannot be supported safely.",
+          }),
+        },
+      );
+    });
+  });
+
+  it("shows the committed rejection explanation separately from the appointment reason", () => {
+    mocks.useBookingReview.mockReturnValue({
+      review: {
+        ...review,
+        booking: {
+          ...review.booking,
+          status: "REJECTED",
+          reason: "The patient requested a dermatology consultation.",
+          rejectionReason: "This clinic does not provide dermatology visits.",
+        },
+      },
+      isLoading: false,
+      errorMessage: null,
+      refreshReview: mocks.refreshReview,
+    });
+
+    renderPage();
+
+    expect(
+      screen.getByText("The patient requested a dermatology consultation."),
+    ).toBeVisible();
+    expect(
+      screen.getByText("This clinic does not provide dermatology visits."),
+    ).toBeVisible();
+  });
+
+  it("shows a safe fallback for historical rejected bookings without a saved explanation", () => {
+    mocks.useBookingReview.mockReturnValue({
+      review: {
+        ...review,
+        booking: {
+          ...review.booking,
+          status: "REJECTED",
+          rejectionReason: null,
+        },
+      },
+      isLoading: false,
+      errorMessage: null,
+      refreshReview: mocks.refreshReview,
+    });
+
+    renderPage();
+
+    expect(
+      screen.getByText("No rejection explanation was recorded."),
+    ).toBeVisible();
   });
 
   it("disables review and chat actions when permissions are removed", () => {
