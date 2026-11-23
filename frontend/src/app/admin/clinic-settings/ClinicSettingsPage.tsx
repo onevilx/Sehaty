@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
@@ -25,6 +26,8 @@ import "../../../styles/admin-clinic-settings.css";
 
 export default function ClinicSettingsPage() {
   const { t, i18n } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canUpdate = hasPermission("update", "resource");
   const adminClinic = useAdminClinic();
   const settings = useClinicSettings();
   const { saved, draft, loading, saving, problem, needsReload } = settings;
@@ -61,7 +64,7 @@ export default function ClinicSettingsPage() {
       blocker.proceed();
   }, [blocker, saving, dirty]);
   const code = problem?.cause instanceof ApiError ? problem.cause.status : 0;
-  const readOnly = [401, 403, 404].includes(code);
+  const readOnly = !canUpdate || [401, 403, 404].includes(code);
   const disabled = loading || saving || readOnly || needsReload;
   const zones = useMemo(
     () => timezones(saved?.timezone ?? ""),
@@ -94,6 +97,7 @@ export default function ClinicSettingsPage() {
       }));
   }
   async function save() {
+    if (!canUpdate) return;
     const didSave = await settings.save();
     if (didSave) {
       setConfirmTimezone(false);

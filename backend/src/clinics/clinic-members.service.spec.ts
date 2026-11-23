@@ -57,6 +57,7 @@ describe('ClinicMemberService realtime access revocation', () => {
     });
 
     expect(order).toEqual(['membership-deleted', 'committed', 'emitted']);
+    expect(events.emitAsync).toHaveBeenCalledTimes(1);
     expect(events.emitAsync).toHaveBeenCalledWith(
       CLINIC_MEMBER_ACCESS_CHANGED_EVENT,
       { clinicId: 'clinic-1', userId: 'staff-1' },

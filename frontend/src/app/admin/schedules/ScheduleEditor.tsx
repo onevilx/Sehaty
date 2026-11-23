@@ -1,3 +1,4 @@
+import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,9 @@ export function ScheduleEditor({
   onRemove: (id: string) => Promise<unknown>;
 }) {
   const { t } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canSave = hasPermission(schedule ? "update" : "create", "schedule");
+  const canRemove = hasPermission("delete", "schedule");
   const [start, setStart] = useState(schedule?.startTime ?? "");
   const [end, setEnd] = useState(schedule?.endTime ?? "");
   const [error, setError] = useState("");
@@ -41,6 +45,7 @@ export function ScheduleEditor({
   }, [start, end, schedule, onDirty]);
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (!canSave || busy) return;
     if (!TIME.test(start) || !TIME.test(end) || start >= end) {
       setError(t("scheduleSlots.invalidTimes"));
       return;
@@ -66,8 +71,10 @@ export function ScheduleEditor({
             <SButton
               variant="secondary"
               loading={busy}
+              disabled={!canRemove}
               onClick={async () => {
                 try {
+                  if (!canRemove || busy) return;
                   await onRemove(schedule!.id);
                   onCancel();
                 } catch (cause) {
@@ -106,7 +113,7 @@ export function ScheduleEditor({
                 autoFocus
                 dir="ltr"
                 value={start}
-                disabled={busy}
+                disabled={busy || !canSave}
                 onChange={(e) => setStart(e.target.value)}
               />
             </FormField>
@@ -118,13 +125,13 @@ export function ScheduleEditor({
                 required
                 dir="ltr"
                 value={end}
-                disabled={busy}
+                disabled={busy || !canSave}
                 onChange={(e) => setEnd(e.target.value)}
               />
             </FormField>
           </div>
           <div className="wb-editor-actions">
-            <SButton type="submit" loading={busy}>
+            <SButton type="submit" loading={busy} disabled={!canSave}>
               {t("scheduleSlots.save")}
             </SButton>
             <SButton variant="secondary" disabled={busy} onClick={onCancel}>
@@ -134,7 +141,7 @@ export function ScheduleEditor({
               <button
                 type="button"
                 className="wb-text-button"
-                disabled={busy}
+                disabled={busy || !canRemove}
                 onClick={() => setRemoving(true)}
               >
                 {t("scheduleSlots.remove")}
@@ -166,6 +173,8 @@ export function DurationEditor({
   onSave: (value: number) => Promise<unknown>;
 }) {
   const { t } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canSave = hasPermission("update", "resource");
   const [draft, setDraft] = useState(String(value));
   const [error, setError] = useState("");
   useEffect(() => {
@@ -177,6 +186,7 @@ export function DurationEditor({
       aria-label={t("scheduleSlots.editDuration")}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (!canSave || busy) return;
         const number = Number(draft);
         if (
           !/^\d+$/.test(draft) ||
@@ -211,9 +221,9 @@ export function DurationEditor({
         dir="ltr"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        disabled={busy}
+        disabled={busy || !canSave}
       />
-      <SButton type="submit" loading={busy}>
+      <SButton type="submit" loading={busy} disabled={!canSave}>
         {t("scheduleSlots.save")}
       </SButton>
       <SButton variant="secondary" disabled={busy} onClick={onCancel}>
