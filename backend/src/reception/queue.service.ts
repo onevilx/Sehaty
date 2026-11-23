@@ -137,7 +137,7 @@ export class QueueService {
         booking.id,
       );
 
-      this.appGateway.emitToUser(
+      await this.appGateway.emitToUser(
         booking.patientId,
         'queue-status-updated',
         queueStatus,

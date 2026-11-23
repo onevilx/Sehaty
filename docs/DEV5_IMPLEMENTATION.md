@@ -1,5 +1,120 @@
 # Dev5 implementation
 
+## Notification scope reduction — 2026-11-23
+
+At Dev2's request, remove only the unused additional membership, resource and
+schedule notification listeners, recipient lookup policies and event interfaces.
+Their producer integration is no longer required by the current plan. Keep
+`user.roles.changed` and its affected-user delivery/retry contract, all existing
+HTTP mutation confirmations and clinical/workflow notifications, notification
+persistence/live delivery and deduplication. The independent
+`clinic.member.access.changed` security event and its socket revocation remain
+unchanged. No schema, permission, frontend or producer changes are part of this
+cleanup. Earlier references to waiting for Dev2 producer integration are superseded.
+
+Verification: all 532 remaining backend tests in 58 suites pass, including the
+registered role-change listener/retry integration, notification route coverage,
+delivery/deduplication and clinic-membership socket revocation. The three removed
+tests exercised only the withdrawn recipient flows. Nest/Prisma build and
+`git diff --check` pass. No references to the removed event names/types/policy
+remain in tracked files. Logs: `/tmp/sehaty-notification-scope-{backend,build}.log`.
+
+## Queue permission, rejection privacy and Analytics review — 2026-11-23
+
+Changes based on main `4f35783`; the evidence below covers this implementation.
+
+- `AppGateway.emitToUser` includes `queue-status-updated` in its current
+  permission policy as `read queue`. QueueService awaits emission. A real
+  already-connected patient's disposable role first permits WAITING, then denies
+  CALLED after grant removal, then permits IN_PROGRESS after restoration.
+  An unrelated socket receives none. Shared roles are never modified by the test.
+- Booking rejection payloads are allowlisted to booking ID and a generic message
+  before new persistence/live delivery. Existing rejection rows are redacted when
+  listed, acknowledged or returned after a deduplication hit, without rewriting
+  stored history. Unit and live PostgreSQL/HTTP/Socket.IO checks cover the boundary.
+  The existing ReceptionService explicitly does not persist its rejection reason
+  on Booking. This patch does not claim that a protected reason view exists; if
+  retaining the reason is required, coordinate its storage/view with the booking
+  and review owners instead of placing it back in a notification payload.
+- Dev1's producer is now merged through PR #130 / closed #127. The real API role
+  revocation test additionally verifies one affected-user `userRoles/updated`
+  notice and an unchanged role-update retry adding none. The additional Dev2
+  producer integration was subsequently withdrawn in the scope reduction above.
+
+### Advanced Analytics Major evidence
+
+The subject 21.2, printed p19, requires these four capabilities:
+
+| Requirement | Current behavior and verification |
+| --- | --- |
+| Interactive charts and graphs | Line-chart points expose values with pointer/keyboard interaction; values dialog, outcome chart, resource bars and sortable breakdown remain available. Real Chrome focus/tooltip and values/sorting tests pass. |
+| Real-time data updates | A separate Reception token approves while Admin stays on Analytics. The browser receives `analytics.updated` and reloads authorized REST data within five seconds. Doctor completion changes completed visits 0→1 and the outcome chart to 100% completed without navigation/manual refresh. Reconnect reloads the selected query and picks up a resource rename performed while offline. |
+| Export functionality | CSV and JSON downloads succeed and match the dashboard's selected date/resource query; JSON equals the REST aggregate and CSV includes the selected resource without patient email. |
+| Customizable date ranges and filters | Seven-day, 30-day and actual custom dates, resource selection/search, invalid dates and empty results are covered. Filters remain selected during automatic updates/reconnect. |
+
+Approval changes status but does not create another booking: a stable total/trend
+after approval is correct. Completion changes the completed/outcome metrics.
+Historical waiting time remains explicitly unavailable because service-start
+history is missing; no fictional average is generated. The four requested
+capabilities need no Analytics redesign. This evidence supports the team's Major
+claim for the verified build; it does not award points or verify a future merge.
+
+Final evidence for this local working tree:
+
+- Backend: 535 tests / 58 suites; frontend: 487 tests / 58 files.
+- Chrome: 15 scenarios across `admin-overview`, `dev5-analytics-delivery`,
+  `dev5-booking-security` and `dev5-permissions` passed.
+- Realtime verifier: 40 checks passed and fixture writes rolled back.
+- Nest/Prisma build and both Compose image builds passed; rebuilt app running.
+- Logs: `/tmp/sehaty-nov23-{backend,frontend,browser,realtime}.log` and
+  `/tmp/sehaty-nov23-{backend-build,docker-build}.log`.
+- Screenshot: `/tmp/sehaty-nov23-analytics-live.png` (disposable data cleaned up).
+
+The first reconnect test only toggled Chromium offline momentarily, which did not
+close its existing WebSocket. The corrected test explicitly closes the browser
+transport while offline and verifies a new REST response after real reconnection.
+The first added unit test used a dynamic import unsupported by this Jest runtime;
+it was corrected to the project's ordinary static Prisma import before the full
+passing backend run. Neither was hidden by weakening the acceptance criteria.
+
+## Release verification and fresh Docker deployment — 2026-11-23
+
+Reverified the final production code on main `4f35783` plus `c4f1d92`: 535 backend
+tests, 487 frontend tests, 15 browser scenarios, 40 realtime checks and both
+production builds passed. No production change was needed during this release
+verification; the added changes record the deployment evidence below.
+
+Created an isolated Compose project from the resolved deployment configuration,
+reusing the built application images and existing bootstrap entrypoint. It used
+fresh PostgreSQL/MinIO volumes, independent generated credentials and network,
+read-only local nginx configuration/certificate mounts, and no published host
+ports. The normal application's containers, volumes, grants and local settings
+were retained.
+
+| Fresh-deployment check | Result |
+| --- | --- |
+| Automatic startup | All 18 migrations applied; bootstrap created only its Admin, four roles and the clinic membership. |
+| HTTPS and frontend | nginx returned the built page and JavaScript asset over HTTPS; HTTP redirected; unauthenticated private API returned 401. |
+| Login and refresh | Generated bootstrap credentials authenticated; the refresh cookie worked through nginx; empty authorized Analytics returned correct zero totals. |
+| WSS and recipients | Missing-token connection rejected; a real review approval delivered the Doctor's booking update and Admin's Analytics invalidation through nginx WSS. Non-member Admin was denied summary and overview. |
+| Documents | Real multipart upload succeeded, signed HTTPS download succeeded, unsigned object access returned 403, and an unrelated patient received 404. |
+| Doctor workflow | Approval, queue entry, call/start, consultation save/finalize and published patient summary worked. The summary excluded the private clinical assessment. |
+| Bootstrap after restart | Accounts, existing password hash, notification count and role grants persisted. An intentionally removed Admin read-notification grant stayed removed (HTTP 403), while Analytics remained accessible. |
+| Storage after restart | A private document survived the MinIO restart and remained available through a signed HTTPS URL. |
+| Cleanup | Workflow fixtures were cleaned up; the isolated project's containers, volumes, network and temporary credential files were removed. Original local services remained running; original test-user and temporary-role counts returned to zero. |
+
+Logs: `/tmp/sehaty-release-{backend,frontend,browser,realtime}.log`,
+`/tmp/sehaty-release-{backend,frontend}-build.log` and
+`/tmp/sehaty-release-clean-{startup,workflow,restart,cleanup}.log`.
+The temporary rehearsal probe remains at `/tmp/sehaty-clean-probe.cjs`; it contains
+no embedded credentials and was run only in the disposable environment.
+
+This is a fresh-database deployment rehearsal inside Docker's Linux containers
+on the existing Mac, not a claim that an independent Linux host or fresh image
+build on that host was verified. Protected rejection-reason storage/display in
+#132 and final team acceptance remain outstanding; the additional Dev2 producer
+plan was withdrawn as described above.
+
 ## Unified booking delivery and socket readiness — 2026-11-22
 
 Based on merged Dev4 PR #126 at `f40255a`. This section supersedes the older
@@ -204,29 +319,21 @@ scoping. Admin submission/replacement notices open `/reception/reviews/:bookingI
 which already accepts clinic Admins. A Doctor cancellation notice opens the
 Workspace because the cancelled consultation no longer permits clinical access.
 
-### Event contract for Dev1 and Dev2
+### Retained role-change event contract
 
 Consumers are implemented in `backend/src/notifications/domain-notifications.listener.ts`.
-These are the handoff contracts for producers, not a claim that the other owners
-have already emitted them. Emit after commit, only for a meaningful change, and
-reuse `event_id` on delivery retries. IDs come from verified actor/domain state;
+Dev1's merged producer emits after commit, only for a meaningful change, and
+reuses `event_id` on delivery retries. IDs come from verified actor/domain state;
 do not send role lists, passwords, document bytes or medical content.
 
 | Owner | Event | Payload |
 | --- | --- | --- |
 | Dev1 | `user.roles.changed` | `event_id`, `actor_id`, affected `user_id`, `changed: true` |
-| Dev2 | `clinic.membership.changed` | Same fields plus `clinic_id`, `action: created/updated/deleted` |
-| Dev2 | `resource.changed` | `event_id`, `actor_id`, `resource_id`, `changed: true`, `action`; optional `previous_doctor_user_id` for reassignment |
-| Dev2 | `schedule.changed` | Same resource payload, retaining the affected resource ID after schedule deletion |
 
-Changed/removed members still receive their own access-change notice. Resource
-and schedule notices go to current matching clinic Admin/Reception and the linked
-Doctor with current DOCTOR membership. On reassignment the owner can also provide
-the previous Doctor's user ID for a generic access-change notice; that recipient
-must still have the clinic DOCTOR role/membership. The actor is excluded from these additional
-deliveries because HTTP already acknowledges that actor. Moves between resources must
-be represented by owner events for each affected resource; producer integration
-and its exact before/after policy remain with the domain owner.
+The affected account receives a generic role-change notice with a stable retry
+key. The actor is excluded from this additional delivery because HTTP already
+acknowledges that actor. Existing membership/resource/schedule HTTP confirmations
+remain; the withdrawn events add no extra affected-user or staff broadcasts.
 
 ### Shared booking invalidation and Doctor refresh
 
@@ -260,7 +367,7 @@ resource edits, Doctor/Patient refresh, Doctor reconnect recovery, minimal staff
 events, unrelated-user isolation, and Dev3 cancellation recipient delivery.
 Fixtures are generated and cleaned; the separate realtime regression rolls its
 writes back. Unit tests also cover notification replay/read-state preservation,
-document review cycles, role/membership/resource consumer contracts and dirty drafts.
+document review cycles, the retained role-change consumer contract and dirty drafts.
 
 Verified locally: 324 backend tests (43 suites), 343 frontend tests (48 files),
 five new platform browser scenarios, ten existing Doctor/notification browser
@@ -268,7 +375,8 @@ scenarios, and 40 realtime security/integration checks. Nest/Prisma and Vite
 production builds pass. The interface audit checks 182 reachable files with zero
 hardcoded JSX label candidates. Vite's existing bundle-size advisory remains.
 
-This does not certify the unmerged Dev1/Dev2 producers or Dev4 Reception/chat work.
+These historical results do not certify later owner changes; see the newer
+integration verification and scope updates above.
 The existing in-process event system is retained; this does not add a durable
 outbox. There are no schema migrations, dependency upgrades, language redesigns,
 Friends/Presence, Organization or User Interaction features in this change.

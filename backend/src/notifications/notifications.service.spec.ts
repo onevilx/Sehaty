@@ -1,4 +1,5 @@
 import { NotificationsService } from './notifications.service';
+import { Prisma } from '@prisma/client';
 
 describe('NotificationsService', () => {
   let service: NotificationsService;
@@ -93,7 +94,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  it('creates a rejection notification containing the reason', async () => {
+  it('creates a rejection alert with a booking link and no free-text reason', async () => {
     const createSpy = jest
       .spyOn(service, 'create')
       .mockResolvedValue({} as never);
@@ -107,8 +108,70 @@ describe('NotificationsService', () => {
     expect(createSpy).toHaveBeenCalledWith('patient-1', 'booking.rejected', {
       bookingId: 'booking-1',
       message: 'Your booking has been rejected.',
-      reason: 'The insurance document is unreadable',
     });
+  });
+
+  it('strips clinical free text before storing and delivering rejection alerts', async () => {
+    prismaMock.notification.create.mockImplementation(async ({ data }) => data);
+    await service.create('patient-1', 'booking.rejected', {
+      bookingId: 'booking-1',
+      reason: 'Sensitive clinical rejection detail',
+      message: 'Sensitive clinical rejection detail',
+    });
+    const safePayload = {
+      bookingId: 'booking-1',
+      message: 'Your booking has been rejected.',
+    };
+    expect(prismaMock.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ payload: safePayload }),
+    });
+    expect(gatewayMock.emitToUser).toHaveBeenCalledWith(
+      'patient-1',
+      'notification',
+      expect.objectContaining({ payload: safePayload }),
+    );
+  });
+
+  it('redacts legacy rejection rows when listing, acknowledging or replaying alerts', async () => {
+    const legacy = {
+      id: 'notification-1',
+      userId: 'patient-1',
+      type: 'booking.rejected',
+      payload: {
+        bookingId: 'booking-1',
+        reason: 'Clinical detail',
+        message: 'Clinical detail',
+      },
+    };
+    const safe = {
+      ...legacy,
+      payload: {
+        bookingId: 'booking-1',
+        message: 'Your booking has been rejected.',
+      },
+    };
+    prismaMock.notification.findMany.mockResolvedValue([legacy]);
+    prismaMock.notification.update.mockResolvedValue({
+      ...legacy,
+      isRead: true,
+    });
+    await expect(service.findAllForUser('patient-1')).resolves.toEqual([safe]);
+    await expect(
+      service.markAsRead('notification-1', 'patient-1'),
+    ).resolves.toEqual({ ...safe, isRead: true });
+    prismaMock.notification.create.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('Duplicate', {
+        code: 'P2002',
+        clientVersion: '5.22.0',
+      }),
+    );
+    prismaMock.notification.findUniqueOrThrow.mockResolvedValue(legacy);
+    await expect(
+      service.create('patient-1', 'booking.rejected', {
+        bookingId: 'booking-1',
+      }),
+    ).resolves.toEqual(safe);
+    expect(gatewayMock.emitToUser).not.toHaveBeenCalled();
   });
 
   it.each([
