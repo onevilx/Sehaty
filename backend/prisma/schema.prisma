@@ -282,6 +282,7 @@ model Booking {
   slotId     String?  @map("slot_id")
   type       String // 'consultation' | 'machine'
   reason     String?
+  rejectionReason String? @map("rejection_reason")
   status     String   @default("DRAFT") // DRAFT → SUBMITTED → IN_REVIEW → APPROVED → IN_QUEUE → IN_PROGRESS → DONE | REJECTED | CANCELLED
   createdAt  DateTime @default(now()) @map("created_at")
 

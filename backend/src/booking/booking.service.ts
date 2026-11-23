@@ -37,6 +37,7 @@ export class BookingService {
     event: LifecycleEvent,
     actor: BookingActor,
     expectedStatus?: string,
+    reason?: string,
   ) {
     return this.lifecycle.transitionInTransaction(
       tx,
@@ -44,6 +45,7 @@ export class BookingService {
       event,
       actor,
       expectedStatus,
+      reason,
     );
   }
 

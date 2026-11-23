@@ -246,6 +246,15 @@
   color: var(--patient-secondary);
   overflow-wrap: anywhere;
 }
+.patient-rejection-explanation {
+  background: var(--patient-attention-surface);
+  border-color: var(--patient-attention-border);
+  color: var(--patient-attention-text);
+}
+
+.patient-rejection-explanation p {
+  white-space: pre-wrap;
+}
 /* Documents inside an appointment */
 
 .patient-documents {

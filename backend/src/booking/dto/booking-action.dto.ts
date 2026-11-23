@@ -1,4 +1,4 @@
-import { IsIn } from 'class-validator';
+import { IsIn, IsOptional, IsString, Length } from 'class-validator';
 
 const BOOKING_STATES = [
   'DRAFT',
@@ -18,6 +18,11 @@ export class BookingActionDto {
 
   @IsIn(BOOKING_STATES)
   expectedStatus!: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(3, 1000)
+  reason?: string;
 }
 
 export class CancelBookingDto {

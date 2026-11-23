@@ -37,7 +37,7 @@ export type PendingBookingEvent =
     }
   | {
       name: 'booking.approved' | 'booking.rejected';
-      payload: { user_id: string; booking_id: string; reason?: string | null };
+      payload: { user_id: string; booking_id: string };
     }
   | { name: 'booking.cancelled'; payload: BookingCancelledEvent };
 export interface BookingTransitionResult {
@@ -49,6 +49,7 @@ export interface BookingTransitionResult {
     | 'slotId'
     | 'type'
     | 'reason'
+    | 'rejectionReason'
     | 'status'
     | 'createdAt'
   >;
@@ -76,6 +77,7 @@ export class BookingLifecycleService {
     event: LifecycleEvent,
     actor: BookingActor,
     expectedStatus?: string,
+    reason?: string,
   ): Promise<BookingTransitionResult> {
     if (
       !tx ||
@@ -175,9 +177,24 @@ export class BookingLifecycleService {
           'Matching QueueEntry must be written in this same transaction first',
         );
     }
+    // Save the private explanation in the same conditional write as rejection.
+    // Access, idempotency and state checks above must run before this write.
+    let rejectionReason: string | null = null;
+    if (event === 'reject' && reason !== undefined) {
+      if (typeof reason !== 'string')
+        throw new BadRequestException('Invalid rejection explanation');
+      rejectionReason = reason.trim();
+      if (rejectionReason.length < 3 || rejectionReason.length > 1000)
+        throw new BadRequestException(
+          'Rejection explanation must contain 3 to 1000 characters',
+        );
+    }
     const update = await tx.booking.updateMany({
       where: { id: bookingId, status: booking.status },
-      data: { status: next.status },
+      data: {
+        status: next.status,
+        ...(event === 'reject' ? { rejectionReason } : {}),
+      },
     });
     if (update.count !== 1)
       throw new ConflictException('Booking state changed');
@@ -239,14 +256,15 @@ export class BookingLifecycleService {
       );
     }
     const result = await this.prisma.$transaction((tx) =>
-      this.transitionInTransaction(tx, bookingId, event, actor, expectedStatus),
+      this.transitionInTransaction(
+        tx,
+        bookingId,
+        event,
+        actor,
+        expectedStatus,
+        reason,
+      ),
     );
-    if (event === 'reject' && reason !== undefined) {
-      for (const pending of result.events) {
-        if (pending.name === 'booking.rejected')
-          pending.payload.reason = reason;
-      }
-    }
     await this.emitAfterCommit(result.events);
     return {
       booking: result.booking,
@@ -274,6 +292,7 @@ export class BookingLifecycleService {
       slotId: booking.slotId,
       type: booking.type,
       reason: booking.reason,
+      rejectionReason: booking.rejectionReason,
       status: booking.status,
       createdAt: booking.createdAt,
     };

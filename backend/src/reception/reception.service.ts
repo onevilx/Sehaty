@@ -23,11 +23,14 @@ export class ReceptionService {
       dto.action === 'start_review' ? 'SUBMITTED' : 'IN_REVIEW',
       dto.reason,
     );
-    // Preserve the existing response contract. This reason is not persisted.
+    // Repeated rejections return the saved explanation, never a new unsaved one.
     return {
       booking: result.booking,
       action: dto.action,
-      reason: dto.reason ?? null,
+      reason:
+        dto.action === 'reject'
+          ? (result.booking.rejectionReason ?? null)
+          : (dto.reason ?? null),
     };
   }
 
