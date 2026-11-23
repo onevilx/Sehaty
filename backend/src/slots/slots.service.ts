@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   ForbiddenException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { randomBytes } from 'node:crypto';
@@ -83,6 +84,14 @@ export class SlotsService {
         },
       );
     } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2003'
+      ) {
+        throw new UnauthorizedException(
+          'Account no longer exists. Please sign in again',
+        );
+      }
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2034'
