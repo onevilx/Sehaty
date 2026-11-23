@@ -6,6 +6,7 @@ import {
 } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
+import { useAuth } from "../../auth/AuthContext";
 import { SButton } from "../../components/ui/SButton";
 import documentIcon from "../../assets/patient/document.svg";
 
@@ -25,12 +26,20 @@ export default function AppointmentDocuments({
   const { text } = usePatientTranslation();
 
   const request = useAuthenticatedRequest();
+  const { hasPermission } = useAuth();
+  const canRead = hasPermission("read", "document");
   const [documents, setDocuments] = useState<PatientDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
+    if (!canRead) {
+      setDocuments([]);
+      setLoading(false);
+      setError("You do not have the required permissions");
+      return;
+    }
     let active = true;
     const controller = new AbortController();
     setLoading(true);
@@ -57,7 +66,9 @@ export default function AppointmentDocuments({
       active = false;
       controller.abort();
     };
-  }, [bookingId, request, reload]);
+  }, [bookingId, request, reload, canRead]);
+
+  if (!canRead) return null;
 
   return (
     <section
