@@ -79,7 +79,7 @@ export class SchedulesService {
       createScheduleDto.endTime,
     );
 
-    return this.runSerializableTransaction(async (tx) => {
+    const schedule = await this.runSerializableTransaction(async (tx) => {
       await this.ensureResourceExists(createScheduleDto.resourceId, tx);
       const overlappingSchedule = await this.findOverlappingSchedule(
         createScheduleDto.resourceId,
@@ -96,6 +96,8 @@ export class SchedulesService {
         data: createScheduleDto,
       });
     });
+
+    return schedule;
   }
 
   private async ensureResourceExists(
@@ -149,7 +151,7 @@ export class SchedulesService {
       throw new BadRequestException('At least one field must be provided');
     }
 
-    return this.runSerializableTransaction(async (tx) => {
+    const result = await this.runSerializableTransaction(async (tx) => {
       const existingSchedule = await this.findOne(id, tx);
 
       const dayOfWeek =
@@ -172,18 +174,29 @@ export class SchedulesService {
       if (overlappingSchedule) {
         throw new ConflictException('Schedule overlaps an existing schedule');
       }
-      return tx.schedule.update({
+      const changed = Object.entries(updateScheduleDto).some(
+        ([key, value]) =>
+          value !== undefined &&
+          existingSchedule[key as keyof typeof existingSchedule] !== value,
+      );
+      if (!changed) return existingSchedule;
+      const schedule = await tx.schedule.update({
         where: { id },
         data: updateScheduleDto,
       });
+      return schedule;
     });
+
+    return result;
   }
 
   async remove(id: string) {
-    await this.findOne(id);
-
-    return this.prisma.schedule.delete({
-      where: { id },
+    const result = await this.runSerializableTransaction(async (tx) => {
+      await this.findOne(id, tx);
+      const schedule = await tx.schedule.delete({ where: { id } });
+      return schedule;
     });
+
+    return result;
   }
 }

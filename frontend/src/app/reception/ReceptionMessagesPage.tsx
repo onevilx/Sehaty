@@ -7,9 +7,12 @@ import {
   useReceptionTranslation,
 } from "./reception-i18n";
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronDown,
   FileText,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
   Search,
@@ -154,7 +157,11 @@ function conversationFromBooking(
 }
 
 export default function ReceptionMessagesPage() {
-  const { t } = useTranslation("reception");
+  const { t, i18n } = useTranslation("reception");
+  const rtl = i18n.dir() === "rtl";
+  const AppointmentArrow = rtl ? ArrowLeft : ArrowRight;
+  const CloseContextIcon = rtl ? PanelLeftClose : PanelRightClose;
+  const OpenContextIcon = rtl ? PanelLeftOpen : PanelRightOpen;
   const { locale, timeZone } = useReceptionTranslation();
   const [searchParams] = useSearchParams();
   const requestedBookingId = searchParams.get("bookingId");
@@ -480,9 +487,9 @@ export default function ReceptionMessagesPage() {
                   aria-pressed={isContextOpen}
                 >
                   {isContextOpen ? (
-                    <PanelRightClose size={18} aria-hidden="true" />
+                    <CloseContextIcon size={18} aria-hidden="true" />
                   ) : (
-                    <PanelRightOpen size={18} aria-hidden="true" />
+                    <OpenContextIcon size={18} aria-hidden="true" />
                   )}
                 </button>
               </header>
@@ -661,7 +668,7 @@ export default function ReceptionMessagesPage() {
                 onClick={() => setIsContextOpen(false)}
                 aria-label={t("messages.conversation.collapseContext")}
               >
-                <PanelRightClose size={18} aria-hidden="true" />
+                <CloseContextIcon size={18} aria-hidden="true" />
               </button>
             </div>
 
@@ -689,7 +696,7 @@ export default function ReceptionMessagesPage() {
                     className="messages-context-action"
                     to={`/reception/reviews/${selectedConversation.bookingId}`}
                   >
-                    <ArrowRight size={17} aria-hidden="true" />
+                    <AppointmentArrow size={17} aria-hidden="true" />
                     {t("messages.context.viewAppointment")}
                   </SButtonLink>
                 }
