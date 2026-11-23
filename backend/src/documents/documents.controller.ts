@@ -36,6 +36,7 @@ type AuthenticatedRequest = Request & { user: JwtPayload };
 @Controller('booking')
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles('patient')
+@RequirePermissions({ action: 'read', resource: 'document' })
 export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
 
@@ -73,6 +74,8 @@ export class DocumentsController {
   }
 
   @Put(':id/documents/:docId/replacement')
+  // Replacements upload new bytes using the existing seeded patient grant.
+  @RequirePermissions({ action: 'create', resource: 'document' })
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
@@ -101,6 +104,7 @@ export class DocumentsController {
    * Fields: file (the binary), docType ('ID' | 'REFERRAL')
    */
   @Post(':id/documents')
+  @RequirePermissions({ action: 'create', resource: 'document' })
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
@@ -147,6 +151,7 @@ export class DocumentsController {
    * Delete a document — only allowed while booking is DRAFT.
    */
   @Delete(':id/documents/:docId')
+  @RequirePermissions({ action: 'delete', resource: 'document' })
   remove(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('docId', ParseUUIDPipe) docId: string,
