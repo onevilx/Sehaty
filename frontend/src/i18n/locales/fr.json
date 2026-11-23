@@ -68,6 +68,8 @@
       "twoFactorHelp": "Protégez votre compte avec un code à six chiffres envoyé par e-mail.",
       "enabled": "Activée",
       "disabled": "Désactivée",
+      "enabledMessage": "L’authentification à deux facteurs est activée.",
+      "disabledMessage": "L’authentification à deux facteurs est désactivée.",
       "enable": "Activer la 2FA",
       "disable": "Désactiver la 2FA",
       "sendingCode": "Envoi du code…",

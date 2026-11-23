@@ -118,6 +118,8 @@ function PatientPanel({
 
 export default function DoctorBoard() {
   const { t, i18n } = useTranslation();
+  const PreviousWeekIcon = i18n.dir() === "rtl" ? ArrowRight : ArrowLeft;
+  const NextWeekIcon = i18n.dir() === "rtl" ? ArrowLeft : ArrowRight;
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [date, setDate] = useState("");
@@ -347,14 +349,14 @@ export default function DoctorBoard() {
             aria-label={t("doctor.previousWeek")}
             onClick={() => move(-7)}
           >
-            <ArrowLeft size={15} />
+            <PreviousWeekIcon size={15} />
           </button>
           <button
             type="button"
             aria-label={t("doctor.nextWeek")}
             onClick={() => move(7)}
           >
-            <ArrowRight size={15} />
+            <NextWeekIcon size={15} />
           </button>
           <button
             type="button"

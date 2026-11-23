@@ -68,6 +68,8 @@
       "twoFactorHelp": "Protect your account with a six-digit code sent to your email.",
       "enabled": "Enabled",
       "disabled": "Disabled",
+      "enabledMessage": "Two-factor authentication enabled",
+      "disabledMessage": "Two-factor authentication disabled",
       "enable": "Enable 2FA",
       "disable": "Disable 2FA",
       "sendingCode": "Sending code...",
