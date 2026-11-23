@@ -435,5 +435,7 @@
   "Ultrasound Machine": "جهاز الموجات فوق الصوتية",
   "Test results": "نتائج الفحوصات",
   "Insurance document": "وثيقة التأمين",
-  "Other document": "مستند آخر"
+  "Other document": "مستند آخر",
+  "Rejection explanation": "سبب الرفض",
+  "No rejection explanation was recorded. Contact reception for more information.": "لم يُسجَّل سبب للرفض. تواصل مع الاستقبال لمزيد من المعلومات."
 }

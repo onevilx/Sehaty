@@ -3,6 +3,7 @@ export interface PatientBooking {
   resourceId: string;
   type: string;
   reason: string | null;
+  rejectionReason?: string | null;
   status: string;
   createdAt: string;
   slot: { startAt: string; endAt: string } | null;

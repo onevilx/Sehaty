@@ -63,6 +63,7 @@ export class BookingStaffService {
             slotId: booking.slotId,
             type: booking.type,
             reason: booking.reason,
+            rejectionReason: booking.rejectionReason,
             status: booking.status,
             createdAt: booking.createdAt,
           },

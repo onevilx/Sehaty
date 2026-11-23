@@ -47,6 +47,20 @@ export default function AppointmentDetails({
         <p className="patient-secondary">
           {getBookingStatusInfo(booking.status).message}
         </p>
+        {booking.status === "REJECTED" && (
+          <section
+            className="patient-info-box patient-rejection-explanation"
+            aria-label={text("Rejection explanation")}
+          >
+            <h3>{text("Rejection explanation")}</h3>
+            <p dir="auto">
+              {booking.rejectionReason ||
+                text(
+                  "No rejection explanation was recorded. Contact reception for more information.",
+                )}
+            </p>
+          </section>
+        )}
         <h3>{resourceName || getBookingTypeLabel(booking)}</h3>
         <div className="patient-info-box">
           <p className="patient-secondary">{text("Requested time")}</p>
