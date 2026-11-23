@@ -6,12 +6,13 @@ jest.mock('@nestjs/jwt', () => ({
   JwtService: class JwtService {},
 }));
 
-import { INestApplication } from '@nestjs/common';
+import { ForbiddenException, INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsService } from '../auth/permissions.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ResourcesController } from './resources.controller';
 import { ResourcesService } from './resources.service';
@@ -32,6 +33,7 @@ describe('ResourcesController authorization', () => {
     verifyAsync: jest.fn(),
   };
   const prismaMock = { user: { findUnique: jest.fn() } };
+  const permissionsMock = { assertAll: jest.fn() };
 
   const createDto = {
     clinicId: 'clinic-1',
@@ -42,6 +44,7 @@ describe('ResourcesController authorization', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    permissionsMock.assertAll.mockResolvedValue(undefined);
     prismaMock.user.findUnique.mockImplementation(
       async ({ where }: { where: { id: string } }) => {
         const rolesByAccount: Record<string, string[]> = {
@@ -64,6 +67,7 @@ describe('ResourcesController authorization', () => {
       providers: [
         JwtAuthGuard,
         RolesGuard,
+        { provide: PermissionsService, useValue: permissionsMock },
         { provide: PrismaService, useValue: prismaMock },
         {
           provide: ResourcesService,
@@ -158,6 +162,21 @@ describe('ResourcesController authorization', () => {
         email: 'admin@example.com',
         roles: ['admin'],
       });
+    });
+
+    it('rejects an Admin PATCH when its configured permission is denied', async () => {
+      permissionsMock.assertAll.mockRejectedValueOnce(
+        new ForbiddenException('Permission removed'),
+      );
+      await request(app.getHttpServer())
+        .patch('/resources/resource-1')
+        .set('Authorization', 'Bearer admin-token')
+        .send({ name: 'Forbidden change' })
+        .expect(403);
+      expect(resourcesServiceMock.update).not.toHaveBeenCalled();
+      expect(permissionsMock.assertAll).toHaveBeenCalledWith('admin-1', [
+        { action: 'update', resource: 'resource' },
+      ]);
     });
 
     it('allows POST and calls create', async () => {
