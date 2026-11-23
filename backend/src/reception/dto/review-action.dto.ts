@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, Length } from 'class-validator';
 
 export class ReviewActionDto {
   @IsIn(['approve', 'start_review', 'reject'])
@@ -6,6 +6,6 @@ export class ReviewActionDto {
 
   @IsOptional()
   @IsString()
-  @MinLength(3)
+  @Length(3, 1000)
   reason?: string;
 }

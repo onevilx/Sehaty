@@ -72,6 +72,7 @@ export class BookingController {
       dto.action,
       bookingActor(req.user),
       dto.expectedStatus,
+      dto.reason,
     );
   }
 
