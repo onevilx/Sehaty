@@ -18,7 +18,7 @@ body:has(.auth-login-page)::after {
   position: relative;
   isolation: isolate;
   display: flex;
-  min-height: 1000px;
+  min-height: max(1000px, 100dvh);
   overflow: hidden;
   flex-direction: column;
   align-items: center;
@@ -611,11 +611,11 @@ body:has(.auth-login-page)::after {
 
 @media (max-width: 767px) {
   .auth-login-page {
-    min-height: 922px;
+    min-height: max(922px, 100dvh);
   }
 
   .auth-login-page[dir="rtl"] {
-    min-height: 934px;
+    min-height: max(934px, 100dvh);
   }
 
   .auth-login-room-art,
