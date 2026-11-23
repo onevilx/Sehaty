@@ -27,12 +27,9 @@ model User {
   createdAt      DateTime       @default(now()) @map("created_at")
   doctorResource Resource?
   consultations  Consultation[]
-<<<<<<< HEAD
   heldSlots      Slot[] @relation("SlotHoldOwner")
-=======
   patientBookings Booking[] @relation("BookingPatient")
   reviewedDocuments Document[] @relation("DocumentReviewer")
->>>>>>> origin/main
 
   accounts           Account[]
   refreshSessions    RefreshSession[]
