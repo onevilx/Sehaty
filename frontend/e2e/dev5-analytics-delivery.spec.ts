@@ -242,7 +242,7 @@ test("Analytics updates from another account's booking approval and completion w
   }
 });
 
-test("personal queue delivery checks current read-queue even on an already connected socket", async ({
+test("personal queue delivery checks current read-queue for connected and reconnected sockets", async ({
   request,
 }) => {
   const fixture = JSON.parse(fixtureCommand("create"));
@@ -274,15 +274,35 @@ test("personal queue delivery checks current read-queue even on an already conne
       ).ok(),
     ).toBe(true);
     expect(patient.connected).toBe(true);
-    scopedDb(fixture, "restore");
+
+    // Reconnecting only restores the authenticated personal room. It must not
+    // restore queue delivery while the current database grant is still absent.
+    patient.disconnect();
+    const reconnectedPatient = await connected(fixture.users.patient.token);
+    sockets.push(reconnectedPatient);
+    const afterReconnect: any[] = [];
+    reconnectedPatient.on("queue-status-updated", (payload) =>
+      afterReconnect.push(payload),
+    );
+    expect(reconnectedPatient.connected).toBe(true);
     expect(
       (
         await request.post(`/api/queue/${queueEntry.id}/start`, { headers })
       ).ok(),
     ).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(afterReconnect).toEqual([]);
+
+    scopedDb(fixture, "restore");
+    expect(
+      (
+        await request.post(`/api/queue/${queueEntry.id}/complete`, { headers })
+      ).ok(),
+    ).toBe(true);
     await expect
-      .poll(() => received.map((event) => event.status))
-      .toEqual(["WAITING", "IN_PROGRESS"]);
+      .poll(() => afterReconnect.map((event) => event.status))
+      .toEqual(["DONE"]);
+    expect(received.map((event) => event.status)).toEqual(["WAITING"]);
     expect(unrelated).toEqual([]);
   } finally {
     sockets.forEach((socket) => socket.disconnect());
