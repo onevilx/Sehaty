@@ -1,5 +1,6 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import i18n from "./index";
 import { localizeError } from "./errors";
 import { ApiError } from "../api/api-client";
@@ -103,7 +104,14 @@ describe("Translated active screens and shared controls", () => {
       permissions: [{ id: "p", resource: "profile", action: "read" }],
     });
     await i18n.changeLanguage("fr");
-    render(<AdminRolesPage />);
+    render(
+      <RouterProvider
+        router={createMemoryRouter(
+          [{ path: "/admin/roles", element: <AdminRolesPage /> }],
+          { initialEntries: ["/admin/roles"] },
+        )}
+      />,
+    );
     expect(
       await screen.findByRole("checkbox", {
         name: "Patient: Consulter Profil",
