@@ -1,11 +1,25 @@
 # Sehaty — Dev 5 Simple Working Map
 
+## Notification scope reduction — 2026-11-23
+
+Dev2 withdrew the planned additional membership, resource and schedule
+notification events. Their unused listeners, recipient policies, event types and
+associated tests have been removed. They are no longer producer dependencies for
+Dev5. The role-change listener, existing HTTP action confirmations, booking,
+document/review, queue, consultation and Admin notifications, delivery and
+deduplication remain in place. `clinic.member.access.changed` still revokes socket
+access. The earlier #128/#129 producer plan below is superseded by this scope.
+
+Verified: 532 backend tests across 58 suites and the Nest/Prisma build pass.
+Three obsolete tests were removed with the withdrawn flows; the retained role
+delivery, notification coverage/deduplication and clinic socket-revocation tests pass.
+
 ## Latest review — 2026-11-23
 
 Pulled main through `4f35783`, including Dev1's merged role-change producer
 (PR #130, issue #127 now closed). A real Admin role-update request now verifies
 one generic notice for the affected user and no extra notice on an unchanged
-retry. Dev2 producers (#128) and full integration acceptance (#129) remain open.
+retry. The later scope reduction above removes the additional Dev2 producer work.
 
 The shared gateway now checks current `read queue` before personal
 `queue-status-updated` delivery, including already connected sockets. QueueService
@@ -43,8 +57,8 @@ its containers, network, volumes and temporary credentials were removed afterwar
 The normal local application and user data were retained.
 
 This verifies fresh deployment in Docker's Linux containers on this Mac; a separate
-Linux host was not tested. Remaining owner work is #128 → #129 notification
-integration and protected rejection reasons in #132, plus final team acceptance.
+Linux host was not tested. Protected rejection reasons in #132 and final team
+acceptance remain separate from the notification scope reduction above.
 
 ## Unified realtime integration — 2026-11-22
 
@@ -112,8 +126,9 @@ Booking changes invalidate authorized personal rooms with `booking.updated`;
 Doctor Workspace, consultation history/details and Studio reload through REST
 and recover after reconnect without overwriting unsaved clinical drafts.
 
-The Dev1/Dev2 event consumers are ready; producers in those modules remain their
-owners' work. Dev3's merged cancellation/replacement delivery was verified with
+The retained domain consumer handles Dev1 role changes. The additional Dev2
+consumer plan was withdrawn in the scope reduction above. Dev3's merged
+cancellation/replacement delivery was verified with
 separate sessions. Dev4 owns Reception refresh integration and chat fixes.
 English/French/Arabic and RTL are preserved. Friends/Presence, Organization and
 User Interaction remain pending team decisions.
