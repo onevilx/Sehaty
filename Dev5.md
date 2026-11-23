@@ -29,6 +29,23 @@ passed. Disposable users and roles were cleaned up. These are implementation
 checks, not awarded module points. This change includes the fixes, tests and
 evidence; the user's separate `.env.example` edit is excluded.
 
+### Release verification and fresh deployment rehearsal — 2026-11-23
+
+The final code passed the same 535 backend tests, 487 frontend tests, 15 Chrome
+scenarios and 40 realtime checks again, plus both production builds.
+A separate Compose project with empty PostgreSQL/MinIO volumes applied all 18
+migrations and bootstrapped its clinic, RBAC and Admin. HTTPS, frontend assets,
+login/refresh, WSS authentication/updates, private multipart uploads and signed
+downloads, Doctor finalization and patient-summary privacy all passed there.
+Restart preserved accounts, password, notifications, stored documents and an
+intentionally revoked permission. The disposable project published no host ports;
+its containers, network, volumes and temporary credentials were removed afterward.
+The normal local application and user data were retained.
+
+This verifies fresh deployment in Docker's Linux containers on this Mac; a separate
+Linux host was not tested. Remaining owner work is #128 → #129 notification
+integration and protected rejection reasons in #132, plus final team acceptance.
+
 ## Unified realtime integration — 2026-11-22
 
 Merged Dev4 PR #126 (`f40255a`) is integrated. Booking transitions now use the

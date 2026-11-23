@@ -58,6 +58,44 @@ The first added unit test used a dynamic import unsupported by this Jest runtime
 it was corrected to the project's ordinary static Prisma import before the full
 passing backend run. Neither was hidden by weakening the acceptance criteria.
 
+## Release verification and fresh Docker deployment — 2026-11-23
+
+Reverified the final production code on main `4f35783` plus `c4f1d92`: 535 backend
+tests, 487 frontend tests, 15 browser scenarios, 40 realtime checks and both
+production builds passed. No production change was needed during this release
+verification; the added changes record the deployment evidence below.
+
+Created an isolated Compose project from the resolved deployment configuration,
+reusing the built application images and existing bootstrap entrypoint. It used
+fresh PostgreSQL/MinIO volumes, independent generated credentials and network,
+read-only local nginx configuration/certificate mounts, and no published host
+ports. The normal application's containers, volumes, grants and local settings
+were retained.
+
+| Fresh-deployment check | Result |
+| --- | --- |
+| Automatic startup | All 18 migrations applied; bootstrap created only its Admin, four roles and the clinic membership. |
+| HTTPS and frontend | nginx returned the built page and JavaScript asset over HTTPS; HTTP redirected; unauthenticated private API returned 401. |
+| Login and refresh | Generated bootstrap credentials authenticated; the refresh cookie worked through nginx; empty authorized Analytics returned correct zero totals. |
+| WSS and recipients | Missing-token connection rejected; a real review approval delivered the Doctor's booking update and Admin's Analytics invalidation through nginx WSS. Non-member Admin was denied summary and overview. |
+| Documents | Real multipart upload succeeded, signed HTTPS download succeeded, unsigned object access returned 403, and an unrelated patient received 404. |
+| Doctor workflow | Approval, queue entry, call/start, consultation save/finalize and published patient summary worked. The summary excluded the private clinical assessment. |
+| Bootstrap after restart | Accounts, existing password hash, notification count and role grants persisted. An intentionally removed Admin read-notification grant stayed removed (HTTP 403), while Analytics remained accessible. |
+| Storage after restart | A private document survived the MinIO restart and remained available through a signed HTTPS URL. |
+| Cleanup | Workflow fixtures were cleaned up; the isolated project's containers, volumes, network and temporary credential files were removed. Original local services remained running; original test-user and temporary-role counts returned to zero. |
+
+Logs: `/tmp/sehaty-release-{backend,frontend,browser,realtime}.log`,
+`/tmp/sehaty-release-{backend,frontend}-build.log` and
+`/tmp/sehaty-release-clean-{startup,workflow,restart,cleanup}.log`.
+The temporary rehearsal probe remains at `/tmp/sehaty-clean-probe.cjs`; it contains
+no embedded credentials and was run only in the disposable environment.
+
+This is a fresh-database deployment rehearsal inside Docker's Linux containers
+on the existing Mac, not a claim that an independent Linux host or fresh image
+build on that host was verified. Owner notification producers in #128 and full
+#129 acceptance, protected rejection-reason storage/display in #132, and final
+team acceptance remain outstanding.
+
 ## Unified booking delivery and socket readiness — 2026-11-22
 
 Based on merged Dev4 PR #126 at `f40255a`. This section supersedes the older
