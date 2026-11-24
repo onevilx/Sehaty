@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import type { OAuthService } from './oauth/oauth.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { VerifyTwoFactorCodeDto } from './dto/verify-two-factor-code.dto';
@@ -58,6 +59,7 @@ describe('AuthController refresh cookies', () => {
     controller = new AuthController(
       authService as unknown as AuthService,
       configService as unknown as ConfigService,
+      {} as OAuthService,
     );
 
     response = {
