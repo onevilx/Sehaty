@@ -16,7 +16,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 170px;
+  width: fit-content;
+  min-width: 170px;
+  max-width: 100%;
   min-height: 40px;
   padding: 0 16px;
   color: #104f46;
@@ -25,7 +27,8 @@
   border-radius: 8px;
   font: 500 16px/26px var(--font-body);
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
 }
 
 .account-back-button:hover {
@@ -91,7 +94,7 @@
 }
 
 .account-identity-roles span {
-  padding: 4px 8px;
+  padding: 8px;
   color: #104f46;
   background: #f5f5ee;
   border-radius: 8px;
@@ -105,7 +108,7 @@
 }
 
 .account-photo-button {
-  min-width: 150px;
+  min-width: 172px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -390,7 +393,9 @@
 
 @media (max-width: 700px) {
   .account-page {
-    padding-inline: 8px;
+    padding-inline: 4px;
+    --account-avatar-size: 64px;
+    --account-avatar-font: 17.143px;
   }
 
   .account-page-heading h1 {
@@ -406,21 +411,36 @@
   }
 
   .account-identity-main {
-    flex-direction: column;
-    text-align: center;
+    gap: 14px;
+    text-align: start;
   }
 
   .account-identity-copy {
-    justify-items: center;
+    justify-items: start;
   }
 
   .account-identity-copy > strong {
-    font-size: 21px;
-    line-height: 30px;
+    font-size: 20px;
+    line-height: 32px;
+  }
+
+  .account-identity-copy > span {
+    font-size: 13px;
+  }
+
+  .account-tabs a {
+    font-size: 12px;
+    line-height: 18px;
+    padding-inline: 4px;
+  }
+  .account-tabs a.is-active {
+    font-size: 14px;
+    line-height: 26px;
+    white-space: nowrap;
   }
 
   .account-identity-roles {
-    justify-content: center;
+    justify-content: start;
   }
 
   .account-photo-button {
@@ -457,11 +477,5 @@
 
   .account-security-summary {
     flex-direction: column;
-  }
-}
-
-@media (max-width: 390px) {
-  .account-tabs a {
-    font-size: 13px;
   }
 }

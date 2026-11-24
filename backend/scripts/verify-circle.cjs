@@ -1,14 +1,16 @@
 // Run after building and applying migrations to a disposable database.
 require('reflect-metadata');
 const assert = require('node:assert/strict');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, randomBytes } = require('node:crypto');
 const { ValidationPipe } = require('@nestjs/common');
-const { NestFactory } = require('@nestjs/core');
+const { Test } = require('@nestjs/testing');
 const { JwtService } = require('@nestjs/jwt');
 const { io } = require('socket.io-client');
 const { AppModule } = require('../dist/src/app.module');
 const { EventEmitter2 } = require('@nestjs/event-emitter');
 const { PrismaService } = require('../dist/src/prisma/prisma.service');
+const { AppGateway } = require('../dist/src/gateway/app.gateway');
+const { AvatarStorageService } = require('../dist/src/storage/avatar-storage.service');
 
 if (
   process.env.NODE_ENV !== 'test' ||
@@ -19,6 +21,9 @@ if (
     'Set NODE_ENV=test and point both database variables at your disposable database',
   );
 }
+// Only Circle/account persistence and sockets are exercised; do not initialize
+// the regular MinIO avatar bucket or send mail during this isolated verification.
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
 
 function nextEvent(socket, name) {
   return new Promise((resolve, reject) => {
@@ -34,12 +39,17 @@ function nextEvent(socket, name) {
 }
 
 async function verify() {
-  const app = await NestFactory.create(AppModule, { logger: ['error'] });
+  const module = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(AvatarStorageService)
+    .useValue({})
+    .compile();
+  const app = module.createNestApplication({ logger: ['error'] });
   const sockets = [];
   const userIds = [];
   let roleId;
   const prisma = app.get(PrismaService);
   try {
+    app.enableCors({ origin: true, credentials: true });
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -50,6 +60,18 @@ async function verify() {
     await app.listen(0, '127.0.0.1');
     const url = await app.getUrl();
     const jwt = app.get(JwtService);
+    const gateway = app.get(AppGateway);
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    async function presence(user, online) {
+      for (let i = 0; i < 100; i++) {
+        if ((await gateway.getOnlineUserIds([user.id])).includes(user.id) === online) {
+          await gateway.notifyPresenceChange(user.id);
+          return;
+        }
+        await pause(10);
+      }
+      assert.fail('Authenticated socket presence did not converge');
+    }
 
     async function account(name, role) {
       const user = await prisma.user.create({
@@ -134,8 +156,12 @@ async function verify() {
       platformMutations++;
     });
     const events = [[], [], []];
+    const presenceEvents = [[], [], []];
     [aSocket, bSocket, outsiderSocket].forEach((socket, i) =>
       socket.on('circle.changed', (payload) => events[i].push(payload)),
+    );
+    [aSocket, bSocket, outsiderSocket].forEach((socket, i) =>
+      socket.on('circle.presence', (payload) => presenceEvents[i].push(payload)),
     );
     async function changed(operation, status) {
       const deliveries = Promise.all(
@@ -194,6 +220,14 @@ async function verify() {
     const incoming = (await api(b, 'GET', base)).body.incoming;
     assert.equal(incoming[0].user.id, a.id);
     assert.equal('online' in incoming[0], false);
+    aSocket.disconnect();
+    await presence(a, false);
+    const pendingReconnect = nextEvent(aSocket, 'connect');
+    aSocket.connect();
+    await pendingReconnect;
+    await presence(a, true);
+    await pause(30);
+    assert.deepEqual(presenceEvents, [[], [], []], 'Pending/unrelated users must receive no presence');
     const accepted = await changed(() => accept(b, pending.id), 200);
     assert.equal(accepted.status, 'ACCEPTED');
     assert.equal((await accept(b, pending.id)).status, 409);
@@ -206,7 +240,7 @@ async function verify() {
       snapshot.friends.map((friend) => friend.user.id),
       [b.id],
     );
-    assert.equal('online' in snapshot.friends[0], false);
+    assert.equal(snapshot.friends[0].online, true);
     assert.equal((await api(b, 'GET', base)).body.friends[0].user.id, a.id);
     const safe = (await api(a, 'GET', profile(b))).body;
     assert.deepEqual(safe, {
@@ -215,15 +249,45 @@ async function verify() {
       avatar_url: null,
       member_since: b.createdAt,
       connected_since: persisted.updatedAt.toISOString(),
+      online: true,
     });
     assert.equal((await api(stranger, 'GET', profile(b))).status, 404);
     console.log(
       'PASS request, replay, acceptance, symmetric read, safe dates and private events',
     );
 
+    const secondTab = await connect(a);
+    await presence(a, true);
+    aSocket.disconnect();
+    await presence(a, true);
+    await pause(30);
+    assert.deepEqual(presenceEvents, [[], [], []], 'Extra tabs must not duplicate online transitions');
+    const offline = nextEvent(bSocket, 'circle.presence');
+    secondTab.disconnect();
+    assert.deepEqual(await offline, { user_id: a.id, online: false });
+    assert.equal((await api(b, 'GET', base)).body.friends[0].online, false);
+    const restored = nextEvent(bSocket, 'circle.presence');
+    const reconnected = nextEvent(aSocket, 'connect');
+    aSocket.connect();
+    await reconnected;
+    assert.deepEqual(await restored, { user_id: a.id, online: true });
+    assert.equal((await api(b, 'GET', base)).body.friends[0].online, true);
+    assert.deepEqual(presenceEvents[2], [], 'Unrelated user must receive no accepted-friend presence');
+    console.log('PASS accepted-friend live presence, multiple tabs, last disconnect, reconnect and REST snapshots');
+
     await changed(() => remove(a, pending.id), 204);
     assert.equal((await api(a, 'GET', profile(b))).status, 404);
     assert.equal((await remove(a, pending.id)).status, 404);
+    const beforeRemoved = presenceEvents[1].length;
+    aSocket.disconnect();
+    await presence(a, false);
+    const removedReconnect = nextEvent(aSocket, 'connect');
+    aSocket.connect();
+    await removedReconnect;
+    await presence(a, true);
+    await pause(30);
+    assert.equal(presenceEvents[1].length, beforeRemoved, 'Removed friends must receive no further presence');
+    console.log('PASS removed friend loses profile and live-presence access');
     const decline = await changed(() => send(a, b), 201);
     await changed(() => remove(b, decline.id), 204);
     const cancel = await changed(() => send(a, b), 201);
@@ -287,6 +351,9 @@ async function verify() {
       'PASS account delete cascades pending/accepted rows, invalidates peers and revokes socket',
     );
     console.log('PASS existing own-profile read/update');
+    if (process.env.CIRCLE_BROWSER === '1') {
+      await require('./verify-circle-browser.cjs')({ app, prisma, jwt, url });
+    }
   } finally {
     sockets.forEach((socket) => socket.disconnect());
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
