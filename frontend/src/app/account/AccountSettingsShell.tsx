@@ -6,7 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { getDefaultWorkspace } from "../../auth/role-routing";
 import ProfileAvatarSection from "../profile/ProfileAvatarSection";
 
-type AccountSection = "profile" | "security" | "preferences";
+type AccountSection = "profile" | "circle" | "security" | "preferences";
 
 interface AccountSettingsShellProps {
   activeSection: AccountSection;
@@ -26,6 +26,7 @@ export default function AccountSettingsShell({
 
   const tabs = [
     { key: "profile", label: t("account.tabs.profile"), to: "/profile" },
+    { key: "circle", label: t("circle:title"), to: "/profile?section=circle" },
     { key: "security", label: t("account.tabs.security"), to: "/settings" },
     {
       key: "preferences",

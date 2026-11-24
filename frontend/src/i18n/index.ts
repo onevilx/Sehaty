@@ -10,6 +10,9 @@ import patientFr from "./patient/fr.json";
 import receptionEn from "./reception/en.json";
 import receptionAr from "./reception/ar.json";
 import receptionFr from "./reception/fr.json";
+import circleEn from "./circle/en.json";
+import circleFr from "./circle/fr.json";
+import circleAr from "./circle/ar.json";
 import { getLanguageCode, LANGUAGES } from "./languages";
 
 function syncDirection(language: string) {
@@ -23,9 +26,24 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: en, patient: patientEn, reception: receptionEn },
-      ar: { translation: ar, patient: patientAr, reception: receptionAr },
-      fr: { translation: fr, patient: patientFr, reception: receptionFr },
+      en: {
+        translation: en,
+        patient: patientEn,
+        reception: receptionEn,
+        circle: circleEn,
+      },
+      ar: {
+        translation: ar,
+        patient: patientAr,
+        reception: receptionAr,
+        circle: circleAr,
+      },
+      fr: {
+        translation: fr,
+        patient: patientFr,
+        reception: receptionFr,
+        circle: circleFr,
+      },
     },
     supportedLngs: LANGUAGES.map(({ code }) => code),
     nonExplicitSupportedLngs: true,
