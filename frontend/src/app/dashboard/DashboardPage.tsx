@@ -16,6 +16,7 @@ import {
 import DashboardBookingList from "./DashboardBookingList";
 import DashboardDocuments from "./DashboardDocuments";
 import DashboardVisit from "./DashboardVisit";
+import { CircleDashboardPreview } from "../../circle/CircleDashboardPreview";
 import "../appointments/appointments.css";
 import "./dashboard.css";
 
@@ -155,6 +156,7 @@ export default function DashboardPage() {
           />
         </>
       )}
+      <CircleDashboardPreview />
     </section>
   );
 }
