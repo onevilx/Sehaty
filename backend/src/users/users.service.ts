@@ -15,6 +15,7 @@ import { AvatarStorageService } from '../storage/avatar-storage.service';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UpdateUserRolesDto } from './dto/update-user-roles.dto';
 import { randomUUID } from 'node:crypto';
+import { CircleService } from './circle.service';
 import type { UserChangeEvent } from '../notifications/domain-notifications.listener';
 
 @Injectable()
@@ -24,6 +25,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly avatarStorage: AvatarStorageService,
     @Optional() private readonly events?: EventEmitter2,
+    @Optional() private readonly circle?: CircleService,
   ) {}
 
   async findMe(userId: string) {
@@ -538,10 +540,10 @@ export class UsersService {
       );
     }
 
-    let avatarUrl: string | null;
+    let deleted: { avatarUrl: string | null; circlePeers: string[] };
 
     try {
-      avatarUrl = await this.prisma.$transaction(
+      deleted = await this.prisma.$transaction(
         async (tx) => {
           const user = await tx.user.findUnique({
             where: {
@@ -635,9 +637,20 @@ export class UsersService {
             );
           }
 
+          const connections = await tx.friendship.findMany({
+            where: {
+              OR: [{ requesterId: targetUserId }, { addresseeId: targetUserId }],
+            },
+            select: { requesterId: true, addresseeId: true },
+          });
           await tx.user.delete({ where: { id: targetUserId } });
 
-          return user.avatarUrl;
+          return {
+            avatarUrl: user.avatarUrl,
+            circlePeers: connections.map(({ requesterId, addresseeId }) =>
+              requesterId === targetUserId ? addresseeId : requesterId,
+            ),
+          };
         },
         {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
@@ -665,6 +678,15 @@ export class UsersService {
       throw error;
     }
 
+    const { avatarUrl, circlePeers } = deleted;
+    await this.circle?.publishChanged(circlePeers);
+    try {
+      await this.events?.emitAsync(AUTHORIZATION_CHANGED_EVENT, {
+        userIds: [targetUserId],
+      });
+    } catch {
+      this.logger.warn('Committed account deletion could not revoke sockets');
+    }
     await this.deleteAvatarFileSafely(avatarUrl);
   }
 }

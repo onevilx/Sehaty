@@ -12,6 +12,12 @@ import { NotificationsService } from './notifications.service';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { MutationStateService } from './mutation-state.service';
 
+// Circle writes already refresh their participants through private socket events.
+export const circleMutationPaths = new Set([
+  '/users/me/circle',
+  '/users/me/circle/:id',
+]);
+
 /** Explicit HTTP coverage; existing clinical events keep their recipient-specific notifications. */
 export const mutationNotifications: Record<
   string,
@@ -115,6 +121,7 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
         if (
           request.user &&
           ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) &&
+          !circleMutationPaths.has(route) &&
           !route.startsWith('/notifications') &&
           !route.startsWith('/auth/')
         ) {
