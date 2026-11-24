@@ -40,7 +40,31 @@ model User {
   clinicMemberships  ClinicMember[]
   TwoFactorChallenge TwoFactorChallenge[]
 
+  friendshipsRequested Friendship[] @relation("CircleRequester")
+  friendshipsReceived  Friendship[] @relation("CircleAddressee")
+
   @@map("users")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  requesterId String           @map("requester_id")
+  addresseeId String           @map("addressee_id")
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  requester User @relation("CircleRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("CircleAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@index([requesterId, status])
+  @@index([addresseeId, status])
+  @@map("friendships")
 }
 
 model Account {
