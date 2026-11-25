@@ -623,7 +623,7 @@ function TwoFactorForm({
       <div className="auth-login-otp" dir="ltr">
         {digits.map((digit, index) => (
           <input
-            // A fixed six-cell verification code intentionally uses the index.
+
             key={index}
             ref={(input) => {
               inputs.current[index] = input;

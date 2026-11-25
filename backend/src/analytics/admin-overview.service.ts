@@ -25,7 +25,6 @@ const bookingFields = {
 export class AdminOverviewService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Shared entry check for every endpoint exposing private clinic metrics. */
   async assertAccess(userId: string) {
     await this.context(userId);
   }
@@ -77,7 +76,7 @@ export class AdminOverviewService {
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
     const resourceIds = resources.map((item) => item.id);
-    // Independent reads allow the roster to stay useful when one source fails.
+
     const [bookingResult, queueResult, slotResult] = await Promise.allSettled([
       this.prisma.booking.findMany({
         where: {
@@ -307,8 +306,7 @@ export class AdminOverviewService {
       resourceOptions: resources,
       totalBookings: bookings.length,
       completedVisits: outcomes.completed,
-      // QueueEntry has no recorded service-start timestamp. Call timestamps
-      // describe a different transition and cannot establish service wait.
+
       averageWaitMin: null,
       waitHistoryAvailable: false,
       series,

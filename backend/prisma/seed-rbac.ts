@@ -136,8 +136,6 @@ export async function seedRbac(prisma: Prisma.TransactionClient) {
       permissionIds.push(permission.id);
     }
 
-    // Existing grants, including an empty set, are administrator configuration.
-    // Create the role and its default grants together only when it is missing.
     await prisma.role.upsert({
       where: { name: roleName },
       update: {},

@@ -7,7 +7,6 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AnalyticsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Owner events supply transition times; Dev 5 never updates QueueEntry.
   @OnEvent('patient.called')
   async recordCall(data: { booking_id: string }) {
     const entry = await this.prisma.queueEntry.findUnique({

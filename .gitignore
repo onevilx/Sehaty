@@ -1,8 +1,11 @@
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
 .DS_Store
 .npm/
-dev4_plan.md
-dev4_booking_lifecycle.mermaid
+*.log
+*.tsbuildinfo
+/backend/generated/prisma/
 

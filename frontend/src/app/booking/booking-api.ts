@@ -14,7 +14,6 @@ interface LoadBookingContextOptions {
   signal: AbortSignal;
 }
 
-/** Read the existing API contracts; this function does not create or hold anything. */
 export async function loadBookingContext({
   request,
   resourceId,

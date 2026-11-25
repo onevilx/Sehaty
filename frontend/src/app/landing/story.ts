@@ -27,7 +27,6 @@ export function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 }
 
-/** Positions come from the four source layouts, rather than reflecting the EN UI. */
 export function storyAt(progress: number, variant: StoryVariant) {
   const p = clamp(progress, 0, 0.79);
   const current = storyMoments.findLastIndex(([at]) => p >= at);

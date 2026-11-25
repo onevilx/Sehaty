@@ -9,7 +9,6 @@ import type { PatientBooking } from "./types";
 const CANCELLABLE_STATUSES = ["DRAFT", "SUBMITTED", "IN_REVIEW", "APPROVED"];
 const CANCELLATION_CUTOFF_MS = 20 * 60 * 1000;
 
-/** Display guidance only. The backend checks ownership, state and server time. */
 function cancellationUnavailable(booking: PatientBooking, now: number) {
   if (!booking.slot) {
     return booking.status === "DRAFT"
@@ -56,7 +55,7 @@ export default function AppointmentCancellation({
 
   async function cancel() {
     if (busy.current || !canCancel) return;
-    // Recheck at click time in case the confirmation dialog crossed the cutoff.
+
     const reason = cancellationUnavailable(booking, Date.now());
     if (reason) {
       setError(reason);
@@ -71,7 +70,7 @@ export default function AppointmentCancellation({
         body: JSON.stringify({ expectedStatus: booking.status }),
       });
       setOpen(false);
-      // Reload authoritative data, including status filters/counts and documents.
+
       onRefresh();
     } catch (cause) {
       setError(

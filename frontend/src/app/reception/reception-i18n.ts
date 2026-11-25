@@ -15,7 +15,6 @@ for (const dictionary of [en, ar, fr]) {
   }
 }
 
-/** Shared reception namespace; changing language never restarts API requests. */
 export function receptionText(
   message: string,
   values: TextValues = {},
@@ -66,7 +65,6 @@ export function receptionStatus(value: string) {
   return key ? receptionText(key) : value;
 }
 
-/** Keep backend errors out of translated screens unless a known message exists. */
 export function receptionError(message: string | null) {
   if (!message) return "";
   if (messageKeys.has(message)) return receptionText(message);

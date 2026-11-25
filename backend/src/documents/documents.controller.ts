@@ -74,7 +74,7 @@ export class DocumentsController {
   }
 
   @Put(':id/documents/:docId/replacement')
-  // Replacements upload new bytes using the existing seeded patient grant.
+
   @RequirePermissions({ action: 'create', resource: 'document' })
   @UseInterceptors(
     FileInterceptor('file', {
@@ -98,17 +98,12 @@ export class DocumentsController {
     );
   }
 
-  /**
-   * POST /booking/:id/documents
-   * Upload a document (multipart/form-data) to a DRAFT booking.
-   * Fields: file (the binary), docType ('ID' | 'REFERRAL')
-   */
   @Post(':id/documents')
   @RequirePermissions({ action: 'create', resource: 'document' })
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
-      // Busboy emits "limit" at the threshold; allow exactly 10 MiB through.
+
       limits: { fileSize: MAX_DOCUMENT_SIZE + 1, files: 1, fields: 1 },
     }),
   )
@@ -121,10 +116,6 @@ export class DocumentsController {
     return this.documentsService.upload(id, req.user.sub, file, dto);
   }
 
-  /**
-   * GET /booking/:id/documents
-   * List all documents attached to a booking.
-   */
   @Get(':id/documents')
   list(
     @Param('id', ParseUUIDPipe) id: string,
@@ -133,10 +124,6 @@ export class DocumentsController {
     return this.documentsService.listForBooking(id, req.user.sub);
   }
 
-  /**
-   * GET /booking/:id/documents/:docId
-   * Get a short-lived signed URL to view / download a specific document.
-   */
   @Get(':id/documents/:docId')
   getSignedUrl(
     @Param('id', ParseUUIDPipe) id: string,
@@ -146,10 +133,6 @@ export class DocumentsController {
     return this.documentsService.getSignedUrl(id, req.user.sub, docId);
   }
 
-  /**
-   * DELETE /booking/:id/documents/:docId
-   * Delete a document — only allowed while booking is DRAFT.
-   */
   @Delete(':id/documents/:docId')
   @RequirePermissions({ action: 'delete', resource: 'document' })
   remove(
