@@ -14,7 +14,6 @@ describe('SlotsController', () => {
   const slotsServiceMock = {
     hold: jest.fn(),
     release: jest.fn(),
-    book: jest.fn(),
   };
   beforeEach(async () => {
     jest.resetAllMocks();

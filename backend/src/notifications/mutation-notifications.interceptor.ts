@@ -64,7 +64,6 @@ export const mutationNotifications: Record<
   'POST /auth/2fa/disable/verify': ['security', 'updated'],
   'POST /slots/:id/hold': ['slotHold', 'created'],
   'POST /slots/:id/release': ['slotHold', 'deleted'],
-  'POST /slots/:id/book': ['slot', 'updated'],
 };
 
 // These transitions cannot return to their previous state. Persisted keys also
