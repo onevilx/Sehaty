@@ -1,7 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { mutationNotifications } from './mutation-notifications.interceptor';
+import {
+  circleMutationPaths,
+  mutationNotifications,
+} from './mutation-notifications.interceptor';
 
 // Session/OTP challenges are not domain CRUD. Notification acknowledgements must
 // not create another notification. Actual 2FA changes ARE in the coverage map.
@@ -56,7 +59,11 @@ describe('Application mutation coverage', () => {
               '/' +
               [argument(controller), argument(route)].filter(Boolean).join('/');
             const key = `${method} ${path}`;
-            if (!(key in mutationNotifications) && !acknowledgements.has(key))
+            if (
+              !(key in mutationNotifications) &&
+              !acknowledgements.has(key) &&
+              !circleMutationPaths.has(path)
+            )
               uncovered.push(key);
           }
         }
