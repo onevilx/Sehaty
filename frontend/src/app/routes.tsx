@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
+import { RouteLoading } from "../components/layout/RouteLoading";
 import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 import { adminRoutes } from "./admin/admin.routes";
 
@@ -71,6 +72,7 @@ export const router = createBrowserRouter([
 
   // ── Reception routes ──
   {
+    HydrateFallback: RouteLoading,
     element: (
       <RequireRole role={["receptionist", "admin"]} redirectTo="/dashboard" />
     ),
@@ -114,6 +116,7 @@ export const router = createBrowserRouter([
 
   // ── Authenticated routes ──
   {
+    HydrateFallback: RouteLoading,
     element: (
       <RequireAuth>
         <AppLayout />
