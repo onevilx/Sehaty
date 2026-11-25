@@ -31,7 +31,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       socket.disconnect();
       socket.auth = {};
 
-      // Prevent buffered events crossing between sessions.
       socket.sendBuffer.length = 0;
       socket.receiveBuffer.length = 0;
     }
@@ -50,15 +49,14 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       void refreshAccessToken()
         .then(async (token) => {
           await refreshUser();
-          // A changed token reconnects through the effect; an identical token
-          // needs an explicit retry because AuthContext may not rerender.
+
           if (active && token === accessToken) {
             socket.auth = { token };
             socket.connect();
           }
         })
         .catch(() => {
-          /* AuthContext clears a failed session. */
+
         });
     };
     const disconnected = (reason: string) => {

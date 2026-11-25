@@ -17,13 +17,11 @@ export class NotificationsController {
     return this.service.unreadCount(req.user.sub);
   }
 
-  /** GET /notifications — list current user's notifications */
   @Get()
   async findAll(@Req() req: Request & { user: JwtPayload }) {
     return this.service.findAllForUser(req.user.sub);
   }
 
-  /** POST /notifications/:id/read — mark one as read */
   @Post(':id/read')
   @RequirePermissions({ action: 'update', resource: 'notification' })
   async markRead(
@@ -33,7 +31,6 @@ export class NotificationsController {
     return this.service.markAsRead(id, req.user.sub);
   }
 
-  /** POST /notifications/read-all — mark all as read */
   @Post('read-all')
   @RequirePermissions({ action: 'update', resource: 'notification' })
   async markAllRead(@Req() req: Request & { user: JwtPayload }) {

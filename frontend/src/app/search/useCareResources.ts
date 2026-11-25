@@ -21,7 +21,6 @@ interface ResourceState {
   error: boolean;
 }
 
-/** Only reads the catalog. Selecting a resource never claims a Slot hold. */
 export function useCareResources({ query, type, sort, page }: ResourceFilters) {
   const request = useAuthenticatedRequest();
   const [retry, setRetry] = useState(0);
@@ -55,7 +54,6 @@ export function useCareResources({ query, type, sort, page }: ResourceFilters) {
     };
   }, [request, path, key]);
 
-  // Never show an older response under the newly selected filter labels.
   const current = state?.key === key ? state : null;
   return {
     result: current?.result ?? null,

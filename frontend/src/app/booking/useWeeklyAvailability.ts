@@ -7,7 +7,6 @@ import type {
   Slot,
 } from "./booking-types";
 
-/** One request per clinic-local date. One failed day does not hide the other days. */
 export function useWeeklyAvailability(
   resource: Resource | null,
   week: string,

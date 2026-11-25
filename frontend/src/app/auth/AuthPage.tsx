@@ -10,8 +10,6 @@ import type {
 } from "../../auth/types";
 import { Button } from "../components/ui/Button";
 
-// ── Types ──────────────────────────────────────────────────────────────────────
-
 interface RequestedLocation {
   pathname?: string;
   search?: string;
@@ -21,7 +19,6 @@ interface RequestedLocation {
 interface LoginRouteState {
   from?: RequestedLocation;
 }
-// ── Strings ────────────────────────────────────────────────────────────────────
 
 const STRINGS = {
   en: {
@@ -210,8 +207,6 @@ const STRINGS = {
   },
 } as const;
 
-// ── Global CSS ─────────────────────────────────────────────────────────────────
-
 const AUTH_CSS = `
   /* Autofill — override Chrome yellow */
   .auth-field:-webkit-autofill,
@@ -263,8 +258,6 @@ function AuthStyles() {
   return null;
 }
 
-// ── Helpers ────────────────────────────────────────────────────────────────────
-
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function passwordStrength(pw: string): "weak" | "fair" | "strong" {
@@ -272,8 +265,6 @@ function passwordStrength(pw: string): "weak" | "fair" | "strong" {
   if (pw.length >= 10 && /[0-9!@#$%^&*_\-+=]/.test(pw)) return "strong";
   return "fair";
 }
-
-// ── Theme hook ─────────────────────────────────────────────────────────────────
 
 function useTheme() {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
@@ -291,19 +282,12 @@ function useTheme() {
   return { theme, toggle };
 }
 
-// ── Font constants ─────────────────────────────────────────────────────────────
-
 const F = {
   plex: "'IBM Plex Sans Arabic', sans-serif",
   mono: "'IBM Plex Mono', monospace",
   tajawal: "'Tajawal', sans-serif",
   readex: "'Readex Pro', sans-serif",
 } as const;
-
-// ── Lang options ───────────────────────────────────────────────────────────────
-
-
-// ── Marks ──────────────────────────────────────────────────────────────────────
 
 function GoogleMark() {
   return (
@@ -334,7 +318,6 @@ function GoogleMark() {
   );
 }
 
-// 42 network logo mark — geometric path approximation at 18×18
 function FortytwoMark() {
   return (
     <svg
@@ -345,7 +328,7 @@ function FortytwoMark() {
       fill="none"
       style={{ flexShrink: 0 }}
     >
-      {/* "4" — diagonal + vertical + crossbar */}
+      {                                          }
       <polyline
         points="1.5,12.5 5.5,2 5.5,15.5"
         stroke="currentColor"
@@ -362,7 +345,7 @@ function FortytwoMark() {
         strokeWidth="2"
         strokeLinecap="round"
       />
-      {/* "2" — arc top, diagonal sweep, flat base */}
+      {                                              }
       <path
         d="M10.5,5.5 A3.5,3.5 0 1,1 17.5,5.5 L10.5,15.5 H18.5"
         stroke="currentColor"
@@ -373,8 +356,6 @@ function FortytwoMark() {
     </svg>
   );
 }
-
-// ── Lang dropdown — same design as landing page nav ────────────────────────────
 
 interface LangDropdownProps {
   lang: Lang;
@@ -523,8 +504,6 @@ function AuthLangDropdown({ lang, setLang }: LangDropdownProps) {
   );
 }
 
-// ── AuthField — input with animated label + dark-mode–safe fill ────────────────
-
 interface AuthFieldProps {
   label: string;
   type?: string;
@@ -581,7 +560,7 @@ function AuthField({
           width: "100%",
           height: "56px",
           paddingInlineStart: "20px",
-          // extra end padding to protect placeholder from browser chrome (autofill icon etc.)
+
           paddingInlineEnd: "24px",
           borderRadius: "var(--radius-pill)",
           border: `1.5px solid ${
@@ -591,7 +570,7 @@ function AuthField({
                 ? "var(--forest)"
                 : "var(--line-strong)"
           }`,
-          // --surface matches the card; keeps input visible via its border, not its depth
+
           background: "var(--surface)",
           color: "var(--forest)",
           fontFamily: F.plex,
@@ -622,8 +601,6 @@ function AuthField({
     </div>
   );
 }
-
-// ── PasswordField ─────────────────────────────────────────────────────────────
 
 interface PasswordFieldProps {
   label: string;
@@ -682,7 +659,7 @@ function PasswordField({
             width: "100%",
             height: "56px",
             paddingInlineStart: "20px",
-            // reserve room for "Show"/"Hide" button on both LTR and RTL
+
             paddingInlineEnd: "80px",
             borderRadius: "var(--radius-pill)",
             border: `1.5px solid ${
@@ -749,8 +726,6 @@ function PasswordField({
   );
 }
 
-// ── OrDivider — 1px --line rule, --surface chip masks the line ─────────────────
-
 function OrDivider({ label }: { label: string }) {
   return (
     <div
@@ -762,7 +737,7 @@ function OrDivider({ label }: { label: string }) {
       }}
       aria-hidden="true"
     >
-      {/* The rule — full width, 1px, --line colour */}
+      {                                               }
       <div
         style={{
           position: "absolute",
@@ -772,7 +747,7 @@ function OrDivider({ label }: { label: string }) {
           background: "var(--line)",
         }}
       />
-      {/* The chip — same bg as card, masks the rule, no border of its own */}
+      {                                                                      }
       <span
         style={{
           position: "relative",
@@ -791,8 +766,6 @@ function OrDivider({ label }: { label: string }) {
     </div>
   );
 }
-
-// ── Provider button — mark pinned start side, label centred ───────────────────
 
 interface ProviderButtonProps {
   label: string;
@@ -855,8 +828,6 @@ function ProviderButton({
   );
 }
 
-// ── Custom checkbox — design system style ──────────────────────────────────────
-
 interface AuthCheckboxProps {
   checked: boolean;
   onChange: (v: boolean) => void;
@@ -879,11 +850,11 @@ function AuthCheckbox({
         alignItems: "flex-start",
         gap: "12px",
         cursor: disabled ? "not-allowed" : "pointer",
-        // 48px min tap area includes the label text line-height
+
         minHeight: "48px",
       }}
     >
-      {/* Hidden native input for accessibility + keyboard */}
+      {                                                      }
       <input
         id={id}
         type="checkbox"
@@ -898,7 +869,7 @@ function AuthCheckbox({
           pointerEvents: "none",
         }}
       />
-      {/* Visual checkbox — 24×24, radius 6 */}
+      {                                       }
       <span
         style={{
           width: "24px",
@@ -938,8 +909,6 @@ function AuthCheckbox({
     </label>
   );
 }
-
-// ── OTP Input ──────────────────────────────────────────────────────────────────
 
 interface OtpInputProps {
   values: string[];
@@ -1032,8 +1001,6 @@ function OtpInput({
   );
 }
 
-// ── Queue panel background (blurred decoration) ────────────────────────────────
-
 function QueuePanelBg() {
   const lbl: React.CSSProperties = {
     fontFamily: F.mono,
@@ -1059,7 +1026,7 @@ function QueuePanelBg() {
         display: "flex",
         flexDirection: "column",
         gap: "24px",
-        // Wide enough to fully bleed off-screen after rotation/scale with no edge
+
         width: "900px",
         userSelect: "none",
       }}
@@ -1269,8 +1236,6 @@ function QueuePanelBg() {
     </div>
   );
 }
-
-// ── Credentials form ──────────────────────────────────────────────────────────
 
 interface CredFormProps {
   s: (typeof STRINGS)["en"];
@@ -1503,8 +1468,6 @@ function CredentialsForm({ s, onTwoFactorRequired }: CredFormProps) {
   );
 }
 
-// ── Two-factor form ───────────────────────────────────────────────────────────
-
 interface TwoFAFormProps {
   s: (typeof STRINGS)["en"];
   challengeId: string;
@@ -1649,8 +1612,6 @@ function TwoFAForm({ s, challengeId, onBack }: TwoFAFormProps) {
   );
 }
 
-// ── Register form ─────────────────────────────────────────────────────────────
-
 interface RegisterFormProps {
   s: (typeof STRINGS)["en"];
   lang: Lang;
@@ -1773,7 +1734,7 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
           )}
         </div>
 
-        {/* Language select */}
+        {                     }
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <label
             htmlFor={selId}
@@ -1818,7 +1779,7 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
         </div>
       </div>
 
-      {/* Design-system checkbox */}
+      {                            }
       <AuthCheckbox checked={agreed} onChange={setAgreed} disabled={isLoading}>
         <span
           style={{
@@ -1869,7 +1830,7 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
         </p>
       )}
 
-      {/* Button in flex column so w-full resolves correctly; hint when disabled */}
+      {                                                                            }
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <Button
@@ -1883,7 +1844,7 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
             {s.register.createAccount}
           </Button>
         </div>
-        {/* Show why the button is disabled when the only missing thing is the checkbox */}
+        {                                                                                 }
         {!agreed && fullName && email && password && (
           <p
             style={{
@@ -1901,8 +1862,6 @@ function RegisterForm({ s, lang, setLang }: RegisterFormProps) {
     </form>
   );
 }
-
-// ── Login card ─────────────────────────────────────────────────────────────────
 
 function LoginCard({ s }: { s: (typeof STRINGS)["en"] }) {
   const [twoFactorChallenge, setTwoFactorChallenge] =
@@ -1922,8 +1881,6 @@ function LoginCard({ s }: { s: (typeof STRINGS)["en"] }) {
   return <CredentialsForm s={s} onTwoFactorRequired={setTwoFactorChallenge} />;
 }
 
-// ── Auth Page ─────────────────────────────────────────────────────────────────
-
 function AuthPage({ mode }: { mode: "login" | "register" }) {
   const { lang, setLang } = useLang();
   const { theme, toggle } = useTheme();
@@ -1942,7 +1899,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
           fontFamily: F.plex,
         }}
       >
-        {/* ── Fixed background layers ── */}
+        {                                   }
         <div
           style={{
             position: "fixed",
@@ -1952,7 +1909,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             zIndex: 0,
           }}
         >
-          {/* Layer 2: queue panel — blur 32px at opacity 0.35 so rows are faintly readable */}
+          {                                                                                   }
           <div
             className="auth-panel-bg"
             style={{
@@ -1968,7 +1925,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             <QueuePanelBg />
           </div>
 
-          {/* Layer 3a: mint blob */}
+          {                         }
           <div
             className="auth-blob-a"
             style={{
@@ -1984,7 +1941,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             }}
           />
 
-          {/* Layer 3b: spring blob */}
+          {                           }
           <div
             className="auth-blob-b"
             style={{
@@ -2001,7 +1958,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
           />
         </div>
 
-        {/* ── Scrollable foreground ── */}
+        {                                 }
         <div
           style={{
             position: "relative",
@@ -2011,18 +1968,18 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             flexDirection: "column",
           }}
         >
-          {/* Controls row — fix #1: justify-content respects dir so items always sit at physical end */}
+          {                                                                                             }
           <div
             style={{
               display: "flex",
-              // In RTL flex, flex-start = physical right; in LTR flex, flex-end = physical right
+
               justifyContent: dir === "rtl" ? "flex-start" : "flex-end",
               alignItems: "center",
               gap: "8px",
               padding: "16px 24px",
             }}
           >
-            {/* fix #2: same pill-with-dropdown design as landing page nav */}
+            {                                                                }
             <AuthLangDropdown lang={lang} setLang={setLang} />
 
             <button
@@ -2064,7 +2021,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             </button>
           </div>
 
-          {/* Card area */}
+          {               }
           <div
             className="auth-scroll"
             style={{
@@ -2092,7 +2049,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
                 ].join(", "),
               }}
             >
-              {/* Sehaty wordmark — centred, 32px */}
+              {                                     }
               <div style={{ textAlign: "center", marginBottom: "24px" }}>
                 <a
                   href="/"
@@ -2111,7 +2068,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
                 </a>
               </div>
 
-              {/* Heading + context */}
+              {                       }
               <div style={{ marginBottom: "28px" }}>
                 <h1
                   style={{
@@ -2140,14 +2097,14 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
                 </p>
               </div>
 
-              {/* Form */}
+              {          }
               {mode === "login" ? (
                 <LoginCard s={s} key={lang} />
               ) : (
                 <RegisterForm s={s} lang={lang} setLang={setLang} key={lang} />
               )}
 
-              {/* Switch-mode link */}
+              {                      }
               <p
                 style={{
                   fontFamily: F.plex,
@@ -2189,7 +2146,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
               </p>
             </div>
 
-            {/* fix #9: "23 patients seen today" note below the card */}
+            {                                                          }
             <p
               style={{
                 fontFamily: F.plex,
@@ -2205,7 +2162,7 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
             </p>
           </div>
 
-          {/* Footer */}
+          {            }
           <footer style={{ padding: "16px", textAlign: "center" }}>
             <p
               style={{
@@ -2249,8 +2206,6 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
     </>
   );
 }
-
-// ── Exports ───────────────────────────────────────────────────────────────────
 
 export { default as LoginPage } from "./LoginPage";
 export { default as RegisterPage } from "./RegisterPage";

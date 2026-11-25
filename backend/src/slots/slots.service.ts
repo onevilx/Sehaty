@@ -193,7 +193,6 @@ export class SlotsService {
     }
   }
 
-  /** Called by BookingSubmissionService inside its booking transaction. */
   async confirmForBooking(
     tx: Prisma.TransactionClient,
     slotId: string,

@@ -33,7 +33,6 @@ export default function DashboardPage() {
     now,
   );
 
-  // Check all in-review bookings for corrections, plus the displayed visit's files.
   const documentBookings = useMemo(
     () =>
       bookings.filter(

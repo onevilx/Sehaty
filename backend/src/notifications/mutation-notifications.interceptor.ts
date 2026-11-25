@@ -12,13 +12,11 @@ import { NotificationsService } from './notifications.service';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { MutationStateService } from './mutation-state.service';
 
-// Circle writes already refresh their participants through private socket events.
 export const circleMutationPaths = new Set([
   '/users/me/circle',
   '/users/me/circle/:id',
 ]);
 
-/** Explicit HTTP coverage; existing clinical events keep their recipient-specific notifications. */
 export const mutationNotifications: Record<
   string,
   [entity: string, action: string]
@@ -66,8 +64,6 @@ export const mutationNotifications: Record<
   'POST /slots/:id/release': ['slotHold', 'deleted'],
 };
 
-// These transitions cannot return to their previous state. Persisted keys also
-// collapse concurrent retries that both read the old state before either commits.
 const oncePerTransition = new Set([
   '/booking/:id/cancel',
   '/booking/:id/submit',
@@ -116,7 +112,7 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
     }).pipe(
       mergeMap(() => next.handle()),
       mergeMap(async (result: unknown) => {
-        // Runs after the controller promise / transaction resolves; failures never reach here.
+
         if (
           request.user &&
           ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) &&
@@ -126,7 +122,7 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
         ) {
           this.events.emit('platform.mutation');
         }
-        // Registration's recipient comes from the successful server response, never submitted email/ID.
+
         const registeredUser =
           route === '/auth/register' && result && typeof result === 'object'
             ? (result as { user?: { id?: unknown } }).user?.id
@@ -134,7 +130,7 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
         const recipient =
           request.user?.sub ??
           (typeof registeredUser === 'string' ? registeredUser : undefined);
-        // The replacement event already acknowledges the patient and notifies reviewers.
+
         if (
           policy &&
           recipient &&
@@ -175,7 +171,7 @@ export class MutationNotificationsInterceptor implements NestInterceptor {
               );
             }
           } catch {
-            // The domain write has committed: do not return a misleading failure/retry.
+
             this.logger.error(
               'Committed action notification could not be delivered',
             );

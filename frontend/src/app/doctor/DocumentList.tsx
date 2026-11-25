@@ -17,7 +17,7 @@ function DocumentPreview({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const preview = async () => {
-    // Open during the user gesture; the authorized URL is resolved afterwards.
+
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     setBusy(true);

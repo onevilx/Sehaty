@@ -119,8 +119,6 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-
-  /* ── Sehaty palette ── */
   --color-brand-forest: var(--brand-forest);
   --color-on-brand:     var(--on-brand);
   --color-forest:       var(--forest);
@@ -138,7 +136,6 @@
   --color-coral-ink:    var(--coral-ink);
   --color-amber-pale:   var(--amber-pale);
   --color-coral-pale:   var(--coral-pale);
-  /* ── Semantic chrome tokens ── */
   --color-bg:           var(--bg);
   --color-surface:      var(--surface);
   --color-text:         var(--text);
@@ -155,11 +152,6 @@
   body {
     @apply bg-background text-foreground;
   }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
 
   html {
     font-size: var(--font-size);

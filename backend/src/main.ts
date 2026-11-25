@@ -16,13 +16,11 @@ async function bootstrap() {
     }),
   );
 
-  // Enable CORS for the frontend
   app.enableCors({
     origin: true,
     credentials: true,
   });
 
-  // Use Socket.IO adapter for WebSockets
   app.useWebSocketAdapter(new IoAdapter(app));
 
   const port = process.env.BACKEND_PORT || 3000;

@@ -11,8 +11,6 @@ const messageKeys = new Map(
   ),
 );
 
-// The patient namespace uses readable English phrases as translation keys.
-// Disabling key separators keeps punctuation in those phrases literal.
 export function patientText(message: string, values: TextValues = {}): string {
   return String(
     i18n.t(message, {
@@ -29,13 +27,11 @@ export function patientLocale() {
   return i18n.resolvedLanguage || i18n.language || "en";
 }
 
-/** Subscribe UI components without adding language to request/hold dependencies. */
 export function usePatientTranslation() {
   useTranslation("patient");
   return { text: patientText, locale: patientLocale() };
 }
 
-/** Translate known messages and provide a localized fallback for unknown errors. */
 export function patientMessage(message: string): string {
   const key = messageKeys.get(message);
   if (key) return patientText(key);

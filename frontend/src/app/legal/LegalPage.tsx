@@ -8,7 +8,6 @@ import {
 } from "../landing/PublicChrome";
 import "../../styles/public-pages.css";
 
-/** Copy and responsive layout: Figma 3603:78461–3603:79533. */
 export default function LegalPage({
   document,
 }: {

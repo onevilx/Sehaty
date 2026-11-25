@@ -50,8 +50,7 @@ export function useClinicSettings() {
       const intent = pendingPatch.current;
       setDraft((previous) => {
         const next = toDraft(clinic);
-        // After an uncertain write, retain only the fields the administrator
-        // actually edited. Merge all untouched fields from the latest record.
+
         if (intent && previous)
           for (const key of Object.keys(intent) as ClinicField[])
             next[key] = previous[key];
@@ -132,8 +131,7 @@ export function useClinicSettings() {
       return true;
     } catch (cause) {
       if (!mounted.current) return false;
-      // A lost response does not prove the PATCH failed. Re-read before enabling
-      // another write, and preserve the administrator's attempted changes.
+
       pendingPatch.current = patch;
       try {
         const latest = await requestRef.current<ClinicSettings>("/clinic");

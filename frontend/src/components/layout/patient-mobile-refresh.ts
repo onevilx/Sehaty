@@ -9,7 +9,6 @@ export const PatientMobileRefreshContext = createContext<
   ((action: PatientRefreshAction | null) => void) | null
 >(null);
 
-/** Connect a page's data refresh to the mobile header. */
 export function usePatientMobileRefresh(
   onRefresh: (() => void) | null,
   loading: boolean,
