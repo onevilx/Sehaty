@@ -193,18 +193,25 @@ export class SlotsService {
     }
   }
 
-  async book(
-    id: string,
+  /** Called by BookingSubmissionService inside its booking transaction. */
+  async confirmForBooking(
+    tx: Prisma.TransactionClient,
+    slotId: string,
+    resourceId: string,
     userId: string,
     holdToken: string,
-    database: Prisma.TransactionClient | PrismaService = this.prisma,
-    expectedResourceId?: string,
   ) {
+    if (!tx || !resourceId) {
+      throw new ConflictException(
+        'Booking transaction and resource are required',
+      );
+    }
+
     const now = new Date();
-    const result = await database.slot.updateMany({
+    const result = await tx.slot.updateMany({
       where: {
-        id,
-        resourceId: expectedResourceId,
+        id: slotId,
+        resourceId,
         status: 'HELD',
         heldByUserId: userId,
         holdToken,
@@ -229,22 +236,7 @@ export class SlotsService {
     if (result.count === 0) {
       throw new ConflictException('Slot cannot be booked');
     }
-    return { id, status: 'BOOKED' };
-  }
-  async confirmForBooking(
-    tx: Prisma.TransactionClient,
-    slotId: string,
-    resourceId: string,
-    userId: string,
-    holdToken: string,
-  ) {
-    if (!tx || !resourceId) {
-      throw new ConflictException(
-        'Booking transaction and resource are required',
-      );
-    }
-
-    return this.book(slotId, userId, holdToken, tx, resourceId);
+    return { id: slotId, status: 'BOOKED' };
   }
 
   async restoreForBooking(tx: Prisma.TransactionClient, bookingId: string) {
