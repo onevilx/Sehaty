@@ -297,6 +297,7 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
       .click();
     await expect(viewer).toContainText("Visit Timeline");
     await page.keyboard.press("Escape");
+    await expect(viewer).not.toBeVisible();
     await expect(
       page.getByRole("button", { name: "View Details", exact: true }),
     ).toBeFocused();
@@ -437,13 +438,11 @@ test.describe("Dev5 MVP with real authentication and PostgreSQL", () => {
       });
       const privateText =
         "Private content must not appear in the notification payload";
-      await socket
-        .timeout(5000)
-        .emitWithAck("send-chat-message", {
-          bookingId: fixture.bookingId,
-          text: privateText,
-          kind: "text",
-        });
+      await socket.timeout(5000).emitWithAck("send-chat-message", {
+        bookingId: fixture.bookingId,
+        text: privateText,
+        kind: "text",
+      });
       const headers = {
         Authorization: `Bearer ${fixture.users.patient.token}`,
       };
