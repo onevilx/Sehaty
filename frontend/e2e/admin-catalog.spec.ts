@@ -159,7 +159,10 @@ test.describe("Admin Catalog with the existing backend", () => {
       .locator("..")
       .click();
     await expect(
-      drawer.getByRole("combobox", { name: "Assigned doctor (optional)", exact: true }),
+      drawer.getByRole("combobox", {
+        name: "Assigned doctor (optional)",
+        exact: true,
+      }),
     ).toHaveCount(0);
     await drawer.getByLabel("Resource name", { exact: true }).fill(name);
     await drawer.getByLabel("Average service time (minutes)").fill("25");
@@ -204,7 +207,10 @@ test.describe("Admin Catalog with the existing backend", () => {
       name: "Save resource changes?",
     });
     await expect(review).toBeVisible();
-    await page.screenshot({ path: path.join(evidence, "review-en.png"), fullPage: true });
+    await page.screenshot({
+      path: path.join(evidence, "review-en.png"),
+      fullPage: true,
+    });
     await review.getByRole("button", { name: "Save changes" }).click();
     await expect(drawer).not.toBeVisible();
     await expect(row).toContainText("35");
@@ -225,7 +231,10 @@ test.describe("Admin Catalog with the existing backend", () => {
     await expect(
       page.getByRole("dialog", { name: "Confirm status change" }),
     ).toBeVisible();
-    await page.screenshot({ path: path.join(evidence, "status-review-en.png"), fullPage: true });
+    await page.screenshot({
+      path: path.join(evidence, "status-review-en.png"),
+      fullPage: true,
+    });
     await page
       .getByRole("button", { name: "Change status", exact: true })
       .click();
@@ -249,7 +258,14 @@ test.describe("Admin Catalog with the existing backend", () => {
       .getByRole("button", { name: "Clear filters", exact: true })
       .first()
       .click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("q"))
+      .toBeNull();
+    await expect(page.getByRole("searchbox")).toHaveValue("");
     await page.getByRole("searchbox").fill(name);
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("q"))
+      .toBe(name);
     await row
       .getByRole("button", { name: `Actions for ${name}`, exact: true })
       .click();
@@ -260,10 +276,10 @@ test.describe("Admin Catalog with the existing backend", () => {
     await expect(
       page.getByRole("heading", { name: "Weekly Schedule" }),
     ).toBeVisible();
-    await expect(page.locator(".wb-resource-strip > strong")).toHaveText(name);
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
     await page
+      .getByRole("region", { name: "Weekly Schedule", exact: true })
       .getByRole("link", { name: "Catalog", exact: true })
-      .last()
       .click();
     await expect(page.getByRole("searchbox")).toHaveValue(name);
     await expect(row).toContainText("Maintenance");
@@ -290,7 +306,9 @@ test.describe("Admin Catalog with the existing backend", () => {
       path: path.join(evidence, "desktop-ar.png"),
       fullPage: true,
     });
-    await page.locator(".catalog-heading > button").click();
+    await page
+      .getByRole("button", { name: "+ إضافة مورد", exact: true })
+      .click();
     await expect(page.locator(".catalog-drawer")).toBeVisible();
     expect(
       await page

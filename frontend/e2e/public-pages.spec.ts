@@ -121,7 +121,10 @@ test("public language selection persists between legal and error pages and on re
   });
   await page.goto("/privacy");
   await page.locator(".landing-header .language-compact").click();
-  await expect(page.getByRole("menuitemradio")).toHaveCount(2);
+  await expect(page.getByRole("menuitemradio")).toHaveCount(3);
+  await expect(
+    page.getByRole("menuitemradio", { name: "Français" }),
+  ).toBeVisible();
   await page.getByRole("menuitemradio", { name: "العربية" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     headings.ar.privacy,
@@ -143,7 +146,9 @@ test("public language selection persists between legal and error pages and on re
   );
 });
 
-test("401 offers sign-in while anonymous protected visits retain the existing login redirect", async ({ page }) => {
+test("401 offers sign-in while anonymous protected visits retain the existing login redirect", async ({
+  page,
+}) => {
   await page.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
   await page.goto("/401");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
