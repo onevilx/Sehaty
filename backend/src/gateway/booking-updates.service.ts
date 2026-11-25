@@ -5,7 +5,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AppGateway } from './app.gateway';
 import { BOOKING_UPDATED_EVENT } from '../booking/booking-events';
 
-/** Committed domain events invalidate authorized REST views; never send clinical content. */
 @Injectable()
 export class BookingUpdatesService {
   constructor(
@@ -13,8 +12,6 @@ export class BookingUpdatesService {
     private readonly gateway: AppGateway,
   ) {}
 
-  // Status transitions arrive once through BookingRealtimeService after commit.
-  // These events below change other visible data without a booking transition.
   @OnEvent('booking.status.changed')
   @OnEvent('patient.called')
   @OnEvent('consultation.report.ready')
@@ -66,7 +63,7 @@ export class BookingUpdatesService {
         },
       });
     }
-    // Resolve CURRENT grants from the database, not stale JWT roles or resource rooms.
+
     const staff = await this.prisma.user.findMany({
       where: { OR: scopes },
       select: { id: true },

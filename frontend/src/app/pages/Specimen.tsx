@@ -82,7 +82,7 @@ export default function Specimen() {
   return (
     <div dir={dir} style={{ background: "var(--mint-pale)", minHeight: "100vh" }}>
 
-      {/* ── Sticky controls ── */}
+      {                           }
       <div style={{ position: "sticky", top: 0, zIndex: 10, display: "flex", gap: "var(--space-4)", flexWrap: "wrap", alignItems: "center", padding: "var(--space-3) var(--space-6)", background: "var(--forest)", borderBottom: "1px solid color-mix(in srgb, var(--spring) 20%, transparent)" }}>
         <Link to="/" style={{ fontFamily: "'IBM Plex Sans Arabic', sans-serif", fontSize: "11px", color: "var(--slate)", textDecoration: "none", letterSpacing: "0.06em" }}>
           ← Landing
@@ -104,7 +104,7 @@ export default function Specimen() {
         </div>
       </div>
 
-      {/* ── Content ── */}
+      {                   }
       <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "var(--space-12) var(--space-8) var(--space-16)" }}>
 
         <Section title="Button — 4 variants · 3 sizes · 5 states">
@@ -213,7 +213,7 @@ export default function Specimen() {
           </Row>
         </Section>
 
-        {/* ─── TICKET ─── */}
+        {                    }
         <section>
           <SectionRule title="Ticket — notch transparency test" />
           <div style={{ background: BG_VALUE[ticketBg], borderRadius: "var(--radius-card)", padding: "var(--space-8)", transition: "background 0.2s" }}>
@@ -234,7 +234,7 @@ export default function Specimen() {
               <div><Ticket size="card" variant="waiting"  resourceName="General medicine" ticketNumber="A047" /><Cap style={{ color: "var(--slate)" }}>waiting</Cap></div>
               <div><Ticket size="card" variant="in-queue" resourceName="Cardiology" ticketNumber="C012" position={3} waitMinutes={14} /><Cap style={{ color: "var(--slate)" }}>in-queue</Cap></div>
               <div><Ticket size="card" variant="called"   resourceName="Pharmacy" ticketNumber="P088" room="2" /><Cap style={{ color: "var(--slate)" }}>called · light mode · forest fill</Cap></div>
-              {/* Forced dark context — spring fill inversion */}
+              {                                                 }
               <div data-theme="dark" style={{ background: "var(--paper)", borderRadius: "var(--radius-card)", padding: "var(--space-4)" }}>
                 <Ticket size="card" variant="called" resourceName="Pharmacy" ticketNumber="P088" room="2" />
                 <Cap style={{ color: "var(--mint)" }}>called · dark mode · spring fill</Cap>

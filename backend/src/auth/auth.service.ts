@@ -104,7 +104,6 @@ export class AuthService {
     };
   }
 
-  //sesio issuer
   private async createRefreshSession(userId: string): Promise<{
     refreshToken: string;
     expiresAt: Date;
@@ -181,7 +180,6 @@ export class AuthService {
     return this.createAuthenticatedSessionResponse(user);
   }
 
-  //register
   async register(dto: RegisterDto) {
     const email = dto.email.trim().toLowerCase();
     const fullName = dto.full_name.trim();
@@ -266,7 +264,7 @@ export class AuthService {
       throw error;
     }
   }
-  //login
+
   async login(dto: LoginDto) {
     const email = dto.email.trim().toLowerCase();
 
@@ -307,7 +305,7 @@ export class AuthService {
     }
     return this.completePrimaryAuthentication(user);
   }
-  //refresh
+
   async refreshAccessToken(refreshToken: string) {
     let payload: RefreshTokenPayload;
 
@@ -419,7 +417,7 @@ export class AuthService {
       expiresAt: rotatedExpiresAt,
     };
   }
-  //logout
+
   async logout(refreshToken?: string): Promise<void> {
     if (!refreshToken) {
       return;
@@ -516,7 +514,6 @@ export class AuthService {
     };
   }
 
-  //twofactor
   async requestTwoFactorEnable(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: {
@@ -699,7 +696,7 @@ export class AuthService {
       twofa_enabled: false,
     };
   }
-  //oauth
+
   async loginWithOAuth(profile: OAuthProfile) {
     const email = profile.email.trim().toLowerCase();
 

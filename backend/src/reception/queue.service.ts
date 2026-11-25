@@ -75,7 +75,7 @@ export class QueueService {
         const isRetryableConflict =
           error instanceof Prisma.PrismaClientKnownRequestError &&
           (error.code === 'P2034' ||
-            // Prisma wraps raw SELECT ... FOR UPDATE serialization errors as P2010.
+
             (error.code === 'P2010' && error.meta?.code === '40001'));
 
         if (!isRetryableConflict) throw error;
@@ -815,8 +815,6 @@ export class QueueService {
       },
     });
 
-    // Use the same response for missing and unauthorized bookings.
-    // This avoids revealing that another patient's booking exists.
     if (!booking || booking.patientId !== patientId) {
       throw new NotFoundException('Booking not found');
     }
@@ -839,7 +837,6 @@ export class QueueService {
       },
     });
 
-    // Not checked in is a valid state, not an error.
     if (!queueEntry) {
       return {
         bookingId: booking.id,

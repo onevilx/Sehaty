@@ -11,7 +11,6 @@ interface DashboardDocumentsProps {
   onRetry: () => void;
 }
 
-/** Correction alerts come from reception's actual document status, not a demo. */
 export default function DashboardDocuments({
   results,
   loading,

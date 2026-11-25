@@ -8,11 +8,6 @@ import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AttachBookingHoldDto } from './dto/attach-booking-hold.dto';
 
-/*
-  The Slot ID identifies the time slot, not the specific reservation.
-  If the previous hold expires and someone else holds the same slot, the slotId remains the same, but the holdToken changes.
-  Therefore, we need a way to verify that the BookingHold still refers to the same hold and not a new one.
-*/
 const hashToken = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 
@@ -127,8 +122,6 @@ export class BookingHoldsService {
             }
           }
 
-          // The supplied live token supersedes stale association for this slot.
-          // Never delete the old Booking or its documents.
           if (existing) {
             await tx.bookingHold.delete({
               where: { bookingId: existing.bookingId },

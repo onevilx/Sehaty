@@ -336,11 +336,10 @@ export function AppShell({
     const durationToken = tokens
       .getPropertyValue("--sidebar-motion-duration")
       .trim();
-    // Production CSS may normalize milliseconds to seconds.
+
     const duration =
       parseFloat(durationToken) * (durationToken.endsWith("ms") ? 1 : 1000);
-    // Change layout once, then bridge the old and new edges with a transform.
-    // A second click starts at the currently visible edge, even mid-transition.
+
     const animation = main.animate(
       [
         { transform: `translateX(${offset}px)` },

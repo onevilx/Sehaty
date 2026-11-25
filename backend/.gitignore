@@ -1,9 +1,0 @@
-node_modules
-# Keep environment variables out of version control
-.env
-
-/generated/prisma
-socket-chat-test.js
-prisma/chat-test-data.sql
-socket-chat-authorization-test.js
-socket-chat-own-booking-test.js

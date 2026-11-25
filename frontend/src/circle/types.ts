@@ -25,8 +25,6 @@ export interface CircleSnapshot {
   outgoing: CircleInvitation[];
 }
 
-// Optional dates are rendered only when supplied by the protected profile API.
-// Friendship creation is the request date, not proof of the acceptance date.
 export interface CircleProfile extends CircleUser {
   online: boolean;
   member_since?: string;

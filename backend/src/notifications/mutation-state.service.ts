@@ -3,7 +3,6 @@ import type { Request } from 'express';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 
-/** Read-only comparison for generic HTTP confirmations; domain events remain authoritative. */
 @Injectable()
 export class MutationStateService {
   constructor(private readonly prisma: PrismaService) {}
@@ -17,8 +16,7 @@ export class MutationStateService {
     const bookingId = (request.params.bookingId ?? request.params.id) as string;
     let value: unknown;
     if (route === '/admin/users/:id') {
-      // Profile changes and deletion are independent of role assignments. Only
-      // compare editable fields/existence; never copy their values into a notice.
+
       value = await this.prisma.user.findUnique({
         where: { id },
         select: { id: true, fullName: true, locale: true },
@@ -86,10 +84,10 @@ export class MutationStateService {
     } else if (route.startsWith('/slots/:id')) {
       value = await this.prisma.slot.findUnique({ where: { id } });
     } else {
-      // Creation endpoints return a new entity; slot generation reports actual counts.
+
       return undefined;
     }
-    // Write-only metadata must not turn an unchanged business action into an alert.
+
     const normalized = JSON.stringify(
       value,
       (key: string, entry: unknown): unknown =>

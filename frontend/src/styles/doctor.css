@@ -1,7 +1,4 @@
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap");
-
-/* Scoped to Dev5 doctor views. Canvas, sidebar background and sidebar widths
-   match inspected Figma properties; other values await the remaining design review. */
 .doctor-theme {
   --doctor-forest: #104f46;
   --doctor-lime: #ddec94;
@@ -713,8 +710,6 @@ body:has(.doctor-shell)::after {
     display: none;
   }
 }
-
-/* Keep shared link colors and Tailwind's heading reset from flattening doctor pages. */
 .doctor-theme {
   --color-accent-700: var(--doctor-forest);
   --color-neutral-800: #19372e;

@@ -1,4 +1,4 @@
-// import { Injectable, HttpStatus } from '@nestjs/common';
+
 import {
   BadRequestException,
   ConflictException,
@@ -104,11 +104,6 @@ export class BookingService {
     });
   }
 
-  /*
-  async: Use when you need to do something with the result before sending
-  it back (e.g., checking if it exists, throwing custom exceptions,
-  mapping data, or running multiple sequential queries).
-*/
   async findOneForPatient(id: string, patientId: string) {
     const booking = await this.prisma.booking.findFirst({
       where: { id, patientId },
