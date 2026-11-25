@@ -800,7 +800,7 @@ export default function LoginPage() {
       <p className="auth-login-tagline">{copy.tagline}</p>
 
       <footer className="auth-login-footer">
-        <Link to="/#contact">{copy.contact}</Link>
+        <a href="mailto:sehatytrance@gmail.com">{copy.contact}</a>
         <Link to="/privacy">{copy.privacy}</Link>
         <Link to="/terms">{copy.terms}</Link>
       </footer>
