@@ -389,6 +389,15 @@ measurement coverage and the automated verification commands.
 
 ## Dev3 Booking integration notes
 
+Slot confirmation is owned by the booking submission transaction: clients hold a
+slot, attach it to a draft and call `POST /booking/:id/submit`. This validates the
+owner, hold and required documents, then confirms the Slot and updates the Booking
+atomically. The unused slot-only `POST /slots/:id/book` endpoint has been removed;
+it could mark a Slot BOOKED without a Booking. Dev2's hold/release and generation
+APIs remain available. The guarded `backend/scripts/verify-slot-booking.cjs` checks
+ownership, competing holds, failed-write rollback, concurrent submission and
+cancellation using a disposable test database only.
+
 Patient booking list/detail include `slot: { startAt, endAt }` in UTC, or `slot: null` before final submission. Resource IDs are existing catalog strings; the server validates existence and doctor/machine booking-type consistency.
 
 This integration preserves main's migration history and adds three migrations for BookingHold, document-deletion coordination and document correction metadata. A fresh database or an existing database already following main's history can use the reviewed `prisma migrate deploy` path. An existing Dev3 development database with the alternative initial-schema history requires explicit reconciliation first: do not reset it, concatenate histories, or assume deployment is interchangeable.

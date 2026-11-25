@@ -174,8 +174,16 @@ test.describe("Admin Schedule & Slots with the existing backend", () => {
       .click();
     await page.getByLabel("Start", { exact: true }).fill("14:30");
     await page.getByLabel("End", { exact: true }).fill("15:00");
+    const overlapResponse = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/schedules" &&
+        response.request().method() === "POST",
+    );
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText(/overlap|conflict/i);
+    expect((await overlapResponse).status()).toBe(409);
+    await expect(page.getByRole("alert")).toContainText(
+      "Changes could not be confirmed. Check the refreshed records before retrying.",
+    );
     await expect(page.getByLabel("Start", { exact: true })).toHaveValue(
       "14:30",
     );
@@ -382,6 +390,19 @@ test.describe("Admin Schedule & Slots with the existing backend", () => {
     await expect(
       drawer.getByRole("link", { name: "الجداول والفترات", exact: true }),
     ).toBeVisible();
+    await expect
+      .poll(() =>
+        drawer.evaluate((element) => element.contains(document.activeElement)),
+      )
+      .toBe(true);
+    // Focus mounts in a layout effect; allow the dialog's passive Escape
+    // listener to register before sending the first keyboard action.
+    await drawer.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
     await page.keyboard.press("Escape");
     await expect(drawer).not.toBeVisible();
 
