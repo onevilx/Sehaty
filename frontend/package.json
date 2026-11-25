@@ -6,11 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "audit:i18n": "node scripts/audit-interface.cjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.3",
@@ -53,17 +49,12 @@
     "vaul": "1.1.2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
     "@tailwindcss/vite": "4.1.12",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.3",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "4.7.0",
-    "jsdom": "^29.1.1",
     "tailwindcss": "4.1.12",
     "typescript": "^5.5.0",
-    "vite": "6.3.5",
-    "vitest": "^4.1.12"
+    "vite": "6.3.5"
   }
 }

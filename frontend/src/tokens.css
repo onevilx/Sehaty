@@ -1,27 +1,21 @@
 :root {
-  /* ── Brand palette — immutable ── */
   --forest:       #0B3213;
   --spring:       #5FE383;
   --mint:         #A9F7CE;
   --mint-pale:    #DFFBEA;
-  /* Frozen brand tokens — never follow the theme */
-  --brand-forest: #0B3213;   /* kiosk/wall-board use; always dark regardless of theme */
-  --on-brand:     #0B3213;   /* text on any --spring or --mint fill */
+  --brand-forest: #0B3213;
+  --on-brand:     #0B3213;
   --paper:       #FBFCFB;
   --fog:         #F4F5F2;
-  --line:        #E3E6E1;     /* decorative dividers only */
-  --line-strong: #868E86;     /* input borders, interactive outlines — WCAG 1.4.11 3:1 */
-  --slate:       #5F6862;     /* secondary body colour — 5.60:1 on paper */
-  --amber:       #D9922B;     /* fills, dots, borders */
-  --amber-ink:   #7D5210;     /* amber text — 6.62:1 on paper */
-  --coral:       #DE4B33;     /* fills, dots, borders */
-  --coral-ink:   #B3301C;     /* coral text + destructive button fill — 6.08:1 on paper */
-
-  /* ── Pale badge fills — resolved once here, not per-component ── */
+  --line:        #E3E6E1;
+  --line-strong: #868E86;
+  --slate:       #5F6862;
+  --amber:       #D9922B;
+  --amber-ink:   #7D5210;
+  --coral:       #DE4B33;
+  --coral-ink:   #B3301C;
   --amber-pale:  color-mix(in srgb, var(--amber) 12%, var(--paper));
   --coral-pale:  color-mix(in srgb, var(--coral) 12%, var(--paper));
-
-  /* ── Semantic chrome tokens — live var() references so they auto-propagate in dark ── */
   --bg:            var(--paper);
   --surface:       var(--fog);
   --text:          var(--forest);
@@ -30,8 +24,6 @@
   --border-strong: var(--line-strong);
   --status-hold:   var(--amber-ink);
   --status-bad:    var(--coral-ink);
-
-  /* ── Space ── */
   --space-1:  4px;
   --space-2:  8px;
   --space-3:  12px;
@@ -42,17 +34,11 @@
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
-
-  /* ── Radius ── */
   --radius-card: 20px;
   --radius-pill: 999px;
-
-  /* ── Fluid type — both container-relative, never vw ── */
-  --font-size-data-card:  clamp(2rem, 26cqw, 4.5rem);  /* card size */
-  --font-size-data-board: clamp(3rem, 34cqw, 12rem);   /* board/kiosk size */
+  --font-size-data-card:  clamp(2rem, 26cqw, 4.5rem);
+  --font-size-data-board: clamp(3rem, 34cqw, 12rem);
 }
-
-/* ── Dark theme — explicit data-theme="dark" on <html> ── */
 [data-theme="dark"] {
   --paper:       #0B3213;
   --fog:         #1A4E28;
@@ -60,19 +46,11 @@
   --slate:       #A9BCAF;
   --line:        #2F5C3A;
   --line-strong: #4A6E52;
-  /* --mint-pale stays #DFFBEA — frozen brand token, always light */
-  /* bright brand colours (--spring, --mint, --amber, --coral) unchanged */
-  /* status colours flip to bright variants — ink variants are dark-on-light only */
   --amber-ink:   #D9922B;
   --coral-ink:   #F0836E;
-  /* semantic tokens: --bg, --surface, --text, --text-dim, --border, --border-strong
-     cascade automatically via var() — no re-declaration needed.
-     --status-hold and --status-bad explicitly set because their primitives also flipped. */
   --status-hold: #D9922B;
   --status-bad:  #F0836E;
 }
-
-/* ── Dark theme — system preference, no explicit override ── */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper:       #0B3213;
@@ -81,19 +59,12 @@
     --slate:       #A9BCAF;
     --line:        #2F5C3A;
     --line-strong: #4A6E52;
-    /* --mint-pale stays #DFFBEA — frozen brand token */
     --amber-ink:   #D9922B;
     --coral-ink:   #F0836E;
     --status-hold: #D9922B;
     --status-bad:  #F0836E;
   }
 }
-
-/* ── Ticket "called" dark-mode inversion ──────────────────────────────────────
-   In light: called = --forest fill, --paper/spring text — loud on a light page.
-   In dark:  the page is already forest-dark, so forest-fill disappears.
-   Fix: invert to --spring fill with #0B3213 text — same loudness, opposite polarity.
-   Applied via CSS so Ticket.tsx needs no colour-logic changes. */
 [data-theme="dark"] .ticket-called {
   background-color: var(--spring) !important;
   border-color: color-mix(in srgb, var(--on-brand) 25%, transparent) !important;

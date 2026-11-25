@@ -4,8 +4,6 @@ import { getLanguageCode, LANGUAGES, type Language } from "../../i18n/languages"
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Bell, Sun, Moon, ChevronDown, Check } from "lucide-react";
 
-// ── Shared types & constants ──────────────────────────────────────────────────
-
 export type Lang = Language;
 
 export const LANG_OPTS = LANGUAGES.map(({ code, label, short }) => ({
@@ -22,8 +20,6 @@ export const F = {
   readex:  "'Readex Pro', sans-serif",
 } as const;
 
-// ── useTheme hook — exported for use in every page ────────────────────────────
-
 export function useTheme() {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     typeof document !== "undefined"
@@ -38,8 +34,6 @@ export function useTheme() {
   return { theme, toggle };
 }
 
-// ── useLang hook — persists to localStorage ───────────────────────────────────
-
 export function useLang() {
   const { i18n } = useTranslation();
   const lang = getLanguageCode(i18n.resolvedLanguage || i18n.language);
@@ -48,8 +42,6 @@ export function useLang() {
   }, [i18n]);
   return { lang, setLang };
 }
-
-// ── Lang dropdown — pill + dropdown card ──────────────────────────────────────
 
 interface LangDropdownProps {
   lang: Lang;
@@ -147,8 +139,6 @@ function LangDropdown({ lang, setLang }: LangDropdownProps) {
   );
 }
 
-// ── AppHeader ─────────────────────────────────────────────────────────────────
-
 export interface QueueTicket {
   id: string;
   position: number;
@@ -188,13 +178,13 @@ export function AppHeader({
       background: "var(--paper)",
       borderBottom: "1px solid var(--line)",
     }}>
-      {/* Main control row */}
+      {                      }
       <div style={{
         display: "flex", alignItems: "center",
         justifyContent: "space-between",
         padding: "0 16px", height: "56px", gap: "8px",
       }}>
-        {/* Logo */}
+        {          }
         <a
           href="/dashboard"
           style={{
@@ -206,10 +196,10 @@ export function AppHeader({
           Sehaty
         </a>
 
-        {/* Right-side controls — same logical-property trick as auth page */}
+        {                                                                    }
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
 
-          {/* Bell */}
+          {          }
           <div style={{ position: "relative" }}>
             <button
               type="button"
@@ -245,7 +235,7 @@ export function AppHeader({
             )}
           </div>
 
-          {/* Theme toggle */}
+          {                  }
           <button
             type="button"
             onClick={toggleTheme}
@@ -263,10 +253,10 @@ export function AppHeader({
             {theme === "light" ? <Moon size={13} /> : <Sun size={13} />}
           </button>
 
-          {/* Lang dropdown */}
+          {                   }
           <LangDropdown lang={lang} setLang={setLang} />
 
-          {/* Text-size A−  A+ */}
+          {                      }
           <div style={{
             display: "flex",
             border: "1px solid var(--line)", borderRadius: "var(--radius-pill)",
@@ -299,7 +289,7 @@ export function AppHeader({
             ))}
           </div>
 
-          {/* Avatar */}
+          {            }
           <button
             type="button"
             aria-label="My profile"
@@ -323,7 +313,7 @@ export function AppHeader({
         </div>
       </div>
 
-      {/* Queue pill — shown on every page when patient is in a queue */}
+      {                                                                 }
       {queueTicket && (
         <div style={{ padding: "0 16px 10px" }}>
           <div style={{

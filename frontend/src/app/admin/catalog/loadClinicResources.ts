@@ -1,7 +1,5 @@
 import type { Resource, ResourceList } from "../shared/clinic.types";
 
-// The public list excludes retired resources and does not support a clinic filter.
-// Read both complete streams before deriving any assignment information.
 export async function loadClinicResources(
   request: <T>(path: string, options?: RequestInit) => Promise<T>,
   clinicId: string,

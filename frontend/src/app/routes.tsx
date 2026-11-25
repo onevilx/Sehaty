@@ -5,10 +5,9 @@ import { RouteLoading } from "../components/layout/RouteLoading";
 import { RequireAuth, RequireRole } from "../auth/AuthGuards";
 import { adminRoutes } from "./admin/admin.routes";
 
-// Public pages.
 import LoginPage from "./auth/LoginPage";
 import RegisterPage from "./auth/RegisterPage";
-// Patient pages.
+
 import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";
 import DashboardPage from "./dashboard/DashboardPage";
@@ -20,12 +19,10 @@ import PrivacyPolicy from "./legal/PrivacyPolicy";
 import TermsOfService from "./legal/TermsOfService";
 import SystemErrorPage, { RouteErrorPage } from "./errors/SystemErrorPage";
 
-// Account pages.
 import NotificationCenter from "./notifications/NotificationCenter";
 import ProfilePage from "./profile/ProfilePage";
 import SettingsPage from "./settings/SettingsPage";
 
-// Doctor and visit-summary pages.
 import DoctorBoard from "./doctor/DoctorBoard";
 import ConsultationPage from "./doctor/ConsultationPage";
 import ConsultationsPage from "./doctor/ConsultationsPage";
@@ -33,7 +30,6 @@ import PatientsPage from "./doctor/PatientsPage";
 import PatientPage from "./doctor/PatientPage";
 import VisitSummaryPage from "./doctor/VisitSummaryPage";
 
-// Reception pages.
 import { ReceptionLayout } from "./reception/ReceptionLayout";
 import ReceptionTodayPage from "./reception/ReceptionTodayPage";
 import ReceptionReviewsPage from "./reception/ReceptionReviewsPage";
@@ -46,7 +42,7 @@ function NotFound() {
 }
 
 export const router = createBrowserRouter([
-  // ── Public routes ──
+
   {
     Component: PublicLayout,
     ErrorBoundary: RouteErrorPage,
@@ -58,7 +54,7 @@ export const router = createBrowserRouter([
       { path: "/403", element: <SystemErrorPage status={403} /> },
       { path: "/404", element: <SystemErrorPage status={404} /> },
       { path: "/500", element: <SystemErrorPage status={500} /> },
-      // Dev 1 — Authentication
+
       {
         path: "/login",
         Component: LoginPage,
@@ -70,7 +66,6 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Reception routes ──
   {
     HydrateFallback: RouteLoading,
     element: (
@@ -114,7 +109,6 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Authenticated routes ──
   {
     HydrateFallback: RouteLoading,
     element: (
@@ -125,7 +119,7 @@ export const router = createBrowserRouter([
     ErrorBoundary: RouteErrorPage,
 
     children: [
-      // Dev 3 — Patient
+
       {
         element: <RequireRole role="doctor" />,
         children: [
@@ -154,7 +148,7 @@ export const router = createBrowserRouter([
             path: "/documents",
             element: <AppointmentsPage initialTab="documents" />,
           },
-          // Patient Find Care uses the Resources API.
+
           { path: "/search", Component: SearchPage },
           {
             path: "/chat",
@@ -162,9 +156,9 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      // Dev 5 — Notifications
+
       { path: "/notifications", Component: NotificationCenter },
-      // Dev 1 — Profile & Settings
+
       {
         path: "/profile",
         Component: ProfilePage,
@@ -173,7 +167,7 @@ export const router = createBrowserRouter([
         path: "/settings",
         Component: SettingsPage,
       },
-      // ── Admin routes ──
+
       {
         element: <RequireRole role="admin" />,
         children: adminRoutes,

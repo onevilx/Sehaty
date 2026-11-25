@@ -3,7 +3,6 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from './notifications.service';
 
-/** Owners emit only after a committed, meaningful change, retaining event_id on retries. */
 export interface UserChangeEvent {
   event_id: string;
   actor_id: string;
@@ -43,7 +42,7 @@ export class DomainNotificationsListener {
     entity: string,
     action: string,
   ) {
-    // The HTTP interceptor already confirms the actor's own committed action.
+
     if (event.user_id === event.actor_id) return;
     const user = await this.prisma.user.findUnique({
       where: { id: event.user_id },

@@ -13,8 +13,7 @@ export class BookingRealtimeService {
   @OnEvent(BOOKING_UPDATED_EVENT)
   async handleBookingUpdated(event: BookingUpdatedEvent) {
     try {
-      // One current-state recipient policy and permission-checked wire event for
-      // Patient, Reception and Doctor. Never trust routing fields in the event.
+
       await this.updates.changed(event);
     } catch (error) {
       this.logger.error(

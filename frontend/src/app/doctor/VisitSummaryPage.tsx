@@ -21,7 +21,6 @@ function bookingReference(id: string) {
   return id.slice(0, 8).toUpperCase();
 }
 
-/** scheduledLocal is already in the clinic's timezone, without an offset. */
 function visitDate(value: string | null, language: string) {
   if (!value) return "—";
   return new Intl.DateTimeFormat(getDateLocale(language), {

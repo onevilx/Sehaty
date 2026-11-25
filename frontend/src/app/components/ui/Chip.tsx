@@ -3,7 +3,7 @@ import React, { ButtonHTMLAttributes, ReactNode } from "react";
 export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
   selected?: boolean;
-  dot?: string;   /* CSS color value referencing a token, e.g. "var(--spring)" */
+  dot?: string;
   icon?: ReactNode;
 }
 

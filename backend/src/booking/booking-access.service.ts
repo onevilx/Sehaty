@@ -4,7 +4,7 @@ import { BookingActor } from './booking-actor';
 
 @Injectable()
 export class BookingAccessService {
-  // Scope flags are shared with Queue. Callers must enforce the appropriate flag.
+
   async getResourceScope(
     tx: Prisma.TransactionClient,
     resourceId: string,

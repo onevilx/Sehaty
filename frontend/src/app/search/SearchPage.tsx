@@ -19,8 +19,6 @@ export default function SearchPage() {
     latestParams.current = params;
   }, [params]);
 
-  // Router URL updates do not queue like React state updates. Preserve rapid
-  // filter/sort changes before navigation has finished rendering the first one.
   const updateParams = useCallback(
     (change: (next: URLSearchParams) => void, replace = false) => {
       const next = new URLSearchParams(latestParams.current);
@@ -57,7 +55,6 @@ export default function SearchPage() {
   });
   usePatientMobileRefresh(retry, loading);
 
-  // Browser back/forward restores the visible search as well as the API query.
   useEffect(() => setInput(query), [query]);
 
   const updateQuery = useCallback(

@@ -30,7 +30,6 @@ import { BookingLifecycleService } from './booking-lifecycle.service';
 import { BookingActionDto, CancelBookingDto } from './dto/booking-action.dto';
 import { bookingActor } from './booking-actor';
 
-// Intersection Types between in Request (req of express) & user => Request properties + required user: JwtPayload
 type AuthenticatedRequest = Request & {
   user: JwtPayload;
 };

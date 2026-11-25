@@ -9,7 +9,6 @@ import {
 import "../../styles/admin-controls.css";
 import "./reception.css";
 
-/** Reception uses the same shell, sidebar and utility menus as Administration. */
 export function ReceptionLayout() {
   const clinic = useLoad<ReceptionClinic>("/clinic");
   const { pathname } = useLocation();

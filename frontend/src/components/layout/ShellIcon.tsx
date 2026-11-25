@@ -6,7 +6,6 @@ const icons = import.meta.glob("../../assets/shell/*.svg", {
   import: "default",
 }) as Record<string, string>;
 
-/** Original Figma geometry, colored by the component's current semantic state. */
 export function ShellIcon({
   name,
   className = "",

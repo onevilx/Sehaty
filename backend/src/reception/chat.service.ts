@@ -103,8 +103,7 @@ export class ChatService {
     }
 
     const message = await this.prisma.$transaction(async (tx) => {
-      // Serialize first-message creation for this booking. Without this lock,
-      // two concurrent senders can both observe no OPEN session and create one.
+
       await lockBooking(tx, booking.id);
 
       const session =
@@ -150,7 +149,6 @@ export class ChatService {
       });
     });
 
-    // Notify after the transaction commits. Message bodies never enter notification payloads.
     try {
       await this.events?.emitAsync('chat.message.created', {
         booking_id: booking.id,

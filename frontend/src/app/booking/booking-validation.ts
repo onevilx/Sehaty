@@ -1,4 +1,4 @@
-/** Client feedback only: the backend remains authoritative for file contents and limits. */
+
 export const MAX_BOOKING_REASON_LENGTH = 1000;
 export const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024;
 

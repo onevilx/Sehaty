@@ -4,7 +4,6 @@ import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
 import { SButton } from "../../components/ui/SButton";
 
-/** Keep private signed URLs in this component's memory, never in browser storage. */
 interface PatientDocumentLinkProps {
   bookingId: string;
   documentId: string;
@@ -97,7 +96,7 @@ export default function PatientDocumentLink({
     setError(null);
     try {
       const signed = await signedLink(controller);
-      // Fetch storage bytes without sending the application's JWT or cookies.
+
       const response = await fetch(signed.url, {
         signal: controller.signal,
         credentials: "omit",

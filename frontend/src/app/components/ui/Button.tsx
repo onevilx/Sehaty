@@ -47,10 +47,7 @@ export function Button({
 }: ButtonProps) {
   const isDisabled = disabled || loading;
   return (
-    /*
-     * The outer span extends the tap-target of sm buttons to 48 px (min-h-12)
-     * without changing the button's visual 40 px height.
-     */
+
     <span className={`inline-flex items-center ${size === "sm" ? "min-h-12" : ""}`}>
       <button
         {...rest}
@@ -67,10 +64,9 @@ export function Button({
           className,
         ].join(" ")}
       >
-        {/*
-         * Text and spinner share one CSS Grid cell so the button width is held
-         * by the invisible label layer while loading — no layout shift.
-         */}
+        {
+
+           }
         <span className="grid grid-cols-1 items-center justify-items-center">
           <span
             className="col-start-1 row-start-1 transition-opacity"
