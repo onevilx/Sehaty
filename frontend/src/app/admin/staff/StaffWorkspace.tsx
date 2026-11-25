@@ -256,8 +256,7 @@ export function StaffWorkspace({
     setErrorMessage("");
     let didWrite = false;
     try {
-      // Refresh before a mutation, then refresh again after every write attempt.
-      // This is a UI safeguard only; the backend must close the assignment race.
+
       const snapshot = await directory.reload();
       if (!snapshot) {
         setErrorMessage(t("adminStaff.refreshFailed"));

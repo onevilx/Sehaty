@@ -34,7 +34,7 @@ export function notificationDestination(item: Notification, role: string) {
     if (role === "patient") return `/chat?bookingId=${bookingId}`;
     if (role === "receptionist")
       return `/reception/messages?bookingId=${bookingId}`;
-    // Admin has no patient/reception chat workspace; do not send them to a denied route.
+
     return null;
   }
   if (role === "receptionist" || role === "admin")

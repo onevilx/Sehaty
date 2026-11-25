@@ -59,8 +59,6 @@ export class DocumentsService {
     };
   }
 
-  // helpers
-
   private async assertBookingEditable(
     bookingId: string,
     patientId: string,
@@ -86,8 +84,6 @@ export class DocumentsService {
     return doc;
   }
 
-  //  upload
-
   async upload(
     bookingId: string,
     patientId: string,
@@ -111,7 +107,7 @@ export class DocumentsService {
           data: {
             bookingId,
             docType: dto.docType,
-            fileUrl: key, // stores the object KEY, not a public URL
+            fileUrl: key,
             fileName: validFile.originalname,
             mimeType: detected.mime,
             status: 'UPLOADED',
@@ -120,7 +116,7 @@ export class DocumentsService {
       });
       return { ...document, url, expiresInSeconds: DOCUMENT_URL_TTL };
     } catch (dbError) {
-      // Clean up uploaded bytes if URL creation or the metadata save fails.
+
       await this.storage.delete(key).catch((cleanupErr: unknown) => {
         console.error(
           `[documents] Orphan cleanup failed for key "${key}":`,
@@ -329,8 +325,7 @@ export class DocumentsService {
         );
       throw error;
     }
-    // The previous object is removed only after metadata points to committed new bytes.
-    // Cleanup failure cannot turn a committed replacement into an apparent failure.
+
     await this.storage
       .delete(result.previousKey)
       .catch(() =>
@@ -366,8 +361,6 @@ export class DocumentsService {
     }
   }
 
-  // list
-
   async listForBooking(bookingId: string, patientId: string) {
     const booking = await this.prisma.booking.findFirst({
       where: { id: bookingId, patientId },
@@ -380,7 +373,6 @@ export class DocumentsService {
     });
   }
 
-  // signed URL
   async getSignedUrl(bookingId: string, patientId: string, docId: string) {
     const booking = await this.prisma.booking.findFirst({
       where: { id: bookingId, patientId },
@@ -394,18 +386,15 @@ export class DocumentsService {
     return { url, expiresInSeconds: DOCUMENT_URL_TTL };
   }
 
-  // delete
-
   async delete(bookingId: string, patientId: string, docId: string) {
-    // Reserve deletion under the same row lock as Submit. Network work is outside SQL.
+
     const doc = await this.prisma.$transaction(async (tx) => {
       await lockPatientBooking(tx, bookingId, patientId);
       const owned = await tx.document.findFirst({
         where: { id: docId, bookingId },
       });
       if (!owned) throw new NotFoundException('Document not found');
-      // A pending operation may be resumed even if Submit subsequently succeeded
-      // using other documents. Starting a NEW deletion still requires DRAFT.
+
       if (!owned.deleting)
         await this.assertBookingEditable(bookingId, patientId, tx);
       await tx.document.update({
@@ -414,9 +403,7 @@ export class DocumentsService {
       });
       return owned;
     });
-    // On error keep the pending marker: a network timeout can occur AFTER bytes
-    // were deleted. It must not become eligible for Submit again. Retrying is
-    // safe because MinIO object removal and final metadata removal are idempotent.
+
     await this.storage.delete(doc.fileUrl);
     await this.prisma.$transaction(async (tx) => {
       await lockPatientBooking(tx, bookingId, patientId);

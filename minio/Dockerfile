@@ -1,4 +1,4 @@
-# Build the pinned upstream release because its public images are unavailable.
+
 FROM golang:1.24.8-alpine AS builder
 RUN CGO_ENABLED=0 go install -trimpath github.com/minio/minio@RELEASE.2025-10-15T17-29-55Z
 

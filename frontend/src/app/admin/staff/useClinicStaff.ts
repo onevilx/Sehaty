@@ -5,7 +5,7 @@ import { loadClinicResources } from "../catalog/loadClinicResources";
 
 export interface StaffSnapshot {
   members: ClinicMember[];
-  // null is unknown, never equivalent to an empty resource list.
+
   resources: Resource[] | null;
 }
 export function useClinicStaff(clinicId?: string) {

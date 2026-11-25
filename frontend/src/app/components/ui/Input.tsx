@@ -45,7 +45,7 @@ export function Input({ label, hint, error, disabled, className = "", ...rest }:
           fontFamily:  "'IBM Plex Sans Arabic', sans-serif",
           fontSize:    "17px",
           lineHeight:  "28px",
-          /* Guarantee coral-ink via inline style — fixes class-resolution edge case */
+
           borderColor: hasError ? "var(--coral-ink)" : undefined,
         }}
       />
@@ -57,7 +57,7 @@ export function Input({ label, hint, error, disabled, className = "", ...rest }:
             fontFamily: "'IBM Plex Sans Arabic', sans-serif",
             fontSize:   "15px",
             lineHeight: "24px",
-            /* Explicit colour pin — coral-ink #B3301C, not amber-ink */
+
             color: hasError ? "var(--coral-ink)" : undefined,
           }}
         >

@@ -1,5 +1,3 @@
-/* Figma Admin Experience 3504:238 / 3504:712. Dense calendar controls are
-   scoped here; the existing shared shell retains its other role behavior. */
 .admin-shell .doctor-content:has(.admin-schedule-slots) {
   padding: 12px 24px 16px;
   height: calc(100dvh - 72px);

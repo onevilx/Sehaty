@@ -218,8 +218,7 @@ export default function DoctorBoard() {
     slot: DayBoard["slots"][number] | null,
   ) => {
     const entry = booking && queue.get(booking.id);
-    // An active visit may appear in its scheduled slot and today's arrivals.
-    // Select the rendered occurrence, while API requests still use booking.id.
+
     const occurrenceKey = `${day.date}:${slot?.id || "arrival"}:${booking?.id || ""}`;
     const status =
       entry?.status || booking?.status || slot?.status || "AVAILABLE";

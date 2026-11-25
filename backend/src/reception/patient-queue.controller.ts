@@ -24,7 +24,7 @@ export class PatientQueueController {
     @Req() request: AuthenticatedRequest,
     @Param('bookingId') bookingId: string,
   ) {
-    const patientId = request.user.sub; //user id is registred in the sub property of the JWT payload
+    const patientId = request.user.sub;
 
     return this.queueService.getPatientQueueStatus(patientId, bookingId);
   }

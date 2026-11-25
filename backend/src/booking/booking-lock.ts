@@ -1,7 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
-// All draft metadata mutations and Submit acquire this same row lock first.
 export async function lockPatientBooking(
   tx: Prisma.TransactionClient,
   bookingId: string,
@@ -15,7 +14,6 @@ export async function lockPatientBooking(
   if (!rows.length) throw new NotFoundException('Booking not found');
 }
 
-// Staff and Queue transitions use the same Booking-first lock order.
 export async function lockBooking(
   tx: Prisma.TransactionClient,
   bookingId: string,

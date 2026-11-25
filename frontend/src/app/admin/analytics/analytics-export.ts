@@ -2,7 +2,7 @@ import type { AnalyticsData } from "../shared/overview-types";
 
 function cell(value: string | number | null) {
   let text = value === null ? "" : String(value);
-  // Spreadsheet formula protection applies to untrusted clinic/resource names too.
+
   if (/^[\s]*[=+@-]/.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
 }
@@ -102,7 +102,7 @@ export function analyticsCsv(data: AnalyticsData) {
       ],
     ]),
   ];
-  // BOM helps common spreadsheet applications recognize Arabic names as UTF-8.
+
   return (
     "\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n"
   );

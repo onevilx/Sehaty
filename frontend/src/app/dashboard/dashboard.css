@@ -1,4 +1,3 @@
-/* Patient home: reuse the appointment theme and the shared application shell. */
 .patient-home {
   display: grid;
   gap: 28px;

@@ -1,4 +1,3 @@
-/* Find Care: scoped layout using the shared Sehaty colors and typography. */
 .care-page {
   --care-brand: var(--doctor-forest, #104f46);
   --care-border: var(--doctor-border, #d3ded4);
@@ -334,8 +333,6 @@
   overflow: hidden;
   border-radius: 14px;
 }
-
-/* Preserve the SVG's natural 176 × 176 dimensions and scale its whole artwork. */
 .care-artwork img {
   position: absolute;
   top: 0;
@@ -541,7 +538,6 @@
 }
 
 @media (max-width: 700px) {
-  /* Dock the same accessible popover to the bottom on mobile. */
   [data-radix-popper-content-wrapper]:has(> .care-search-panel) {
     inset: auto 0 0 !important;
     min-width: 0 !important;

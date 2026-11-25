@@ -1,7 +1,6 @@
 
-# Browser test artifacts
+
 test-results/
 playwright-report/
 
-# Machine-specific frontend environment
 .env.local
