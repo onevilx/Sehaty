@@ -54,6 +54,7 @@ describe('Admin account deletion through the real guards and service', () => {
     slot: { findFirst: jest.fn() },
     document: { findFirst: jest.fn() },
     chatSession: { findFirst: jest.fn() },
+    friendship: { findMany: jest.fn() },
     $transaction: jest.fn(),
   };
   const deleteGrant: RequiredPermission = {
@@ -103,6 +104,7 @@ describe('Admin account deletion through the real guards and service', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     accounts.clear();
+    prisma.friendship.findMany.mockResolvedValue([]);
     accounts.set(actorId, account(actorId, ['admin'], [deleteGrant]));
     accounts.set(targetId, account(targetId, ['patient'], []));
     events = [];
@@ -154,6 +156,7 @@ describe('Admin account deletion through the real guards and service', () => {
           return result;
         } catch (error) {
           accounts.clear();
+    prisma.friendship.findMany.mockResolvedValue([]);
           for (const [id, user] of snapshot) accounts.set(id, user);
           events.push('transaction-rolled-back');
           throw error;

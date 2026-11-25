@@ -19,9 +19,24 @@ async function create(review = false, cancellation = false) {
   const passwordHash = await argon2.hash(password);
   const jwt = new JwtService({ secret: process.env.JWT_SECRET });
   const objectKey = `dev5-browser/${runId}/results.pdf`;
-  const pdf = Buffer.from(
-    '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF',
-  );
+  // Include a real cross-reference table so PDF.js need not repair the fixture.
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>',
+  ];
+  let pdfText = '%PDF-1.4\n';
+  const offsets = objects.map((body, index) => {
+    const offset = Buffer.byteLength(pdfText);
+    pdfText += `${index + 1} 0 obj\n${body}\nendobj\n`;
+    return offset;
+  });
+  const xrefOffset = Buffer.byteLength(pdfText);
+  pdfText += `xref\n0 4\n0000000000 65535 f \n`;
+  for (const offset of offsets)
+    pdfText += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  pdfText += `trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  const pdf = Buffer.from(pdfText);
   await storage.upload(objectKey, pdf, 'application/pdf');
   try {
     return await p.$transaction(async (tx) => {

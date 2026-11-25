@@ -180,14 +180,21 @@ export default function ProfileAvatarSection() {
         <SAvatar
           initials={getInitials(user.full_name)}
           src={displayedAvatar}
-          alt={t('interface.avatarAlt', { name: user.full_name })}
+          alt={t("interface.avatarAlt", { name: user.full_name })}
           size={80}
-          style={{ background: "#ddec94", color: "#104f46" }}
+          style={{
+            background: "#ddec94",
+            color: "#104f46",
+            width: "var(--account-avatar-size, 80px)",
+            height: "var(--account-avatar-size, 80px)",
+            fontSize: "var(--account-avatar-font, 21.429px)",
+            fontWeight: 500,
+          }}
         />
 
         <div className="account-identity-copy">
           <strong>{user.full_name}</strong>
-          <span>{user.email}</span>
+          <span dir="ltr">{user.email}</span>
           <div className="account-identity-roles">
             {user.roles.map((role) => (
               <span key={role}>{t(`shell.roles.${role}`, role)}</span>
@@ -205,7 +212,7 @@ export default function ProfileAvatarSection() {
           ref={inputRef}
           id="profile-avatar"
           className="account-file-input"
-          aria-label={t('interface.choosePicture')}
+          aria-label={t("interface.choosePicture")}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           disabled={isSaving}

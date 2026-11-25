@@ -10,6 +10,7 @@ import { FormField, SInput } from "../../components/ui/FormField";
 import { SButton } from "../../components/ui/SButton";
 import { LANGUAGES } from "../../i18n/languages";
 import AccountSettingsShell from "../account/AccountSettingsShell";
+import { CircleTab } from "../../circle/CircleTab";
 import "../../styles/account.css";
 
 import type { AppLocale, AuthUser, UpdateProfileInput } from "../../auth/types";
@@ -20,6 +21,7 @@ export default function ProfilePage() {
   const { i18n, t } = useTranslation();
   const [searchParams] = useSearchParams();
   const isPreferences = searchParams.get("section") === "preferences";
+  const isCircle = searchParams.get("section") === "circle";
 
   const [fullName, setFullName] = useState("");
   const [locale, setLocale] = useState<AppLocale>("en");
@@ -94,169 +96,175 @@ export default function ProfilePage() {
 
   return (
     <AccountSettingsShell
-      activeSection={isPreferences ? "preferences" : "profile"}
+      activeSection={
+        isCircle ? "circle" : isPreferences ? "preferences" : "profile"
+      }
     >
-      <section className="account-card account-section">
-        <div className="account-section-heading">
-          <h2>
-            {isPreferences
-              ? t("account.preferences.title")
-              : t("account.profile.title")}
-          </h2>
-          <p>
-            {isPreferences
-              ? t("account.preferences.description")
-              : t("account.profile.description")}
-          </p>
-        </div>
-
-        {isPreferences ? (
-          <form
-            className="account-section-controls account-edit-form"
-            onSubmit={handleSubmit}
-            aria-busy={isSaving}
-          >
-            <h3>{t("account.preferences.languageTitle")}</h3>
-
-            <FormField
-              label={t("account.fields.preferredLanguage")}
-              htmlFor="profile-locale"
-            >
-              <select
-                className="account-input"
-                id="profile-locale"
-                name="locale"
-                value={locale}
-                disabled={isSaving}
-                onChange={(event) => {
-                  setLocale(event.target.value as AppLocale);
-                  clearMessages();
-                }}
-              >
-                {LANGUAGES.map(({ code, label }) => (
-                  <option key={code} value={code} lang={code}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <p className="account-field-help">
-              {t("account.preferences.languageHelp")}
+      {isCircle ? (
+        <CircleTab />
+      ) : (
+        <section className="account-card account-section">
+          <div className="account-section-heading">
+            <h2>
+              {isPreferences
+                ? t("account.preferences.title")
+                : t("account.profile.title")}
+            </h2>
+            <p>
+              {isPreferences
+                ? t("account.preferences.description")
+                : t("account.profile.description")}
             </p>
+          </div>
 
-            {errorMessage && <p role="alert">{errorMessage}</p>}
-            {successMessage && <p role="status">{successMessage}</p>}
-
-            <SButton
-              type="submit"
-              disabled={
-                isSaving || !hasChanges || normalizedFullName.length < 2
-              }
+          {isPreferences ? (
+            <form
+              className="account-section-controls account-edit-form"
+              onSubmit={handleSubmit}
+              aria-busy={isSaving}
             >
-              {isSaving
-                ? t("account.actions.saving")
-                : t("account.actions.saveChanges")}
-            </SButton>
-          </form>
-        ) : (
-          <div className="account-section-controls">
-            <div className="account-section-toolbar">
-              <h3>{t("account.profile.accountInformation")}</h3>
-              {!isEditing && (
-                <SButton
-                  variant="secondary"
-                  type="button"
-                  onClick={() => {
+              <h3>{t("account.preferences.languageTitle")}</h3>
+
+              <FormField
+                label={t("account.fields.preferredLanguage")}
+                htmlFor="profile-locale"
+              >
+                <select
+                  className="account-input"
+                  id="profile-locale"
+                  name="locale"
+                  value={locale}
+                  disabled={isSaving}
+                  onChange={(event) => {
+                    setLocale(event.target.value as AppLocale);
                     clearMessages();
-                    setIsEditing(true);
                   }}
                 >
-                  {t("account.actions.editProfile")}
-                </SButton>
-              )}
-            </div>
+                  {LANGUAGES.map(({ code, label }) => (
+                    <option key={code} value={code} lang={code}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
 
-            {isEditing ? (
-              <form
-                className="account-edit-form"
-                noValidate
-                onSubmit={handleSubmit}
-                aria-busy={isSaving}
+              <p className="account-field-help">
+                {t("account.preferences.languageHelp")}
+              </p>
+
+              {errorMessage && <p role="alert">{errorMessage}</p>}
+              {successMessage && <p role="status">{successMessage}</p>}
+
+              <SButton
+                type="submit"
+                disabled={
+                  isSaving || !hasChanges || normalizedFullName.length < 2
+                }
               >
-                <FormField
-                  label={t("account.fields.fullName")}
-                  htmlFor="profile-full-name"
-                >
-                  <SInput
-                    id="profile-full-name"
-                    name="full_name"
-                    type="text"
-                    value={fullName}
-                    minLength={2}
-                    maxLength={100}
-                    required
-                    disabled={isSaving}
-                    autoComplete="name"
-                    onChange={(event) => {
-                      setFullName(event.target.value);
-                      clearMessages();
-                    }}
-                  />
-                </FormField>
-
-                <div className="account-form-actions">
-                  <SButton
-                    type="submit"
-                    disabled={
-                      isSaving || !hasChanges || normalizedFullName.length < 2
-                    }
-                  >
-                    {isSaving
-                      ? t("account.actions.saving")
-                      : t("account.actions.saveChanges")}
-                  </SButton>
+                {isSaving
+                  ? t("account.actions.saving")
+                  : t("account.actions.saveChanges")}
+              </SButton>
+            </form>
+          ) : (
+            <div className="account-section-controls">
+              <div className="account-section-toolbar">
+                <h3>{t("account.profile.accountInformation")}</h3>
+                {!isEditing && (
                   <SButton
                     variant="secondary"
                     type="button"
-                    disabled={isSaving}
                     onClick={() => {
-                      setFullName(user.full_name);
                       clearMessages();
-                      setIsEditing(false);
+                      setIsEditing(true);
                     }}
                   >
-                    {t("account.actions.cancel")}
+                    {t("account.actions.editProfile")}
                   </SButton>
-                </div>
-              </form>
-            ) : (
-              <dl className="account-detail-list">
-                <div>
-                  <dt>{t("account.fields.fullName")}</dt>
-                  <dd>{user.full_name}</dd>
-                </div>
-                <div>
-                  <dt>{t("account.fields.email")}</dt>
-                  <dd>{user.email}</dd>
-                  <p>{t("account.profile.emailHelp")}</p>
-                </div>
-                <div>
-                  <dt>{t("account.fields.role")}</dt>
-                  <dd>
-                    {user.roles
-                      .map((role) => t(`shell.roles.${role}`, role))
-                      .join(", ")}
-                  </dd>
-                </div>
-              </dl>
-            )}
+                )}
+              </div>
 
-            {errorMessage && <p role="alert">{errorMessage}</p>}
-            {successMessage && <p role="status">{successMessage}</p>}
-          </div>
-        )}
-      </section>
+              {isEditing ? (
+                <form
+                  className="account-edit-form"
+                  noValidate
+                  onSubmit={handleSubmit}
+                  aria-busy={isSaving}
+                >
+                  <FormField
+                    label={t("account.fields.fullName")}
+                    htmlFor="profile-full-name"
+                  >
+                    <SInput
+                      id="profile-full-name"
+                      name="full_name"
+                      type="text"
+                      value={fullName}
+                      minLength={2}
+                      maxLength={100}
+                      required
+                      disabled={isSaving}
+                      autoComplete="name"
+                      onChange={(event) => {
+                        setFullName(event.target.value);
+                        clearMessages();
+                      }}
+                    />
+                  </FormField>
+
+                  <div className="account-form-actions">
+                    <SButton
+                      type="submit"
+                      disabled={
+                        isSaving || !hasChanges || normalizedFullName.length < 2
+                      }
+                    >
+                      {isSaving
+                        ? t("account.actions.saving")
+                        : t("account.actions.saveChanges")}
+                    </SButton>
+                    <SButton
+                      variant="secondary"
+                      type="button"
+                      disabled={isSaving}
+                      onClick={() => {
+                        setFullName(user.full_name);
+                        clearMessages();
+                        setIsEditing(false);
+                      }}
+                    >
+                      {t("account.actions.cancel")}
+                    </SButton>
+                  </div>
+                </form>
+              ) : (
+                <dl className="account-detail-list">
+                  <div>
+                    <dt>{t("account.fields.fullName")}</dt>
+                    <dd>{user.full_name}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("account.fields.email")}</dt>
+                    <dd>{user.email}</dd>
+                    <p>{t("account.profile.emailHelp")}</p>
+                  </div>
+                  <div>
+                    <dt>{t("account.fields.role")}</dt>
+                    <dd>
+                      {user.roles
+                        .map((role) => t(`shell.roles.${role}`, role))
+                        .join(", ")}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+
+              {errorMessage && <p role="alert">{errorMessage}</p>}
+              {successMessage && <p role="status">{successMessage}</p>}
+            </div>
+          )}
+        </section>
+      )}
     </AccountSettingsShell>
   );
 }
