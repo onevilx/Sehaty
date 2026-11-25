@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -319,6 +320,76 @@ describe("ReceptionMessagesPage", () => {
     expect(mocks.sendTyping).toHaveBeenCalledWith(true);
     expect(mocks.sendMessage).toHaveBeenCalledWith("Your booking is ready.");
   });
+
+  it("sends once with Enter and leaves Shift+Enter available for a new line", async () => {
+    renderPage();
+
+    const composer = screen.getByRole("textbox", { name: "Write a reply…" });
+    fireEvent.change(composer, {
+      target: { value: "Your booking is ready." },
+    });
+
+    expect(fireEvent.keyDown(composer, { key: "Enter", shiftKey: true })).toBe(
+      true,
+    );
+    expect(mocks.sendMessage).not.toHaveBeenCalled();
+
+    expect(fireEvent.keyDown(composer, { key: "Enter" })).toBe(false);
+    await waitFor(() => expect(mocks.sendMessage).toHaveBeenCalledTimes(1));
+    expect(mocks.sendMessage).toHaveBeenCalledWith("Your booking is ready.");
+  });
+
+  it("does not send while composing text or from a repeated Enter keydown", async () => {
+    renderPage();
+
+    const composer = screen.getByRole("textbox", { name: "Write a reply…" });
+    fireEvent.change(composer, { target: { value: "مرحباً" } });
+
+    fireEvent.keyDown(composer, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(composer, { key: "Enter", repeat: true });
+    expect(mocks.sendMessage).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(composer, { key: "Enter" });
+    await waitFor(() => expect(mocks.sendMessage).toHaveBeenCalledTimes(1));
+    fireEvent.keyDown(composer, { key: "Enter", repeat: true });
+    expect(mocks.sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["an empty draft", "", true, false, true],
+    ["the socket is disconnected", "Blocked", false, false, true],
+    ["a message is already sending", "Blocked", true, true, true],
+    ["chat permission is denied", "Blocked", true, false, false],
+  ])(
+    "blocks Enter when %s",
+    (_label, value, connected, isSending, canSendChat) => {
+      mocks.socket.connected = connected;
+      mocks.useReceptionChat.mockReturnValue({
+        currentUserId: "reception-user",
+        messages: [],
+        isLoadingHistory: false,
+        isSending,
+        chatError: null,
+        isPatientTyping: false,
+        canSendChat,
+        sendMessage: mocks.sendMessage,
+        sendTyping: mocks.sendTyping,
+        clearChatError: mocks.clearChatError,
+      });
+
+      renderPage();
+      const composer = screen.getByRole("textbox", {
+        name: "Write a reply…",
+      });
+      if (value) fireEvent.change(composer, { target: { value } });
+      fireEvent.keyDown(composer, { key: "Enter" });
+
+      expect(mocks.sendMessage).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole("button", { name: /Send reply|Sending/ }),
+      ).toBeDisabled();
+    },
+  );
 
   it("shows chat errors with retry and dismiss actions", () => {
     mocks.useReceptionChat.mockReturnValue({
