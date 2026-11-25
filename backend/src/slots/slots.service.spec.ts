@@ -19,6 +19,9 @@ describe('SlotsService', () => {
       updateMany: jest.fn(),
     },
   };
+  const transactionMock = { slot: { updateMany: jest.fn() } };
+  const tx = transactionMock as unknown as Prisma.TransactionClient;
+
   beforeEach(async () => {
     jest.resetAllMocks();
     prismaMock.$transaction.mockImplementation(
@@ -116,21 +119,30 @@ describe('SlotsService', () => {
       service.release('slot-1', 'wrong-user', holdToken),
     ).rejects.toThrow(ForbiddenException);
   });
-  it('books a valid held slot', async () => {
+  it('confirms a valid held slot using the booking transaction', async () => {
     const holdToken = 'c'.repeat(64);
 
-    prismaMock.slot.updateMany.mockResolvedValueOnce({ count: 1 });
+    transactionMock.slot.updateMany.mockResolvedValueOnce({ count: 1 });
 
-    const result = await service.book('slot-1', 'user-1', holdToken);
+    const result = await service.confirmForBooking(
+      tx,
+      'slot-1',
+      'resource-1',
+      'user-1',
+      holdToken,
+    );
 
     expect(result).toEqual({
       id: 'slot-1',
       status: 'BOOKED',
     });
 
-    expect(prismaMock.slot.updateMany).toHaveBeenCalledWith({
+    expect(prismaMock.slot.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    expect(transactionMock.slot.updateMany).toHaveBeenCalledWith({
       where: {
         id: 'slot-1',
+        resourceId: 'resource-1',
         status: 'HELD',
         heldByUserId: 'user-1',
         holdToken,
@@ -155,29 +167,72 @@ describe('SlotsService', () => {
   it("rejects booking another user's held slot", async () => {
     const aliceHoldToken = 'd'.repeat(64);
 
-    prismaMock.slot.updateMany.mockResolvedValueOnce({ count: 0 });
+    transactionMock.slot.updateMany.mockResolvedValueOnce({ count: 0 });
 
     await expect(
-      service.book('slot-1', 'bob-user', aliceHoldToken),
+      service.confirmForBooking(
+        tx,
+        'slot-1',
+        'resource-1',
+        'bob-user',
+        aliceHoldToken,
+      ),
     ).rejects.toThrow(ConflictException);
   });
   it('rejects booking with the wrong hold token', async () => {
     const wrongHoldToken = 'e'.repeat(64);
 
-    prismaMock.slot.updateMany.mockResolvedValueOnce({ count: 0 });
+    transactionMock.slot.updateMany.mockResolvedValueOnce({ count: 0 });
 
     await expect(
-      service.book('slot-1', 'alice-user', wrongHoldToken),
+      service.confirmForBooking(
+        tx,
+        'slot-1',
+        'resource-1',
+        'alice-user',
+        wrongHoldToken,
+      ),
     ).rejects.toThrow(ConflictException);
   });
   it('rejects booking an expired hold', async () => {
     const holdToken = 'f'.repeat(64);
 
-    prismaMock.slot.updateMany.mockResolvedValueOnce({ count: 0 });
+    transactionMock.slot.updateMany.mockResolvedValueOnce({ count: 0 });
 
     await expect(
-      service.book('slot-1', 'alice-user', holdToken),
+      service.confirmForBooking(
+        tx,
+        'slot-1',
+        'resource-1',
+        'alice-user',
+        holdToken,
+      ),
     ).rejects.toThrow(ConflictException);
+  });
+  it('rejects confirmation when the slot belongs to another resource', async () => {
+    transactionMock.slot.updateMany.mockImplementation(
+      async ({ where }: { where: Prisma.SlotWhereInput }) => ({
+        count: where.resourceId === 'other-resource' ? 1 : 0,
+      }),
+    );
+
+    await expect(
+      service.confirmForBooking(
+        tx,
+        'slot-1',
+        'resource-1',
+        'user-1',
+        'a'.repeat(64),
+      ),
+    ).rejects.toThrow(ConflictException);
+    expect(transactionMock.slot.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'slot-1',
+          resourceId: 'resource-1',
+        }),
+      }),
+    );
   });
   it('allows exactly one of two simultaneous hold attempts', async () => {
     prismaMock.slot.updateMany
