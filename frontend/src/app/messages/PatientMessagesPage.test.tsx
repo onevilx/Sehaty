@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -91,6 +98,7 @@ beforeEach(async () => {
     isSending: false,
     chatError: null,
     isPatientTyping: false,
+    canSendChat: true,
     sendMessage: mocks.sendMessage,
     sendTyping: mocks.sendTyping,
     clearChatError: mocks.clearChatError,
@@ -136,9 +144,12 @@ describe("PatientMessagesPage", () => {
   it("sends a message through the secure booking chat hook", async () => {
     renderPage("/chat?bookingId=booking-1");
 
-    fireEvent.change(screen.getByRole("textbox", { name: "Write to Reception…" }), {
-      target: { value: "I uploaded the replacement." },
-    });
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Write to Reception…" }),
+      {
+        target: { value: "I uploaded the replacement." },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
     expect(mocks.sendTyping).toHaveBeenCalledWith(true);
@@ -147,16 +158,91 @@ describe("PatientMessagesPage", () => {
     );
   });
 
+  it("sends once with Enter and leaves Shift+Enter available for a new line", async () => {
+    renderPage("/chat?bookingId=booking-1");
+
+    const composer = screen.getByRole("textbox", {
+      name: "Write to Reception…",
+    });
+    fireEvent.change(composer, {
+      target: { value: "I uploaded the replacement." },
+    });
+
+    expect(fireEvent.keyDown(composer, { key: "Enter", shiftKey: true })).toBe(
+      true,
+    );
+    expect(mocks.sendMessage).not.toHaveBeenCalled();
+
+    expect(fireEvent.keyDown(composer, { key: "Enter" })).toBe(false);
+    await waitFor(() => expect(mocks.sendMessage).toHaveBeenCalledTimes(1));
+    expect(mocks.sendMessage).toHaveBeenCalledWith(
+      "I uploaded the replacement.",
+    );
+  });
+
+  it("does not send while composing text or from a repeated Enter keydown", async () => {
+    renderPage("/chat?bookingId=booking-1");
+
+    const composer = screen.getByRole("textbox", {
+      name: "Write to Reception…",
+    });
+    fireEvent.change(composer, { target: { value: "مرحباً" } });
+
+    fireEvent.keyDown(composer, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(composer, { key: "Enter", repeat: true });
+    expect(mocks.sendMessage).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(composer, { key: "Enter" });
+    await waitFor(() => expect(mocks.sendMessage).toHaveBeenCalledTimes(1));
+    fireEvent.keyDown(composer, { key: "Enter", repeat: true });
+    expect(mocks.sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["an empty draft", "", true, false, true],
+    ["the socket is disconnected", "Blocked", false, false, true],
+    ["a message is already sending", "Blocked", true, true, true],
+    ["chat permission is denied", "Blocked", true, false, false],
+  ])(
+    "blocks Enter when %s",
+    (_label, value, connected, isSending, canSendChat) => {
+      mocks.socket.connected = connected;
+      mocks.useReceptionChat.mockReturnValue({
+        currentUserId: "patient-1",
+        messages: [],
+        isLoadingHistory: false,
+        isSending,
+        chatError: null,
+        isPatientTyping: false,
+        canSendChat,
+        sendMessage: mocks.sendMessage,
+        sendTyping: mocks.sendTyping,
+        clearChatError: mocks.clearChatError,
+      });
+
+      renderPage("/chat?bookingId=booking-1");
+      const composer = screen.getByRole("textbox", {
+        name: "Write to Reception…",
+      });
+      if (value) fireEvent.change(composer, { target: { value } });
+      fireEvent.keyDown(composer, { key: "Enter" });
+
+      expect(mocks.sendMessage).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole("button", { name: /Send|Sending/ }),
+      ).toBeDisabled();
+    },
+  );
+
   it("supports the Arabic RTL mobile conversation flow", async () => {
     await i18n.changeLanguage("ar");
     const { container } = renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: /Ultrasound/i }));
 
-    expect(container.querySelector(".patient-care-conversations")).toHaveAttribute(
-      "dir",
-      "rtl",
-    );
+    expect(
+      container.querySelector(".patient-care-conversations"),
+    ).toHaveAttribute("dir", "rtl");
     expect(container.querySelector(".patient-care-conversations")).toHaveClass(
       "is-thread-open",
     );
@@ -169,10 +255,9 @@ describe("PatientMessagesPage", () => {
 
     expect(screen.getByText("Conversations de soins")).toBeVisible();
     expect(screen.getByLabelText("Vos visites")).toBeVisible();
-    expect(container.querySelector(".patient-care-conversations")).toHaveAttribute(
-      "dir",
-      "ltr",
-    );
+    expect(
+      container.querySelector(".patient-care-conversations"),
+    ).toHaveAttribute("dir", "ltr");
   });
 
   it("provides interactive development data without calling a real chat", async () => {
@@ -182,12 +267,17 @@ describe("PatientMessagesPage", () => {
     expect(screen.getAllByText("Youssef Talai").length).toBeGreaterThan(0);
     expect(mocks.useReceptionChat).toHaveBeenLastCalledWith(null);
 
-    fireEvent.change(screen.getByRole("textbox", { name: "Write to Reception…" }), {
-      target: { value: "I have the replacement ready." },
-    });
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Write to Reception…" }),
+      {
+        target: { value: "I have the replacement ready." },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
-    expect(await screen.findByText("I have the replacement ready.")).toBeVisible();
+    expect(
+      await screen.findByText("I have the replacement ready."),
+    ).toBeVisible();
     expect(mocks.sendMessage).not.toHaveBeenCalled();
   });
 
