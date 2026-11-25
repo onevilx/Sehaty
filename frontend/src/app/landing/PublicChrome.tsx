@@ -128,13 +128,9 @@ export function PublicFooter({
             <h3>{t("landing.explore")}</h3>
             <a href={`${prefix}#roles`}>{t("landing.who")}</a>
             <a href={`${prefix}#journey`}>{t("landing.journey")}</a>
-            <button
-              type="button"
-              disabled
-              title={t("common.featureUnavailable")}
-            >
+            <a href="mailto:sehatytrance@gmail.com">
               {t("landing.contact")}
-            </button>
+            </a>
           </nav>
         </div>
         <div className="landing-footer-bottom">

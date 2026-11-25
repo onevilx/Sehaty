@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { SButton, SButtonLink } from "../../components/ui/SButton";
+import { SButtonLink } from "../../components/ui/SButton";
 import {
   PublicFooter,
   PublicHeader,
@@ -54,13 +54,13 @@ export default function LegalPage({
           <aside className="legal-related" aria-label={t("legalPages.related")}>
             <h2>{t("legalPages.related")}</h2>
             <div>
-              <SButton
+              <SButtonLink
                 variant="secondary"
-                disabled
-                title={t("common.featureUnavailable")}
+                to="mailto:sehatytrance@gmail.com"
+                reloadDocument
               >
                 {t("landing.contact")}
-              </SButton>
+              </SButtonLink>
               <SButtonLink variant="secondary" to={`/${related}`}>
                 {t(`legalPages.${related}.title`)}
               </SButtonLink>
