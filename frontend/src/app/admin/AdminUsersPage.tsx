@@ -189,11 +189,22 @@ export default function AdminUsersPage() {
       )}
 
       {data?.items.length === 0 ? (
-        <InlineState
-          type="empty"
-          title={t("interface.noUsers")}
-          message={t("interface.noUsersHelp")}
-        />
+        !errorMessage && !isLoading && (
+          <InlineState
+            type="empty"
+            title={t(search ? "interface.noMatchingUsers" : "interface.noUsers")}
+            message={t("interface.noUsersHelp")}
+            icon={<i className="ph-duotone ph-users" />}
+            action={search ? {
+              label: t("interface.clear"),
+              onClick: () => {
+                setSearchInput("");
+                setSearch("");
+                setPage(1);
+              },
+            } : undefined}
+          />
+        )
       ) : (
         <div
           style={{

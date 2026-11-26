@@ -75,6 +75,7 @@ export function useMyDocuments(bookings: PatientBooking[]) {
     };
   }, [bookings, request, reload, canRead]);
   return {
+    canRead,
     results: canRead ? results : [],
     failed,
     loading,

@@ -1,7 +1,9 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import {
+  CalendarDays,
   ArrowLeft,
   ArrowRight,
   ChevronRight,
@@ -491,10 +493,8 @@ export default function DoctorBoard() {
                           slot,
                         ),
                       )}
-                      {!group.slots.length && (
-                        <p className="doctor-no-slots">
-                          {t("doctor.noGeneratedSlots")}
-                        </p>
+                      {!loading && !group.slots.length && (
+                        <EmptyState density="compact" title={t("doctor.noGeneratedSlots")} />
                       )}
                     </div>
                   ))}
@@ -506,8 +506,12 @@ export default function DoctorBoard() {
                       )}
                     </div>
                   )}
-                  {!sections.length && !arrivals.length && (
-                    <p className="doctor-no-slots">{t("doctor.noSchedule")}</p>
+                  {!loading && !sections.length && !arrivals.length && (
+                    <EmptyState
+                      density="compact"
+                      icon={<CalendarDays />}
+                      title={t("doctor.noSchedule")}
+                    />
                   )}
                 </div>
               </section>

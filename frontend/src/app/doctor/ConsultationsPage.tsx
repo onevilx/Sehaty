@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { useSearchParams } from "react-router";
@@ -427,7 +428,14 @@ export default function ConsultationsPage() {
                 {!data?.items.length ? (
                   <tr>
                     <td colSpan={7} className="consultation-empty">
-                      {t("studio.noResults")}
+                      <EmptyState
+                        density="compact"
+                        title={t(query.size ? "studio.noResults" : "studio.noConsultations")}
+                        action={query.size ? {
+                          label: t("studio.clearFilters"),
+                          onClick: () => { setSearch(""); update({}, true); },
+                        } : undefined}
+                      />
                     </td>
                   </tr>
                 ) : (

@@ -246,13 +246,6 @@
   min-width: 0;
   white-space: normal !important;
 }
-.circle-empty {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  padding-block: 24px;
-  font: 400 14px/22px var(--font-body);
-}
 .circle-state {
   background: #fff;
   border: 1px solid #d3ded4;

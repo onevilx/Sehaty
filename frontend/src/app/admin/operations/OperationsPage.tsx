@@ -1,3 +1,4 @@
+import { EmptyState } from "../../../components/ui/EmptyState";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useLoad } from "../../../hooks/useLoad";
@@ -174,7 +175,7 @@ function Operations() {
             </small>
           </div>
           {!data.resources.length ? (
-            <p className="overview-empty">{t("adminOverview.noResources")}</p>
+            <EmptyState density="compact" title={t("adminOverview.noResources")} />
           ) : (
             <div className="overview-table-scroll">
               <table className="overview-table overview-roster">

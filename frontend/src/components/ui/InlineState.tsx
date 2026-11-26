@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { EmptyState, type EmptyStateProps } from "./EmptyState";
 import { SButton } from "./SButton";
 
 interface InlineStateProps {
@@ -7,6 +8,8 @@ interface InlineStateProps {
   title?: string;
   message?: string;
   action?: { label: string; onClick: () => void };
+  density?: EmptyStateProps["density"];
+  icon?: EmptyStateProps["icon"];
 }
 
 const DEFAULTS: Record<
@@ -46,6 +49,8 @@ export function InlineState({
   title,
   message,
   action,
+  density,
+  icon,
 }: InlineStateProps) {
   const { t } = useTranslation();
   const d = DEFAULTS[type];
@@ -57,6 +62,17 @@ export function InlineState({
     "404": ["notFoundTitle", "notFoundMessage"],
     "500": ["serverTitle", "serverMessage"],
   }[type];
+  if (type === "empty") {
+    return (
+      <EmptyState
+        title={title ?? t("interface.emptyTitle")}
+        message={message ?? (title ? undefined : t("interface.emptyMessage"))}
+        action={action}
+        density={density}
+        icon={icon}
+      />
+    );
+  }
   return (
     <div
       style={{

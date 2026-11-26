@@ -1,9 +1,10 @@
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
-import { useId, useRef, useState } from "react";
+import { useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
+import { FileUpload, type UploadProgress } from "../../components/ui/FileUpload";
 import { SButton } from "../../components/ui/SButton";
-import { validateUpload } from "../booking/booking-validation";
+import { DOCUMENT_FILE_ACCEPT, validateUpload } from "../booking/booking-validation";
 import type { PatientDocument } from "./types";
 
 interface DocumentReplacementProps {
@@ -25,28 +26,13 @@ export default function DocumentReplacement({
   const request = useAuthenticatedRequest();
   const { hasPermission } = useAuth();
   const canReplace = hasPermission("create", "document");
-  const inputId = useId();
-  const busy = useRef(false);
-  const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const hasVersion =
     Number.isInteger(document.reviewVersion) &&
     document.reviewVersion! >= 0 &&
     document.reviewVersion! <= 2147483646;
 
-  async function replace() {
-    if (busy.current || !file || !hasVersion || !canReplace) return;
-    setError(null);
-    try {
-      validateUpload(file);
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : text("Choose a valid file."),
-      );
-      return;
-    }
-    busy.current = true;
+  async function replace(file: File, onUploadProgress: UploadProgress) {
     setPending(true);
     try {
       const body = new FormData();
@@ -54,19 +40,12 @@ export default function DocumentReplacement({
       body.append("expectedVersion", String(document.reviewVersion));
       const updated = await request<PatientDocument>(
         `/booking/${encodeURIComponent(bookingId)}/documents/${encodeURIComponent(document.id)}/replacement`,
-        { method: "PUT", body },
+        { method: "PUT", body, onUploadProgress },
       );
       // Keep the existing document visible until replacement has succeeded.
       onReplaced(updated);
       onRefresh();
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : text("Could not replace the document."),
-      );
     } finally {
-      busy.current = false;
       setPending(false);
     }
   }
@@ -85,42 +64,17 @@ export default function DocumentReplacement({
           )}
         </p>
       ) : (
-        <>
-          <label htmlFor={inputId}>
-            {text("Replacement for {{fileName}}", {
-              fileName: document.fileName,
-            })}
-          </label>
-          <input
-            id={inputId}
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.docx"
-            disabled={pending || !canReplace}
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null);
-              setError(null);
-            }}
-          />
-          <p className="patient-secondary">
-            {text("PDF, JPEG, PNG or DOCX; maximum 10 MiB.")}
-          </p>
-          <SButton
-            className="patient-button"
-            disabled={!file || !canReplace}
-            loading={pending}
-            onClick={() => void replace()}
-          >
-            {pending ? text("Sending replacement…") : text("Send replacement")}
-          </SButton>
-        </>
-      )}
-      {error && (
-        <p role="alert">
-          {patientMessage(error)}{" "}
-          {text(
-            "Refresh documents before retrying if the request outcome is uncertain.",
-          )}
-        </p>
+        <FileUpload
+          label={text("Replacement for {{fileName}}", { fileName: document.fileName })}
+          accept={DOCUMENT_FILE_ACCEPT}
+          requirements={text("PDF, JPEG, PNG or DOCX. 10 MiB maximum per file.")}
+          submitLabel={text("Send replacement")}
+          failureHint={text("Refresh documents before retrying if the request outcome is uncertain.")}
+          disabled={!canReplace}
+          validate={validateUpload}
+          formatError={(error) => patientMessage(error instanceof Error ? error.message : text("Could not replace the document."))}
+          onUpload={replace}
+        />
       )}
       <SButton
         className="patient-button"
