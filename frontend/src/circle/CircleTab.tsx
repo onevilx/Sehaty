@@ -1,3 +1,5 @@
+import { Users, Mail } from "lucide-react";
+import { EmptyState } from "../components/ui/EmptyState";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useTranslation } from "react-i18next";
@@ -268,20 +270,20 @@ export function CircleTab() {
                 </span>
               </p>
               {snapshot.friends.length === 0 ? (
-                <div className="circle-empty">
-                  <h4>{t("emptyTitle")}</h4>
-                  <p>{t("emptyHelp")}</p>
-                  <SButton
-                    variant="secondary"
-                    onClick={() => {
+                !loading && <EmptyState
+                  density="compact"
+                  icon={<Users />}
+                  title={t("emptyTitle")}
+                  message={t("emptyHelp")}
+                  action={{
+                    label: t("addConnection"),
+                    onClick: () => {
                       setTargetId("");
                       setActionError("");
                       setDialog("add");
-                    }}
-                  >
-                    {t("addConnection")}
-                  </SButton>
-                </div>
+                    },
+                  }}
+                />
               ) : (
                 <ul className="circle-connections">
                   {snapshot.friends.map((connection) => (
@@ -368,9 +370,11 @@ export function CircleTab() {
                 </SButton>
               </div>
               {snapshot[invitations].length === 0 ? (
-                <p className="circle-empty">
-                  {t(invitations === "incoming" ? "noIncoming" : "noOutgoing")}
-                </p>
+                !loading && <EmptyState
+                  density="compact"
+                  icon={<Mail />}
+                  title={t(invitations === "incoming" ? "noIncoming" : "noOutgoing")}
+                />
               ) : (
                 <ul className="circle-invitation-list">
                   {snapshot[invitations].map((item) => (

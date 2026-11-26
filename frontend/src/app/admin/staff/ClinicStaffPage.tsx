@@ -1,3 +1,5 @@
+import { Users } from "lucide-react";
+import { EmptyState } from "../../../components/ui/EmptyState";
 import { useAuth } from "../../../auth/AuthContext";
 import { useMemo, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -312,38 +314,34 @@ export default function ClinicStaffPage() {
                 </tbody>
               </table>
             </div>
-          ) : filtered ? (
-            <div className="staff-state">
-              <h2>{t("adminStaff.noResults")}</h2>
-              <p>{t("adminStaff.noResultsHint")}</p>
-              <SButton variant="secondary" onClick={clear}>
-                {t("adminStaff.clear")}
-              </SButton>
-            </div>
+          ) : filtered && !loading && !directory.error ? (
+            <EmptyState
+              density="compact"
+              icon={<Users />}
+              title={t("adminStaff.noResults")}
+              message={t("adminStaff.noResultsHint")}
+              action={{ label: t("adminStaff.clear"), onClick: clear }}
+            />
           ) : null}
           <footer className="staff-results">
             <span role="status">
               {t("adminStaff.count", { count: rows.length, number })}
             </span>
           </footer>
-          {!filtered &&
+          {!filtered && !loading && !directory.error &&
             (data.members.length === 0 ||
               (data.members.length === 1 &&
                 data.members[0].staffRole === "ADMIN")) && (
-              <div className="staff-bootstrap">
-                <div>
-                  <h2>{t("adminStaff.bootstrapTitle")}</h2>
-                  <p>{t("adminStaff.bootstrapHint")}</p>
-                </div>
-                <SButton
-                  variant="ghost"
-                  disabled={!writable || !canCreate}
-                  onClick={() => open({ mode: "add" })}
-                >
-                  {t("adminStaff.addStaff")}
-                  <StaffIcon name="next" />
-                </SButton>
-              </div>
+              <EmptyState
+                density="compact"
+                icon={<Users />}
+                title={t("adminStaff.bootstrapTitle")}
+                message={t("adminStaff.bootstrapHint")}
+                action={writable && canCreate ? {
+                  label: t("adminStaff.addStaff"),
+                  onClick: () => open({ mode: "add" }),
+                } : undefined}
+              />
             )}
         </>
       )}

@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { AdminSelect } from "../admin/shared/AdminControls";
 import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
@@ -10,6 +11,8 @@ import {
 } from "./reception-i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
+  CalendarDays,
+  Users,
   ArrowDown,
   ArrowUp,
   ArrowDownUp,
@@ -636,12 +639,12 @@ export default function ReceptionVisitsPage() {
                     </button>
                   </div>
                 ) : visibleVisits.length === 0 ? (
-                  <div className="visits-table-state">
-                    <strong>{receptionText("No appointments found")}</strong>
-                    <span>
-                      {receptionText("Try another date or clear the filters.")}
-                    </span>
-                  </div>
+                  <EmptyState
+                    density="compact"
+                    icon={<CalendarDays />}
+                    title={receptionText("No appointments found")}
+                    message={receptionText("Try another date or clear the filters.")}
+                  />
                 ) : (
                   visibleVisits.map((visit) => (
                     <div
@@ -779,12 +782,18 @@ export default function ReceptionVisitsPage() {
                     </button>
                   </div>
                 ) : pagedPatients.length === 0 ? (
-                  <div className="visits-table-state">
-                    <strong>{receptionText("No patients found")}</strong>
-                    <span>
-                      {receptionText("Try another name or clear the search.")}
-                    </span>
-                  </div>
+                  <EmptyState
+                    density="compact"
+                    icon={<Users />}
+                    title={receptionText("No patients found")}
+                    message={search.trim()
+                      ? receptionText("Try another name or clear the search.")
+                      : undefined}
+                    action={search.trim() ? {
+                      label: receptionText("Clear search & filters"),
+                      onClick: clearFilters,
+                    } : undefined}
+                  />
                 ) : (
                   pagedPatients.map((patient) => (
                     <div

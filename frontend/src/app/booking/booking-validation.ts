@@ -2,6 +2,8 @@
 export const MAX_BOOKING_REASON_LENGTH = 1000;
 export const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024;
 
+export const DOCUMENT_FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png,.docx";
+
 const ALLOWED_DOCUMENT_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",

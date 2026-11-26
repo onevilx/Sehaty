@@ -1,3 +1,4 @@
+import { EmptyState } from "../../../components/ui/EmptyState";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -224,21 +225,20 @@ function Analytics() {
         ))}
       </div>
       {!data.totalBookings ? (
-        <AppCard>
-          <div className="overview-empty">
-            <OverviewIcon name="calendar20" />
-            <h2>{t("adminOverview.noBookings")}</h2>
-            <p>{t("adminOverview.noBookingsHelp")}</p>
-            {resourceId && (
-              <SButton
-                variant="secondary"
-                onClick={() => update({ resourceId: "" })}
-              >
-                {t("adminOverview.allResources")}
-              </SButton>
-            )}
-          </div>
-        </AppCard>
+        !error && !loading && (
+          <AppCard>
+            <EmptyState
+              density="compact"
+              icon={<OverviewIcon name="calendar20" />}
+              title={t("adminOverview.noBookings")}
+              message={t("adminOverview.noBookingsHelp")}
+              action={resourceId ? {
+                label: t("adminOverview.allResources"),
+                onClick: () => update({ resourceId: "" }),
+              } : undefined}
+            />
+          </AppCard>
+        )
       ) : (
         <>
           <div className="overview-analytics-grid">
