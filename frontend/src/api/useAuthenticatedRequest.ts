@@ -1,18 +1,18 @@
 import { useCallback } from "react";
 
 import { useAuth } from "../auth/AuthContext";
-import { ApiError, apiRequest } from "./api-client";
+import { ApiError, apiRequest, type ApiRequestOptions } from "./api-client";
 
 type AuthenticatedRequest = <T>(
   path: string,
-  options?: RequestInit,
+  options?: ApiRequestOptions,
 ) => Promise<T>;
 
 export function useAuthenticatedRequest(): AuthenticatedRequest {
   const { accessToken, refreshAccessToken, refreshUser } = useAuth();
 
   return useCallback<AuthenticatedRequest>(
-    async <T>(path: string, options: RequestInit = {}): Promise<T> => {
+    async <T>(path: string, options: ApiRequestOptions = {}): Promise<T> => {
       if (!accessToken) {
         throw new ApiError("Authentication is required", 401);
       }

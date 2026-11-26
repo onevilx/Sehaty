@@ -1,3 +1,5 @@
+import { CalendarDays } from "lucide-react";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,8 +96,9 @@ export default function AppointmentsPage({
       );
     if (bookings.length === 0)
       return (
-        <InlineState
-          type="empty"
+        <EmptyState
+          icon={<CalendarDays />}
+          action={{ label: text("Find Care"), to: "/search" }}
           title={text("No appointments yet")}
           message={text("Your bookings and saved drafts will appear here.")}
         />
@@ -153,6 +156,8 @@ export default function AppointmentsPage({
         {visible.length === 0 ? (
           <InlineState
             type="empty"
+            icon={<CalendarDays />}
+            action={{ label: text("Clear filters"), onClick: () => setGroup(0) }}
             title={text("No appointments in this category")}
             message={text(
               "Choose another category to see your other requests.",

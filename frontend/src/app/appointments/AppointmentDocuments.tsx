@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { getDocumentLabel } from "../booking/booking-labels";
 import {
   usePatientTranslation,
@@ -96,7 +97,7 @@ export default function AppointmentDocuments({
             </div>
           )}
           {!error && documents.length === 0 && (
-            <p>{text("No documents uploaded for this visit.")}</p>
+            <EmptyState density="compact" title={text("No documents uploaded for this visit.")} />
           )}
           {documents.map((doc) => (
             <div className="patient-info-box" key={doc.id}>

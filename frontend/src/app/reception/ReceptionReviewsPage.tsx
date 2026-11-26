@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { AdminSelect } from "../admin/shared/AdminControls";
 import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
@@ -287,12 +288,16 @@ export default function ReceptionReviewsPage() {
             <span>{receptionError(errorMessage)}</span>
           </div>
         ) : visibleRequests.length === 0 ? (
-          <div className="review-empty-state">
-            <strong>{receptionText("No review requests found")}</strong>
-            <span>
-              {receptionText("Try changing your search or selected filter.")}
-            </span>
-          </div>
+          <EmptyState
+            density="compact"
+            title={receptionText(bookings.length ? "No review requests found" : "No review requests yet")}
+            message={bookings.length
+              ? receptionText("Try changing your search or selected filter.")
+              : undefined}
+            action={normalizedSearch || activeFilter !== "all"
+              ? { label: receptionText("Clear search & filters"), onClick: clearSearchAndFilters }
+              : undefined}
+          />
         ) : (
           visibleRequests.map((request) => {
             const workflow = getWorkflow(request);

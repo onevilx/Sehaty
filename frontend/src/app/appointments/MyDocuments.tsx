@@ -23,7 +23,7 @@ export default function MyDocuments({
   const { text } = usePatientTranslation();
 
   const { i18n } = useTranslation();
-  const { results, failed, loading, refresh } = useMyDocuments(bookings);
+  const { canRead, results, failed, loading, refresh } = useMyDocuments(bookings);
 
   const [query, setQuery] = useState("");
   const [docType, setDocType] = useState("ALL");
@@ -40,6 +40,8 @@ export default function MyDocuments({
       );
     return matchesType && searchable.includes(normalizedQuery);
   });
+
+  if (!canRead) return <InlineState type="403" />;
 
   return (
     <section
@@ -149,21 +151,19 @@ export default function MyDocuments({
             </div>
           )}
           {visible.length === 0 ? (
-            <InlineState
-              type="empty"
-              title={
-                files.length > 0
-                  ? text("No matching documents")
-                  : failed.length
-                    ? text("No documents could be displayed")
-                    : text("No documents uploaded yet")
-              }
-              message={
-                files.length > 0
-                  ? text("Try a different search or clear the filters.")
-                  : text("Files uploaded for your bookings will appear here.")
-              }
-            />
+            (files.length > 0 || failed.length === 0) && (
+              <InlineState
+                type="empty"
+                title={text(files.length ? "No matching documents" : "No documents uploaded yet")}
+                message={text(files.length
+                  ? "Try a different search or clear the filters."
+                  : "Files uploaded for your bookings will appear here.")}
+                action={files.length ? {
+                  label: text("Clear filters"),
+                  onClick: () => { setQuery(""); setDocType("ALL"); },
+                } : undefined}
+              />
+            )
           ) : (
             <ul
               className="patient-file-list"

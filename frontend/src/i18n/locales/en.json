@@ -1,4 +1,12 @@
 {
+  "fileUpload": {
+    "add": "Add a file",
+    "drop": "Drop a file here",
+    "choose": "Choose file",
+    "retry": "Retry upload",
+    "uploading": "Uploading file…",
+    "success": "File uploaded"
+  },
   "app": {
     "name": "Sehaty"
   },
@@ -472,6 +480,7 @@
     "notificationsHelp": "Updates about your account and care will appear here."
   },
   "studio": {
+    "noConsultations": "No consultations yet",
     "title": "Consultation Studio",
     "subtitle": "Document the visit. Review what the patient will receive.",
     "myConsultations": "My Consultations",
@@ -1304,6 +1313,7 @@
     "searchUsers": "Search users",
     "search": "Search",
     "clear": "Clear",
+    "noMatchingUsers": "No users match your search",
     "noUsers": "No users found",
     "noUsersHelp": "Try a different name or email.",
     "user": "User",
