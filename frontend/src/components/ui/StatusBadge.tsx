@@ -13,7 +13,7 @@ const STATUS_MAP: Record<string, BadgeFamily> = {
   BOOKED: "accent",
   HELD: "neutral",
   BLOCKED: "neutral",
-  // Booking statuses
+
   DRAFT: "neutral",
   SUBMITTED: "neutral",
   IN_REVIEW: "accent",
@@ -28,17 +28,17 @@ const STATUS_MAP: Record<string, BadgeFamily> = {
   NO_SHOW: "accent-2",
   CANCELLED: "neutral",
   EXPIRED: "neutral",
-  // Document statuses
+
   VALID: "accent",
   AWAITING_CHECK: "neutral",
   ILLEGIBLE: "accent-2",
   EXPIRED_DOCUMENT: "accent-2",
   NOT_REQUIRED: "neutral",
-  // Presence
+
   ONLINE: "accent",
   AWAY: "neutral",
   OFFLINE: "neutral",
-  // Roles
+
   GUEST: "outline",
   PATIENT: "neutral",
   RECEPTIONIST: "neutral",

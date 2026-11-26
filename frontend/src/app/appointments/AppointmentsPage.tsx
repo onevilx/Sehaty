@@ -58,7 +58,7 @@ export default function AppointmentsPage({
   usePatientMobileRefresh(tab === "visits" ? null : refreshCurrentTab, refreshLoading);
 
   function renderContent() {
-    // Summaries have their own request, loading state and retry action.
+
     if (tab === "visits")
       return <VisitSummariesPage key={summariesRevision} />;
     if (loading)

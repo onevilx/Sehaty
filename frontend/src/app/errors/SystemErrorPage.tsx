@@ -14,7 +14,6 @@ import "../../styles/public-pages.css";
 
 export type ErrorStatus = 401 | 403 | 404 | 500;
 
-/** Figma SYSTEM / Error pages, 4312:239; approved art is shared with landing. */
 export default function SystemErrorPage({
   status,
   onRetry,
@@ -55,7 +54,7 @@ export default function SystemErrorPage({
     }
   };
   const goBack = () => {
-    // A directly opened unknown URL has no safe in-app history entry.
+
     if (Number(window.history.state?.idx) > 0) navigate(-1);
     else navigate("/", { replace: true });
   };
@@ -140,7 +139,6 @@ export default function SystemErrorPage({
   );
 }
 
-/** Deliberately show no exception messages, stack traces, or server payloads. */
 export function RouteErrorPage() {
   const error = useRouteError();
   const status: ErrorStatus =

@@ -13,7 +13,6 @@ export class NotificationsService {
     private readonly gateway: AppGateway,
   ) {}
 
-  /** Older rejection rows may contain free text. Never return it through alerts. */
   private safeNotification<
     T extends { type: string; payload: Prisma.JsonValue },
   >(notification: T): T {
@@ -40,7 +39,6 @@ export class NotificationsService {
     };
   }
 
-  /** Get all notifications for a user (newest first) */
   async findAllForUser(userId: string) {
     const notifications = await this.prisma.notification.findMany({
       where: { userId },
@@ -52,7 +50,6 @@ export class NotificationsService {
     );
   }
 
-  /** Mark a notification as read */
   async markAsRead(id: string, userId: string) {
     try {
       const notification = await this.prisma.notification.update({
@@ -71,7 +68,7 @@ export class NotificationsService {
       throw error;
     }
   }
-  /** Mark all notifications for a user as read */
+
   async markAllAsRead(userId: string) {
     return this.prisma.notification.updateMany({
       where: { userId, isRead: false },
@@ -79,7 +76,6 @@ export class NotificationsService {
     });
   }
 
-  /** Create a notification and push it live via WebSocket */
   async create(
     userId: string,
     type: string,
@@ -92,8 +88,7 @@ export class NotificationsService {
         payload: payload as Prisma.JsonObject,
       }).payload as Record<string, unknown>;
     }
-    // Lifecycle transitions occur once per booking. Document review cycles have
-    // their own version, so a later correction is not mistaken for a replay.
+
     if (
       !eventKey &&
       typeof payload.bookingId === 'string' &&
@@ -122,8 +117,7 @@ export class NotificationsService {
       if (document)
         eventKey = `${payload.documentId}:${document.reviewVersion}`;
     }
-    // Use the existing primary key as the persisted idempotency constraint.
-    // Its user/type namespace keeps delivery independent for every recipient.
+
     const hex = eventKey
       ? createHash('sha256')
           .update(JSON.stringify([userId, type, eventKey]))
@@ -151,15 +145,10 @@ export class NotificationsService {
       throw error;
     }
 
-    // Push live to the user's personal room
     await this.gateway.emitToUser(userId, 'notification', notification);
 
     return notification;
   }
-
-  // ============================================================
-  // EVENT LISTENERS — other devs emit these, you catch them here
-  // ============================================================
 
   @OnEvent('chat.message.created')
   async onChatMessage(data: { booking_id: string; sender_id: string }) {
@@ -312,7 +301,7 @@ export class NotificationsService {
 
   @OnEvent('booking.cancelled')
   async onBookingCancelled(data: BookingCancelledEvent) {
-    // Drafts have never entered the staff review/appointment workflow.
+
     if (!['SUBMITTED', 'IN_REVIEW', 'APPROVED'].includes(data.previous_status))
       return;
     const booking = await this.prisma.booking.findUnique({
@@ -332,7 +321,6 @@ export class NotificationsService {
     });
     if (!resource) return;
 
-    // Match booking access rules using current roles AND clinic membership.
     const recipients: Prisma.UserWhereInput[] = [
       {
         userRoles: { some: { role: { name: 'admin' } } },

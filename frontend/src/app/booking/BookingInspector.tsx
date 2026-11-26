@@ -50,7 +50,7 @@ export default function BookingInspector({
   return (
     <aside className="booking-inspector" aria-label={text("Your booking")}>
       <h2 className="booking-inspector-heading">{text("Your booking")}</h2>
-      {/* The mobile dialog hides the page behind it from assistive technology. */}
+      {                                                                           }
       {narrow && workspace.error && (
         <p role="alert" className="booking-message booking-error">
           {patientMessage(workspace.error)}

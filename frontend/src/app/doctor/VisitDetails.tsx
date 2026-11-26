@@ -7,7 +7,7 @@ export function VisitDetails({
   className = "workspace-visit-details",
 }: VisitContext & { className?: string }) {
   const { t, i18n } = useTranslation();
-  // The server applies clinic timezone rules. UTC here only localizes that wall time.
+
   return (
     <dl className={className}>
       <div>

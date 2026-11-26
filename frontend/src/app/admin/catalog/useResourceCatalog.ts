@@ -29,8 +29,7 @@ export function useResourceCatalog(clinicId: string) {
     setLoading(true);
     setError(false);
     try {
-      // The list endpoint excludes retired records by default and has no clinic filter.
-      // Collect both sets before deriving clinic counts or applying local filters.
+
       const [resources, members] = await Promise.all([
         loadClinicResources(request, clinicId, abort.signal),
         canReadMembers
@@ -72,7 +71,7 @@ export function useResourceCatalog(clinicId: string) {
     generation.current++;
     pending.current?.abort();
     setLoading(false);
-    // A successful response is authoritative; keep it even if a later refresh fails.
+
     setData(
       (previous) =>
         previous && {

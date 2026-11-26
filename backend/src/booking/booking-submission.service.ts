@@ -53,7 +53,6 @@ export class BookingSubmissionService {
           );
         }
 
-        // A committed replay must be recognized before checking a cleared/expired hold.
         if (booking.status !== 'DRAFT') {
           if (booking.slotId === dto.slotId)
             return { booking, newlySubmitted: false };
@@ -128,7 +127,7 @@ export class BookingSubmissionService {
           booking_id: result.booking.id,
         });
       } catch {
-        // Notification failure cannot turn a committed reservation into a failed Submit.
+
         this.logger.error(
           `Submission committed but event delivery failed for booking ${result.booking.id}`,
         );

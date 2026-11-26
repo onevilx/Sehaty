@@ -1,6 +1,13 @@
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ArrowLeft, Building2, FileText, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { usePatientBookings } from "../appointments/usePatientBookings";
@@ -319,6 +326,7 @@ export default function PatientMessagesPage() {
     isSending,
     chatError,
     isPatientTyping: isReceptionTyping,
+    canSendChat,
     sendMessage,
     sendTyping,
     clearChatError,
@@ -335,6 +343,7 @@ export default function PatientMessagesPage() {
   const activeChatError = demoMode ? null : chatError;
   const activeReceptionTyping = demoMode ? false : isReceptionTyping;
   const activeConnectionState = demoMode ? "connected" : connectionState;
+  const activeCanSendChat = demoMode ? true : canSendChat;
 
   useEffect(() => {
     if (demoMode) {
@@ -424,7 +433,14 @@ export default function PatientMessagesPage() {
   async function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanDraft = draft.trim();
-    if (!cleanDraft || !selectedConversation) return;
+    if (
+      !cleanDraft ||
+      !selectedConversation ||
+      !activeCanSendChat ||
+      activeSending ||
+      activeConnectionState !== "connected"
+    )
+      return;
 
     const sent = demoMode
       ? (() => {
@@ -452,6 +468,22 @@ export default function PatientMessagesPage() {
     }
     setDraft("");
     sendTyping(false);
+  }
+
+  const canSubmitMessage =
+    Boolean(selectedConversation) &&
+    activeCanSendChat &&
+    draft.trim().length > 0 &&
+    !activeSending &&
+    activeConnectionState === "connected";
+
+  function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+
+    event.preventDefault();
+    if (event.repeat || !canSubmitMessage) return;
+    event.currentTarget.form?.requestSubmit();
   }
 
   return (
@@ -658,17 +690,11 @@ export default function PatientMessagesPage() {
                     rows={1}
                     value={draft}
                     onChange={(event) => updateDraft(event.target.value)}
+                    onKeyDown={handleComposerKeyDown}
                     placeholder={text("Write to Reception…")}
                     aria-label={text("Write to Reception…")}
                   />
-                  <button
-                    type="submit"
-                    disabled={
-                      !draft.trim() ||
-                      activeSending ||
-                      activeConnectionState !== "connected"
-                    }
-                  >
+                  <button type="submit" disabled={!canSubmitMessage}>
                     {text(activeSending ? "Sending…" : "Send")}
                   </button>
                 </div>

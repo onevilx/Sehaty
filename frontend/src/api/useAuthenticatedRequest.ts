@@ -30,8 +30,7 @@ export function useAuthenticatedRequest(): AuthenticatedRequest {
         }
       } catch (error) {
         if (error instanceof ApiError && error.status === 403) {
-          // Reload roles/grants, but never retry a forbidden operation.
-          // Preserve the original denial if the reload itself fails.
+
           await refreshUser().catch(() => undefined);
         }
         throw error;

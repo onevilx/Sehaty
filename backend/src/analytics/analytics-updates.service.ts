@@ -8,7 +8,6 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppGateway } from '../gateway/app.gateway';
 
-/** Invalidation only: metrics are always fetched through the authorized REST API. */
 @Injectable()
 export class AnalyticsUpdatesService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AnalyticsUpdatesService.name);
@@ -38,7 +37,7 @@ export class AnalyticsUpdatesService implements OnModuleInit, OnModuleDestroy {
   }
 
   invalidate() {
-    // Coalesce bursts (e.g. a queue reorder) instead of broadcasting per row.
+
     if (this.timer) return;
     this.timer = setTimeout(() => {
       this.timer = undefined;
@@ -50,7 +49,7 @@ export class AnalyticsUpdatesService implements OnModuleInit, OnModuleDestroy {
   }
 
   async publish() {
-    // Match AdminOverviewService's CURRENT grant and clinic membership, not JWT roles.
+
     const admins = await this.prisma.user.findMany({
       where: {
         clinicMemberships: {
