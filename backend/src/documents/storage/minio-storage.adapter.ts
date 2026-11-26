@@ -32,7 +32,7 @@ export class MinioStorageAdapter implements StorageAdapter {
       useSSL: url.protocol === 'https:',
     });
     this.client = new Client(options(internal));
-    // Signing uses the browser's hostname; explicit region avoids network lookup.
+
     this.signingClient = new Client(options(publicUrl));
   }
 
@@ -40,7 +40,7 @@ export class MinioStorageAdapter implements StorageAdapter {
     this.bucketReady ??= (async () => {
       if (!(await this.client.bucketExists(this.bucket))) {
         try {
-          // New buckets are private: no anonymous/public bucket policy is set.
+
           await this.client.makeBucket(this.bucket, this.region);
         } catch (error) {
           if ((error as { code?: string }).code !== 'BucketAlreadyOwnedByYou')

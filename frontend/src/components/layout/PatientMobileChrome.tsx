@@ -36,7 +36,6 @@ function NavigationIcon({ source, size }: { source: string; size: number }) {
   );
 }
 
-/** Patient-only mobile chrome. Desktop and other role shells keep their layout. */
 export function PatientMobileChrome({
   unreadCount,
   refreshAction,

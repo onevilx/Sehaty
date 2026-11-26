@@ -3,7 +3,6 @@ import { getDateLocale } from '../../i18n/languages';
 import type { VisitContext } from "./types";
 import symbol from "../../assets/visit-summaries/report-symbol.svg";
 
-/** This component accepts only the explicitly patient-facing report fields. */
 export function VisitDocument({
   clinic,
   scheduledLocal,

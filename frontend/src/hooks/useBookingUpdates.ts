@@ -7,7 +7,6 @@ export interface BookingUpdate {
   status: string;
 }
 
-/** Invalidate REST data after committed events and recover changes missed while offline. */
 export function useBookingUpdates(
   reload: () => Promise<void>,
   scope: { resourceId?: string; bookingId?: string } = {},

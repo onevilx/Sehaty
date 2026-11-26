@@ -33,7 +33,6 @@ function mergeBookings(
   );
 }
 
-/** Load the owned Booking array; resource names are optional display enrichment. */
 export function usePatientBookings() {
   const request = useAuthenticatedRequest();
   const { user, hasPermission } = useAuth();
@@ -66,7 +65,7 @@ export function usePatientBookings() {
 
     async function loadBookings() {
       const version = ++listVersion;
-      // Reconnect/manual snapshots supersede older individual requests.
+
       detailRequests.clear();
       updatesDuringLoad.clear();
       listPending = true;
@@ -144,7 +143,7 @@ export function usePatientBookings() {
         );
       } catch {
         if (active && detailRequests.get(bookingId) === requestId) {
-          // Recover removals, missed changes, or an uncertain detail response.
+
           void loadBookings();
         }
       }

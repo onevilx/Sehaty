@@ -207,7 +207,6 @@ export class SlotsService {
     }
 
     const now = new Date();
-
     const result = await tx.slot.updateMany({
       where: {
         id: slotId,
@@ -236,7 +235,6 @@ export class SlotsService {
     if (result.count === 0) {
       throw new ConflictException('Slot cannot be booked');
     }
-
     return { id: slotId, status: 'BOOKED' };
   }
 

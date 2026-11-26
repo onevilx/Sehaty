@@ -23,8 +23,6 @@ code {
   padding: 2px 6px;
   border-radius: 0;
 }
-
-/* Shared Dev5 workspace primitives, using the existing design tokens. */
 .workspace-heading, .workspace-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .workspace-heading { justify-content:space-between; margin-block-end:20px; }
 .workspace-heading h1 { margin:0; }
@@ -54,8 +52,6 @@ code {
   .app-shell nav { display:flex !important; flex-wrap:wrap; }
   .app-shell > main { padding:16px !important; }
 }
-
-/* Shared action buttons and navigation use the same affordances. */
 .s-button:not(:disabled):hover {
   filter: brightness(0.94);
 }

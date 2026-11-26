@@ -1,5 +1,3 @@
-/* Official Figma: 2410:243 EN, 2410:1195 AR, 2410:2147/3815 mobile.
-   Artwork stays in its original SVG geometry; its wrapper supplies camera transforms. */
 .landing-theme {
   --color-bg: #f5f5ee;
   --color-surface: #fff;

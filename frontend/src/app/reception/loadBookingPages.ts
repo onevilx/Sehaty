@@ -5,7 +5,6 @@ interface BookingPage<T> {
   total: number;
 }
 
-/** Staff worklists must include records after the API's first page. */
 export async function loadBookingPages<T>(
   request: ReturnType<typeof useAuthenticatedRequest>,
   statuses: string,

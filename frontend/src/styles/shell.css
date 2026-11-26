@@ -19,8 +19,6 @@
   --card-border: 1px solid #d3ded4;
   --card-padding: 24px;
 }
-/* Figma: Global App Shell 2003:253, Sidebar 3271:447/2045,
-   UtilityHeader 3271:644, mobile drawer 2009:4848. */
 .shared-shell {
   grid-template-columns: 244px minmax(0, 1fr);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -53,7 +51,6 @@
   transform-origin: right top;
 }
 .shared-shell.doctor-shell-collapsed .shell-desktop-sidebar::before {
-  /* Compact / expanded rail: 72 / 244. Text and icons retain their size. */
   transform: scaleX(0.2950819672);
 }
 .shell-desktop-sidebar > .shell-sidebar {
@@ -794,8 +791,6 @@
     gap: 8px;
     margin-block-start: auto;
   }
-  /* Position the popper container as a sheet. A fixed child inside its
-     transformed desktop wrapper otherwise inherits that narrow containing block. */
   [data-radix-popper-content-wrapper]:has(> .shell-popup) {
     position: fixed !important;
     inset: auto 12px 12px 12px !important;
@@ -972,7 +967,6 @@
 .notification-center .workspace-heading {
   margin-block-end: 24px;
 }
-/* Workspace frame 3271:446 keeps the schedule bounded within the desktop. */
 @media (min-width: 701px) {
   .shared-shell .doctor-heading {
     min-height: 78px;

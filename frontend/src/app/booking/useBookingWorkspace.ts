@@ -39,14 +39,14 @@ export function useBookingWorkspace(
   const authenticatedRequest = useAuthenticatedRequest();
   const latestRequest = useRef(authenticatedRequest);
   latestRequest.current = authenticatedRequest;
-  // A token refresh must not erase an in-memory hold or restart an upload.
+
   const request = useCallback(function request<T>(
     path: string,
     options?: ApiRequestOptions,
   ) {
     return latestRequest.current<T>(path, options);
   }, []);
-  // Saved Booking data and the hold secret belong to this workspace session.
+
   const [resource, setResource] = useState<Resource | null>(null);
   const [clinic, setClinic] = useState<Clinic | null>(null);
   const [booking, setBooking] = useState<PatientBooking | null>(null);
@@ -107,7 +107,6 @@ export function useBookingWorkspace(
     setNow(performance.now());
   }
 
-  // Load an entry from the URL without acquiring a Slot hold.
   useEffect(() => {
     if (bookingId && skipEntry.current === bookingId) {
       skipEntry.current = null;
@@ -189,7 +188,7 @@ export function useBookingWorkspace(
         );
         if (alive && generation === holdGeneration.current) applyHold(value);
       } catch {
-        /* Submission still performs the authoritative hold validation. */
+
       }
     };
     const timer = window.setInterval(() => void refresh(), 15000);
@@ -214,8 +213,11 @@ export function useBookingWorkspace(
     }
   }, [hold?.status, remaining]);
 
-  // Serialize mutations so double-clicks cannot start competing operations.
-  async function run(label: string, action: () => Promise<void>, reportToControl = false) {
+  async function run(
+    label: string,
+    action: () => Promise<void>,
+    reportToControl = false,
+  ) {
     if (operation.current) {
       if (reportToControl) throw new Error("Another operation is in progress.");
       return;
@@ -234,7 +236,7 @@ export function useBookingWorkspace(
       if (mounted.current) setBusy(null);
     }
   }
-  // Hold acquisition and draft association are separate API operations.
+
   async function attach(owned: OwnedToken) {
     requirePermission(booking ? "update" : "create", "booking");
     const result = await request<AttachedHold>(
@@ -318,7 +320,7 @@ export function useBookingWorkspace(
       );
     });
   }
-  // Save, upload, review and submit use the same owned draft.
+
   async function saveReason() {
     requirePermission("update", "booking");
     if (!booking || booking.status !== "DRAFT")
@@ -422,7 +424,7 @@ export function useBookingWorkspace(
         try {
           detail = await request<PatientBooking>(`/booking/${booking.id}`);
         } catch {
-          /* The successful Submit response is sufficient to acknowledge the commit. */
+
         }
         if (mounted.current) {
           setBooking(detail);
@@ -432,7 +434,7 @@ export function useBookingWorkspace(
           refreshCalendar();
         }
       } catch (cause) {
-        // A lost response can follow a successful commit: read before retrying.
+
         const result = await request<PatientBooking>(`/booking/${booking.id}`);
         if (result.status !== "DRAFT") {
           if (mounted.current) {

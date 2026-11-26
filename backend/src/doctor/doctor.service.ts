@@ -19,7 +19,7 @@ import type {
 } from './consultation.dto';
 
 const patientFields = { id: true, fullName: true, avatarUrl: true } as const;
-// Match Dev3's doctor staff-read states; drafts and reception reviews stay private.
+
 const doctorBookingStates = ['APPROVED', 'IN_QUEUE', 'IN_PROGRESS', 'DONE'];
 const documentFields = {
   id: true,
@@ -40,8 +40,7 @@ const visitSlotFields = {
 } as const;
 type VisitSlot = Prisma.SlotGetPayload<{ select: typeof visitSlotFields }>;
 function localDateTime(instant: Date, timezone: string) {
-  // Display-only wall time; canonical UTC instants remain in startAt/scheduledAt.
-  // Keeps schedule grouping consistent when clients have different timezone data.
+
   return DateTime.fromJSDate(instant, { zone: timezone }).toFormat(
     "yyyy-MM-dd'T'HH:mm:ss",
   );
@@ -174,7 +173,7 @@ export class DoctorService {
         orderBy: { position: 'asc' },
       }),
     ]);
-    // Include active visits whose scheduled slot was on an earlier day.
+
     const existing = new Set(bookings.map((booking) => booking.id));
     if (day.hasSame(DateTime.now().setZone(clinic.timezone), 'day')) {
       bookings.push(
@@ -472,7 +471,6 @@ export class DoctorService {
     };
   }
 
-  // Explicit public projection: private draft fields never enter this response.
   private async publishedReport(bookingId: string, patientId?: string) {
     const report = await this.prisma.consultation.findFirst({
       where: {
@@ -517,9 +515,7 @@ export class DoctorService {
       throw new ServiceUnavailableException(
         'Queue completion service unavailable',
       );
-    // Freeze this version before calling the owning queue service. On a partial
-    // failure the same immutable version can be retried; patients see nothing
-    // until both DONE and FINALIZED are true.
+
     const prepared = await this.prisma.$transaction(async (tx) => {
       await lockBooking(tx, bookingId);
       const currentResource = await tx.resource.findFirst({
@@ -583,8 +579,7 @@ export class DoctorService {
           prepared.entryId,
         );
       } catch (error) {
-        // Queue commit can precede a transport/event failure. Recover using the
-        // authoritative owner state instead of completing the same entry twice.
+
         const current = await this.prisma.booking.findUnique({
           where: { id: bookingId },
           select: { status: true },
@@ -632,7 +627,7 @@ export class DoctorService {
           booking_id: bookingId,
         });
       } catch {
-        /* Publication remains committed if notification delivery fails. */
+
       }
     }
     return this.report(userId, bookingId);

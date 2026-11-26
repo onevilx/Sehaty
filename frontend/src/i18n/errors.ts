@@ -1,7 +1,5 @@
 import i18n from "./index";
 
-// Transport errors remain unchanged for status checks/debugging. Only the text
-// presented to people is localized; unrecognized server text gets a safe fallback.
 const messages: Record<string, string> = {
   "Schedule overlaps": "overlap",
   "Avatar upload failed": "avatarUpload",

@@ -9,13 +9,6 @@ import { Server, Socket } from 'socket.io';
 import { PermissionsService } from '../auth/permissions.service';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
-/**
- * Backend-only integration point for Dev2's Friendship persistence.
- * Both methods must query CURRENT ACCEPTED pairs, never a cached friend list.
- * GatewayModule supplies the Prisma implementation. Delivery fails closed if
- * the provider is absent; client IDs, clinic membership and pending invitations
- * never establish friendship authorization.
- */
 export abstract class CirclePresenceAccess {
   abstract findAcceptedFriendIds(userId: string): Promise<string[]>;
   abstract isAcceptedFriend(userId: string, friendId: string): Promise<boolean>;
@@ -28,8 +21,7 @@ export abstract class CirclePresenceAccess {
 @Injectable()
 export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(AppGateway.name);
-  // Transition history only; actual presence always comes from Socket.IO rooms.
-  // Offline users are removed, so this does not grow with historical accounts.
+
   private readonly publishedOnlineUsers = new Set<string>();
   private readonly presenceUpdates = new Map<string, Promise<void>>();
   private warnedMissingCircleAccess = false;
@@ -48,7 +40,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   handleDisconnect(client: Socket) {
-    // Socket.IO has already removed the disconnected socket from its rooms.
+
     const userId = this.verifiedUserId(client);
     if (userId) void this.notifyPresenceChange(userId);
   }
@@ -70,7 +62,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     );
   }
 
-  /** Backend-only lifecycle helper; never exposed as a socket event. */
   notifyPresenceChange(userId: string): Promise<void> {
     if (!userId || !this.server) return Promise.resolve();
     if (!this.circleAccess) {
@@ -83,8 +74,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return Promise.resolve();
     }
 
-    // Serialize per identity, not globally. A disconnect/reconnect during a slow
-    // lookup is processed afterwards against the latest adapter membership.
     const previous = this.presenceUpdates.get(userId) ?? Promise.resolve();
     const update = previous
       .then(() => this.deliverPresenceChange(userId))
@@ -102,8 +91,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private async deliverPresenceChange(userId: string) {
     const access = this.circleAccess!;
-    // Unlike the public fail-closed lookup, adapter errors must NOT be converted
-    // into an OFFLINE broadcast. Preserve the last delivered state on failure.
+
     const online = (await this.readOnlineUserIds([userId])).length > 0;
     if (online === this.publishedOnlineUsers.has(userId)) return;
 
@@ -112,8 +100,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       if (!friendId || friendId === userId) continue;
       try {
         const sockets = await this.server.in(`user:${friendId}`).fetchSockets();
-        // Account validity and relationship authorization are checked afresh; no
-        // await between the final relationship check and the minimal emission.
+
         await this.permissions.assertAll(friendId, []);
         const accepted = await access.isAcceptedFriend(userId, friendId);
         if (!accepted) continue;
@@ -123,8 +110,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
           }
         }
       } catch {
-        // A deleted recipient or failed authorization must not prevent delivery
-        // to other accepted friends or reject the socket lifecycle callback.
+
         this.logger.error('Could not verify Circle presence recipient');
       }
     }
@@ -132,7 +118,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     else this.publishedOnlineUsers.delete(userId);
   }
 
-  /** Backend-only. Callers must first authorize the requested Circle peers. */
   async getOnlineUserIds(userIds: string[]): Promise<string[]> {
     const requestedIds = [...new Set(userIds.filter((id) => id.length > 0))];
     if (!requestedIds.length || !this.server) return [];
@@ -146,9 +131,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   private async readOnlineUserIds(requestedIds: string[]): Promise<string[]> {
-    // The shared ChatGateway middleware verifies JWT/current account identity
-    // before accepting connections into these rooms. Reuse Socket.IO's live
-    // membership tracking so multiple tabs and disconnect cleanup stay exact.
+
     const sockets = await this.server
       .in(requestedIds.map((id) => `user:${id}`))
       .fetchSockets();
@@ -170,8 +153,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   async emitToUser(userId: string, event: string, payload: unknown) {
-    // These Dev5 events can reach sockets connected before a grant was revoked.
-    // Personal-room membership alone is not permission to keep receiving them.
+
     const resource = {
       notification: 'notification',
       'booking.updated': 'booking',
@@ -190,7 +172,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
         )) {
           this.logger.error('Could not verify personal event permission');
         }
-        return; // Fail closed; notification persistence remains available later.
+        return;
       }
     }
     this.server.to(`user:${userId}`).emit(event, payload);
