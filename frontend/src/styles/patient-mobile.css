@@ -1,4 +1,3 @@
-/* Figma patient mobile header and five-item navigation; never changes staff shells. */
 .patient-mobile-topbar,
 .patient-mobile-nav {
   display: none;
@@ -195,8 +194,6 @@
   .patient-mobile-brand-ar {
     width: 105px;
   }
-
-  /* Scale the existing complete logo without changing the SVG root geometry. */
   .patient-mobile-brand img {
     position: absolute;
     top: 0;
@@ -278,8 +275,6 @@
   .patient-mobile-bell img {
     max-width: none;
   }
-
-  /* Use the downloaded SVG geometry with semantic selected/unselected color. */
   .patient-mobile-nav-art {
     display: block;
     background: currentColor;
@@ -307,8 +302,6 @@
     outline: 2px solid #197b61;
     outline-offset: 2px;
   }
-
-  /* This dialog is portalled outside the patient shell. Keep actions above nav. */
   body:has(.shell-role-patient) .booking-drawer {
     bottom: calc(92px + max(0px, env(safe-area-inset-bottom) - 22px));
     height: min(

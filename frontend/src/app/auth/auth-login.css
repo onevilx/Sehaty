@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap"); /* taste-skill-ignore -- exact Figma design-system typefaces */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap");
 
 body:has(.auth-login-page)::after {
   display: none;
@@ -24,7 +24,7 @@ body:has(.auth-login-page)::after {
   align-items: center;
   background: var(--auth-canvas);
   color: var(--auth-ink);
-  font: 400 16px/1.625 "Space Grotesk", sans-serif; /* taste-skill-ignore -- exact Figma typeface */
+  font: 400 16px/1.625 "Space Grotesk", sans-serif;
 }
 
 .auth-login-page[dir="rtl"] {
@@ -172,10 +172,10 @@ body:has(.auth-login-page)::after {
   inset-inline-end: 0;
   width: 196px;
   padding: 6px;
-  border: 1px solid var(--auth-border); /* taste-skill-ignore -- real language-menu overlay */
+  border: 1px solid var(--auth-border);
   border-radius: 12px;
   background: var(--auth-surface);
-  box-shadow: 0 16px 32px rgba(16, 79, 70, 0.16); /* taste-skill-ignore -- real language-menu overlay */
+  box-shadow: 0 16px 32px rgba(16, 79, 70, 0.16);
 }
 
 .auth-login-language-option {
@@ -203,12 +203,12 @@ body:has(.auth-login-page)::after {
   width: 488px;
   margin-top: 120px;
   padding: 40px;
-  border: 1px solid var(--auth-border); /* taste-skill-ignore -- exact Figma auth dialog */
+  border: 1px solid var(--auth-border);
   border-radius: 24px;
   flex-direction: column;
   gap: 24px;
   background: var(--auth-surface);
-  box-shadow: 0 24px 32px rgba(16, 79, 70, 0.18); /* taste-skill-ignore -- exact Figma auth dialog */
+  box-shadow: 0 24px 32px rgba(16, 79, 70, 0.18);
 }
 
 .auth-login-intro {
@@ -311,11 +311,11 @@ body:has(.auth-login-page)::after {
   width: 100%;
   height: 48px;
   padding: 0 12px;
-  border: 1px solid var(--auth-border-interactive); /* taste-skill-ignore -- real form field */
+  border: 1px solid var(--auth-border-interactive);
   border-radius: 8px;
   background: var(--auth-surface);
   color: var(--auth-ink);
-  font-family: "Space Grotesk", sans-serif; /* taste-skill-ignore -- preserve LTR credential text */
+  font-family: "Space Grotesk", sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 26px;
@@ -324,8 +324,6 @@ body:has(.auth-login-page)::after {
 .auth-login-password-wrap input {
   padding-right: 48px;
 }
-
-/* Credentials stay LTR; the visibility control follows the page direction. */
 .auth-login-page[dir="rtl"] .auth-login-password-wrap input {
   padding-right: 12px;
   padding-left: 48px;
@@ -423,7 +421,7 @@ body:has(.auth-login-page)::after {
 }
 
 .auth-login-divider > span {
-  height: 1px; /* taste-skill-ignore -- exact Figma OAuth divider */
+  height: 1px;
   background: var(--auth-border);
 }
 
@@ -445,7 +443,7 @@ body:has(.auth-login-page)::after {
   width: 100%;
   height: 52px;
   padding: 0 12px;
-  border: 1px solid #747775; /* taste-skill-ignore -- OAuth provider control */
+  border: 1px solid #747775;
   border-radius: 12px;
   grid-template-columns: 36px 1fr 36px;
   align-items: center;
@@ -593,7 +591,7 @@ body:has(.auth-login-page)::after {
   min-width: 0;
   height: 52px;
   padding: 0;
-  border: 1px solid var(--auth-border-interactive); /* taste-skill-ignore -- real OTP form field */
+  border: 1px solid var(--auth-border-interactive);
   border-radius: 8px;
   background: white;
   color: var(--auth-ink);

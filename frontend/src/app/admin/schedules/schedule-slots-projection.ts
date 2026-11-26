@@ -1,8 +1,6 @@
 import type { CalendarInterval, Schedule } from "./schedule-slots.types";
 import { minuteOf, zonedParts } from "./schedule-slots-calendar";
 
-// Display-only candidates, never the payload for generation. The backend owns
-// DST validation, booking references, protection and conflict classification.
 export function projectWeek(
   days: string[],
   schedules: Schedule[],

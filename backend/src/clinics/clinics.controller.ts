@@ -19,7 +19,7 @@ export class ClinicsController {
   @Patch()
   @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
   @Roles('admin')
-  // Clinic configuration shares the registered clinic-resource administration grant.
+
   @RequirePermissions({ action: 'update', resource: 'resource' })
   updateCurrent(@Body() dto: UpdateClinicDto) {
     return this.clinicsService.updateCurrent(dto);

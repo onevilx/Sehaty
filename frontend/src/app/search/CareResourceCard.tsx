@@ -26,7 +26,7 @@ export default function CareResourceCard({
   const illustrations = doctor
     ? [doctorA, doctorB, doctorC]
     : [machineA, machineB];
-  // Decorative Figma artwork, not a photograph or a claim about the real equipment.
+
   const seed = Array.from(resource.id).reduce(
     (sum, letter) => sum + letter.charCodeAt(0),
     0,

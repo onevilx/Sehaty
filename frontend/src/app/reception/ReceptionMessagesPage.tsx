@@ -20,7 +20,14 @@ import {
   Search,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import type { TFunction } from "i18next";
@@ -294,6 +301,13 @@ export default function ReceptionMessagesPage() {
     setIsQuickRepliesOpen(false);
   };
 
+  const canSubmitReply =
+    Boolean(selectedConversation?.bookingId) &&
+    canSendChat &&
+    draft.trim().length > 0 &&
+    connectionState === "connected" &&
+    !isSending;
+
   const sendCurrentDraft = async () => {
     const sent = await sendMessage(draft);
 
@@ -306,7 +320,17 @@ export default function ReceptionMessagesPage() {
 
   const submitReply = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!canSubmitReply) return;
     await sendCurrentDraft();
+  };
+
+  const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+
+    event.preventDefault();
+    if (event.repeat || !canSubmitReply) return;
+    event.currentTarget.form?.requestSubmit();
   };
 
   return (
@@ -628,6 +652,7 @@ export default function ReceptionMessagesPage() {
                   value={draft}
                   disabled={!canSendChat}
                   onChange={(event) => updateDraft(event.target.value)}
+                  onKeyDown={handleComposerKeyDown}
                   placeholder={t("messages.composer.placeholder")}
                   aria-label={t("messages.composer.placeholder")}
                   rows={1}
@@ -635,16 +660,7 @@ export default function ReceptionMessagesPage() {
 
                 <div className="messages-composer-actions">
                   <small>{t("messages.composer.privacy")}</small>
-                  <SButton
-                    type="submit"
-                    disabled={
-                      !selectedConversation.bookingId ||
-                      !canSendChat ||
-                      !draft.trim() ||
-                      connectionState !== "connected" ||
-                      isSending
-                    }
-                  >
+                  <SButton type="submit" disabled={!canSubmitReply}>
                     {isSending
                       ? t("messages.composer.sending")
                       : t("messages.composer.send")}

@@ -26,7 +26,6 @@ type Relationship = Prisma.FriendshipGetPayload<{
   select: typeof relationshipSelect;
 }>;
 
-// Presence ships separately. Inject the real gateway and use the helper once it exists.
 type CircleGateway = AppGateway & {
   getOnlineUserIds?(userIds: string[]): Promise<string[]>;
 };

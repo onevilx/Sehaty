@@ -1,7 +1,6 @@
 import { useContext, useEffect } from "react";
 import { SocketContext } from "./useSocket";
 
-/** Invalidation + reconnect recovery; bounded polling recovers missed/offline events. */
 export function useLiveAnalytics(reload: () => Promise<void>) {
   const socket = useContext(SocketContext);
   useEffect(() => {

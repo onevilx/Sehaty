@@ -13,7 +13,7 @@ export class SlotGenerationController {
   constructor(private readonly slotGenerationService: SlotGenerationService) {}
 
   @Post('generate')
-  // Generation mutates availability; update:slot is the registered slot-write grant.
+
   @RequirePermissions({ action: 'update', resource: 'slot' })
   generate(
     @Param('resourceId') resourceId: string,

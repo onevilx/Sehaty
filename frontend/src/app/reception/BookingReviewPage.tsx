@@ -270,7 +270,6 @@ export default function BookingReviewPage() {
 
         setPreviewUrl(preview.url);
 
-        // Request a new URL 30 seconds before the current one expires.
         const refreshDelay = Math.max(
           (preview.expiresInSeconds - 30) * 1000,
           1000,
@@ -396,7 +395,7 @@ export default function BookingReviewPage() {
     setActionError(null);
 
     try {
-      // Document review is only permitted while the booking is IN_REVIEW.
+
       if (review.booking.status === "SUBMITTED") {
         await authenticatedRequest(`/booking/${review.booking.id}/actions`, {
           method: "POST",
@@ -539,7 +538,7 @@ export default function BookingReviewPage() {
     setActionError(null);
 
     try {
-      // A submitted booking must enter review before it can be rejected.
+
       if (review.booking.status === "SUBMITTED") {
         await authenticatedRequest(`/reviews/${review.booking.id}/action`, {
           method: "POST",

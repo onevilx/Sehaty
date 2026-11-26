@@ -53,7 +53,7 @@ export async function seedBootstrapAdmin(
           ) {
             throw new Error('Missing Argon2 password');
           }
-          // Validate the stored hash without changing or resetting the password.
+
           await argon2.verify(existingAdmin.passwordHash, '');
         } catch {
           throw new BootstrapSeedError(

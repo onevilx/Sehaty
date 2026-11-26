@@ -40,7 +40,7 @@ const standing = (state: string) =>
 
 function visibility(a: boolean, b: boolean, mix: number) {
   if (a === b) return a ? 1 : 0;
-  // Retire one workstation/person before introducing the next (motion map G).
+
   return a ? Math.max(0, 1 - mix * 2) : Math.max(0, mix * 2 - 1);
 }
 
@@ -260,8 +260,7 @@ export function VisitStory({
       mobile ? [154, 480, 206, 329.6] : [850, 480, 328, 524.8],
     ),
   ] as Box;
-  // The acting component's visible child has its own size in the source frame.
-  // In particular, mobile A is 252×403.2 inside a 206px instance wrapper.
+
   const actingWidth = (s: string, fallback: number) =>
     mobile
       ? s.startsWith("PlayD") && arabic

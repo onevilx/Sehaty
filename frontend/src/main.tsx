@@ -6,6 +6,8 @@ import "./styles/tailwind.css";
 import "./styles/globals.css";
 import "./i18n";
 
+console.clear();
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

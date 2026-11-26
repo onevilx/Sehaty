@@ -1,4 +1,3 @@
-/* Patient-facing published reports, matched to the Patient Experience Figma. */
 .visit-summaries-directory,
 .patient-summary-detail {
   --summary-forest: var(--doctor-forest, #104f46);

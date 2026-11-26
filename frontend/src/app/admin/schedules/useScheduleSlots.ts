@@ -110,8 +110,7 @@ export function useScheduleSlots(
       }
       return value;
     } catch (cause) {
-      // A lost response does not establish that the write was rolled back.
-      // Refresh without resubmitting so the user can see actual state first.
+
       if (activeKey.current === key) await reload();
       throw cause;
     } finally {
