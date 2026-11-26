@@ -213,8 +213,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit {
       throw new ForbiddenException('Invalid access token');
     }
 
-    // An unexpired token can outlive account deletion or role changes. Resolve
-    // the current account before granting even the personal room on reconnect.
     const currentUser = await this.permissionsService.assertAll(
       payload.sub,
       [],

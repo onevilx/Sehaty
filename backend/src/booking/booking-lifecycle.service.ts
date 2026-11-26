@@ -22,7 +22,7 @@ import { BookingAccessService } from './booking-access.service';
 import { BOOKING_UPDATED_EVENT, BookingUpdatedEvent } from './booking-events';
 
 export type LifecycleEvent = Exclude<BookingEvent, 'submit'>;
-/** Routing context for notification consumers, derived from the locked booking. */
+
 export interface BookingCancelledEvent {
   user_id: string;
   booking_id: string;
@@ -69,8 +69,6 @@ export class BookingLifecycleService {
     private readonly emitter: EventEmitter2,
   ) {}
 
-  // Queue operations must call this in THEIR tx and update QueueEntry there.
-  // This method never emits events: only the outer transaction owner may do so.
   async transitionInTransaction(
     tx: Prisma.TransactionClient,
     bookingId: string,
@@ -177,8 +175,7 @@ export class BookingLifecycleService {
           'Matching QueueEntry must be written in this same transaction first',
         );
     }
-    // Save the private explanation in the same conditional write as rejection.
-    // Access, idempotency and state checks above must run before this write.
+
     let rejectionReason: string | null = null;
     if (event === 'reject' && reason !== undefined) {
       if (typeof reason !== 'string')

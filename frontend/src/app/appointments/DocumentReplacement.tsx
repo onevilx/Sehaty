@@ -14,7 +14,6 @@ interface DocumentReplacementProps {
   onRefresh: () => void;
 }
 
-/** Only mounted for a requested correction; the backend rechecks eligibility. */
 export default function DocumentReplacement({
   bookingId,
   document,
@@ -42,7 +41,7 @@ export default function DocumentReplacement({
         `/booking/${encodeURIComponent(bookingId)}/documents/${encodeURIComponent(document.id)}/replacement`,
         { method: "PUT", body, onUploadProgress },
       );
-      // Keep the existing document visible until replacement has succeeded.
+
       onReplaced(updated);
       onRefresh();
     } finally {

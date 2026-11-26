@@ -30,21 +30,19 @@ export class AnalyticsController {
     return this.overview.analytics(req.user.sub, query);
   }
 
-  /** GET /analytics/summary */
   @Get('summary')
   async getSummary(@Req() req: Request & { user: JwtPayload }) {
     await this.overview.assertAccess(req.user.sub);
     return this.service.getSummary();
   }
 
-  /** GET /analytics/export — download as JSON */
   @Get('export')
   async getExport(
     @Req() req: Request & { user: JwtPayload },
     @Query() query: AdminAnalyticsQuery,
     @Res() res: Response,
   ) {
-    // Reuse the dashboard's current membership/permission checks and filters.
+
     const data = await this.overview.analytics(req.user.sub, query);
     res.setHeader('Content-Type', 'application/json');
     res.setHeader(

@@ -14,7 +14,6 @@ const assets = Object.fromEntries(
   ]),
 );
 
-/** Scale the original SVG's wrapper; preserve its native root dimensions. */
 export function Artwork({
   name,
   box,

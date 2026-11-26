@@ -23,7 +23,7 @@ export class ReceptionService {
       dto.action === 'start_review' ? 'SUBMITTED' : 'IN_REVIEW',
       dto.reason,
     );
-    // Repeated rejections return the saved explanation, never a new unsaved one.
+
     return {
       booking: result.booking,
       action: dto.action,

@@ -626,7 +626,6 @@
   color: var(--reception-forest);
   font-size: 13px;
 }
-/* Document review statuses */
 
 .booking-document-status.pending {
   background: #fff1c7;
@@ -642,8 +641,6 @@
   background: #fbe3df;
   color: #923c32;
 }
-
-/* Document review actions */
 
 .booking-document-review-actions {
   display: flex;
@@ -689,8 +686,6 @@
   border-color: #923c32;
   color: #923c32;
 }
-
-/* Correction form */
 
 .booking-correction-form {
   display: flex;
@@ -904,8 +899,6 @@
   }
 }
 
-/* Figma-aligned reception shell and Review Inbox */
-
 .reception-content {
   flex: 1;
   min-height: 0;
@@ -913,8 +906,6 @@
   overflow-y: auto;
   padding: 24px;
 }
-
-/* Figma-aligned Reception Today workspace */
 
 .reception-content-today {
   padding: 24px 32px 32px;
@@ -1902,8 +1893,6 @@ button.today-kpi {
     grid-template-columns: 1fr;
   }
 }
-
-/* Figma-aligned Visits & Patients workspace */
 
 .visits-page {
   display: flex;
@@ -2915,8 +2904,6 @@ button.today-kpi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-/* Figma-aligned focused booking review workspace */
 
 .booking-review {
   display: flex;
@@ -4435,8 +4422,6 @@ button.today-kpi {
   }
 }
 
-/* Figma-aligned Reception Messages workspace */
-
 .reception-content-messages {
   overflow: hidden;
   padding: 16px 24px;
@@ -5729,8 +5714,6 @@ button.today-kpi {
     flex-direction: row;
   }
 }
-
-/* Page actions share Admin controls; dense Figma rows use explicit compact sizes. */
 .today-review-details {
   display: flex;
   grid-column: 2 / -1;
@@ -5760,8 +5743,6 @@ button.today-kpi {
   font: inherit;
   cursor: pointer;
 }
-
-/* Constrain the document viewport so its review actions stay in view. */
 .booking-document-toolbar,
 .booking-document-review-actions {
   flex-shrink: 0;
@@ -5817,8 +5798,6 @@ button.today-kpi {
     height: min(72dvh, 640px);
   }
 }
-
-/* Reception consumes the global shell and the existing Admin control system. */
 .shell-role-receptionist:has(.reception-content) {
   height: 100dvh;
   min-height: 0;
@@ -6036,8 +6015,6 @@ button.today-kpi {
     width: 100%;
   }
 }
-
-/* Use the Admin control rhythm for remaining toolbar and dialog actions. */
 .reception-controls .visits-heading > .reception-heading-actions {
   flex-direction: row;
   align-items: center;
@@ -6073,8 +6050,6 @@ button.today-kpi {
     width: 100%;
   }
 }
-
-/* Standard actions inherit Admin's 44px SButton without a Reception size wrapper. */
 .reception-controls
   .visits-appointments-table
   :is(.visits-table-head, .visits-table-row) {
@@ -6097,9 +6072,6 @@ button.today-kpi {
 .reception-controls :is(.today-arrival-row, .arrivals-desk-row) > .s-button {
   min-width: 130px;
 }
-
-/* Responsive safeguard: keep the desktop queue board fluid while its resource
-   columns remain horizontally scrollable at narrow widths. */
 @media (max-width: 700px) {
   .live-queue-page {
     width: 100%;

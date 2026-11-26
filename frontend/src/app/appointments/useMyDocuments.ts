@@ -9,7 +9,6 @@ import type {
 
 const DOCUMENT_REQUEST_BATCH_SIZE = 4;
 
-/** Aggregate only the supplied owned Bookings; preserve partial successes. */
 export function useMyDocuments(bookings: PatientBooking[]) {
   const request = useAuthenticatedRequest();
   const { hasPermission } = useAuth();
@@ -32,7 +31,7 @@ export function useMyDocuments(bookings: PatientBooking[]) {
     async function loadDocuments() {
       const loaded: BookingDocumentGroup[] = [];
       const errors: string[] = [];
-      // Limit concurrent requests; never ask for documents outside the owned array.
+
       for (
         let offset = 0;
         offset < bookings.length && active;

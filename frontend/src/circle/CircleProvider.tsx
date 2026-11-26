@@ -25,7 +25,7 @@ const CircleContext = createContext<CircleState | null>(null);
 
 export function CircleProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  // A different account gets an entirely new store, including outstanding reads.
+
   return (
     <CircleSession key={user?.id ?? "guest"} userId={user?.id ?? null}>
       {children}
@@ -85,7 +85,7 @@ function CircleSession({
       );
     } catch {
       if (current !== sequence.current) return;
-      // Do not present a failed API as an empty Circle or retain revoked peers.
+
       setSnapshot(null);
       setError(true);
     } finally {

@@ -4,8 +4,6 @@ import moment from "moment-timezone";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
-// Calendar arithmetic uses UTC solely to avoid the viewer's timezone/DST.
-// These values are dates, not instants sent to the slot API.
 export function calendarDate(value: string): Date | null {
   if (!DATE.test(value)) return null;
   const date = new Date(`${value}T12:00:00Z`);
@@ -31,8 +29,7 @@ export function mondayOf(value: string): string {
 }
 
 export function zonedParts(instant: string | number | Date, timezone: string) {
-  // Chromium/host ICU can disagree with backend ICU on Morocco's offset.
-  // Use bundled IANA rules, not the viewer's installed timezone database.
+
   if (!moment.tz.zone(timezone)) throw new Error("Invalid clinic timezone");
   const local = moment.tz(instant, timezone);
   if (!local.isValid()) throw new Error("Invalid slot instant");
@@ -83,7 +80,7 @@ export function slotIntervals(
   return slots.flatMap((slot) => {
     const start = zonedParts(slot.startAt, timezone);
     const end = zonedParts(slot.endAt, timezone);
-    // Split midnight-crossing records for display; keep the original ID for details.
+
     return days.flatMap((date) => {
       if (date < start.date || date > end.date) return [];
       const startMinute = date === start.date ? start.minute : 0;
@@ -117,7 +114,6 @@ export function timelineBounds(
   };
 }
 
-// Interval packing prevents overlapping persisted/preview rows obscuring each other.
 export function intervalLanes(intervals: CalendarInterval[]) {
   const sorted = [...intervals].sort(
     (a, b) =>

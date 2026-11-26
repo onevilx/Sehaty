@@ -6,7 +6,6 @@ interface ClinicLocation {
   address: string | null;
 }
 
-/** Optional display enrichment. A clinic lookup failure must not hide a booking. */
 export function useDashboardClinic(resourceId: string | undefined) {
   const request = useAuthenticatedRequest();
   const [location, setLocation] = useState<ClinicLocation | null>(null);
@@ -30,7 +29,7 @@ export function useDashboardClinic(resourceId: string | undefined) {
         if (active && resource.clinicId === clinic.id) setLocation(clinic);
       })
       .catch(() => {
-        /* Location is optional; keep appointment details available. */
+
       });
 
     return () => {

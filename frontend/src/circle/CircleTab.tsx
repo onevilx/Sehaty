@@ -111,7 +111,7 @@ export function CircleTab() {
       );
       if (result && mounted.current) setSent(result);
     } catch {
-      /* Keep the form open with its translated error. */
+
     }
   }
 
@@ -135,7 +135,7 @@ export function CircleTab() {
           ),
         );
     } catch {
-      /* The action error is displayed beside the list. */
+
     }
   }
 
@@ -152,7 +152,7 @@ export function CircleTab() {
         setMessage(t("removed"));
       }
     } catch {
-      /* Keep the confirmation open on failure. */
+
     }
   }
 

@@ -174,7 +174,7 @@ export function useReceptionQueue() {
     };
     const handleDisconnect = () => setConnectionState("reconnecting");
     const handleConnectError = () => setConnectionState("disconnected");
-    // Approval/cancellation can change arrivals before any QueueEntry exists.
+
     const handleBookingUpdated = () => {
       void loadQueue();
     };

@@ -288,14 +288,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw error;
           }
 
-          // A late response from a previous session must not renew this one.
           if (accessTokenRef.current !== checkedToken) return;
 
           checkedToken = await refreshAccessToken();
           session = await fetchSession(checkedToken);
         }
 
-        // Logout or a different login may have happened while these reads ran.
         if (accessTokenRef.current !== checkedToken) return;
 
         setAccessToken(checkedToken);

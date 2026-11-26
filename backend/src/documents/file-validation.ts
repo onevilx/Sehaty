@@ -7,7 +7,6 @@ const ALLOWED_MIMES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
-// Inspect actual bytes, including Office ZIP structure, rather than extensions.
 export async function detectDocumentType(buffer: Buffer, declaredMime: string) {
   const { fileTypeFromBuffer } = await import('file-type');
   let detected;

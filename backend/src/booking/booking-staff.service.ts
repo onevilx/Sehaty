@@ -96,7 +96,7 @@ export class BookingStaffService {
           throw new ForbiddenException(
             'Reception or admin clinic membership is required',
           );
-        // Booking.resourceId is a scalar in the current schema: resolve scope via Resource.
+
         const resources = await tx.resource.findMany({
           where: { clinicId: { in: memberships.map((m) => m.clinicId) } },
           select: { id: true, name: true },
@@ -104,7 +104,7 @@ export class BookingStaffService {
         const where: Prisma.BookingWhereInput = {
           resourceId: { in: resources.map((r) => r.id) },
           status: { in: query.status ?? [...STAFF_BOOKING_STATUSES] },
-          // Cancelled drafts must not expose unfinished patient work either.
+
           slotId: { not: null },
         };
         const [items, total] = await Promise.all([
@@ -135,7 +135,7 @@ export class BookingStaffService {
           }),
           tx.booking.count({ where }),
         ]);
-        // Fetch only the current page's minimal patient display data; never User secrets.
+
         const patients = await tx.user.findMany({
           where: {
             id: { in: [...new Set(items.map((item) => item.patientId))] },

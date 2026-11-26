@@ -10,7 +10,6 @@ import {
   Min,
 } from 'class-validator';
 
-// Reception sees submitted cases, not patients' unfinished private drafts.
 export const STAFF_BOOKING_STATUSES = [
   'SUBMITTED',
   'IN_REVIEW',

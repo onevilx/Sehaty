@@ -96,7 +96,6 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
   const contextKey = `${resourceId}:${weekStart}`;
   const [viewKey, setViewKey] = useState(contextKey);
 
-  // Reset transient state synchronously with a new URL, before it can label old data.
   if (viewKey !== contextKey) {
     setViewKey(contextKey);
     setEditor(null);
@@ -213,7 +212,7 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
     try {
       updateUrl("weekStart", addDays(weekStart, direction * 7));
     } catch {
-      /* Calendar boundary: the navigation control is disabled below. */
+
     }
   }
   const canStep = (direction: number) => {

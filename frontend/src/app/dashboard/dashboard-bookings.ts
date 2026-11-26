@@ -24,7 +24,6 @@ function isCurrentVisit(booking: PatientBooking) {
   return booking.status === "IN_QUEUE" || booking.status === "IN_PROGRESS";
 }
 
-/** Presentation ordering only: this never changes a Booking or Slot status. */
 export function selectDashboardBookings(
   bookings: PatientBooking[],
   now: number,
@@ -36,7 +35,7 @@ export function selectDashboardBookings(
       return isCurrentVisit(booking) || Date.parse(booking.slot!.endAt) > now;
     })
     .sort((a, b) => {
-      // A checked-in or ongoing visit takes priority over a future request.
+
       const currentFirst =
         Number(isCurrentVisit(b)) - Number(isCurrentVisit(a));
       return currentFirst || appointmentStart(a) - appointmentStart(b);
