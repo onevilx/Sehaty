@@ -381,6 +381,7 @@ export default function AdminRolesPage() {
       ) : !data?.roles.length || !data.permissions.length ? (
         <InlineState
           type="empty"
+          density="compact"
           title={t("adminRoles.emptyTitle")}
           message={t("adminRoles.emptyHint")}
         />
@@ -608,6 +609,7 @@ export default function AdminRolesPage() {
                 ) : (
                   <InlineState
                     type="empty"
+                    density="compact"
                     title={t("adminRoles.noMatches")}
                     message={t("adminRoles.noMatchesHint")}
                     action={{

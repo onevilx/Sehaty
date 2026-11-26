@@ -1,10 +1,11 @@
-import { usePatientTranslation, patientStatus } from "../../i18n/patient";
+import { usePatientTranslation, patientMessage, patientStatus } from "../../i18n/patient";
+import { FileUpload } from "../../components/ui/FileUpload";
 import { FormField } from "../../components/ui/FormField";
 import { SButton } from "../../components/ui/SButton";
 import PatientDocumentLink from "../appointments/PatientDocumentLink";
 import documentIcon from "../../assets/booking/document.svg";
 import { getDocumentLabel } from "./booking-labels";
-import { MAX_BOOKING_REASON_LENGTH } from "./booking-validation";
+import { DOCUMENT_FILE_ACCEPT, MAX_BOOKING_REASON_LENGTH, validateUpload } from "./booking-validation";
 import type { BookingWorkspaceState } from "./useBookingWorkspace";
 
 interface BookingDraftFormProps {
@@ -95,34 +96,18 @@ export default function BookingDraftForm({ workspace }: BookingDraftFormProps) {
                 </SButton>
               </div>
             ))}
-          {!workspace.documents.some((doc) => doc.docType === docType) && (
-            <p className="patient-secondary">{text("No file added yet.")}</p>
-          )}
-          <FormField
-            label={text("Upload {{docType}}", {
-              docType: getDocumentLabel(docType),
-            })}
-            htmlFor={`upload-${docType}`}
-          >
-            <input
-              id={`upload-${docType}`}
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png,.docx"
-              disabled={
-                !ownHold || Boolean(workspace.busy) || !workspace.canUpload
-              }
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (file) void workspace.upload(docType, file);
-              }}
-            />
-          </FormField>
+          <FileUpload
+            id={`upload-${docType}`}
+            label={text("Upload {{docType}}", { docType: getDocumentLabel(docType) })}
+            accept={DOCUMENT_FILE_ACCEPT}
+            requirements={text("PDF, JPEG, PNG or DOCX. 10 MiB maximum per file.")}
+            disabled={!ownHold || Boolean(workspace.busy) || !workspace.canUpload}
+            validate={validateUpload}
+            formatError={(error) => patientMessage(error instanceof Error ? error.message : text("Choose a valid file."))}
+            onUpload={(file, onProgress) => workspace.upload(docType, file, onProgress)}
+          />
         </div>
       ))}
-      <p className="booking-small patient-secondary">
-        {text("PDF, JPEG, PNG or DOCX. 10 MiB maximum per file.")}
-      </p>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
-import { ApiError } from "../../api/api-client";
+import type { UploadProgress } from "../../components/ui/FileUpload";
+import { ApiError, type ApiRequestOptions } from "../../api/api-client";
 import { useAuth } from "../../auth/AuthContext";
 import type {
   AttachedHold,
@@ -41,7 +42,7 @@ export function useBookingWorkspace(
   // A token refresh must not erase an in-memory hold or restart an upload.
   const request = useCallback(function request<T>(
     path: string,
-    options?: RequestInit,
+    options?: ApiRequestOptions,
   ) {
     return latestRequest.current<T>(path, options);
   }, []);
@@ -214,8 +215,11 @@ export function useBookingWorkspace(
   }, [hold?.status, remaining]);
 
   // Serialize mutations so double-clicks cannot start competing operations.
-  async function run(label: string, action: () => Promise<void>) {
-    if (operation.current) return;
+  async function run(label: string, action: () => Promise<void>, reportToControl = false) {
+    if (operation.current) {
+      if (reportToControl) throw new Error("Another operation is in progress.");
+      return;
+    }
     operation.current = true;
     setBusy(label);
     setError(null);
@@ -223,6 +227,7 @@ export function useBookingWorkspace(
     try {
       await action();
     } catch (cause) {
+      if (reportToControl) throw cause;
       if (mounted.current) setError(message(cause));
     } finally {
       operation.current = false;
@@ -346,7 +351,7 @@ export function useBookingWorkspace(
     });
   }
 
-  function upload(docType: string, file: File) {
+  function upload(docType: string, file: File, onUploadProgress: UploadProgress) {
     return run("Uploading document…", async () => {
       requirePermission("create", "document");
       if (!booking || !editable || !active || !token)
@@ -355,21 +360,26 @@ export function useBookingWorkspace(
       const form = new FormData();
       form.append("docType", docType);
       form.append("file", file);
-      try {
-        await request(`/booking/${booking.id}/documents`, {
-          method: "POST",
-          body: form,
-        });
-      } finally {
-        if (mounted.current)
-          setDocuments(
-            await request<PatientDocument[]>(
-              `/booking/${booking.id}/documents`,
-            ),
-          );
+      const path = `/booking/${booking.id}/documents`;
+      async function refreshDocuments() {
+        if (mounted.current) {
+          const files = await request<PatientDocument[]>(path);
+          if (mounted.current) setDocuments(files);
+        }
       }
+      try {
+        await request(path, { method: "POST", body: form, onUploadProgress });
+      } catch (cause) {
+        // The server may have received the file before the connection failed.
+        await refreshDocuments().catch(() => undefined);
+        throw cause;
+      }
+      // A failed follow-up read does not make a confirmed upload retryable.
+      await refreshDocuments().catch((cause) => {
+        if (mounted.current) setError(message(cause));
+      });
       setReviewing(false);
-    });
+    }, true);
   }
   function remove(docId: string) {
     return run("Removing document…", async () => {

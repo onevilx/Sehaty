@@ -27,9 +27,46 @@ export function getApiUrl(path: string): string {
   return `${API_BASE_URL}${normalizedPath}`;
 }
 
+export interface ApiRequestOptions extends RequestInit {
+  onUploadProgress?: (percent: number | null) => void;
+}
+
+function uploadForm(
+  url: string,
+  { method = "POST", signal, onUploadProgress }: ApiRequestOptions,
+  headers: Headers,
+  body: FormData,
+) {
+  return new Promise<Response>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const xhr = new XMLHttpRequest();
+    const abort = () => xhr.abort();
+    xhr.open(method, url);
+    xhr.withCredentials = true;
+    headers.forEach((value, name) => xhr.setRequestHeader(name, value));
+    xhr.upload.onprogress = (event) => onUploadProgress?.(
+      event.lengthComputable && event.total > 0
+        ? Math.round(100 * event.loaded / event.total)
+        : null,
+    );
+    xhr.onload = () => {
+      const withoutBody = [204, 205, 304].includes(xhr.status);
+      resolve(new Response(withoutBody ? null : xhr.responseText, { status: xhr.status }));
+    };
+    xhr.onerror = () => reject(new TypeError("Failed to fetch"));
+    xhr.onabort = () => reject(signal?.reason ?? new DOMException("Aborted", "AbortError"));
+    xhr.onloadend = () => signal?.removeEventListener("abort", abort);
+    signal?.addEventListener("abort", abort, { once: true });
+    xhr.send(body);
+  });
+}
+
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {},
+  { onUploadProgress, ...options }: ApiRequestOptions = {},
   accessToken?: string | null,
 ): Promise<T> {
   const headers = new Headers(options.headers);
@@ -45,11 +82,10 @@ export async function apiRequest<T>(
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
-  const response = await fetch(getApiUrl(path), {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  const url = getApiUrl(path);
+  const response = onUploadProgress && options.body instanceof FormData
+    ? await uploadForm(url, { ...options, onUploadProgress }, headers, options.body)
+    : await fetch(url, { ...options, headers, credentials: "include" });
 
   const payload = (await response.json().catch(() => undefined)) as
     ApiErrorPayload | T | undefined;

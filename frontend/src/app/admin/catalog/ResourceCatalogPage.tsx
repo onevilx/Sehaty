@@ -258,7 +258,7 @@ function Catalog({ clinic }: { clinic: Clinic }) {
         aria-busy={catalog.loading}
         tabIndex={0}
       >
-        {catalog.loading && !catalog.data ? (
+        {catalog.loading && (!catalog.data || !rows.length) ? (
           <InlineState type="loading" title={t("common.loading")} message="" />
         ) : !catalog.data ? (
           <InlineState
@@ -270,21 +270,21 @@ function Catalog({ clinic }: { clinic: Clinic }) {
               onClick: () => void catalog.reload(),
             }}
           />
-        ) : !rows.length ? (
+        ) : !rows.length && catalog.error ? null : !rows.length ? (
           <InlineState
             type="empty"
+            density="compact"
             title={t(all.length ? "catalog.noResults" : "catalog.emptyTitle")}
             message={t(
               all.length ? "catalog.noResultsHint" : "catalog.emptyHint",
             )}
-            action={{
-              label: t(
-                all.length ? "catalog.clearFilters" : "catalog.addResource",
-              ),
-              onClick: all.length
-                ? clearFilters
-                : () => setEditor({ mode: "create" }),
-            }}
+            action={all.length ? {
+              label: t("catalog.clearFilters"),
+              onClick: clearFilters,
+            } : canCreate ? {
+              label: t("catalog.addResource"),
+              onClick: () => setEditor({ mode: "create" }),
+            } : undefined}
           />
         ) : (
           <table className="catalog-table" aria-label={t("catalog.directory")}>

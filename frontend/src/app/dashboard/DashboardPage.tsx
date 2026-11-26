@@ -1,3 +1,5 @@
+import { CalendarDays } from "lucide-react";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -124,17 +126,16 @@ export default function DashboardPage() {
               documentsLoading={documents.loading}
             />
           ) : (
-            <div className="patient-home-empty">
-              <h2>{text("No upcoming appointments")}</h2>
-              <p className="patient-secondary">
-                {drafts.length
-                  ? text(
-                      "Continue a saved draft below, or start a new booking.",
-                    )
-                  : text("Choose a doctor or medical machine to get started.")}
-              </p>
-              <Link to="/appointments">{text("View all requests")}</Link>
-            </div>
+            <EmptyState
+              title={text("No upcoming appointments")}
+              icon={<CalendarDays />}
+              message={drafts.length
+                ? text("Continue a saved draft below, or start a new booking.")
+                : text("Choose a doctor or medical machine to get started.")}
+              action={drafts.length
+                ? { label: text("View all requests"), to: "/appointments" }
+                : { label: text("Find Care"), to: "/search" }}
+            />
           )}
           <DashboardBookingList
             title={text("Other appointments")}

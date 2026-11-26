@@ -123,8 +123,7 @@
 
 .patient-home-document-alerts,
 .patient-home-section,
-.patient-home-visit,
-.patient-home-empty {
+.patient-home-visit {
   display: grid;
   gap: 16px;
 }
