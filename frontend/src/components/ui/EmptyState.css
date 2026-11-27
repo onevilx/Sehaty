@@ -1,0 +1,70 @@
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--doctor-border, var(--color-border));
+  border-radius: 16px;
+  background: var(--color-surface, #fff);
+  color: var(--doctor-forest, var(--color-text));
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--doctor-soft, #e8f1e4);
+  font-size: 24px;
+}
+
+.empty-state__icon > :is(img, svg) {
+  width: 24px;
+  height: 24px;
+}
+
+.empty-state .empty-state__title {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1.333;
+  font-weight: 700;
+}
+
+.empty-state .empty-state__message {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.empty-state--compact {
+  padding: 12px;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.empty-state--compact .empty-state__title {
+  font-size: 0.9375rem;
+}
+
+.empty-state--compact .empty-state__message {
+  font-size: 0.875rem;
+}
+
+.empty-state .s-button {
+  max-width: 100%;
+  white-space: normal !important;
+}
+
+@media (max-width: 600px) {
+  .empty-state--standard { padding: 16px; gap: 8px; }
+  .empty-state--standard .empty-state__title { font-size: 1.125rem; }
+  .empty-state--standard .empty-state__message { font-size: 0.875rem; }
+}

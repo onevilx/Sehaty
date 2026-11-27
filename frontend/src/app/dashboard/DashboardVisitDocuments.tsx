@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { usePatientTranslation, patientStatus } from "../../i18n/patient";
 import { Link } from "react-router";
 import documentIcon from "../../assets/dashboard/document.svg";
@@ -35,9 +36,7 @@ export default function DashboardVisitDocuments({
           {text("Document updates unavailable. Open visit details to retry.")}
         </p>
       ) : documents.length === 0 ? (
-        <p className="patient-secondary">
-          {text("No documents uploaded for this visit.")}
-        </p>
+        <EmptyState density="compact" title={text("No documents uploaded for this visit.")} />
       ) : (
         <ul className="patient-home-list">
           {documents.map((document) => {

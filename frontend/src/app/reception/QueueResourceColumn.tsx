@@ -1,3 +1,5 @@
+import { ListOrdered } from "lucide-react";
+import { EmptyState } from "../../components/ui/EmptyState";
 import {
   receptionText,
   receptionStatus,
@@ -77,9 +79,11 @@ export function QueueResourceColumn({
 
       <div className="queue-resource-patients">
         {resource.entries.length === 0 ? (
-          <div className="queue-resource-empty">
-            {receptionText("No patients in queue")}
-          </div>
+          <EmptyState
+            density="compact"
+            icon={<ListOrdered />}
+            title={receptionText("No patients in queue")}
+          />
         ) : (
           resource.entries.map((entry) => (
             <QueueEntryCard
