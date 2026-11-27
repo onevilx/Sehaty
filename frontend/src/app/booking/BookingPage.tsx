@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
@@ -82,7 +83,14 @@ function BookingWorkspace() {
         {workspace.resource && (
           <div className="booking-resource">
             <strong>
-              <bdi>{workspace.resource.name}</bdi>
+              <IdentityLabel
+                name={workspace.resource.name}
+                src={workspace.resource.avatarUrl}
+                type={workspace.resource.type}
+                size={28}
+              >
+                <bdi>{workspace.resource.name}</bdi>
+              </IdentityLabel>
             </strong>
             <span>
               {workspace.resource.type === "DOCTOR"

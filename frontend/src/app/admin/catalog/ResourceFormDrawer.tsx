@@ -1,3 +1,7 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../../components/ui/IdentityAvatar";
 import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useRef, useState, type FormEvent } from "react";
@@ -91,6 +95,7 @@ export function ResourceFormDrawer({
     ...eligible.map((member) => ({
       value: member.user.id,
       label: member.user.fullName,
+      avatarUrl: member.user.avatarUrl ?? null,
     })),
   ];
   if (
@@ -237,8 +242,11 @@ export function ResourceFormDrawer({
                   </fieldset>
                 ) : (
                   <div className="catalog-form-identity">
-                    <CatalogIcon
-                      name={draft.type === "DOCTOR" ? "person" : "machine"}
+                    <IdentityAvatar
+                      name={editor.resource?.name}
+                      src={editor.resource?.avatarUrl}
+                      type={draft.type}
+                      size={40}
                     />
                     <div>
                       <strong>{editor.resource?.name}</strong>
@@ -420,7 +428,13 @@ export function ResourceFormDrawer({
             <AlertDialog.Description className="sr-only">
               {t("catalog.reviewDescription")}
             </AlertDialog.Description>
-            <strong className="catalog-review-name">{draft.name.trim()}</strong>
+            <strong className="catalog-review-name">
+              <IdentityLabel
+                name={draft.name.trim()}
+                src={editor.resource?.avatarUrl}
+                type={draft.type}
+              />
+            </strong>
             <dl className="catalog-review-values">
               {draft.name.trim() !== initial.name && (
                 <div>

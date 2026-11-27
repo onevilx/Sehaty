@@ -1,5 +1,9 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { AdminSelect } from "../admin/shared/AdminControls";
+import { AdminSelect, type AdminSelectOption } from "../admin/shared/AdminControls";
 import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
@@ -129,19 +133,10 @@ function appointmentArrival(status: VisitBookingStatus) {
   return receptionText("Not checked in");
 }
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 interface FilterMenuProps<T extends string> {
   label: string;
   value: T;
-  options: Array<{ label: string; value: T }>;
+  options: AdminSelectOption<T>[];
   onChange: (value: T) => void;
 }
 
@@ -158,7 +153,7 @@ function FilterMenu<T extends string>({
       onChange={(nextValue) => onChange(nextValue as T)}
       options={options.map((option) => ({
         ...option,
-        label: receptionText(option.label),
+        label: option.identity ? option.label : receptionText(option.label),
       }))}
       className="reception-select"
     />
@@ -205,13 +200,21 @@ export default function ReceptionVisitsPage() {
     setWeekStart(startOfWeek(clinicToday));
   }, [timeZone]);
 
-  const resources = useMemo(
-    () =>
-      [
-        ...new Set(visits.map((visit) => visit.resourceName).filter(Boolean)),
-      ] as string[],
-    [visits],
-  );
+  const resourceOptions = useMemo(() => {
+    const options = new Map<string, AdminSelectOption>();
+    for (const visit of visits) {
+      if (!visit.resourceName || options.has(visit.resourceId)) continue;
+      options.set(visit.resourceId, {
+        label: visit.resourceName,
+        value: visit.resourceId,
+        identity: {
+          avatarUrl: visit.resourceAvatarUrl,
+          type: visit.resourceType,
+        },
+      });
+    }
+    return [...options.values()];
+  }, [visits]);
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)),
     [weekStart],
@@ -246,6 +249,7 @@ export default function ReceptionVisitsPage() {
       return {
         id: patientId,
         name: ordered[0]?.patientName ?? receptionText("Patient"),
+        avatarUrl: ordered[0]?.patientAvatarUrl,
         reference: `PT-${patientId.replaceAll("-", "").slice(0, 8).toUpperCase()}`,
         contact: null,
         appointments: ordered,
@@ -281,7 +285,7 @@ export default function ReceptionVisitsPage() {
           return false;
         if (kind === "machine" && visit.type.toLowerCase() === "consultation")
           return false;
-        if (resource !== "all" && visit.resourceName !== resource) return false;
+        if (resource !== "all" && visit.resourceId !== resource) return false;
         if (status !== "all" && visit.status !== status) return false;
         if (!normalizedSearch) return true;
         return [visit.patientName, referenceForVisit(visit), visit.resourceName]
@@ -568,7 +572,7 @@ export default function ReceptionVisitsPage() {
                 onChange={setResource}
                 options={[
                   { label: "All resources", value: "all" },
-                  ...resources.map((name) => ({ label: name, value: name })),
+                  ...resourceOptions,
                 ]}
               />
               <FilterMenu<VisitBookingStatus | "all">
@@ -662,12 +666,25 @@ export default function ReceptionVisitsPage() {
                       </span>
                       <span className="visits-patient">
                         <strong>
-                          {visit.patientName ?? receptionText("Patient")}
+                          <IdentityLabel
+                            name={visit.patientName}
+                            src={visit.patientAvatarUrl}
+                            size={28}
+                          >
+                            {visit.patientName ?? receptionText("Patient")}
+                          </IdentityLabel>
                         </strong>
                         <small>{referenceForVisit(visit)}</small>
                       </span>
                       <span>
-                        {visit.resourceName ?? receptionText("Unassigned")}
+                        <IdentityLabel
+                          name={visit.resourceName}
+                          src={visit.resourceAvatarUrl}
+                          type={visit.resourceType}
+                          size={24}
+                        >
+                          {visit.resourceName ?? receptionText("Unassigned")}
+                        </IdentityLabel>
                       </span>
                       <span>{humanize(visit.type)}</span>
                       <span>
@@ -802,7 +819,10 @@ export default function ReceptionVisitsPage() {
                       onClick={() => setSelectedPatientId(patient.id)}
                     >
                       <span className="visits-patient-with-avatar">
-                        <i>{initials(patient.name)}</i>
+                        <IdentityAvatar
+                          name={patient.name}
+                          src={patient.avatarUrl}
+                        />
                         <span>
                           <strong>{patient.name}</strong>
                           <small>{patient.reference}</small>

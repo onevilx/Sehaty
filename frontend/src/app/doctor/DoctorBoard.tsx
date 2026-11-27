@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -67,7 +68,15 @@ function PatientPanel({
     <div className="doctor-patient-panel">
       <header className="doctor-panel-heading">
         <p>{t("doctor.bookingDetails")}</p>
-        <h2>{data.patient?.fullName || t("doctor.patient")}</h2>
+        <h2>
+          <IdentityLabel
+            name={data.patient?.fullName}
+            src={data.patient?.avatarUrl}
+            size={28}
+          >
+            {data.patient?.fullName || t("doctor.patient")}
+          </IdentityLabel>
+        </h2>
       </header>
       <VisitDetails
         clinic={data.clinic}
@@ -256,7 +265,13 @@ export default function DoctorBoard() {
                   <ChevronRight size={14} aria-hidden="true" />
                 </span>
                 <strong>
-                  {booking.patient?.fullName || t("doctor.patient")}
+                  <IdentityLabel
+                    name={booking.patient?.fullName}
+                    src={booking.patient?.avatarUrl}
+                    size={24}
+                  >
+                    {booking.patient?.fullName || t("doctor.patient")}
+                  </IdentityLabel>
                 </strong>
                 <span className="doctor-slot-meta">
                   <span>{t(`status.${status}`, { defaultValue: status })}</span>

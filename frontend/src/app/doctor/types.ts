@@ -42,7 +42,7 @@ export interface VisitView extends VisitContext {
   patient: Patient | null;
   doctor: Patient | null;
   documents: Document[];
-  resource: { id: string; name: string };
+  resource: { id: string; name: string; avatarUrl?: string | null };
   queueEntry: { id: string; status: string; enqueuedAt?: string } | null;
   consultation: Note | null;
   timeline?: { startedAt: string | null; completedAt: string | null };
@@ -61,19 +61,19 @@ export interface FinalizedReport extends VisitContext {
   finalizedAt: string;
   version: number;
   patient: Patient | null;
-  doctor: { fullName: string };
+  doctor: { fullName: string; avatarUrl?: string | null };
 }
 export interface ConsultationHistoryRow extends VisitContext {
   id: string;
   type: string;
   status: string;
   patient: Patient | null;
-  resource: { id: string; name: string };
+  resource: { id: string; name: string; avatarUrl?: string | null };
   report: { id: string; finalizedAt: string | null } | null;
 }
 export interface ConsultationHistory {
   items: ConsultationHistoryRow[];
-  resource: { id: string; name: string };
+  resource: { id: string; name: string; avatarUrl?: string | null };
   clinic: { id: string; name: string; timezone: string };
   doctor: Patient | null;
   page: number;
@@ -83,7 +83,7 @@ export interface DayBoard {
   date: string;
   timezone: string;
   clinic: { id: string; name: string };
-  resource: { id: string; name: string };
+  resource: { id: string; name: string; avatarUrl?: string | null };
   schedule: { id: string; startTime: string; endTime: string }[];
   slots: {
     id: string;

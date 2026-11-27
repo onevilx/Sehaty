@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { usePatientTranslation } from "../../i18n/patient";
 import searchIcon from "../../assets/find-care/search.svg";
 import closeIcon from "../../assets/find-care/search-menu-close.svg";
@@ -27,9 +28,12 @@ export default function CareSearch({
   const panel = useRef<HTMLDivElement>(null);
   const focusOptionsOnOpen = useRef(false);
   const restoreFocus = useRef(false);
-  const names = [...new Set(resources.map((resource) => resource.name.trim()))]
-    .filter(Boolean)
-    .slice(0, 5);
+  const byName = new Map<string, CareResource | null>();
+  for (const resource of resources) {
+    const name = resource.name.trim();
+    if (name) byName.set(name, byName.has(name) ? null : resource);
+  }
+  const names = [...byName.keys()].slice(0, 5);
   const terms = [...new Set(names.map((name) => name.split(/\s+/)[0]))]
     .filter((term) => !names.includes(term))
     .slice(0, 3);
@@ -148,16 +152,26 @@ export default function CareSearch({
             </button>
           ))}
           {terms.length > 0 && <div className="care-search-divider" />}
-          {names.map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="shell-menu-action care-search-option"
-              onClick={() => submit(name)}
-            >
-              <bdi>{name}</bdi>
-            </button>
-          ))}
+          {names.map((name) => {
+            const resource = byName.get(name);
+            return (
+              <button
+                key={name}
+                type="button"
+                className="shell-menu-action care-search-option"
+                onClick={() => submit(name)}
+              >
+                {resource ? (
+                  <IdentityLabel
+                    name={name}
+                    src={resource.avatarUrl}
+                    type={resource.type}
+                    size={24}
+                  />
+                ) : <bdi>{name}</bdi>}
+              </button>
+            );
+          })}
           <button
             type="button"
             className="shell-menu-action care-search-option"

@@ -1,3 +1,5 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
+import type { CareResource } from "../search/search-types";
 import { getDocumentLabel } from "../booking/booking-labels";
 import { usePatientTranslation, patientStatus } from "../../i18n/patient";
 import type { PatientBooking, PatientDocument } from "./types";
@@ -9,14 +11,14 @@ import { getDocumentFileFormat } from "./document-presentation";
 interface DocumentFileCardProps {
   booking: PatientBooking;
   document: PatientDocument;
-  resourceNames: Record<string, string>;
+  resources: Record<string, CareResource>;
   locale: string;
   onOpenBooking: (id: string) => void;
 }
 export default function DocumentFileCard({
   booking,
   document,
-  resourceNames,
+  resources,
   locale,
   onOpenBooking,
 }: DocumentFileCardProps) {
@@ -39,10 +41,17 @@ export default function DocumentFileCard({
         </div>
         <div>
           <h3>
-            {resourceNames[booking.resourceId] ||
-              (booking.type === "consultation"
-                ? text("Doctor consultation")
-                : text("Medical machine appointment"))}
+            <IdentityLabel
+              name={resources[booking.resourceId]?.name}
+              src={resources[booking.resourceId]?.avatarUrl}
+              type={booking.type === "machine" ? "MACHINE" : "DOCTOR"}
+              size={24}
+            >
+              {resources[booking.resourceId]?.name ||
+                (booking.type === "consultation"
+                  ? text("Doctor consultation")
+                  : text("Medical machine appointment"))}
+            </IdentityLabel>
           </h3>
           <p className="patient-secondary">
             {text("Request …")}

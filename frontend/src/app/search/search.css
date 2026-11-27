@@ -306,6 +306,7 @@
 }
 
 .care-card {
+  --care-artwork-size: 112px;
   display: grid;
   align-content: start;
   gap: 20px;
@@ -318,7 +319,7 @@
 
 .care-card-info {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: var(--care-artwork-size) minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   column-gap: 24px;
   row-gap: 8px;
@@ -326,20 +327,22 @@
 }
 
 .care-artwork {
-  position: relative;
   grid-row: 1 / 4;
-  width: 160px;
-  height: 160px;
-  overflow: hidden;
-  border-radius: 14px;
+  inline-size: var(--care-artwork-size);
+  block-size: var(--care-artwork-size);
+  display: grid;
+  place-items: center;
 }
-.care-artwork img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  max-width: none;
-  transform: scale(0.90909091);
-  transform-origin: top left;
+
+.care-artwork > .identity-avatar {
+  max-inline-size: var(--care-artwork-size);
+  max-block-size: var(--care-artwork-size);
+}
+
+.care-machine-illustration {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
 }
 
 .care-identity,
@@ -575,6 +578,7 @@
   }
 
   .care-card {
+    --care-artwork-size: 104px;
     gap: 16px;
     padding: 16px;
   }
@@ -587,18 +591,11 @@
 
   .care-artwork {
     grid-area: 1 / 1;
-    width: 104px;
-    height: 104px;
-    border-radius: 10px;
-  }
-
-  .care-artwork img {
-    transform: scale(0.59090909);
   }
 
   .care-identity {
     grid-area: 1 / 1 / 2 / 3;
-    margin-inline-start: 120px;
+    margin-inline-start: calc(var(--care-artwork-size) + 16px);
   }
 
   .care-identity h2 {

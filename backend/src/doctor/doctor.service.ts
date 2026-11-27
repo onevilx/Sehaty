@@ -34,6 +34,7 @@ const visitSlotFields = {
     select: {
       id: true,
       name: true,
+      doctorUser: { select: { avatarUrl: true } },
       clinic: { select: { id: true, name: true, timezone: true } },
     },
   },
@@ -266,7 +267,11 @@ export class DoctorService {
       patient,
       doctor,
       resource: booking.slot?.resource
-        ? { id: booking.slot.resource.id, name: booking.slot.resource.name }
+        ? {
+            id: booking.slot.resource.id,
+            name: booking.slot.resource.name,
+            avatarUrl: booking.slot.resource.doctorUser?.avatarUrl ?? null,
+          }
         : resource,
       documents: booking.documents,
       queueEntry: booking.queueEntries[0] ?? null,
@@ -456,7 +461,11 @@ export class DoctorService {
         status: row.status,
         ...visitContext(row.slot),
         resource: row.slot?.resource
-          ? { id: row.slot.resource.id, name: row.slot.resource.name }
+          ? {
+              id: row.slot.resource.id,
+              name: row.slot.resource.name,
+              avatarUrl: row.slot.resource.doctorUser?.avatarUrl ?? null,
+            }
           : resource,
         patient:
           patients.find((patient) => patient.id === row.patientId) ?? null,
@@ -488,7 +497,7 @@ export class DoctorService {
         finalizedAt: true,
         updatedAt: true,
         version: true,
-        doctor: { select: { fullName: true } },
+        doctor: { select: { fullName: true, avatarUrl: true } },
         booking: {
           select: { patientId: true, slot: { select: visitSlotFields } },
         },
@@ -720,7 +729,7 @@ export class DoctorService {
       select: {
         bookingId: true,
         updatedAt: true,
-        doctor: { select: { fullName: true } },
+        doctor: { select: { fullName: true, avatarUrl: true } },
         booking: { select: { slot: { select: visitSlotFields } } },
       },
       orderBy: { updatedAt: 'desc' },

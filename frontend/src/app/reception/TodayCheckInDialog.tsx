@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import * as Dialog from "@radix-ui/react-dialog";
 import { SButton } from "../../components/ui/SButton";
@@ -159,8 +160,21 @@ export function TodayCheckInDialog({
                       {formatArrivalTime(arrival.slotStartAt, timeZone)}
                     </span>
                     <span>
-                      <strong>{arrival.patientName}</strong>
-                      <small>{arrival.resourceName}</small>
+                      <strong>
+                        <IdentityLabel
+                          name={arrival.patientName}
+                          src={arrival.patientAvatarUrl}
+                          size={28}
+                        />
+                      </strong>
+                      <small>
+                        <IdentityLabel
+                          name={arrival.resourceName}
+                          src={arrival.resourceAvatarUrl}
+                          type={arrival.resourceType}
+                          size={24}
+                        />
+                      </small>
                     </span>
                     {arrival.id === selectedBookingId && (
                       <Check size={18} aria-hidden="true" />

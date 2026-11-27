@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -201,7 +202,7 @@ function Operations() {
                           to={`/admin/schedules?resourceId=${encodeURIComponent(resource.id)}&date=${data.date}`}
                           className="overview-resource-link"
                         >
-                          <ResourceIdentity resource={resource} avatar />
+                          <ResourceIdentity resource={resource} />
                         </Link>
                       </td>
                       <td>
@@ -281,7 +282,14 @@ function Operations() {
                       <span
                         className={`overview-attention-marker overview-attention-${resource.status.toLowerCase()}`}
                       >
-                        <strong dir="auto">{resource.name}</strong>
+                        <strong dir="auto">
+                          <IdentityLabel
+                            name={resource.name}
+                            src={resource.avatarUrl}
+                            size={28}
+                            type={resource.type}
+                          />
+                        </strong>
                         <small>
                           {t(`adminOverview.availability.${resource.status}`)}
                         </small>

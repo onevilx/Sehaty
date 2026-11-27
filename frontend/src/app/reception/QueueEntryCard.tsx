@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import {
   receptionText,
   receptionLocale,
@@ -45,7 +46,13 @@ export function QueueEntryCard({
       aria-pressed={isSelected}
       onClick={() => onSelect(entry.id)}
     >
-      <strong>{entry.patientName}</strong>
+      <strong>
+        <IdentityLabel
+          name={entry.patientName}
+          src={entry.patientAvatarUrl}
+          size={28}
+        />
+      </strong>
 
       <span className="queue-entry-details">
         <span className="queue-entry-status">

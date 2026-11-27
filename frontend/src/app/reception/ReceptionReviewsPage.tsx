@@ -1,3 +1,7 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { AdminSelect } from "../admin/shared/AdminControls";
 import { SButton } from "../../components/ui/SButton";
@@ -25,17 +29,6 @@ const REVIEW_SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
   { value: "recent", label: "Most recent" },
   { value: "appointment", label: "Visit date, where available" },
 ];
-
-function getInitials(name: string | null) {
-  if (!name) return "?";
-
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 function formatAppointment(startAt: string | null, timeZone: string) {
   if (!startAt) return receptionText("Visit time not provided");
@@ -309,9 +302,11 @@ export default function ReceptionReviewsPage() {
             return (
               <article key={request.id} className="review-request-row">
                 <div className="review-request-primary">
-                  <span className="review-patient-avatar">
-                    {getInitials(request.patientName)}
-                  </span>
+                  <IdentityAvatar
+                    name={request.patientName}
+                    src={request.patientAvatarUrl}
+                    size={40}
+                  />
 
                   <div className="review-patient-identity">
                     <strong>
@@ -322,8 +317,15 @@ export default function ReceptionReviewsPage() {
 
                   <div className="review-resource-identity">
                     <strong>
-                      {request.resourceName ??
-                        receptionText("Unknown resource")}
+                      <IdentityLabel
+                        name={request.resourceName}
+                        src={request.resourceAvatarUrl}
+                        type={request.resourceType}
+                        size={24}
+                      >
+                        {request.resourceName ??
+                          receptionText("Unknown resource")}
+                      </IdentityLabel>
                     </strong>
                     <span>{formatVisitType(request.type)}</span>
                   </div>

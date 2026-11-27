@@ -1,3 +1,8 @@
+import { useAuth } from "../../auth/AuthContext";
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import { RefreshButton } from "../../components/ui/RefreshButton";
@@ -48,8 +53,11 @@ interface ReceptionConversation {
   id: string;
   bookingId: string;
   reference: string;
+  patientId: string;
   patientName: string;
-  initials: string;
+  patientAvatarUrl?: string | null;
+  resourceAvatarUrl?: string | null;
+  resourceType?: string | null;
   resourceName: string;
   visitType: string;
   visitTime: string;
@@ -129,13 +137,11 @@ function conversationFromBooking(
     id: booking.id,
     bookingId: booking.id,
     reference: booking.id.slice(0, 8).toUpperCase(),
+    patientId: booking.patientId,
     patientName: booking.patientName ?? t("messages.fallback.unknownPatient"),
-    initials: (booking.patientName ?? t("messages.fallback.unknownPatient"))
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join(""),
+    patientAvatarUrl: booking.patientAvatarUrl,
+    resourceAvatarUrl: booking.resourceAvatarUrl,
+    resourceType: booking.resourceType,
     resourceName:
       booking.resourceName ?? t("messages.fallback.unassignedResource"),
     visitType:
@@ -167,6 +173,7 @@ function conversationFromBooking(
 
 export default function ReceptionMessagesPage() {
   const { t, i18n } = useTranslation("reception");
+  const { user } = useAuth();
   const rtl = i18n.dir() === "rtl";
   const AppointmentArrow = rtl ? ArrowLeft : ArrowRight;
   const CloseContextIcon = rtl ? PanelLeftClose : PanelRightClose;
@@ -417,9 +424,11 @@ export default function ReceptionMessagesPage() {
                     setIsContextOpen(true);
                   }}
                 >
-                  <span className="messages-patient-initials">
-                    {conversation.initials}
-                  </span>
+                  <IdentityAvatar
+                    name={conversation.patientName}
+                    src={conversation.patientAvatarUrl}
+                    size={40}
+                  />
 
                   <span className="messages-row-copy">
                     <span className="messages-row-heading">
@@ -432,7 +441,14 @@ export default function ReceptionMessagesPage() {
                       </time>
                     </span>
                     <span className="messages-row-reference">
-                      <span>{conversation.resourceName}</span>
+                      <span>
+                        <IdentityLabel
+                          name={conversation.resourceName}
+                          src={conversation.resourceAvatarUrl}
+                          type={conversation.resourceType}
+                          size={24}
+                        />
+                      </span>
                       <small>{conversation.reference}</small>
                     </span>
                     <span className="messages-row-preview">
@@ -492,10 +508,23 @@ export default function ReceptionMessagesPage() {
             <>
               <header className="messages-conversation-header">
                 <div className="messages-conversation-identity">
-                  <strong>{selectedConversation.patientName}</strong>
+                  <strong>
+                    <IdentityLabel
+                      name={selectedConversation.patientName}
+                      src={selectedConversation.patientAvatarUrl}
+                      size={28}
+                    />
+                  </strong>
                   <div>
                     <b>{selectedConversation.reference}</b>
-                    <span>{selectedConversation.resourceName}</span>
+                    <span>
+                      <IdentityLabel
+                        name={selectedConversation.resourceName}
+                        src={selectedConversation.resourceAvatarUrl}
+                        type={selectedConversation.resourceType}
+                        size={24}
+                      />
+                    </span>
                   </div>
                 </div>
 
@@ -537,7 +566,11 @@ export default function ReceptionMessagesPage() {
                 <ChatMessageHistory
                   bookingId={selectedConversation.bookingId}
                   currentUserId={currentUserId}
+                  patientId={selectedConversation.patientId}
                   patientName={selectedConversation.patientName}
+                  patientAvatarUrl={selectedConversation.patientAvatarUrl}
+                  currentUserName={user?.full_name}
+                  currentUserAvatarUrl={user?.avatar_url}
                   messages={messages}
                   isLoading={isLoadingHistory}
                   isPatientTyping={isPatientTyping}
@@ -695,9 +728,22 @@ export default function ReceptionMessagesPage() {
             {selectedConversation ? (
               <div className="messages-context-content">
                 <div className="messages-booking-summary">
-                  <strong>{selectedConversation.patientName}</strong>
+                  <strong>
+                    <IdentityLabel
+                      name={selectedConversation.patientName}
+                      src={selectedConversation.patientAvatarUrl}
+                      size={28}
+                    />
+                  </strong>
                   <b>{selectedConversation.reference}</b>
-                  <span>{selectedConversation.resourceName}</span>
+                  <span>
+                    <IdentityLabel
+                      name={selectedConversation.resourceName}
+                      src={selectedConversation.resourceAvatarUrl}
+                      type={selectedConversation.resourceType}
+                      size={24}
+                    />
+                  </span>
                   <small>{selectedConversation.visitType}</small>
                 </div>
 

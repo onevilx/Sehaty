@@ -1,7 +1,9 @@
 import React from "react";
 
 interface SAvatarProps {
-  initials: string;
+  initials?: string;
+  fallback?: React.ReactNode;
+  className?: string;
   src?: string | null;
   alt?: string;
   size?: number;
@@ -11,22 +13,21 @@ interface SAvatarProps {
 
 export function SAvatar({
   initials,
+  fallback,
+  className,
   src,
   alt = "",
   size = 32,
   presence,
   style,
 }: SAvatarProps) {
-  const [imageFailed, setImageFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    setImageFailed(false);
-  }, [src]);
-
-  const showImage = Boolean(src) && !imageFailed;
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
+  const showImage = Boolean(src) && src !== failedSrc;
 
   return (
-    <div
+    <span
+      className={className}
+      aria-hidden={alt ? undefined : true}
       style={{
         position: "relative",
         width: `${size}px`,
@@ -35,7 +36,7 @@ export function SAvatar({
         borderRadius: "50%",
         background: "var(--color-neutral-300)",
         color: "var(--color-neutral-800)",
-        display: "grid",
+        display: "inline-grid",
         placeItems: "center",
         fontSize: `${size * 0.375}px`,
         fontWeight: 600,
@@ -48,7 +49,7 @@ export function SAvatar({
           src={src ?? undefined}
           alt={alt}
           onError={() => {
-            setImageFailed(true);
+            setFailedSrc(src ?? null);
           }}
           style={{
             position: "absolute",
@@ -62,7 +63,7 @@ export function SAvatar({
           }}
         />
       ) : (
-        initials
+        (fallback ?? initials)
       )}
 
       {presence && (
@@ -82,6 +83,6 @@ export function SAvatar({
           }}
         />
       )}
-    </div>
+    </span>
   );
 }

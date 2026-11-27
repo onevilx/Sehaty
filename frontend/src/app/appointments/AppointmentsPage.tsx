@@ -25,8 +25,7 @@ export default function AppointmentsPage({
 }: AppointmentsPageProps) {
   const { text } = usePatientTranslation();
 
-  const { bookings, resourceNames, loading, error, refresh } =
-    usePatientBookings();
+  const { bookings, resources, loading, error, refresh } = usePatientBookings();
   const [group, setGroup] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get("bookingId"),
@@ -85,7 +84,7 @@ export default function AppointmentsPage({
       return (
         <MyDocuments
           bookings={bookings}
-          resourceNames={resourceNames}
+          resources={resources}
           onOpenBooking={(id) => {
             setTab("appointments");
             setGroup(0);
@@ -175,7 +174,7 @@ export default function AppointmentsPage({
                 <li key={booking.id}>
                   <AppointmentCard
                     booking={booking}
-                    resourceName={resourceNames[booking.resourceId]}
+                    resource={resources[booking.resourceId]}
                     isSelected={selected?.id === booking.id}
                     onSelect={(id) => {
                       setSelectedId(id);
@@ -189,7 +188,7 @@ export default function AppointmentsPage({
               <AppointmentDetails
                 key={selected.id}
                 booking={selected}
-                resourceName={resourceNames[selected.resourceId]}
+                resource={resources[selected.resourceId]}
                 onBack={() => setMobileDetail(false)}
                 onRefresh={refresh}
               />

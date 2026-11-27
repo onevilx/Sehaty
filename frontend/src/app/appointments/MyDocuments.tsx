@@ -1,3 +1,4 @@
+import type { CareResource } from "../search/search-types";
 import { usePatientTranslation } from "../../i18n/patient";
 import { useMyDocuments } from "./useMyDocuments";
 import DocumentFileCard from "./DocumentFileCard";
@@ -11,13 +12,13 @@ import type { PatientBooking } from "./types";
 
 interface MyDocumentsProps {
   bookings: PatientBooking[];
-  resourceNames: Record<string, string>;
+  resources: Record<string, CareResource>;
   onOpenBooking: (id: string) => void;
 }
 
 export default function MyDocuments({
   bookings,
-  resourceNames,
+  resources,
   onOpenBooking,
 }: MyDocumentsProps) {
   const { text } = usePatientTranslation();
@@ -35,7 +36,7 @@ export default function MyDocuments({
   const visible = files.filter(({ booking, document }) => {
     const matchesType = docType === "ALL" || document.docType === docType;
     const searchable =
-      `${document.fileName} ${document.docType} ${booking.id} ${booking.reason ?? ""} ${resourceNames[booking.resourceId] ?? ""}`.toLocaleLowerCase(
+      `${document.fileName} ${document.docType} ${booking.id} ${booking.reason ?? ""} ${resources[booking.resourceId]?.name ?? ""}`.toLocaleLowerCase(
         i18n.language,
       );
     return matchesType && searchable.includes(normalizedQuery);
@@ -174,7 +175,7 @@ export default function MyDocuments({
                   key={`${booking.id}:${document.id}`}
                   booking={booking}
                   document={document}
-                  resourceNames={resourceNames}
+                  resources={resources}
                   locale={i18n.language}
                   onOpenBooking={onOpenBooking}
                 />

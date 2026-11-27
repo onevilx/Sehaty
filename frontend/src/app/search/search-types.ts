@@ -5,6 +5,7 @@ export interface CareResource {
   id: string;
   clinicId: string;
   name: string;
+  avatarUrl?: string | null;
   type: "DOCTOR" | "MACHINE";
   status: string;
   avgServiceMin: number;

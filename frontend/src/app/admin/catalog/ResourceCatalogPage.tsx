@@ -1,3 +1,7 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../../components/ui/IdentityAvatar";
 import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useMemo, useRef, useState } from "react";
@@ -19,7 +23,6 @@ import { CatalogSelect } from "./CatalogSelect";
 import {
   RESOURCE_STATUSES,
   CatalogIcon,
-  ResourceAvatar,
   ResourceStatusBadge,
 } from "./CatalogVisuals";
 import "../../../styles/admin-catalog.css";
@@ -71,8 +74,8 @@ function Catalog({ clinic }: { clinic: Clinic }) {
   const sort = params.get("sort") ?? "name";
   const all = catalog.data?.resources ?? [];
   const members = catalog.data?.members ?? [];
-  const names = new Map(
-    members.map((member) => [member.user.id, member.user.fullName]),
+  const staffById = new Map(
+    members.map((member) => [member.user.id, member.user]),
   );
   const number = (value: number) =>
     new Intl.NumberFormat(
@@ -326,7 +329,12 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                 >
                   <th scope="row">
                     <div className="catalog-resource-identity">
-                      <ResourceAvatar type={resource.type} />
+                      <IdentityAvatar
+                        name={resource.name}
+                        src={resource.avatarUrl}
+                        type={resource.type}
+                        size={40}
+                      />
                       <strong>{resource.name}</strong>
                     </div>
                   </th>
@@ -350,12 +358,23 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                     </button>
                   </td>
                   <td className="catalog-assigned-cell">
-                    {resource.type === "MACHINE"
-                      ? "—"
-                      : resource.userId
-                        ? (names.get(resource.userId) ??
-                          t("scheduleSlots.assignmentUnavailable"))
-                        : t("scheduleSlots.unassigned")}
+                    {resource.type === "MACHINE" ? (
+                      "—"
+                    ) : resource.userId ? (
+                      <IdentityLabel
+                        name={staffById.get(resource.userId)?.fullName}
+                        src={
+                          staffById.get(resource.userId)?.avatarUrl ??
+                          resource.avatarUrl
+                        }
+                        size={24}
+                      >
+                        {staffById.get(resource.userId)?.fullName ??
+                          t("scheduleSlots.assignmentUnavailable")}
+                      </IdentityLabel>
+                    ) : (
+                      t("scheduleSlots.unassigned")
+                    )}
                   </td>
                   <td>
                     <Popover.Root>
@@ -381,7 +400,14 @@ function Catalog({ clinic }: { clinic: Clinic }) {
                             name: resource.name,
                           })}
                         >
-                          <strong>{resource.name}</strong>
+                          <strong>
+                            <IdentityLabel
+                              name={resource.name}
+                              src={resource.avatarUrl}
+                              type={resource.type}
+                              size={24}
+                            />
+                          </strong>
                           <Popover.Close asChild>
                             <button
                               type="button"

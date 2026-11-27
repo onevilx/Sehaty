@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
 import {
@@ -126,9 +127,15 @@ export function VisitInspector({
             <>
               <section className="visits-inspector-identity">
                 <h3>
-                  {details.patient?.fullName ??
-                    visit.patientName ??
-                    receptionText("Patient")}
+                  <IdentityLabel
+                    name={details.patient?.fullName ?? visit.patientName}
+                    src={details.patient?.avatarUrl ?? visit.patientAvatarUrl}
+                    size={28}
+                  >
+                    {details.patient?.fullName ??
+                      visit.patientName ??
+                      receptionText("Patient")}
+                  </IdentityLabel>
                 </h3>
                 <strong>{visit.id.slice(0, 8).toUpperCase()}</strong>
                 <span>{humanize(details.booking.status)}</span>
@@ -147,7 +154,14 @@ export function VisitInspector({
                 <dl>
                   <div>
                     <dt>{receptionText("Resource")}</dt>
-                    <dd>{details.resource.name}</dd>
+                    <dd>
+                      <IdentityLabel
+                        name={details.resource.name}
+                        src={details.resource.avatarUrl}
+                        type={details.resource.type}
+                        size={24}
+                      />
+                    </dd>
                   </div>
                   <div>
                     <dt>{receptionText("Visit type")}</dt>

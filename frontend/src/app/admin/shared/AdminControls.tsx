@@ -1,5 +1,6 @@
 import "../../../styles/admin-controls.css";
 import * as Select from "@radix-ui/react-select";
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import { useTranslation } from "react-i18next";
 import more from "../../../assets/admin-controls/more.svg";
 import search from "../../../assets/admin-controls/search.svg";
@@ -27,6 +28,12 @@ export function AdminIcon({ name }: { name: keyof typeof icons }) {
     />
   );
 }
+export interface AdminSelectOption<T extends string = string> {
+  value: T;
+  label: string;
+  identity?: { avatarUrl?: string | null; type?: string | null };
+}
+
 export function AdminSelect({
   id,
   label,
@@ -44,7 +51,7 @@ export function AdminSelect({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  options: AdminSelectOption[];
   sorted?: boolean;
   disabled?: boolean;
   className?: string;
@@ -85,9 +92,19 @@ export function AdminSelect({
               <Select.Item
                 className="admin-select-option"
                 value={option.value}
+                textValue={option.label}
                 key={option.value}
               >
-                <Select.ItemText>{option.label}</Select.ItemText>
+                <Select.ItemText>
+                  {option.identity ? (
+                    <IdentityLabel
+                      name={option.label}
+                      src={option.identity.avatarUrl}
+                      type={option.identity.type}
+                      size={24}
+                    />
+                  ) : option.label}
+                </Select.ItemText>
               </Select.Item>
             ))}
           </Select.Viewport>

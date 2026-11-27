@@ -124,6 +124,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.catalog-select-trigger .identity-label__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .catalog-select-trigger:disabled {
   opacity: 0.5;
   cursor: not-allowed;

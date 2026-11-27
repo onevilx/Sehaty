@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -107,6 +108,7 @@ export function StaffWorkspace({
           id: account.id,
           fullName: account.full_name,
           email: account.email,
+          avatarUrl: account.avatar_url,
         }
       : (member?.user ?? target?.user);
   const resources =
@@ -475,6 +477,7 @@ export function StaffWorkspace({
                           id: account.id,
                           fullName: account.full_name,
                           email: account.email,
+                          avatarUrl: account.avatar_url,
                         }}
                         size={48}
                       />
@@ -586,7 +589,14 @@ export function StaffWorkspace({
                                 key={resource.id}
                                 className="staff-assigned-resource"
                               >
-                                <strong dir="auto">{resource.name}</strong>
+                                <strong dir="auto">
+                                  <IdentityLabel
+                                    name={resource.name}
+                                    src={resource.avatarUrl}
+                                    size={28}
+                                    type={resource.type}
+                                  />
+                                </strong>
                                 <span>
                                   {t("adminStaff.assigned")} ·{" "}
                                   {t(`catalog.statusLabels.${resource.status}`)}
@@ -791,7 +801,12 @@ export function StaffWorkspace({
             <p>{t("adminStaff.linkedHint")}</p>
             {resources.map((resource) => (
               <strong key={resource.id} dir="auto">
-                {resource.name}
+                <IdentityLabel
+                  name={resource.name}
+                  src={resource.avatarUrl}
+                  size={28}
+                  type={resource.type}
+                />
               </strong>
             ))}
           </div>

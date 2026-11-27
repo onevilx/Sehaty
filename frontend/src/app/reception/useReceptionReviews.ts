@@ -15,7 +15,10 @@ export interface StaffReviewBooking {
   status: "SUBMITTED" | "IN_REVIEW" | "APPROVED" | "REJECTED";
   createdAt: string;
   patientName: string | null;
+  patientAvatarUrl?: string | null;
   resourceName: string | null;
+  resourceAvatarUrl?: string | null;
+  resourceType?: string | null;
   slotStartAt: string | null;
   documents: Array<{
     docType: string;

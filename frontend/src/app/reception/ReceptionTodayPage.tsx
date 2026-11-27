@@ -1,3 +1,7 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../components/ui/IdentityAvatar";
 import { AdminSelect } from "../admin/shared/AdminControls";
 import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
@@ -32,15 +36,6 @@ const REVIEW_SORTS: Array<{ value: ReviewSort; label: string }> = [
   { value: "oldest", label: "Oldest pending" },
   { value: "newest", label: "Newest submitted" },
 ];
-
-function getInitials(name: string | null) {
-  return (name ?? receptionText("Patient"))
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 function formatTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Time pending");
@@ -328,16 +323,25 @@ export default function ReceptionTodayPage() {
                   })}
                   onClick={() => setSelectedReviewId(booking.id)}
                 >
-                  <span className="today-review-avatar">
-                    {getInitials(booking.patientName)}
-                  </span>
+                  <IdentityAvatar
+                    name={booking.patientName}
+                    src={booking.patientAvatarUrl}
+                    size={40}
+                  />
                   <span className="today-review-person">
                     <strong>
                       {booking.patientName ?? receptionText("Patient")}
                     </strong>
                     <small>
-                      {booking.resourceName ??
-                        receptionText("Resource pending")}
+                      <IdentityLabel
+                        name={booking.resourceName}
+                        src={booking.resourceAvatarUrl}
+                        type={booking.resourceType}
+                        size={24}
+                      >
+                        {booking.resourceName ??
+                          receptionText("Resource pending")}
+                      </IdentityLabel>
                     </small>
                   </span>
                   <span className="today-review-kind">
@@ -417,7 +421,14 @@ export default function ReceptionTodayPage() {
                     onClick={() => navigate("/reception/queue")}
                   >
                     <span className="today-resource-heading">
-                      <strong>{resource.name}</strong>
+                      <strong>
+                        <IdentityLabel
+                          name={resource.name}
+                          src={resource.avatarUrl}
+                          type={resource.type}
+                          size={24}
+                        />
+                      </strong>
                       <em className={resource.status.toLowerCase()}>
                         {receptionStatus(resource.status)}
                       </em>
@@ -492,8 +503,21 @@ export default function ReceptionTodayPage() {
                 <div key={arrival.id} className="today-arrival-row">
                   <time>{formatTime(arrival.slotStartAt, timeZone)}</time>
                   <span>
-                    <strong>{arrival.patientName}</strong>
-                    <small>{arrival.resourceName}</small>
+                    <strong>
+                      <IdentityLabel
+                        name={arrival.patientName}
+                        src={arrival.patientAvatarUrl}
+                        size={28}
+                      />
+                    </strong>
+                    <small>
+                      <IdentityLabel
+                        name={arrival.resourceName}
+                        src={arrival.resourceAvatarUrl}
+                        type={arrival.resourceType}
+                        size={24}
+                      />
+                    </small>
                   </span>
                   <SButton
                     variant="secondary"
@@ -549,9 +573,22 @@ export default function ReceptionTodayPage() {
             {followUps.map((followUp) => (
               <article key={followUp.id}>
                 <header>
-                  <strong>{followUp.patientName}</strong>
+                  <strong>
+                    <IdentityLabel
+                      name={followUp.patientName}
+                      src={followUp.patientAvatarUrl}
+                      size={28}
+                    />
+                  </strong>
                 </header>
-                <small>{followUp.resourceName}</small>
+                <small>
+                  <IdentityLabel
+                    name={followUp.resourceName}
+                    src={followUp.resourceAvatarUrl}
+                    type={followUp.resourceType}
+                    size={24}
+                  />
+                </small>
                 <p>{getDocumentNote(followUp)}</p>
                 <SButton
                   variant="ghost"

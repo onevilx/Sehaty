@@ -1,3 +1,7 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../components/ui/IdentityAvatar";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import {
   receptionText,
@@ -44,15 +48,6 @@ function getDocumentState(status: string) {
   }
 
   return { label: "Pending review", className: "pending" };
-}
-
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 }
 
 export function TodayQuickReview({
@@ -110,7 +105,11 @@ export function TodayQuickReview({
             <>
               <section className="today-quick-booking">
                 <div className="today-quick-patient">
-                  <span>{getInitials(patientName)}</span>
+                  <IdentityAvatar
+                    name={patientName}
+                    src={review.patient?.avatarUrl}
+                    size={48}
+                  />
                   <div>
                     <h3>{patientName}</h3>
                     <small>{review.booking.id.slice(0, 8).toUpperCase()}</small>
@@ -118,7 +117,14 @@ export function TodayQuickReview({
                 </div>
 
                 <div className="today-quick-visit">
-                  <strong>{review.resource.name}</strong>
+                  <strong>
+                    <IdentityLabel
+                      name={review.resource.name}
+                      src={review.resource.avatarUrl}
+                      type={review.resource.type}
+                      size={24}
+                    />
+                  </strong>
                   <span>{formatLabel(review.booking.type)}</span>
                   <time>
                     {formatDateTime(review.slot?.startAt ?? null, timeZone)}

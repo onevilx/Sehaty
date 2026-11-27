@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
-import type { Resource, ResourceStatus } from "../shared/clinic.types";
+import type { ResourceStatus } from "../shared/clinic.types";
 import search from "../../../assets/admin-catalog/revision/search.svg";
 import chevron from "../../../assets/admin-catalog/revision/chevron.svg";
 import selectChevron from "../../../assets/admin-catalog/revision/select-chevron.svg";
@@ -49,16 +49,6 @@ export const RESOURCE_STATUSES: ResourceStatus[] = [
   "BROKEN",
   "RETIRED",
 ];
-export function ResourceAvatar({ type }: { type: Resource["type"] }) {
-  return (
-    <span
-      className={`catalog-avatar catalog-avatar-${type.toLowerCase()}`}
-      aria-hidden="true"
-    >
-      <CatalogIcon name={type === "DOCTOR" ? "person" : "machine"} />
-    </span>
-  );
-}
 export function ResourceStatusBadge({ status }: { status: ResourceStatus }) {
   const { t } = useTranslation();
   return (

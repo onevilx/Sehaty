@@ -1,6 +1,7 @@
 export interface OverviewResource {
   id: string;
   name: string;
+  avatarUrl?: string | null;
   type: "DOCTOR" | "MACHINE";
   status:
     "ONLINE" | "OFFLINE" | "PAUSED" | "MAINTENANCE" | "BROKEN" | "RETIRED";

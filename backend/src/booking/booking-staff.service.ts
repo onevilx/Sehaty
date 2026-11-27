@@ -23,10 +23,10 @@ export class BookingStaffService {
           bookingId,
           actor,
         );
-        const [patient, slot, documents] = await Promise.all([
+        const [patient, slot, documents, doctor] = await Promise.all([
           tx.user.findUnique({
             where: { id: booking.patientId },
-            select: { id: true, fullName: true },
+            select: { id: true, fullName: true, avatarUrl: true },
           }),
           tx.slot.findUnique({
             where: { id: booking.slotId! },
@@ -54,6 +54,12 @@ export class BookingStaffService {
             },
             orderBy: { createdAt: 'asc' },
           }),
+          resource.userId
+            ? tx.user.findUnique({
+                where: { id: resource.userId },
+                select: { avatarUrl: true },
+              })
+            : null,
         ]);
         return {
           booking: {
@@ -73,6 +79,7 @@ export class BookingStaffService {
             clinicId: resource.clinicId,
             name: resource.name,
             type: resource.type,
+            avatarUrl: doctor?.avatarUrl ?? null,
           },
           slot: slot?.resourceId === booking.resourceId ? slot : null,
           documents,
@@ -99,7 +106,12 @@ export class BookingStaffService {
 
         const resources = await tx.resource.findMany({
           where: { clinicId: { in: memberships.map((m) => m.clinicId) } },
-          select: { id: true, name: true },
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            doctorUser: { select: { avatarUrl: true } },
+          },
         });
         const where: Prisma.BookingWhereInput = {
           resourceId: { in: resources.map((r) => r.id) },
@@ -140,15 +152,24 @@ export class BookingStaffService {
           where: {
             id: { in: [...new Set(items.map((item) => item.patientId))] },
           },
-          select: { id: true, fullName: true },
+          select: { id: true, fullName: true, avatarUrl: true },
         });
-        const patientNames = new Map(patients.map((p) => [p.id, p.fullName]));
-        const resourceNames = new Map(resources.map((r) => [r.id, r.name]));
+        const patientById = new Map(
+          patients.map((patient) => [patient.id, patient]),
+        );
+        const resourceById = new Map(
+          resources.map((resource) => [resource.id, resource]),
+        );
         return {
           items: items.map(({ slot, documents, ...item }) => ({
             ...item,
-            patientName: patientNames.get(item.patientId) ?? null,
-            resourceName: resourceNames.get(item.resourceId) ?? null,
+            patientName: patientById.get(item.patientId)?.fullName ?? null,
+            patientAvatarUrl:
+              patientById.get(item.patientId)?.avatarUrl ?? null,
+            resourceName: resourceById.get(item.resourceId)?.name ?? null,
+            resourceType: resourceById.get(item.resourceId)?.type ?? null,
+            resourceAvatarUrl:
+              resourceById.get(item.resourceId)?.doctorUser?.avatarUrl ?? null,
             slotStartAt: slot?.startAt ?? null,
             documents,
           })),

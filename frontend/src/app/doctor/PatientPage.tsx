@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -43,7 +44,13 @@ export default function PatientPage() {
         <ArrowLeft size={16} aria-hidden="true" />
         {t("doctor.myPatients")}
       </Link>
-      <h1>{data.patient?.fullName}</h1>
+      <h1>
+        <IdentityLabel
+          name={data.patient?.fullName}
+          src={data.patient?.avatarUrl}
+          size={44}
+        />
+      </h1>
       <h2>{t("doctor.visits")}</h2>
       {data.visits.map((visit) => (
         <article

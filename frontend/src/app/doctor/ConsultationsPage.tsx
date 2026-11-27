@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
@@ -68,7 +69,15 @@ function Details({
       ) : (
         <div className="consultation-drawer-body">
           <header>
-            <h3>{data.patient?.fullName || "—"}</h3>
+            <h3>
+              <IdentityLabel
+                name={data.patient?.fullName}
+                src={data.patient?.avatarUrl}
+                size={28}
+              >
+                {data.patient?.fullName || "—"}
+              </IdentityLabel>
+            </h3>
             <span title={bookingId}>{bookingId.slice(0, 8).toUpperCase()}</span>
           </header>
           <dl className="consultation-facts">
@@ -78,7 +87,13 @@ function Details({
             </div>
             <div>
               <dt>{t("studio.resource")}</dt>
-              <dd>{data.resource.name}</dd>
+              <dd>
+                <IdentityLabel
+                  name={data.resource.name}
+                  src={data.resource.avatarUrl}
+                  size={24}
+                />
+              </dd>
             </div>
             <div>
               <dt>{t("doctor.visitType")}</dt>
@@ -451,12 +466,27 @@ export default function ConsultationsPage() {
                         </small>
                       </td>
                       <td>
-                        <strong>{row.patient?.fullName || "—"}</strong>
+                        <strong>
+                          <IdentityLabel
+                            name={row.patient?.fullName}
+                            src={row.patient?.avatarUrl}
+                            size={28}
+                          >
+                            {row.patient?.fullName || "—"}
+                          </IdentityLabel>
+                        </strong>
                         <small title={row.id}>
                           {row.id.slice(0, 8).toUpperCase()}
                         </small>
                       </td>
-                      <td>{row.resource.name}</td>
+                      <td>
+                        <IdentityLabel
+                          name={row.resource.name}
+                          src={row.resource.avatarUrl}
+                          size={28}
+                          type={row.type === "machine" ? "MACHINE" : "DOCTOR"}
+                        />
+                      </td>
                       <td>
                         {t(`doctor.visitTypes.${row.type}`, {
                           defaultValue: row.type,

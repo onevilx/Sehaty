@@ -1,3 +1,4 @@
+import { IdentityAvatar } from "../../../components/ui/IdentityAvatar";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../auth/AuthContext";
@@ -94,29 +95,18 @@ export function OverviewDialog({
 
 export function ResourceIdentity({
   resource,
-  avatar = false,
 }: {
   resource: OverviewResource;
-  avatar?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <span className="overview-resource-identity">
-      {avatar && (
-        <span className="overview-resource-avatar">
-          {resource.type === "MACHINE" ? (
-            <OverviewIcon name="machine" />
-          ) : (
-            resource.name
-              .trim()
-              .split(/\s+/)
-              .filter((part) => !/^dr\.?$/i.test(part))
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join("")
-          )}
-        </span>
-      )}
+      <IdentityAvatar
+        name={resource.name}
+        src={resource.avatarUrl}
+        type={resource.type}
+        size={36}
+      />
       <span>
         <strong dir="auto">{resource.name}</strong>
         <small>{t(`adminOverview.types.${resource.type}`)}</small>

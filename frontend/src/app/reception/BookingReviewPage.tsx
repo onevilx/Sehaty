@@ -1,3 +1,7 @@
+import {
+  IdentityAvatar,
+  IdentityLabel,
+} from "../../components/ui/IdentityAvatar";
 import { SButton } from "../../components/ui/SButton";
 import {
   receptionText,
@@ -50,15 +54,6 @@ interface DocumentPreviewResponse {
 
 type BookingDecision = "approved" | "rejected" | null;
 type PdfFitMode = "manual" | "width" | "page";
-
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 function formatDateTime(value: string | null, timeZone: string) {
   if (!value) return receptionText("Time not assigned");
@@ -617,7 +612,13 @@ export default function BookingReviewPage() {
         </SButton>
 
         <div className="booking-review-heading-identity">
-          <h1>{patientName}</h1>
+          <h1>
+            <IdentityLabel
+              name={patientName}
+              src={review.patient?.avatarUrl}
+              size={44}
+            />
+          </h1>
           <p>
             <strong>{bookingReference}</strong>
             <span>{formatDateTime(review.booking.createdAt, timeZone)}</span>
@@ -793,9 +794,11 @@ export default function BookingReviewPage() {
       <div className="booking-review-workspace">
         <aside className="booking-review-context-rail">
           <div className="booking-review-patient">
-            <span className="booking-review-avatar">
-              {getInitials(patientName)}
-            </span>
+            <IdentityAvatar
+              name={patientName}
+              src={review.patient?.avatarUrl}
+              size={40}
+            />
             <div>
               <strong>{patientName}</strong>
               <span>{bookingReference}</span>
@@ -806,7 +809,14 @@ export default function BookingReviewPage() {
 
           <section className="booking-visit-context">
             <h2>{receptionText("Visit context")}</h2>
-            <strong>{review.resource.name}</strong>
+            <strong>
+              <IdentityLabel
+                name={review.resource.name}
+                src={review.resource.avatarUrl}
+                type={review.resource.type}
+                size={24}
+              />
+            </strong>
             <span>{formatStatus(review.booking.type)}</span>
             <b>
               {receptionText("Requested ·")}{" "}

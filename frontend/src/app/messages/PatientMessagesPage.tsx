@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ArrowLeft, Building2, FileText, Search } from "lucide-react";
 import {
@@ -36,6 +37,7 @@ type ConnectionState = "connected" | "reconnecting" | "disconnected";
 interface PatientConversation {
   booking: PatientBooking;
   resourceName: string;
+  resourceAvatarUrl?: string | null;
   reference: string;
   visitType: string;
   status: string;
@@ -117,6 +119,7 @@ function formatMessageDay(date: string, locale: string, todayLabel: string) {
 function conversationFromBooking(
   booking: PatientBooking,
   resourceName: string | undefined,
+  resourceAvatarUrl: string | null | undefined,
   locale: string,
   text: (message: string) => string,
 ): PatientConversation {
@@ -132,6 +135,7 @@ function conversationFromBooking(
   return {
     booking,
     resourceName: resourceName || text("Care resource"),
+    resourceAvatarUrl,
     reference: booking.id.slice(0, 8).toUpperCase(),
     visitType,
     status,
@@ -143,12 +147,16 @@ function conversationFromBooking(
 function MessageBubble({
   message,
   currentUserId,
+  currentUserName,
+  currentUserAvatar,
   locale,
   bookingId,
   text,
 }: {
   message: ChatMessage;
   currentUserId: string | null;
+  currentUserName?: string;
+  currentUserAvatar?: string | null;
   locale: string;
   bookingId: string;
   text: (message: string) => string;
@@ -197,7 +205,16 @@ function MessageBubble({
       className={`patient-chat-message ${outgoing ? "outgoing" : "incoming"}`}
     >
       <div className="patient-chat-message-bubble">
-        <strong>{text(outgoing ? "You" : "Reception")}</strong>
+        <strong>
+          <IdentityLabel
+            name={outgoing ? currentUserName : undefined}
+            src={outgoing ? currentUserAvatar : undefined}
+            type={outgoing ? undefined : "CLINIC"}
+            size={20}
+          >
+            {text(outgoing ? "You" : "Reception")}
+          </IdentityLabel>
+        </strong>
         <p>{message.text}</p>
         <time dateTime={message.sentAt}>
           {formatMessageTime(message.sentAt, locale)}
@@ -211,8 +228,7 @@ export default function PatientMessagesPage() {
   const { text, locale } = usePatientTranslation();
   const { user } = useAuth();
   const socket = useSocket();
-  const { bookings, resourceNames, loading, error, refresh } =
-    usePatientBookings();
+  const { bookings, resources, loading, error, refresh } = usePatientBookings();
   const [searchParams, setSearchParams] = useSearchParams();
   const demoPreference = searchParams.get("demo");
   const hasBackendConversations = bookings.some(
@@ -254,7 +270,7 @@ export default function PatientMessagesPage() {
           id === "demo-resource-ultrasound" ? text("Ultrasound Machine") : name,
         ]),
       )
-    : resourceNames;
+    : null;
 
   const conversations = useMemo(
     () =>
@@ -263,7 +279,9 @@ export default function PatientMessagesPage() {
         .map((booking) =>
           conversationFromBooking(
             booking,
-            visibleResourceNames[booking.resourceId],
+            visibleResourceNames?.[booking.resourceId] ??
+              resources[booking.resourceId]?.name,
+            demoMode ? null : resources[booking.resourceId]?.avatarUrl,
             locale,
             text,
           ),
@@ -280,7 +298,7 @@ export default function PatientMessagesPage() {
               }
             : conversation;
         }),
-    [demoMode, locale, text, visibleBookings, visibleResourceNames],
+    [demoMode, locale, text, visibleBookings, visibleResourceNames, resources],
   );
 
   useEffect(() => {
@@ -561,7 +579,18 @@ export default function PatientMessagesPage() {
                       {conversation.latestTime}
                     </time>
                   </span>
-                  <strong>{conversation.resourceName}</strong>
+                  <strong>
+                    <IdentityLabel
+                      name={conversation.resourceName}
+                      src={conversation.resourceAvatarUrl}
+                      size={28}
+                      type={
+                        conversation.booking.type === "machine"
+                          ? "MACHINE"
+                          : "DOCTOR"
+                      }
+                    />
+                  </strong>
                   <span>
                     {conversation.visitType} · {conversation.status}
                   </span>
@@ -598,7 +627,18 @@ export default function PatientMessagesPage() {
 
               <div className="patient-care-visit-context">
                 <div>
-                  <strong>{selectedConversation.resourceName}</strong>
+                  <strong>
+                    <IdentityLabel
+                      name={selectedConversation.resourceName}
+                      src={selectedConversation.resourceAvatarUrl}
+                      size={28}
+                      type={
+                        selectedConversation.booking.type === "machine"
+                          ? "MACHINE"
+                          : "DOCTOR"
+                      }
+                    />
+                  </strong>
                   <span>
                     {selectedConversation.status} ·{" "}
                     {selectedConversation.booking.slot
@@ -662,6 +702,8 @@ export default function PatientMessagesPage() {
                         key={message.id}
                         message={message}
                         currentUserId={activeCurrentUserId}
+                        currentUserName={demoMode ? undefined : user?.full_name}
+                        currentUserAvatar={demoMode ? undefined : user?.avatar_url}
                         locale={locale}
                         bookingId={selectedConversation.booking.id}
                         text={text}
