@@ -1,5 +1,6 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { useReceptionTranslation } from "./reception-i18n";
-import { FileText } from "lucide-react";
+import { MessagesSquare, FileText } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -95,8 +96,12 @@ export function ChatMessageHistory({
   if (messages.length === 0) {
     return (
       <div className="messages-history-state">
-        <strong>{t("messages.conversation.noMessagesTitle")}</strong>
-        <span>{t("messages.conversation.noMessagesDescription")}</span>
+        <EmptyState
+          density="compact"
+          icon={<MessagesSquare />}
+          title={t("messages.conversation.noMessagesTitle")}
+          message={t("messages.conversation.noMessagesDescription")}
+        />
         {isPatientTyping ? (
           <span className="messages-typing-indicator" role="status">
             {t("messages.history.patientTyping")}

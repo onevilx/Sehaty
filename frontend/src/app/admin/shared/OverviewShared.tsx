@@ -31,6 +31,7 @@ export function OverviewAccess({ children }: { children: ReactNode }) {
       <section className="admin-overview">
         <InlineState
           type="empty"
+          density="compact"
           title={t("adminOverview.accessTitle")}
           message={t("adminOverview.accessMessage")}
         />

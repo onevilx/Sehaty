@@ -1,3 +1,4 @@
+import { EmptyState } from "../../../components/ui/EmptyState";
 import { useAuth } from "../../../auth/AuthContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useSearchParams } from "react-router";
@@ -694,7 +695,7 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
             }}
           />
           {!week.loading && !week.error && !data.slots.length && !preview && (
-            <p className="wb-empty-slots">{t("scheduleSlots.noSlotsHint")}</p>
+            <EmptyState density="compact" title={t("scheduleSlots.noSlotsHint")} />
           )}
         </>
       )}

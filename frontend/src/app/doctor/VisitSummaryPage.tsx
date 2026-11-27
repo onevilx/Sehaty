@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { Link, useParams } from "react-router";
 import { getDateLocale } from '../../i18n/languages';
 import { useTranslation } from "react-i18next";
@@ -38,6 +39,13 @@ function visitTime(start: string | null, end: string | null | undefined, languag
 
 function SummaryState({ state, onRetry }: { state: "loading" | "empty" | "error"; onRetry?: () => void }) {
   const { t } = useTranslation();
+  if (state === "empty") {
+    return <EmptyState
+      density="compact"
+      title={t("visitSummaries.states.empty.title")}
+      message={t("visitSummaries.states.empty.description")}
+    />;
+  }
   return (
     <div className="visit-summaries-state" role={state === "error" ? "alert" : "status"}>
       <h3>{t(`visitSummaries.states.${state}.title`)}</h3>

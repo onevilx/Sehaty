@@ -1,3 +1,5 @@
+import { ListOrdered } from "lucide-react";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { SButton } from "../../components/ui/SButton";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import {
@@ -166,15 +168,14 @@ export default function ReceptionQueuePage() {
             </SButton>
           </div>
         ) : visibleResources.length === 0 ? (
-          <div className="live-queue-state">
-            {receptionText(
-              resourceFilter === "all"
-                ? "No active resources found."
-                : resourceFilter === "doctor"
-                  ? "No doctor resources found."
-                  : "No machine resources found.",
-            )}
-          </div>
+          <EmptyState
+            icon={<ListOrdered />}
+            title={receptionText(resourceFilter === "all"
+              ? "No active resources found."
+              : resourceFilter === "doctor"
+                ? "No doctor resources found."
+                : "No machine resources found.")}
+          />
         ) : (
           <div className="live-queue-board-track">
             {visibleResources.map((resource) => (
