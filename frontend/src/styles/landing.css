@@ -186,6 +186,15 @@ body:has(.landing-theme)::after {
   top: 0;
   transform-origin: 0 0;
 }
+.landing-story-illustrations,
+.landing-story-overlays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.landing-story-overlays .landing-card-plane {
+  pointer-events: auto;
+}
 .landing-art {
   position: absolute;
   transform-origin: 0 0;
@@ -217,15 +226,15 @@ body:has(.landing-theme)::after {
   color: #197b61;
 }
 .landing-hero-copy h1 {
-  font-size: 80px;
+  font-size: clamp(36px, 5.55vw, 80px);
   font-weight: 500;
-  line-height: 88px;
+  line-height: 1.1;
   letter-spacing: -1.6px;
   width: 100%;
 }
 .landing-hero-description {
   max-width: 720px;
-  font-size: 20px;
+  font-size: clamp(16px, 1.4vw, 20px);
   line-height: 30px;
   color: #486255;
 }
@@ -260,8 +269,8 @@ body:has(.landing-theme)::after {
   height: auto !important;
 }
 .landing-scene-copy h2 {
-  font-size: 56px;
-  line-height: 66px;
+  font-size: clamp(32px, 3.9vw, 56px);
+  line-height: 1.18;
   letter-spacing: -1.12px;
   white-space: pre-line;
 }
@@ -482,6 +491,12 @@ body:has(.landing-theme)::after {
   position: relative;
   overflow: clip;
 }
+.landing-role-art-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
 .landing-role-copy {
   display: grid;
   gap: 8px;
@@ -692,8 +707,8 @@ body:has(.landing-theme)::after {
   white-space: nowrap;
 }
 [dir="rtl"] .landing-hero-copy h1 {
-  font-size: 80px;
-  line-height: 88px;
+  font-size: clamp(38px, 5.55vw, 80px);
+  line-height: 1.1;
 }
 [dir="rtl"] .landing-eyebrow {
   font-size: 16px;
@@ -715,6 +730,28 @@ body:has(.landing-theme)::after {
   .landing-role-copy > h3 {
     font-size: 24px;
     line-height: 30px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .landing-header {
+    height: 88px;
+    padding-inline: 24px;
+    gap: 12px;
+  }
+  .landing-desktop-nav,
+  .landing-nav-signin {
+    display: none;
+  }
+  .landing-menu-trigger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
   }
 }
 @media (max-width: 767px) {
@@ -1093,5 +1130,19 @@ body:has(.landing-theme)::after {
 @media (max-width: 700px) {
   [dir="rtl"] .landing-theme .landing-story-viewport .landing-scene-copy {
     gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-header {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .landing-nav-actions {
+    gap: 4px;
+  }
+  .language-compact {
+    width: 80px;
+    padding-inline: 4px;
   }
 }
