@@ -73,14 +73,14 @@ services:
       - backend
 
   nginx:
-    image: nginx:alpine
+    build: ./nginx
     restart: unless-stopped
     ports:
       - "443:443"
       - "80:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
+      - nginx_tls:/etc/nginx/certs
     depends_on:
       - frontend
       - backend
@@ -88,3 +88,4 @@ services:
 volumes:
   pgdata:
   miniodata:
+  nginx_tls:
