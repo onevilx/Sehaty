@@ -9,12 +9,24 @@ import "../../styles/landing.css";
 
 export default function LandingPage() {
   const { t, i18n } = useTranslation();
-  const { track, progress, reduced, width } = useVisitStory();
+  const { track, progress, reduced, width, height } = useVisitStory();
   const arabic = i18n.dir() === "rtl";
   const mobile = width < 768;
   const variant =
     `${mobile ? "mobile" : "desktop"}-${arabic ? "ar" : "en"}` as StoryVariant;
+  const staticStory =
+    reduced || height < 640 || (mobile && height < (width * 844) / 390);
   const roleWidth = mobile ? 112 : 394.667;
+  const roleScale = mobile
+    ? 1
+    : Math.min(
+        1,
+        (Math.min(width, 1440) -
+          (width <= 1250 ? 80 : 192) -
+          (width <= 1250 ? 48 : 64)) /
+          3 /
+          roleWidth,
+      );
   const header = <PublicHeader mobile={mobile} landing />;
   return (
     <div className="landing-theme">
@@ -22,13 +34,18 @@ export default function LandingPage() {
         {t("landing.skip")}
       </a>
       <main id="main" tabIndex={-1}>
-        {reduced ? (
+        {staticStory ? (
           <div className="landing-reduced-story">
             {[0, 0.19, 0.26, 0.43, 0.5, 0.59, 0.7, 0.79].map((at, index) => (
               <section key={at} id={index === 1 ? "journey" : undefined}>
                 <VisitStory
                   variant={variant}
+                  staticScene
                   width={width}
+                  height={Math.max(
+                    Math.max(height, 640),
+                    (width * (mobile ? 844 : 1000)) / (mobile ? 390 : 1440),
+                  )}
                   progress={at}
                   header={index === 0 ? header : undefined}
                 />
@@ -42,6 +59,7 @@ export default function LandingPage() {
               <VisitStory
                 variant={variant}
                 width={width}
+                height={height}
                 progress={progress}
                 header={header}
               />
@@ -80,44 +98,61 @@ export default function LandingPage() {
                 className={`landing-role landing-role-${role}`}
                 id={`role-${role}`}
               >
-                <div className="landing-role-art">
-                  <Artwork
-                    name={mobile ? "roles-arc-mobile" : "roles-arc"}
-                    box={[0, 0, roleWidth, mobile ? 176 : 224]}
-                  />
-                  {role === "patient" ? (
+                <div
+                  className="landing-role-art"
+                  style={{ height: mobile ? 176 : 224 * roleScale }}
+                >
+                  <div
+                    className="landing-role-art-canvas"
+                    style={{
+                      width: roleWidth,
+                      height: mobile ? 176 : 224,
+                      transform: `scale(${roleScale})`,
+                    }}
+                  >
                     <Artwork
-                      name="patient-relief"
-                      box={mobile ? [-14, -5, 140, 224] : [97.33, -4, 200, 320]}
+                      name={mobile ? "roles-arc-mobile" : "roles-arc"}
+                      box={[0, 0, roleWidth, mobile ? 176 : 224]}
                     />
-                  ) : role === "reception" ? (
-                    <>
+                    {role === "patient" ? (
                       <Artwork
-                        name="receptionist"
+                        name="patient-relief"
                         box={
-                          mobile
-                            ? [-61.5, -5, 235, 169.2]
-                            : [22.33, -2, 350, 252]
+                          mobile ? [-14, -5, 140, 224] : [97.33, -4, 200, 320]
                         }
                       />
-                      <div className="landing-role-request" aria-hidden="true">
-                        {!mobile && <span dir="ltr">SH-0930</span>}
-                        <span dir="ltr">09:30</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <Artwork
-                        name="doctor"
-                        box={
-                          mobile ? [-19, -4, 150, 180] : [77.33, -4, 240, 288]
-                        }
-                      />
-                      <div className="landing-role-desk" aria-hidden="true">
-                        <span />
-                      </div>
-                    </>
-                  )}
+                    ) : role === "reception" ? (
+                      <>
+                        <Artwork
+                          name="receptionist"
+                          box={
+                            mobile
+                              ? [-61.5, -5, 235, 169.2]
+                              : [22.33, -2, 350, 252]
+                          }
+                        />
+                        <div
+                          className="landing-role-request"
+                          aria-hidden="true"
+                        >
+                          {!mobile && <span dir="ltr">SH-0930</span>}
+                          <span dir="ltr">09:30</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Artwork
+                          name="doctor"
+                          box={
+                            mobile ? [-19, -4, 150, 180] : [77.33, -4, 240, 288]
+                          }
+                        />
+                        <div className="landing-role-desk" aria-hidden="true">
+                          <span />
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
                 <div className="landing-role-copy">
                   <p className="landing-eyebrow">

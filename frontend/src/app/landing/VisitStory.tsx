@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { SButtonLink } from "../../components/ui/SButton";
 import reviewIcon from "../../assets/landing/review.svg";
@@ -221,16 +221,31 @@ export function VisitStory({
   progress,
   variant,
   width,
+  height,
   header,
   hero = false,
+  staticScene = false,
 }: {
   progress: number;
   variant: StoryVariant;
   width: number;
+  height: number;
   header?: React.ReactNode;
   hero?: boolean;
+  staticScene?: boolean;
 }) {
   const { t } = useTranslation();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [heroHeight, setHeroHeight] = useState(0);
+  useEffect(() => {
+    const element = heroRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() =>
+      setHeroHeight(element.getBoundingClientRect().height),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const mobile = variant.startsWith("mobile");
   const arabic = variant.endsWith("ar");
   const { moment, next, boxes, mix } = storyAt(progress, variant);
@@ -238,7 +253,8 @@ export function VisitStory({
     nextState = next[1];
   const designWidth = mobile ? 390 : 1440;
   const designHeight = mobile ? 844 : 1000;
-  const scale = width / designWidth;
+  const scale = Math.min(width / designWidth, height / designHeight);
+  const extraHeight = Math.max(0, height / scale - designHeight);
   const opacity = (test: (s: string) => boolean) =>
     visibility(test(state), test(nextState), mix);
   const crossfade = (test: (s: string) => boolean) =>
@@ -291,225 +307,269 @@ export function VisitStory({
           state === "G" ? "workstation/monitor" : "request/ui",
           mobile ? [24, 500, 342, 240] : [594, 510, 344, 260],
         );
+  const heroTop = Math.max(
+    mobile ? 96 : 136,
+    (namedBox("copy/hero", [0, 126, 0, 0])[1] + extraHeight * 0.3) * scale,
+  );
+  const heroClearance = mobile
+    ? Math.max(
+        0,
+        (heroTop + heroHeight + 24) / scale - patient[1] - extraHeight,
+      ) * heroOpacity
+    : 0;
+  const artworkOffset = extraHeight + heroClearance;
+  const viewportBoxStyle = ([
+    x,
+    y,
+    boxWidth,
+    boxHeight,
+  ]: Box): CSSProperties => ({
+    left: (width - designWidth * scale) / 2 + x * scale,
+    top: y * scale,
+    width: boxWidth * scale,
+    height: boxHeight * scale,
+  });
   const stageStyle: CSSProperties = {
     width: designWidth,
-    height: designHeight,
+    height: height / scale,
+    left: (width - designWidth * scale) / 2,
     transform: `scale(${scale})`,
   };
   return (
     <div
       className="landing-story-viewport"
-      style={{ height: designHeight * scale }}
+      style={{ height: height + (staticScene ? heroClearance * scale : 0) }}
       data-scene={state}
     >
       <div className="landing-story-canvas" style={stageStyle}>
-        {(["patient", "reception", "consultation", "exit"] as const).map(
-          (room) => (
-            <Artwork
-              key={room}
-              name={`room-${room}`}
-              box={namedBox(
-                `environment/${room === "exit" ? "clinic-exit" : `${room}-room`}`,
-                [0, 0, 1440, 1000],
-              )}
-              flip={arabic && !mobile && room === "patient"}
-              opacity={crossfade(
-                (s) =>
-                  !(arabic && mobile && ["F", "GCalled"].includes(s)) &&
-                  roomFor(s) === room,
-              )}
-            />
-          ),
-        )}
-        <Artwork
-          name="plants"
-          box={namedBox("foreground/plants", [-62, 630, 283.8, 412.8])}
-          flip={arabic && !mobile}
-          opacity={crossfade((s) => roomFor(s) === "patient")}
-          style={{ zIndex: 30 }}
-        />
         <div
-          className="landing-patient-home-window"
-          aria-hidden="true"
-          style={{
-            ...boxStyle(patientStage),
-            opacity: opacity((s) => s.startsWith("PlayD")),
-            pointerEvents: "none",
-          }}
+          className="landing-story-illustrations"
+          style={{ transform: `translateY(${artworkOffset}px)` }}
         >
-          {arabic && mobile ? (
-            <>
-              <Artwork name="patient-window-base" box={[-105, -1, 288, 200]} />
+          {(["patient", "reception", "consultation", "exit"] as const).map(
+            (room) => (
               <Artwork
-                name="patient-window-detail"
-                box={[-105, -1, 288, 200]}
+                key={room}
+                name={`room-${room}`}
+                box={namedBox(
+                  `environment/${room === "exit" ? "clinic-exit" : `${room}-room`}`,
+                  [0, 0, 1440, 1000],
+                )}
+                flip={arabic && !mobile && room === "patient"}
+                opacity={crossfade(
+                  (s) =>
+                    !(arabic && mobile && ["F", "GCalled"].includes(s)) &&
+                    roomFor(s) === room,
+                )}
               />
-            </>
-          ) : (
-            <>
-              <Artwork name="room-patient" box={[-236, -25, 604.8, 420]} />
-              <Artwork name="plants" box={[-37, 319, 118.8, 172.8]} />
-              <div>
-                <strong>{t("landing.demo.withPatient")}</strong>
-                <p>{t("landing.demo.atHome")}</p>
-              </div>
-            </>
+            ),
           )}
-        </div>
-        <div
-          className="landing-seated-patient"
-          aria-hidden="true"
-          style={{ ...boxStyle(patientStage), opacity: seatedOpacity }}
-        >
           <Artwork
-            name={firstPose}
-            box={patient}
-            opacity={firstPose === secondPose ? 1 : 1 - mix}
+            name="plants"
+            box={namedBox("foreground/plants", [-62, 630, 283.8, 412.8])}
+            flip={arabic && !mobile}
+            opacity={crossfade((s) => roomFor(s) === "patient")}
+            style={{ zIndex: 30 }}
           />
-          {firstPose !== secondPose && (
-            <Artwork name={secondPose} box={patient} opacity={mix} />
-          )}
-        </div>
-        {arabic && mobile && state.startsWith("PlayD") ? (
           <div
-            className="landing-reception-crop"
+            className="landing-patient-home-window"
             aria-hidden="true"
             style={{
-              left: 196,
-              top: 285,
-              width: 194,
-              height: 195,
+              ...boxStyle(patientStage),
               opacity: opacity((s) => s.startsWith("PlayD")),
+              pointerEvents: "none",
             }}
           >
-            <Artwork
-              name="reception-review-base"
-              box={[272, 0, 430, 309.6]}
-              flip
-            />
-            <Artwork
-              name="reception-review-detail"
-              box={[272, 0, 430, 309.6]}
-              flip
-            />
+            {arabic && mobile ? (
+              <>
+                <Artwork
+                  name="patient-window-base"
+                  box={[-105, -1, 288, 200]}
+                />
+                <Artwork
+                  name="patient-window-detail"
+                  box={[-105, -1, 288, 200]}
+                />
+              </>
+            ) : (
+              <>
+                <Artwork name="room-patient" box={[-236, -25, 604.8, 420]} />
+                <Artwork name="plants" box={[-37, 319, 118.8, 172.8]} />
+                <div>
+                  <strong>{t("landing.demo.withPatient")}</strong>
+                  <p>{t("landing.demo.atHome")}</p>
+                </div>
+              </>
+            )}
           </div>
-        ) : (
-          <>
+          <div
+            className="landing-seated-patient"
+            aria-hidden="true"
+            style={{ ...boxStyle(patientStage), opacity: seatedOpacity }}
+          >
             <Artwork
-              name={mobile ? "receptionist-mobile" : "receptionist"}
-              box={
-                mobile && ["F", "GCalled"].includes(state)
-                  ? [arabic ? 240 : 150, 275, 360, 259.2]
-                  : namedBox(
-                      "character/reception-workstation",
-                      mobile ? [30, 270, 420, 302.4] : [20, 270, 1000, 720],
-                    )
-              }
-              flip={arabic}
-              opacity={opacity(
-                (s) => s.startsWith("PlayD") || s === "F" || s === "GCalled",
+              name={firstPose}
+              box={patient}
+              opacity={firstPose === secondPose ? 1 : 1 - mix}
+            />
+            {firstPose !== secondPose && (
+              <Artwork name={secondPose} box={patient} opacity={mix} />
+            )}
+          </div>
+          {arabic && mobile && state.startsWith("PlayD") ? (
+            <div
+              className="landing-reception-crop"
+              aria-hidden="true"
+              style={{
+                left: 196,
+                top: 285,
+                width: 194,
+                height: 195,
+                opacity: opacity((s) => s.startsWith("PlayD")),
+              }}
+            >
+              <Artwork
+                name="reception-review-base"
+                box={[272, 0, 430, 309.6]}
+                flip
+              />
+              <Artwork
+                name="reception-review-detail"
+                box={[272, 0, 430, 309.6]}
+                flip
+              />
+            </div>
+          ) : (
+            <>
+              <Artwork
+                name={mobile ? "receptionist-mobile" : "receptionist"}
+                box={
+                  mobile && ["F", "GCalled"].includes(state)
+                    ? [arabic ? 240 : 150, 275, 360, 259.2]
+                    : namedBox(
+                        "character/reception-workstation",
+                        mobile ? [30, 270, 420, 302.4] : [20, 270, 1000, 720],
+                      )
+                }
+                flip={arabic}
+                opacity={opacity(
+                  (s) => s.startsWith("PlayD") || s === "F" || s === "GCalled",
+                )}
+                style={{ zIndex: 20 }}
+              />
+            </>
+          )}
+          {(["arrival", "listening", "completed"] as const).map((pose) => (
+            <Artwork
+              key={pose}
+              name={`patient-${pose}`}
+              box={namedBox(
+                `character/patient-${pose}`,
+                mobile ? [20, 282, 150, 270] : [170, 285, 330, 594],
               )}
+              flip={arabic}
+              opacity={opacity((s) => standing(s) === pose)}
               style={{ zIndex: 20 }}
             />
-          </>
-        )}
-        {(["arrival", "listening", "completed"] as const).map((pose) => (
+          ))}
           <Artwork
-            key={pose}
-            name={`patient-${pose}`}
-            box={namedBox(
-              `character/patient-${pose}`,
-              mobile ? [20, 282, 150, 270] : [170, 285, 330, 594],
-            )}
+            name="doctor"
+            box={namedBox("character/doctor", [700, 300, 500, 600])}
             flip={arabic}
-            opacity={opacity((s) => standing(s) === pose)}
+            opacity={opacity((s) => s === "G")}
             style={{ zIndex: 20 }}
           />
-        ))}
-        <Artwork
-          name="doctor"
-          box={namedBox("character/doctor", [700, 300, 500, 600])}
-          flip={arabic}
-          opacity={opacity((s) => s === "G")}
-          style={{ zIndex: 20 }}
-        />
-        <div
-          className="landing-consultation-desk"
-          aria-hidden="true"
-          style={{
-            ...boxStyle(
-              namedBox("workstation/consultation-desk", [650, 710, 730, 200]),
-            ),
-            opacity: opacity((s) => s === "G"),
-          }}
-        >
-          <span />
-          <i />
-          <b />
-        </div>
-        <div
-          className="landing-hero-copy"
-          style={{
-            ...boxStyle(
-              namedBox(
-                "copy/hero",
-                mobile ? [24, 108, 342, 336] : [140, 126, 1160, 504],
-              ),
-            ),
-            opacity: heroOpacity,
-            pointerEvents: heroOpacity > 0.5 ? "auto" : "none",
-          }}
-          aria-hidden={heroOpacity < 0.5}
-        >
-          <p className="landing-eyebrow">{t("landing.eyebrow")}</p>
-          <h1>
-            {(t("landing.heroLines", { returnObjects: true }) as string[]).map(
-              (line, index) => (
-                <span key={index}>{line}</span>
-              ),
-            )}
-          </h1>
-          <p className="landing-hero-description">{t("landing.subtitle")}</p>
-          <div className="landing-hero-actions">
-            <SButtonLink
-              to="/login"
-              tabIndex={heroOpacity < 0.5 ? -1 : undefined}
-            >
-              {t("landing.heroCta")}
-            </SButtonLink>
-            <a href="#journey" tabIndex={heroOpacity < 0.5 ? -1 : undefined}>
-              {t("landing.discover")}
-            </a>
-          </div>
-        </div>
-        {currentCopy !== "hero" && (
-          <div className="landing-scene-copy" style={boxStyle(copyBox)}>
-            <p className="landing-eyebrow">
-              {t(`landing.story.${currentCopy}.label`)}
-            </p>
-            <h2>{t(`landing.story.${currentCopy}.title`)}</h2>
-            <p>{t(`landing.story.${currentCopy}.body`)}</p>
-          </div>
-        )}
-        {arabic && mobile && ["PlayDChat", "PlayDPress"].includes(state) && (
-          <>
-            <div className="landing-reception-display" aria-hidden="true" />
-            <div className="landing-patient-reply" aria-hidden="true">
-              {t("landing.demo.replyShort")}
-            </div>
-            <Artwork name="phone-reply" box={[126, 403.2, 29.6, 29.8]} />
-          </>
-        )}
-        {showCard && (
           <div
-            className={`landing-card-plane${state === "G" ? " landing-card-monitor" : ""}`}
-            style={boxStyle(card)}
+            className="landing-consultation-desk"
+            aria-hidden="true"
+            style={{
+              ...boxStyle(
+                namedBox("workstation/consultation-desk", [650, 710, 730, 200]),
+              ),
+              opacity: opacity((s) => s === "G"),
+            }}
           >
-            <DemoVisitCard state={state} arabicMobile={arabic && mobile} />
+            <span />
+            <i />
+            <b />
           </div>
-        )}
-        {header}
+        </div>
+        <div
+          className="landing-story-overlays"
+          style={{ transform: `translateY(${artworkOffset}px)` }}
+        >
+          {arabic && mobile && ["PlayDChat", "PlayDPress"].includes(state) && (
+            <>
+              <div className="landing-reception-display" aria-hidden="true" />
+              <div className="landing-patient-reply" aria-hidden="true">
+                {t("landing.demo.replyShort")}
+              </div>
+              <Artwork name="phone-reply" box={[126, 403.2, 29.6, 29.8]} />
+            </>
+          )}
+          {showCard && (
+            <div
+              className={`landing-card-plane${state === "G" ? " landing-card-monitor" : ""}`}
+              style={boxStyle(card)}
+            >
+              <DemoVisitCard state={state} arabicMobile={arabic && mobile} />
+            </div>
+          )}
+        </div>
       </div>
+      <div
+        className="landing-hero-copy"
+        ref={heroRef}
+        style={{
+          ...viewportBoxStyle(
+            namedBox(
+              "copy/hero",
+              mobile ? [24, 108, 342, 336] : [140, 126, 1160, 504],
+            ),
+          ),
+          top: heroTop,
+          opacity: heroOpacity,
+          pointerEvents: heroOpacity > 0.5 ? "auto" : "none",
+        }}
+        aria-hidden={heroOpacity < 0.5}
+      >
+        <p className="landing-eyebrow">{t("landing.eyebrow")}</p>
+        <h1>
+          {(t("landing.heroLines", { returnObjects: true }) as string[]).map(
+            (line, index) => (
+              <span key={index}>{line}</span>
+            ),
+          )}
+        </h1>
+        <p className="landing-hero-description">{t("landing.subtitle")}</p>
+        <div className="landing-hero-actions">
+          <SButtonLink
+            to="/login"
+            tabIndex={heroOpacity < 0.5 ? -1 : undefined}
+          >
+            {t("landing.heroCta")}
+          </SButtonLink>
+          <a href="#journey" tabIndex={heroOpacity < 0.5 ? -1 : undefined}>
+            {t("landing.discover")}
+          </a>
+        </div>
+      </div>
+      {currentCopy !== "hero" && (
+        <div
+          className="landing-scene-copy"
+          style={{
+            ...viewportBoxStyle(copyBox),
+            transform: `translateY(${extraHeight * scale * 0.25}px)`,
+          }}
+        >
+          <p className="landing-eyebrow">
+            {t(`landing.story.${currentCopy}.label`)}
+          </p>
+          <h2>{t(`landing.story.${currentCopy}.title`)}</h2>
+          <p>{t(`landing.story.${currentCopy}.body`)}</p>
+        </div>
+      )}
+      {header}
     </div>
   );
 }
