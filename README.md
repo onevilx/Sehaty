@@ -126,7 +126,7 @@ The team defined the project idea, features, architecture, database design, back
 
    The equivalent command without Make is `docker compose up -d --build`. The first build downloads dependencies. Once PostgreSQL and MinIO are healthy, the backend applies committed Prisma migrations and seeds roles, permissions, the single clinic and its bootstrap administrator. A failed migration or seed stops the backend. An existing administrator keeps their current password. [Compose](docker-compose.yml) · [Backend entrypoint](backend/docker-entrypoint.sh) · [Bootstrap seed](backend/prisma/seed.ts)
 
-6. Open SEHATY on HTTPS. The included self-signed certificate supports local use. Open Mailpit to read 2FA codes. For a booking demo, sign in with the bootstrap administrator, add staff, create a resource, add its weekly schedule and generate future slots. Assign a Doctor resource to the doctor account before demonstrating consultations. Register a patient account for the booking flow. [SEHATY](https://localhost) · [Local Mailpit inbox](http://127.0.0.1:8025)
+6. Open SEHATY on HTTPS. Nginx generates a local self-signed certificate on first startup and reuses it on later starts. Browsers may show a certificate warning. Open Mailpit to read 2FA codes. For a booking demo, sign in with the bootstrap administrator, add staff, create a resource, add its weekly schedule and generate future slots. Assign a Doctor resource to the doctor account before demonstrating consultations. Register a patient account for the booking flow. [SEHATY](https://localhost) · [Local Mailpit inbox](http://127.0.0.1:8025)
 
 | Command     | Purpose                                                     |
 | ----------- | ----------------------------------------------------------- |
@@ -137,7 +137,7 @@ The team defined the project idea, features, architecture, database design, back
 | `make logs` | Follow container logs.                                      |
 | `make ps`   | Display container status.                                   |
 
-All six commands preserve the named volumes `pgdata` and `miniodata`. Back up both when moving a deployment. For hosting, configure a trusted TLS certificate, public origins and matching OAuth callback URLs. Use an external SMTP service for hosted 2FA delivery.
+All six commands preserve the named volumes `pgdata` for PostgreSQL, `miniodata` for uploaded files and `nginx_tls` for the local certificate and private key. Back up these volumes when moving a deployment. For hosting, configure a trusted TLS certificate, public origins and matching OAuth callback URLs. Use an external SMTP service for hosted 2FA delivery.
 
 ## Project management
 
