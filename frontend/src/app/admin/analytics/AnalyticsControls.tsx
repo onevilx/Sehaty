@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import { useId, useState, type KeyboardEvent } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { addDays, addMonths, endOfMonth, format, startOfMonth } from "date-fns";
@@ -82,7 +83,7 @@ export function ResourceFilter({
   value: string;
   onChange: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const choices = resources.filter((resource) =>
@@ -107,8 +108,10 @@ export function ResourceFilter({
           className="overview-button overview-resource-filter"
           aria-label={t("adminOverview.resourceFilter")}
         >
-          <span dir="auto">
-            {selected?.name || t("adminOverview.allResources")}
+          <span>
+            {selected ? (
+              <IdentityLabel name={selected.name} src={selected.avatarUrl} type={selected.type} size={24} />
+            ) : t("adminOverview.allResources")}
           </span>
           <OverviewIcon name="chevron" />
         </button>
@@ -116,6 +119,7 @@ export function ResourceFilter({
       <Popover.Portal>
         <Popover.Content
           className="doctor-theme overview-filter-popup"
+          dir={i18n.dir()}
           sideOffset={8}
           collisionPadding={12}
           aria-label={t("adminOverview.resourceFilter")}
@@ -146,7 +150,14 @@ export function ResourceFilter({
                 aria-pressed={value === resource.id}
                 onClick={() => choose(resource.id)}
               >
-                <span dir="auto">{resource.name}</span>
+                <span>
+                  <IdentityLabel
+                    name={resource.name}
+                    src={resource.avatarUrl}
+                    size={24}
+                    type={resource.type}
+                  />
+                </span>
                 {value === resource.id && <OverviewIcon name="completed" />}
               </button>
             ))}

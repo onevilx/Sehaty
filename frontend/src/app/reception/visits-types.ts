@@ -17,7 +17,10 @@ export interface ReceptionVisit {
   status: VisitBookingStatus;
   createdAt: string;
   patientName: string | null;
+  patientAvatarUrl?: string | null;
   resourceName: string | null;
+  resourceAvatarUrl?: string | null;
+  resourceType?: string | null;
   slotStartAt: string | null;
   documents: Array<{
     docType: string;
@@ -47,11 +50,13 @@ export interface ReceptionVisitDetails {
   patient: {
     id: string;
     fullName: string;
+    avatarUrl?: string | null;
   } | null;
   resource: {
     id: string;
     clinicId: string;
     name: string;
+    avatarUrl?: string | null;
     type: string;
   };
   slot: {
@@ -78,6 +83,7 @@ export interface ReceptionVisitDetails {
 export interface ReceptionPatient {
   id: string;
   name: string;
+  avatarUrl?: string | null;
   reference: string;
   contact: string | null;
   appointments: ReceptionVisit[];

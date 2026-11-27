@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import {
   usePatientTranslation,
   patientStatus,
@@ -76,7 +77,14 @@ export default function BookingInspector({
             </strong>
           </div>
           <h3>
-            <bdi>{workspace.resource.name}</bdi>
+            <IdentityLabel
+              name={workspace.resource.name}
+              src={workspace.resource.avatarUrl}
+              type={workspace.resource.type}
+              size={28}
+            >
+              <bdi>{workspace.resource.name}</bdi>
+            </IdentityLabel>
           </h3>
           {workspace.selected && <p>{dateTime(workspace.selected.startAt)}</p>}
         </div>
@@ -101,7 +109,14 @@ export default function BookingInspector({
             </p>
             <div className="patient-info-box">
               <strong>
-                <bdi>{workspace.resource.name}</bdi>
+                <IdentityLabel
+                  name={workspace.resource.name}
+                  src={workspace.resource.avatarUrl}
+                  type={workspace.resource.type}
+                  size={28}
+                >
+                  <bdi>{workspace.resource.name}</bdi>
+                </IdentityLabel>
               </strong>
               {workspace.booking?.slot && (
                 <p>{dateTime(workspace.booking.slot.startAt)}</p>
@@ -133,7 +148,14 @@ export default function BookingInspector({
             <h2>{text("Review your request")}</h2>
             <div className="patient-info-box">
               <strong>
-                <bdi>{workspace.resource.name}</bdi>
+                <IdentityLabel
+                  name={workspace.resource.name}
+                  src={workspace.resource.avatarUrl}
+                  type={workspace.resource.type}
+                  size={28}
+                >
+                  <bdi>{workspace.resource.name}</bdi>
+                </IdentityLabel>
               </strong>
               {workspace.selected && (
                 <p>{dateTime(workspace.selected.startAt)}</p>

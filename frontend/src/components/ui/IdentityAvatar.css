@@ -1,0 +1,19 @@
+.identity-label {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: 0.5rem;
+  vertical-align: middle;
+  text-align: start;
+}
+
+.identity-label__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity-avatar {
+  vertical-align: middle;
+  line-height: 1;
+}

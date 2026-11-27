@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useReceptionTranslation } from "./reception-i18n";
 import { MessagesSquare, FileText } from "lucide-react";
@@ -11,7 +12,11 @@ import type { ChatMessage } from "./chat-types";
 interface ChatMessageHistoryProps {
   bookingId: string;
   currentUserId: string | null;
+  patientId: string;
   patientName: string;
+  patientAvatarUrl?: string | null;
+  currentUserName?: string;
+  currentUserAvatarUrl?: string | null;
   messages: ChatMessage[];
   isLoading: boolean;
   isPatientTyping: boolean;
@@ -65,7 +70,11 @@ function groupMessages(
 export function ChatMessageHistory({
   bookingId,
   currentUserId,
+  patientId,
   patientName,
+  patientAvatarUrl,
+  currentUserName,
+  currentUserAvatarUrl,
   messages,
   isLoading,
   isPatientTyping,
@@ -124,6 +133,7 @@ export function ChatMessageHistory({
 
             {group.messages.map((message) => {
               const isOutgoing = message.senderId === currentUserId;
+              const isPatient = message.senderId === patientId;
 
               if (message.kind === "system") {
                 return (
@@ -172,9 +182,16 @@ export function ChatMessageHistory({
                 >
                   <div className="messages-message-bubble">
                     <strong>
-                      {isOutgoing
-                        ? t("messages.history.reception")
-                        : t("messages.history.patient", { name: patientName })}
+                      <IdentityLabel
+                        name={isPatient ? patientName : isOutgoing ? currentUserName : undefined}
+                        src={isPatient ? patientAvatarUrl : isOutgoing ? currentUserAvatarUrl : undefined}
+                        type={isPatient || isOutgoing ? undefined : "CLINIC"}
+                        size={20}
+                      >
+                        {isPatient
+                          ? t("messages.history.patient", { name: patientName })
+                          : t("messages.history.reception")}
+                      </IdentityLabel>
                     </strong>
                     <p>{message.text}</p>
                     <time>

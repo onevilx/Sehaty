@@ -732,7 +732,7 @@
   background: #f5f5ee;
   border-color: #add2c2;
 }
-.wb-resource-row > span {
+.wb-resource-row-copy {
   flex: 1;
   min-width: 0;
 }

@@ -4,6 +4,7 @@ export interface ReceptionQueueEntry {
   id: string;
   bookingId: string;
   patientName: string;
+  patientAvatarUrl?: string | null;
   scheduledAt: string | null;
   position: number;
   currentRank: number;
@@ -16,6 +17,7 @@ export interface ReceptionQueueEntry {
 export interface ReceptionQueueResource {
   id: string;
   name: string;
+  avatarUrl?: string | null;
   type: "DOCTOR" | "MACHINE";
   status: "ONLINE" | "OFFLINE" | "PAUSED" | "BROKEN" | "MAINTENANCE";
   avgServiceMin: number;
@@ -25,7 +27,10 @@ export interface ReceptionQueueResource {
 export interface ApprovedArrival {
   id: string;
   patientName: string;
+  patientAvatarUrl?: string | null;
   resourceName: string;
+  resourceAvatarUrl?: string | null;
+  resourceType?: string | null;
   slotStartAt: string | null;
 }
 

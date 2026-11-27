@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import {
   receptionText,
@@ -76,7 +77,13 @@ export function QueuePatientQuickView({
         aria-labelledby="queue-quick-view-title"
       >
         <header className="queue-quick-header">
-          <h2 id="queue-quick-view-title">{entry.patientName}</h2>
+          <h2 id="queue-quick-view-title">
+            <IdentityLabel
+              name={entry.patientName}
+              src={entry.patientAvatarUrl}
+              size={28}
+            />
+          </h2>
           <button
             className="shell-icon-button"
             type="button"
@@ -90,7 +97,14 @@ export function QueuePatientQuickView({
         <p className="queue-quick-reference">
           {getQueueReference(resource.name, entry.position)}
         </p>
-        <strong className="queue-quick-resource">{resource.name}</strong>
+        <strong className="queue-quick-resource">
+          <IdentityLabel
+            name={resource.name}
+            src={resource.avatarUrl}
+            type={resource.type}
+            size={24}
+          />
+        </strong>
         <span className={`queue-quick-status ${statusClass}`}>
           {formatStatus(entry.status)}
         </span>

@@ -1,3 +1,5 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
+import type { CareResource } from "../search/search-types";
 import { CalendarDays } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { usePatientTranslation } from "../../i18n/patient";
@@ -16,14 +18,14 @@ import {
 interface DashboardBookingListProps {
   title: string;
   bookings: PatientBooking[];
-  resourceNames: Record<string, string>;
+  resources: Record<string, CareResource>;
   emptyMessage: string;
 }
 
 export default function DashboardBookingList({
   title,
   bookings,
-  resourceNames,
+  resources,
   emptyMessage,
 }: DashboardBookingListProps) {
   const { text, locale } = usePatientTranslation();
@@ -59,8 +61,17 @@ export default function DashboardBookingList({
               )}
               <div className="patient-home-row-details">
                 <h3>
-                  {resourceNames[booking.resourceId] ||
-                    getBookingTypeLabel(booking)}
+                  <IdentityLabel
+                    name={resources[booking.resourceId]?.name}
+                    src={resources[booking.resourceId]?.avatarUrl}
+                    type={
+                      resources[booking.resourceId]?.type ??
+                      (booking.type === "machine" ? "MACHINE" : "DOCTOR")
+                    }
+                  >
+                    {resources[booking.resourceId]?.name ||
+                      getBookingTypeLabel(booking)}
+                  </IdentityLabel>
                 </h3>
                 <p className="patient-secondary">
                   {getBookingTypeLabel(booking)}

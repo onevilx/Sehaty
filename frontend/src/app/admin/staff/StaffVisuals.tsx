@@ -52,6 +52,7 @@ export function StaffIdentity({
     <div className="staff-identity">
       <SAvatar
         initials={initials}
+        src={user.avatarUrl}
         size={size}
         style={{
           background: "var(--staff-calm)",

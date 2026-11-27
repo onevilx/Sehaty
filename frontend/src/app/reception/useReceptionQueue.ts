@@ -14,6 +14,7 @@ import type {
 interface ResourceRecord {
   id: string;
   name: string;
+  avatarUrl?: string | null;
   type: string;
   status: string;
   avgServiceMin: number;
@@ -29,7 +30,10 @@ interface StaffBooking {
   resourceId: string;
   status: string;
   patientName: string | null;
+  patientAvatarUrl?: string | null;
   resourceName: string | null;
+  resourceAvatarUrl?: string | null;
+  resourceType?: string | null;
   slotStartAt: string | null;
 }
 
@@ -219,6 +223,7 @@ export function useReceptionQueue() {
           id: resource.id,
           name: snapshot?.resource.name ?? resource.name,
           type: normalizeResourceType(resource.type),
+          avatarUrl: resource.avatarUrl,
           status: normalizeResourceStatus(
             snapshot?.resource.status ?? resource.status,
           ),
@@ -232,6 +237,7 @@ export function useReceptionQueue() {
               patientName:
                 booking?.patientName ??
                 i18n.t("queue.fallback.patient", { ns: "reception" }),
+              patientAvatarUrl: booking?.patientAvatarUrl,
               scheduledAt: booking?.slotStartAt ?? null,
             };
           }),
@@ -252,6 +258,9 @@ export function useReceptionQueue() {
           resourceName:
             booking.resourceName ??
             i18n.t("queue.fallback.resource", { ns: "reception" }),
+          patientAvatarUrl: booking.patientAvatarUrl,
+          resourceAvatarUrl: booking.resourceAvatarUrl,
+          resourceType: booking.resourceType,
           slotStartAt: booking.slotStartAt,
         })),
     [bookings],

@@ -59,6 +59,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.admin-select .identity-label__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .admin-select-menu {
   z-index: 85;
   min-width: var(--radix-select-trigger-width);

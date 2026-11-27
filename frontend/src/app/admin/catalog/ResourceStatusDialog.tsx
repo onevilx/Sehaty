@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import { useAuth } from "../../../auth/AuthContext";
 import { localizeError } from "../../../i18n/errors";
 import { useRef, useState } from "react";
@@ -94,7 +95,14 @@ export function ResourceStatusDialog({
           <Dialog.Description className="sr-only">
             {t("catalog.statusHint")}
           </Dialog.Description>
-          <strong className="catalog-review-name">{resource.name}</strong>
+          <strong className="catalog-review-name">
+            <IdentityLabel
+              name={resource.name}
+              src={resource.avatarUrl}
+              size={28}
+              type={resource.type}
+            />
+          </strong>
           <dl className="catalog-review-values">
             <div>
               <dt>{t("catalog.currentStatus")}</dt>

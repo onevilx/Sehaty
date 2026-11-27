@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import {
   receptionText,
@@ -70,7 +71,13 @@ export function PatientInspector({
 
         <div className="visits-inspector-body">
           <section className="visits-inspector-identity">
-            <h3>{patient.name}</h3>
+            <h3>
+              <IdentityLabel
+                name={patient.name}
+                src={patient.avatarUrl}
+                size={28}
+              />
+            </h3>
             <strong>{patient.reference}</strong>
             <small>{receptionText("Authorized contact")}</small>
             <span>{patient.contact ?? receptionText("Not provided")}</span>
@@ -113,8 +120,15 @@ export function PatientInspector({
                   <span>
                     <strong>{formatVisit(visit.slotStartAt, timeZone)}</strong>
                     <small>
-                      {visit.resourceName ?? receptionText("Unassigned")} ·{" "}
-                      {humanize(visit.status)}
+                      <IdentityLabel
+                        name={visit.resourceName}
+                        src={visit.resourceAvatarUrl}
+                        type={visit.resourceType}
+                        size={24}
+                      >
+                        {visit.resourceName ?? receptionText("Unassigned")}
+                      </IdentityLabel>{" "}
+                      · {humanize(visit.status)}
                     </small>
                   </span>
                 </button>

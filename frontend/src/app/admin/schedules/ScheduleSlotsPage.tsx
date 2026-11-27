@@ -1,3 +1,4 @@
+import { IdentityAvatar } from "../../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { useAuth } from "../../../auth/AuthContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -377,11 +378,12 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
         <>
           <div className="wb-resource-strip">
             <div className="wb-resource-identity">
-              <span className="wb-resource-avatar" aria-hidden="true">
-                <ScheduleSlotsIcon
-                  name={data.resource.type === "DOCTOR" ? "doctor" : "machine"}
-                />
-              </span>
+              <IdentityAvatar
+                name={data.resource.name}
+                src={data.resource.avatarUrl}
+                type={data.resource.type}
+                size={40}
+              />
               <div className="wb-resource-description">
                 <strong>{data.resource.name}</strong>
                 <div className="wb-resource-meta">

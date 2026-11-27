@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -214,7 +215,15 @@ export default function ConsultationPage() {
       <div className="studio-context">
         <div>
           <small>{t("doctor.patient")}</small>
-          <strong>{data.patient?.fullName || "—"}</strong>
+          <strong>
+            <IdentityLabel
+              name={data.patient?.fullName}
+              src={data.patient?.avatarUrl}
+              size={28}
+            >
+              {data.patient?.fullName || "—"}
+            </IdentityLabel>
+          </strong>
         </div>
         <div>
           <small>{t("studio.scheduled")}</small>
@@ -227,7 +236,15 @@ export default function ConsultationPage() {
         </div>
         <div>
           <small title={bookingId}>{bookingId.slice(0, 8).toUpperCase()}</small>
-          <span>{data.doctor?.fullName || data.resource.name}</span>
+          <span>
+            <IdentityLabel
+              name={data.doctor?.fullName || data.resource.name}
+              src={data.doctor?.avatarUrl}
+              size={28}
+            >
+              {data.doctor?.fullName || data.resource.name}
+            </IdentityLabel>
+          </span>
         </div>
         <StatusBadge status={data.queueEntry?.status || data.booking.status} />
       </div>
@@ -443,7 +460,13 @@ export default function ConsultationPage() {
         title={t("studio.completedTitle")}
       >
         <p>{t("studio.completedHelp")}</p>
-        <strong>{data.patient?.fullName}</strong>
+        <strong>
+          <IdentityLabel
+            name={data.patient?.fullName}
+            src={data.patient?.avatarUrl}
+            size={28}
+          />
+        </strong>
         <p title={bookingId}>
           {t("studio.reference")}: {bookingId.slice(0, 8).toUpperCase()}
         </p>

@@ -1,10 +1,8 @@
 import { Link } from "react-router";
-import { usePatientTranslation } from "../../i18n/patient";
-import doctorA from "../../assets/find-care/doctor-a.svg";
-import doctorB from "../../assets/find-care/doctor-b.svg";
-import doctorC from "../../assets/find-care/doctor-c.svg";
 import machineA from "../../assets/find-care/machine-a.svg";
 import machineB from "../../assets/find-care/machine-b.svg";
+import { IdentityAvatar } from "../../components/ui/IdentityAvatar";
+import { usePatientTranslation } from "../../i18n/patient";
 import type { CareResource } from "./search-types";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -16,6 +14,8 @@ const STATUS_LABELS: Record<string, string> = {
   RETIRED: "Retired",
 };
 
+const MACHINE_ILLUSTRATIONS = [machineA, machineB];
+
 export default function CareResourceCard({
   resource,
 }: {
@@ -23,22 +23,31 @@ export default function CareResourceCard({
 }) {
   const { text } = usePatientTranslation();
   const doctor = resource.type === "DOCTOR";
-  const illustrations = doctor
-    ? [doctorA, doctorB, doctorC]
-    : [machineA, machineB];
-
-  const seed = Array.from(resource.id).reduce(
+  const artworkIndex = Array.from(resource.id).reduce(
     (sum, letter) => sum + letter.charCodeAt(0),
     0,
-  );
-  const artwork = illustrations[seed % illustrations.length];
+  ) % MACHINE_ILLUSTRATIONS.length;
   const status = STATUS_LABELS[resource.status];
 
   return (
     <article className="care-card" aria-labelledby={`resource-${resource.id}`}>
       <div className="care-card-info">
         <div className="care-artwork" aria-hidden="true">
-          <img src={artwork} alt="" />
+          <IdentityAvatar
+            name={resource.name}
+            src={resource.avatarUrl}
+            type={resource.type}
+            size={112}
+            fallback={
+              resource.type === "MACHINE" ? (
+                <img
+                  className="care-machine-illustration"
+                  src={MACHINE_ILLUSTRATIONS[artworkIndex]}
+                  alt=""
+                />
+              ) : undefined
+            }
+          />
         </div>
         <div className="care-identity">
           <h2 id={`resource-${resource.id}`} dir="auto">

@@ -3,6 +3,7 @@ import { useAuthenticatedRequest } from "../../api/useAuthenticatedRequest";
 import { useAuth } from "../../auth/AuthContext";
 import { SocketContext } from "../../hooks/useSocket";
 import type { Notification } from "../../notifications/NotificationProvider";
+import type { CareResource } from "../search/search-types";
 import type { PatientBooking } from "./types";
 import type { BookingUpdate } from "../../hooks/useBookingUpdates";
 
@@ -46,12 +47,10 @@ export function usePatientBookings() {
     error: null,
   });
   const [reload, setReload] = useState(0);
-  const [resourceNames, setResourceNames] = useState<Record<string, string>>(
-    {},
-  );
+  const [resources, setResources] = useState<Record<string, CareResource>>({});
   useEffect(() => {
     if (!canRead) {
-      setResourceNames({});
+      setResources({});
       setState({ userId, bookings: [], loading: false, error: null });
       return;
     }
@@ -61,7 +60,7 @@ export function usePatientBookings() {
     let listPending = false;
     const detailRequests = new Map<string, symbol>();
     const updatesDuringLoad = new Map<string, PatientBooking>();
-    setResourceNames({});
+    setResources({});
 
     async function loadBookings() {
       const version = ++listVersion;
@@ -183,12 +182,12 @@ export function usePatientBookings() {
     for (const id of new Set(
       bookings.map((booking) => booking.resourceId).filter(Boolean),
     )) {
-      void request<{ name: string }>(`/resources/${encodeURIComponent(id)}`, {
+      void request<CareResource>(`/resources/${encodeURIComponent(id)}`, {
         signal: controller.signal,
       })
         .then((resource) => {
           if (active)
-            setResourceNames((names) => ({ ...names, [id]: resource.name }));
+            setResources((current) => ({ ...current, [id]: resource }));
         })
         .catch(() => {});
     }
@@ -199,7 +198,7 @@ export function usePatientBookings() {
   }, [bookings, request, userId]);
   return {
     bookings,
-    resourceNames: ownsState ? resourceNames : {},
+    resources: ownsState ? resources : {},
     loading: canRead && Boolean(userId) && (!ownsState || state.loading),
     error: !canRead
       ? "You do not have the required permissions"

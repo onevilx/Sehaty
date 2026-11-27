@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { ListOrdered } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState";
 import {
@@ -38,7 +39,14 @@ export function QueueResourceColumn({
   return (
     <section className="queue-resource-column" aria-labelledby={headingId}>
       <header className="queue-resource-header">
-        <h2 id={headingId}>{resource.name}</h2>
+        <h2 id={headingId}>
+          <IdentityLabel
+            name={resource.name}
+            src={resource.avatarUrl}
+            type={resource.type}
+            size={24}
+          />
+        </h2>
 
         <div className="queue-resource-state">
           <span>

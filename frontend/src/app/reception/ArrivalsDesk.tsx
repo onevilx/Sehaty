@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { SButton } from "../../components/ui/SButton";
 import {
   receptionText,
@@ -84,8 +85,21 @@ export function ArrivalsDesk({
               {arrivals.map((arrival) => (
                 <article key={arrival.id} className="arrival-row">
                   <div>
-                    <strong>{arrival.patientName}</strong>
-                    <span>{arrival.resourceName}</span>
+                    <strong>
+                      <IdentityLabel
+                        name={arrival.patientName}
+                        src={arrival.patientAvatarUrl}
+                        size={28}
+                      />
+                    </strong>
+                    <span>
+                      <IdentityLabel
+                        name={arrival.resourceName}
+                        src={arrival.resourceAvatarUrl}
+                        type={arrival.resourceType}
+                        size={24}
+                      />
+                    </span>
                   </div>
                   <time dateTime={arrival.slotStartAt ?? undefined}>
                     {formatAppointmentTime(arrival.slotStartAt, timeZone)}

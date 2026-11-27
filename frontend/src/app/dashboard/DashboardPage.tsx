@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { CalendarDays } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { usePatientTranslation, patientMessage } from "../../i18n/patient";
@@ -27,8 +28,7 @@ export default function DashboardPage() {
 
   const { user } = useAuth();
   const { i18n } = useTranslation();
-  const { bookings, resourceNames, loading, error, refresh } =
-    usePatientBookings();
+  const { bookings, resources, loading, error, refresh } = usePatientBookings();
   const [now, setNow] = useState(Date.now);
   const { nextVisit, otherVisits, drafts, completed } = selectDashboardBookings(
     bookings,
@@ -69,12 +69,20 @@ export default function DashboardPage() {
       <header className="patient-home-heading">
         <div>
           <h1 id="patient-home-heading">
-            {user?.full_name
-              ? text("{{greeting}}, {{name}}.", {
+            {user?.full_name ? (
+              <IdentityLabel
+                name={user.full_name}
+                src={user.avatar_url}
+                size={40}
+              >
+                {text("{{greeting}}, {{name}}.", {
                   greeting: getPatientGreeting(now),
                   name: user.full_name.split(" ")[0],
-                })
-              : getPatientGreeting(now)}
+                })}
+              </IdentityLabel>
+            ) : (
+              getPatientGreeting(now)
+            )}
           </h1>
           <p className="patient-secondary">
             {text("Your care, with a clearer next step.")}
@@ -120,7 +128,7 @@ export default function DashboardPage() {
           {nextVisit ? (
             <DashboardVisit
               booking={nextVisit}
-              resourceName={resourceNames[nextVisit.resourceId]}
+              resource={resources[nextVisit.resourceId]}
               documents={nextVisitDocuments}
               documentsLoading={documents.loading}
             />
@@ -139,19 +147,19 @@ export default function DashboardPage() {
           <DashboardBookingList
             title={text("Other appointments")}
             bookings={otherVisits}
-            resourceNames={resourceNames}
+            resources={resources}
             emptyMessage="No other upcoming appointments."
           />
           <DashboardBookingList
             title={text("Saved drafts")}
             bookings={drafts}
-            resourceNames={resourceNames}
+            resources={resources}
             emptyMessage="No saved drafts."
           />
           <DashboardBookingList
             title={text("Past visits")}
             bookings={completed}
-            resourceNames={resourceNames}
+            resources={resources}
             emptyMessage="No completed visits yet."
           />
         </>

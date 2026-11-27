@@ -531,6 +531,13 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.overview-resource-filter .identity-label__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overview-resource-filter > .overview-icon {
+  flex-shrink: 0;
+}
 .overview-filter-popup {
   width: min(340px, calc(100vw - 24px));
   border: 1px solid #d3ded4;
@@ -548,6 +555,7 @@
 .overview-filter-options button {
   width: 100%;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 12px;

@@ -10,6 +10,14 @@ import { UpdateResourceDto } from './dto/update-resource.dto';
 import { DateTime } from 'luxon';
 import { Prisma, ResourceType } from '@prisma/client';
 
+const doctorAvatar = { doctorUser: { select: { avatarUrl: true } } } as const;
+
+function withAvatar<
+  T extends { doctorUser: { avatarUrl: string | null } | null },
+>({ doctorUser, ...resource }: T) {
+  return { ...resource, avatarUrl: doctorUser?.avatarUrl ?? null };
+}
+
 @Injectable()
 export class ResourcesService {
   constructor(private prisma: PrismaService) {}
@@ -40,10 +48,16 @@ export class ResourcesService {
         orderBy: filters.sort ? { [filters.sort]: 'asc' } : undefined,
         skip: (filters.page - 1) * filters.pageSize,
         take: filters.pageSize,
+        include: doctorAvatar,
       }),
       this.prisma.resource.count({ where }),
     ]);
-    return { items, total, page: filters.page, pageSize: filters.pageSize };
+    return {
+      items: items.map(withAvatar),
+      total,
+      page: filters.page,
+      pageSize: filters.pageSize,
+    };
   }
 
   async getSlots(resourceId: string, date: string) {
@@ -112,6 +126,7 @@ export class ResourcesService {
 
           return tx.resource.create({
             data: dto,
+            include: doctorAvatar,
           });
         },
         {
@@ -119,7 +134,7 @@ export class ResourcesService {
         },
       );
 
-      return resource;
+      return withAvatar(resource);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
@@ -141,11 +156,12 @@ export class ResourcesService {
       where: {
         id,
       },
+      include: doctorAvatar,
     });
     if (!resource) {
       throw new NotFoundException('Resource not found');
     }
-    return resource;
+    return withAvatar(resource);
   }
 
   async update(id: string, dto: UpdateResourceDto) {
@@ -157,6 +173,7 @@ export class ResourcesService {
         async (tx) => {
           const resource = await tx.resource.findUnique({
             where: { id },
+            include: doctorAvatar,
           });
           if (!resource) {
             throw new NotFoundException('Resource not found');
@@ -186,14 +203,18 @@ export class ResourcesService {
               resource[key as keyof typeof resource] !== value,
           );
           if (!changed) return resource;
-          return tx.resource.update({ where: { id }, data: dto });
+          return tx.resource.update({
+            where: { id },
+            data: dto,
+            include: doctorAvatar,
+          });
         },
         {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
         },
       );
 
-      return result;
+      return withAvatar(result);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
@@ -274,6 +295,7 @@ export class ResourcesService {
         type: true,
         status: true,
         avgServiceMin: true,
+        ...doctorAvatar,
       },
     });
 
@@ -282,7 +304,7 @@ export class ResourcesService {
         'No doctor resource is assigned to this account',
       );
     }
-    return resource;
+    return withAvatar(resource);
   }
 
   async findMySchedule(userid: string) {

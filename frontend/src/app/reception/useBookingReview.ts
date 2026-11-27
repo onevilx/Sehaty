@@ -31,11 +31,13 @@ export interface StaffBookingReview {
   patient: {
     id: string;
     fullName: string;
+    avatarUrl?: string | null;
   } | null;
   resource: {
     id: string;
     clinicId: string;
     name: string;
+    avatarUrl?: string | null;
     type: string;
   };
   slot: {

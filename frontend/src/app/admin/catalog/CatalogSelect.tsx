@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import * as Select from "@radix-ui/react-select";
 import { useTranslation } from "react-i18next";
 import { CatalogIcon, type CatalogIconName } from "./CatalogVisuals";
@@ -16,7 +17,12 @@ export function CatalogSelect({
   id?: string;
   label: string;
   value: string;
-  options: { value: string; label: string; disabled?: boolean }[];
+  options: {
+    value: string;
+    label: string;
+    disabled?: boolean;
+    avatarUrl?: string | null;
+  }[];
   onChange: (value: string) => void;
   disabled?: boolean;
   icon?: CatalogIconName;
@@ -55,10 +61,21 @@ export function CatalogSelect({
               <Select.Item
                 key={option.value}
                 value={option.value}
+                textValue={option.label}
                 disabled={option.disabled}
                 className="catalog-select-option"
               >
-                <Select.ItemText>{option.label}</Select.ItemText>
+                <Select.ItemText>
+                  {option.avatarUrl === undefined ? (
+                    option.label
+                  ) : (
+                    <IdentityLabel
+                      name={option.label}
+                      src={option.avatarUrl}
+                      size={24}
+                    />
+                  )}
+                </Select.ItemText>
                 <Select.ItemIndicator>
                   <CatalogIcon name="check" />
                 </Select.ItemIndicator>

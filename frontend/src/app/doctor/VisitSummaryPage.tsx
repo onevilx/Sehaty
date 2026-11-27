@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Link, useParams } from "react-router";
 import { getDateLocale } from '../../i18n/languages';
@@ -15,7 +16,7 @@ import "./visit-summaries.css";
 interface Summary extends VisitContext {
   bookingId: string;
   updatedAt: string;
-  doctor: { fullName: string };
+  doctor: { fullName: string; avatarUrl?: string | null };
 }
 
 function bookingReference(id: string) {
@@ -74,7 +75,13 @@ export function VisitSummariesPage() {
               <span className="visit-summary-row-symbol"><img src={reportIcon} width={18} height={18} alt="" aria-hidden="true" /></span>
               <div className="visit-summary-row-identity">
                 <h3>{t("visitSummaries.consultation")}</h3>
-                <p>{summary.doctor.fullName}</p>
+                <p>
+                  <IdentityLabel
+                    name={summary.doctor.fullName}
+                    src={summary.doctor.avatarUrl}
+                    size={28}
+                  />
+                </p>
                 <div className="visit-summary-row-meta">
                   <time dateTime={summary.scheduledAt ?? undefined}>{visitDate(summary.scheduledLocal, i18n.language)}</time>
                   <span>{t("visitSummaries.booking")} <bdi title={summary.bookingId}>{bookingReference(summary.bookingId)}</bdi></span>
@@ -117,15 +124,15 @@ export default function VisitSummaryPage() {
       ) : <>
         <div className="visit-summary-context-strip">
           <strong>{t("visitSummaries.detail.completedConsultation")} · <bdi>{reference}</bdi></strong>
-          <span>{visitDate(data.scheduledLocal, i18n.language)} · <bdi dir="ltr">{visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)}</bdi> · <bdi>{data.doctor.fullName}</bdi></span>
+          <span>{visitDate(data.scheduledLocal, i18n.language)} · <bdi dir="ltr">{visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)}</bdi> · <IdentityLabel name={data.doctor.fullName} src={data.doctor.avatarUrl} size={24} /></span>
         </div>
         <div className="visit-summary-detail-columns">
           <aside className="visit-summary-appointment-context" aria-label={t("visitSummaries.detail.appointmentDetails")}>
             <section className="visit-summary-context-card">
               <header><h2>{t("visitSummaries.detail.appointmentDetails")}</h2><span>{t("visitSummaries.detail.completed")}</span></header>
-              <h3>{t("visitSummaries.detail.consultationWith", { name: data.doctor.fullName })}</h3>
+              <h3><IdentityLabel name={data.doctor.fullName} src={data.doctor.avatarUrl} size={28}>{t("visitSummaries.detail.consultationWith", { name: data.doctor.fullName })}</IdentityLabel></h3>
               <dl>
-                <div><dt>{t("doctor.patient")}</dt><dd>{data.patient?.fullName ?? "—"}</dd></div>
+                <div><dt>{t("doctor.patient")}</dt><dd><IdentityLabel name={data.patient?.fullName} src={data.patient?.avatarUrl} size={24}>{data.patient?.fullName ?? "—"}</IdentityLabel></dd></div>
                 <div><dt>{t("studio.reference")}</dt><dd><bdi title={bookingId}>{reference}</bdi></dd></div>
               </dl>
               <p>{visitDate(data.scheduledLocal, i18n.language)} · <bdi dir="ltr">{visitTime(data.scheduledLocal, data.scheduledEndLocal, i18n.language)}</bdi> · <bdi>{data.clinic?.name ?? t("app.name")}</bdi></p>

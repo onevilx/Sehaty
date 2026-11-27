@@ -1,3 +1,4 @@
+import { IdentityLabel } from "../../../components/ui/IdentityAvatar";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -364,7 +365,12 @@ function Analytics() {
                     <tr key={resource.id}>
                       <td>
                         <Link to={resourceLink(resource)} dir="auto">
-                          {resource.name}
+                          <IdentityLabel
+                            name={resource.name}
+                            src={resource.avatarUrl}
+                            size={24}
+                            type={resource.type}
+                          />
                         </Link>
                       </td>
                       <td>{t(`adminOverview.types.${resource.type}`)}</td>

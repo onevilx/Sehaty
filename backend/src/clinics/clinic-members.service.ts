@@ -39,6 +39,7 @@ export class ClinicMemberService {
           select: {
             id: true,
             fullName: true,
+            avatarUrl: true,
             email: true,
           },
         },
@@ -108,6 +109,7 @@ export class ClinicMemberService {
                 select: {
                   id: true,
                   fullName: true,
+                  avatarUrl: true,
                   email: true,
                 },
               },
@@ -165,7 +167,9 @@ export class ClinicMemberService {
       const member = await tx.clinicMember.findFirst({
         where: { id, clinicId: clinic.id },
         include: {
-          user: { select: { id: true, fullName: true, email: true } },
+          user: {
+            select: { id: true, fullName: true, avatarUrl: true, email: true },
+          },
         },
       });
       if (!member) throw new NotFoundException('Clinic member not found');
@@ -205,7 +209,9 @@ export class ClinicMemberService {
         select: {
           id: true,
           staffRole: true,
-          user: { select: { id: true, fullName: true, email: true } },
+          user: {
+            select: { id: true, fullName: true, avatarUrl: true, email: true },
+          },
         },
       });
       return { member: updated, changed: true };

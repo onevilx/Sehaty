@@ -1,3 +1,5 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
+import type { CareResource } from "../search/search-types";
 import { usePatientTranslation } from "../../i18n/patient";
 import type { PatientBooking } from "./types";
 import { AppCard } from "../../components/ui/AppCard";
@@ -11,14 +13,14 @@ import {
 } from "./appointment-presentation";
 interface AppointmentDetailsProps {
   booking: PatientBooking;
-  resourceName?: string;
+  resource?: CareResource;
   onBack: () => void;
   onRefresh: () => void;
 }
 
 export default function AppointmentDetails({
   booking,
-  resourceName,
+  resource,
   onBack,
   onRefresh,
 }: AppointmentDetailsProps) {
@@ -61,7 +63,18 @@ export default function AppointmentDetails({
             </p>
           </section>
         )}
-        <h3>{resourceName || getBookingTypeLabel(booking)}</h3>
+        <h3>
+          <IdentityLabel
+            name={resource?.name}
+            src={resource?.avatarUrl}
+            type={
+              resource?.type ??
+              (booking.type === "machine" ? "MACHINE" : "DOCTOR")
+            }
+          >
+            {resource?.name || getBookingTypeLabel(booking)}
+          </IdentityLabel>
+        </h3>
         <div className="patient-info-box">
           <p className="patient-secondary">{text("Requested time")}</p>
           {booking.slot ? (

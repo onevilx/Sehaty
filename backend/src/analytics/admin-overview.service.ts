@@ -13,6 +13,7 @@ const resourceFields = {
   name: true,
   type: true,
   status: true,
+  doctorUser: { select: { avatarUrl: true } },
 } as const;
 const bookingFields = {
   id: true,
@@ -172,12 +173,13 @@ export class AdminOverviewService {
         completed:
           bookings?.filter((item) => item.status === 'DONE').length ?? null,
       },
-      resources: resources.map((resource) => {
+      resources: resources.map(({ doctorUser, ...resource }) => {
         const capacity = slots?.filter(
           (item) => item.resourceId === resource.id,
         ).length;
         return {
           ...resource,
+          avatarUrl: doctorUser?.avatarUrl ?? null,
           booked:
             bookings?.filter((item) => item.resourceId === resource.id)
               .length ?? null,
@@ -272,12 +274,13 @@ export class AdminOverviewService {
     }
     const breakdown = resources
       .filter((item) => resourceIds.includes(item.id))
-      .map((resource) => {
+      .map(({ doctorUser, ...resource }) => {
         const rows = bookings.filter(
           (booking) => booking.resourceId === resource.id,
         );
         return {
           ...resource,
+          avatarUrl: doctorUser?.avatarUrl ?? null,
           totalBookings: rows.length,
           completedVisits: rows.filter((booking) => booking.status === 'DONE')
             .length,
@@ -303,7 +306,10 @@ export class AdminOverviewService {
       from: start.toISODate(),
       to: end.toISODate(),
       resourceId: query.resourceId ?? null,
-      resourceOptions: resources,
+      resourceOptions: resources.map(({ doctorUser, ...resource }) => ({
+        ...resource,
+        avatarUrl: doctorUser?.avatarUrl ?? null,
+      })),
       totalBookings: bookings.length,
       completedVisits: outcomes.completed,
 

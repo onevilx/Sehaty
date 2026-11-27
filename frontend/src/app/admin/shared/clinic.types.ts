@@ -11,6 +11,7 @@ export interface Resource {
   clinicId: string;
   userId: string | null;
   name: string;
+  avatarUrl?: string | null;
   type: "DOCTOR" | "MACHINE";
   status: ResourceStatus;
   avgServiceMin: number;
@@ -26,7 +27,12 @@ export interface ResourceList {
 export interface ClinicMember {
   id: string;
   staffRole: string;
-  user: { id: string; fullName: string; email: string };
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+    avatarUrl?: string | null;
+  };
 }
 
 export type StaffRole = "ADMIN" | "DOCTOR" | "RECEPTIONIST";

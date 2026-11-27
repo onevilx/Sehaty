@@ -1,3 +1,5 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
+import type { CareResource } from "../search/search-types";
 import { usePatientTranslation } from "../../i18n/patient";
 import type { PatientBooking } from "./types";
 import AppointmentStatusBadge from "./AppointmentStatusBadge";
@@ -8,13 +10,13 @@ import {
 } from "./appointment-presentation";
 interface AppointmentCardProps {
   booking: PatientBooking;
-  resourceName?: string;
+  resource?: CareResource;
   isSelected: boolean;
   onSelect: (id: string) => void;
 }
 export default function AppointmentCard({
   booking,
-  resourceName,
+  resource,
   isSelected,
   onSelect,
 }: AppointmentCardProps) {
@@ -28,8 +30,19 @@ export default function AppointmentCard({
     >
       <div className="patient-card-heading">
         <div>
-          <h2>{resourceName || getBookingTypeLabel(booking)}</h2>
-          {resourceName && <p>{getBookingTypeLabel(booking)}</p>}
+          <h2>
+            <IdentityLabel
+              name={resource?.name}
+              src={resource?.avatarUrl}
+              type={
+                resource?.type ??
+                (booking.type === "machine" ? "MACHINE" : "DOCTOR")
+              }
+            >
+              {resource?.name || getBookingTypeLabel(booking)}
+            </IdentityLabel>
+          </h2>
+          {resource?.name && <p>{getBookingTypeLabel(booking)}</p>}
         </div>
         <AppointmentStatusBadge status={booking.status} />
       </div>

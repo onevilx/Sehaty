@@ -1,3 +1,4 @@
+import { IdentityAvatar } from "../../../components/ui/IdentityAvatar";
 import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { useTranslation } from "react-i18next";
@@ -183,11 +184,14 @@ export function ResourcePicker({
                   setOpen(false);
                 }}
               >
-                <ScheduleSlotsIcon
-                  name={resource.type === "DOCTOR" ? "doctor" : "machine"}
+                <IdentityAvatar
+                  name={resource.name}
+                  src={resource.avatarUrl}
+                  type={resource.type}
+                  size={36}
                 />
-                <span>
-                  <strong>{resource.name}</strong>
+                <span className="wb-resource-row-copy">
+                  <strong dir="auto">{resource.name}</strong>
                   <small>
                     {t(`scheduleSlots.${resource.type.toLowerCase()}`)}
                   </small>

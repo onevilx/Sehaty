@@ -1,3 +1,5 @@
+import { IdentityLabel } from "../../components/ui/IdentityAvatar";
+import type { CareResource } from "../search/search-types";
 import { usePatientTranslation } from "../../i18n/patient";
 import { AppCard } from "../../components/ui/AppCard";
 import { SButtonLink } from "../../components/ui/SButton";
@@ -16,14 +18,14 @@ import DashboardVisitDocuments from "./DashboardVisitDocuments";
 
 interface DashboardVisitProps {
   booking: PatientBooking;
-  resourceName: string | undefined;
+  resource?: CareResource;
   documents: PatientDocument[] | undefined;
   documentsLoading: boolean;
 }
 
 export default function DashboardVisit({
   booking,
-  resourceName,
+  resource,
   documents,
   documentsLoading,
 }: DashboardVisitProps) {
@@ -54,22 +56,18 @@ export default function DashboardVisit({
           <div className="patient-home-section">
             <h2>{getBookingTypeLabel(booking)}</h2>
             <div className="patient-home-resource">
-              {resourceName && (
-                <span
-                  className="patient-home-resource-initials"
-                  aria-hidden="true"
-                >
-                  {resourceName
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((part) => part[0])
-                    .join("")}
-                </span>
-              )}
-              <p>
-                {resourceName ||
+              <IdentityLabel
+                name={resource?.name}
+                src={resource?.avatarUrl}
+                type={
+                  resource?.type ??
+                  (booking.type === "machine" ? "MACHINE" : "DOCTOR")
+                }
+                size={42}
+              >
+                {resource?.name ||
                   text("Resource details are available in your appointment.")}
-              </p>
+              </IdentityLabel>
             </div>
             {booking.slot && (
               <div className="patient-home-time">
