@@ -71,18 +71,18 @@ All five team members contributed to development. The team shares product and te
 | 42 login | Role                                   | Responsibility                                                                                                                                                                              |
 | -------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | adechaji | Developer                              | Owns identity and authorization.                                                                                                                                                            |
-| sojammal | Project Manager & Developer            | Organizes tasks and meetings, tracks progress and dependencies, coordinates validation. Owns clinic capacity and contributes UI/UX design.                                                  |
+| sojammal | Developer                              | Owns clinic capacity and contributes UI/UX design.                                                                                                                                          |
 | ael-gady | Technical Lead / Architect & Developer | Coordinates architectural decisions and reviews critical changes to maintain consistent technical practices. Owns patient booking, required documents, submission and correction workflows. |
-| obouftou | Developer                              | Owns reception review, appointment messaging, check-in and queue operations.                                                                                                                |
+| obouftou | Project Manager & Developer            | Organizes tasks and meetings, tracks progress and dependencies, and coordinates validation. Owns reception review, appointment messaging, check-in and queue operations.                    |
 | yaboukir | Product Owner & Developer              | Maintains the backlog, prioritizes features and reviews completed work against user needs. Owns the Doctor workspace and shared platform integration.                                       |
 
 ```mermaid
 flowchart TD
     subgraph team[SEHATY development team]
         adil["adechaji · Developer"]
-        soufiane["sojammal · Project Manager"]
+        soufiane["sojammal · Developer"]
         gady["ael-gady · Technical Lead / Architect"]
-        othman["obouftou · Developer"]
+        othman["obouftou · Project Manager"]
         youssef["yaboukir · Product Owner"]
     end
 ```
