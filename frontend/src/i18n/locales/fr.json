@@ -1,4 +1,12 @@
 {
+  "fileUpload": {
+    "add": "Ajouter un fichier",
+    "drop": "Déposez un fichier ici",
+    "choose": "Choisir un fichier",
+    "retry": "Réessayer le téléversement",
+    "uploading": "Téléversement du fichier…",
+    "success": "Fichier téléversé"
+  },
   "app": {
     "name": "Sehaty"
   },
@@ -472,6 +480,7 @@
     "notificationsHelp": "Les actualités de votre compte et de vos soins apparaîtront ici."
   },
   "studio": {
+    "noConsultations": "Aucune consultation pour le moment",
     "title": "Studio de consultation",
     "subtitle": "Documentez la visite. Vérifiez ce que recevra le patient.",
     "myConsultations": "Mes consultations",
@@ -1304,6 +1313,7 @@
     "searchUsers": "Rechercher des utilisateurs",
     "search": "Rechercher",
     "clear": "Effacer",
+    "noMatchingUsers": "Aucun utilisateur ne correspond à votre recherche",
     "noUsers": "Aucun utilisateur trouvé",
     "noUsersHelp": "Essayez un autre nom ou une autre adresse e-mail.",
     "user": "Utilisateur",

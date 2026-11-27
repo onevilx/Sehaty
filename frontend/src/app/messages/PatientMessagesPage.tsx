@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { ArrowLeft, Building2, FileText, Search } from "lucide-react";
 import {
   useEffect,
@@ -527,19 +528,20 @@ export default function PatientMessagesPage() {
                 </button>
               </div>
             ) : conversations.length === 0 ? (
-              <div className="patient-care-list-state">
-                <Building2 size={28} aria-hidden="true" />
-                <strong>{text("No care conversations yet")}</strong>
-                <p>{text("Your visit conversations will appear here.")}</p>
-              </div>
+              <EmptyState
+                density="compact"
+                icon={<Building2 />}
+                title={text("No care conversations yet")}
+                message={text("Your visit conversations will appear here.")}
+              />
             ) : filteredConversations.length === 0 ? (
-              <div className="patient-care-list-state">
-                <strong>{text("No matching visits")}</strong>
-                <p>{text("Try another visit name or reference.")}</p>
-                <button type="button" onClick={() => setQuery("")}>
-                  {text("Clear search")}
-                </button>
-              </div>
+              <EmptyState
+                density="compact"
+                icon={<Search />}
+                title={text("No matching visits")}
+                message={text("Try another visit name or reference.")}
+                action={{ label: text("Clear search"), onClick: () => setQuery("") }}
+              />
             ) : (
               filteredConversations.map((conversation) => (
                 <button
@@ -636,11 +638,12 @@ export default function PatientMessagesPage() {
                     {text("Loading conversation…")}
                   </div>
                 ) : activeMessages.length === 0 ? (
-                  <div className="patient-care-history-state">
-                    <Building2 size={28} aria-hidden="true" />
-                    <strong>{text("Start this conversation")}</strong>
-                    <p>{text("Write to Reception about this visit.")}</p>
-                  </div>
+                  !activeChatError && <EmptyState
+                    density="compact"
+                    icon={<Building2 />}
+                    title={text("Start this conversation")}
+                    message={text("Write to Reception about this visit.")}
+                  />
                 ) : (
                   <>
                     <div className="patient-chat-date-separator">

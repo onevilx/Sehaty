@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/ui/EmptyState";
 import { ShellIcon } from "../../components/layout/ShellIcon";
 import { RefreshButton } from "../../components/ui/RefreshButton";
 import { SButton, SButtonLink } from "../../components/ui/SButton";
@@ -7,6 +8,7 @@ import {
   useReceptionTranslation,
 } from "./reception-i18n";
 import {
+  MessagesSquare,
   ArrowLeft,
   ArrowRight,
   ChevronDown,
@@ -448,24 +450,26 @@ export default function ReceptionMessagesPage() {
                 {receptionError(errorMessage)}
               </div>
             ) : availableConversations.length === 0 ? (
-              <div className="messages-empty-state">
-                <strong>{t("messages.inbox.noBookingsTitle")}</strong>
-                <p>{t("messages.inbox.noBookingsDescription")}</p>
-              </div>
+              <EmptyState
+                density="compact"
+                icon={<MessagesSquare />}
+                title={t("messages.inbox.noBookingsTitle")}
+                message={t("messages.inbox.noBookingsDescription")}
+              />
             ) : (
-              <div className="messages-empty-state">
-                <strong>{t("messages.inbox.emptyTitle")}</strong>
-                <p>{t("messages.inbox.emptyDescription")}</p>
-                <button
-                  type="button"
-                  onClick={() => {
+              <EmptyState
+                density="compact"
+                icon={<Search />}
+                title={t("messages.inbox.emptyTitle")}
+                message={t("messages.inbox.emptyDescription")}
+                action={{
+                  label: t("messages.inbox.clearSearch"),
+                  onClick: () => {
                     setQuery("");
                     setFilter("all");
-                  }}
-                >
-                  {t("messages.inbox.clearSearch")}
-                </button>
-              </div>
+                  },
+                }}
+              />
             )}
           </div>
         </aside>

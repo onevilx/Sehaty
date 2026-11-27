@@ -1,3 +1,5 @@
+import { CalendarDays } from "lucide-react";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { usePatientTranslation } from "../../i18n/patient";
 import { Link } from "react-router";
 import AppointmentStatusBadge from "../appointments/AppointmentStatusBadge";
@@ -33,7 +35,7 @@ export default function DashboardBookingList({
         <Link to="/appointments">{text("View all appointments")}</Link>
       </header>
       {bookings.length === 0 ? (
-        <p className="patient-secondary">{text(emptyMessage)}</p>
+        <EmptyState density="compact" title={text(emptyMessage)} icon={<CalendarDays />} />
       ) : (
         <ul className="patient-home-list">
           {bookings.slice(0, 3).map((booking) => (

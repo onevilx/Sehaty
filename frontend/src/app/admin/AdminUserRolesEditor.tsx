@@ -120,7 +120,7 @@ export default function AdminUserRolesEditor({
   }
   if (roles.length === 0) {
     return (
-      <InlineState type="empty" title={t("interface.userRoleEditor.empty")} />
+      <InlineState type="empty" density="compact" title={t("interface.userRoleEditor.empty")} />
     );
   }
   return (

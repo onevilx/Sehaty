@@ -1,3 +1,5 @@
+import { Search } from "lucide-react";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -231,25 +233,14 @@ export default function SearchPage() {
           </div>
         )}
         {!loading && !error && result?.items.length === 0 && (
-          <div className="care-state">
-            <h2>
-              {text(
-                query || type
-                  ? "No matching resources"
-                  : "No resources are available yet.",
-              )}
-            </h2>
-            <p>
-              {text(
-                query || type
-                  ? "Try another name or clear the filters."
-                  : "Please check again later.",
-              )}
-            </p>
-            {(query || type || page > 1) && (
-              <SButton onClick={clearFilters}>{text("Clear filters")}</SButton>
-            )}
-          </div>
+          <EmptyState
+            icon={<Search />}
+            title={text(query || type ? "No matching resources" : "No resources are available yet.")}
+            message={text(query || type ? "Try another name or clear the filters." : "Please check again later.")}
+            action={query || type || page > 1
+              ? { label: text("Clear filters"), onClick: clearFilters }
+              : undefined}
+          />
         )}
         {result && result.items.length > 0 && (
           <div className="care-grid">
