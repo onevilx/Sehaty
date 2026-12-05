@@ -56,6 +56,7 @@ export class JwtAuthGuard implements CanActivate {
       select: {
         id: true,
         email: true,
+        authVersion: true,
         userRoles: {
           select: {
             role: {
@@ -71,11 +72,15 @@ export class JwtAuthGuard implements CanActivate {
     if (!user) {
       throw new UnauthorizedException('Account no longer exists');
     }
+    if ((payload.authVersion ?? 0) !== user.authVersion) {
+      throw new UnauthorizedException('Session has expired');
+    }
 
     request.user = {
       sub: user.id,
       email: user.email,
       roles: user.userRoles.map(({ role }) => role.name),
+      authVersion: user.authVersion,
       iat: payload.iat,
       exp: payload.exp,
     };

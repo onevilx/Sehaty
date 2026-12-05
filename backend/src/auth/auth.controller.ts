@@ -25,6 +25,8 @@ import { ConfigService } from '@nestjs/config';
 import { VerifyTwoFactorCodeDto } from './dto/verify-two-factor-code.dto';
 import { OAuthService } from './oauth/oauth.service';
 import { OAuthProvider } from './oauth/oauth-provider.enum';
+import { PasswordResetService } from './password-reset.service';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -32,6 +34,7 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly configService: ConfigService,
     private readonly oauthService: OAuthService,
+    private readonly passwordResetService: PasswordResetService,
   ) {}
   private setRefreshCookie(
     response: Response,
@@ -255,6 +258,18 @@ export class AuthController {
     this.setRefreshCookie(response, result.refreshToken, result.expiresAt);
 
     return result.publicResponse;
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  forgotPassword(@Body() dto: ForgotPasswordDto): void {
+    this.passwordResetService.request(dto.email);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
+    await this.passwordResetService.reset(dto.token, dto.password);
   }
 
   @Post('refresh')

@@ -27,6 +27,22 @@ export function register(input: RegisterInput): Promise<AuthResponse> {
   });
 }
 
+export function requestPasswordReset(email: string): Promise<void> {
+  return apiRequest<void>("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+    cache: "no-store",
+  });
+}
+
+export function resetPassword(token: string, password: string): Promise<void> {
+  return apiRequest<void>("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+    cache: "no-store",
+  });
+}
+
 export function logout(): Promise<void> {
   return apiRequest<void>("/auth/logout", {
     method: "POST",
