@@ -50,6 +50,7 @@ const LOGIN_COPY = {
     password: "Password",
     showPassword: "Show password",
     hidePassword: "Hide password",
+    forgotPassword: "Forgot password?",
     signIn: "Sign in",
     or: "or",
     google: "Continue with Google",
@@ -83,6 +84,7 @@ const LOGIN_COPY = {
     password: "Mot de passe",
     showPassword: "Afficher le mot de passe",
     hidePassword: "Masquer le mot de passe",
+    forgotPassword: "Mot de passe oublié ?",
     signIn: "Se connecter",
     or: "ou",
     google: "Continuer avec Google",
@@ -117,6 +119,7 @@ const LOGIN_COPY = {
     password: "كلمة المرور",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",
+    forgotPassword: "هل نسيت كلمة المرور؟",
     signIn: "تسجيل الدخول",
     or: "أو",
     google: "المتابعة باستخدام Google",
@@ -239,6 +242,22 @@ export function SehatyLoginLogo({ arabic }: { arabic: boolean }) {
         <span>{arabic ? "صحتي" : "sehaty"}</span>
       </span>
     </Link>
+  );
+}
+
+export function AuthBackdrop() {
+  return (
+    <div className="auth-login-backdrop" aria-hidden="true">
+      <div className="auth-login-room-art">
+        <img src={patientRoom} width="1440" height="1000" alt="" />
+      </div>
+      <div className="auth-login-plant-art">
+        <img src={foregroundPlants} width="330" height="480" alt="" />
+      </div>
+      <div className="auth-login-mobile-accent">
+        <img src={mobileAccent} width="120" height="120" alt="" />
+      </div>
+    </div>
   );
 }
 
@@ -506,6 +525,9 @@ function CredentialsForm({
             setErrorMessage(null);
           }}
         />
+        <Link className="auth-password-link" to="/forgot-password">
+          {copy.forgotPassword}
+        </Link>
       </div>
 
       {errorMessage && (
@@ -729,17 +751,7 @@ export default function LoginPage() {
       lang={language}
       data-two-factor={twoFactorChallenge ? "true" : "false"}
     >
-      <div className="auth-login-backdrop" aria-hidden="true">
-        <div className="auth-login-room-art">
-          <img src={patientRoom} width="1440" height="1000" alt="" />
-        </div>
-        <div className="auth-login-plant-art">
-          <img src={foregroundPlants} width="330" height="480" alt="" />
-        </div>
-        <div className="auth-login-mobile-accent">
-          <img src={mobileAccent} width="120" height="120" alt="" />
-        </div>
-      </div>
+      <AuthBackdrop />
 
       <header className="auth-login-header">
         <SehatyLoginLogo arabic={arabic} />

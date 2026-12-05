@@ -23,6 +23,7 @@ import type { OAuthProfile } from './oauth/oauth-profile.interface';
 interface AuthenticatedUserRecord {
   id: string;
   email: string;
+  authVersion: number;
   fullName: string;
   avatarUrl: string | null;
   locale: string;
@@ -48,15 +49,21 @@ export class AuthService {
     userId: string,
     email: string,
     roles: string[],
+    authVersion: number,
   ): Promise<string> {
-    return this.jwtService.signAsync({ sub: userId, email, roles });
+    return this.jwtService.signAsync({ sub: userId, email, roles, authVersion });
   }
 
-  private signRefreshToken(userId: string, sessionId: string): Promise<string> {
+  private signRefreshToken(
+    userId: string,
+    sessionId: string,
+    authVersion: number,
+  ): Promise<string> {
     const payload: RefreshTokenPayload = {
       sub: userId,
       sid: sessionId,
       jti: randomUUID(),
+      authVersion,
     };
     const secret = this.configService.getOrThrow<string>('JWT_REFRESH_SECRET');
     const expiresIn =
@@ -82,12 +89,13 @@ export class AuthService {
   private async issueRefreshToken(
     userId: string,
     sessionId: string,
+    authVersion: number,
   ): Promise<{
     refreshToken: string;
     tokenHash: string;
     expiresAt: Date;
   }> {
-    const refreshToken = await this.signRefreshToken(userId, sessionId);
+    const refreshToken = await this.signRefreshToken(userId, sessionId, authVersion);
 
     const payload = this.jwtService.decode<RefreshTokenPayload>(refreshToken);
 
@@ -104,7 +112,7 @@ export class AuthService {
     };
   }
 
-  private async createRefreshSession(userId: string): Promise<{
+  private async createRefreshSession(userId: string, authVersion: number): Promise<{
     refreshToken: string;
     expiresAt: Date;
   }> {
@@ -113,6 +121,7 @@ export class AuthService {
     const { refreshToken, tokenHash, expiresAt } = await this.issueRefreshToken(
       userId,
       sessionId,
+      authVersion,
     );
 
     await this.prisma.refreshSession.create({
@@ -135,10 +144,11 @@ export class AuthService {
   ) {
     const roles = user.userRoles.map(({ role }) => role.name);
 
-    const accessToken = await this.signAccessToken(user.id, user.email, roles);
+    const accessToken = await this.signAccessToken(user.id, user.email, roles, user.authVersion);
 
     const { refreshToken, expiresAt } = await this.createRefreshSession(
       user.id,
+      user.authVersion,
     );
 
     return {
@@ -208,6 +218,7 @@ export class AuthService {
           select: {
             id: true,
             email: true,
+            authVersion: true,
             fullName: true,
             avatarUrl: true,
             locale: true,
@@ -230,9 +241,11 @@ export class AuthService {
         user.id,
         user.email,
         roles,
+        user.authVersion,
       );
       const { refreshToken, expiresAt } = await this.createRefreshSession(
         user.id,
+        user.authVersion,
       );
       return {
         publicResponse: {
@@ -274,6 +287,7 @@ export class AuthService {
         id: true,
         email: true,
         passwordHash: true,
+        authVersion: true,
         fullName: true,
         avatarUrl: true,
         locale: true,
@@ -336,6 +350,7 @@ export class AuthService {
           select: {
             id: true,
             email: true,
+            authVersion: true,
             userRoles: {
               select: {
                 role: {
@@ -362,7 +377,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    if (session.userId !== payload.sub) {
+    if (session.userId !== payload.sub || session.user.authVersion !== (payload.authVersion ?? 0)) {
       await this.revokeRefreshSession(payload.sid);
 
       throw new UnauthorizedException('Invalid or expired refresh token');
@@ -380,13 +395,14 @@ export class AuthService {
       session.user.id,
       session.user.email,
       roles,
+      session.user.authVersion,
     );
 
     const {
       refreshToken: rotatedRefreshToken,
       tokenHash: rotatedTokenHash,
       expiresAt: rotatedExpiresAt,
-    } = await this.issueRefreshToken(session.user.id, payload.sid);
+    } = await this.issueRefreshToken(session.user.id, payload.sid, session.user.authVersion);
 
     const rotationResult = await this.prisma.refreshSession.updateMany({
       where: {
@@ -589,7 +605,7 @@ export class AuthService {
     };
   }
   async verifyTwoFactorLogin(dto: VerifyTwoFactorCodeDto) {
-    const userId = await this.twoFactorService.verifyLoginCode(
+    const { userId, authVersion } = await this.twoFactorService.verifyLoginCode(
       dto.challenge_id,
       dto.code,
     );
@@ -601,6 +617,7 @@ export class AuthService {
       select: {
         id: true,
         email: true,
+        authVersion: true,
         fullName: true,
         avatarUrl: true,
         locale: true,
@@ -618,7 +635,7 @@ export class AuthService {
       },
     });
 
-    if (!user?.twofaEnabled) {
+    if (!user?.twofaEnabled || user.authVersion !== authVersion) {
       throw new UnauthorizedException('Invalid or expired verification code');
     }
 
@@ -713,6 +730,7 @@ export class AuthService {
             select: {
               id: true,
               email: true,
+              authVersion: true,
               fullName: true,
               avatarUrl: true,
               locale: true,
@@ -761,6 +779,7 @@ export class AuthService {
           select: {
             id: true,
             email: true,
+            authVersion: true,
             fullName: true,
             avatarUrl: true,
             locale: true,
@@ -809,6 +828,7 @@ export class AuthService {
         select: {
           id: true,
           email: true,
+          authVersion: true,
           fullName: true,
           avatarUrl: true,
           locale: true,

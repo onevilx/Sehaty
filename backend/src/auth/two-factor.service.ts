@@ -152,7 +152,7 @@ export class TwoFactorService {
       throw new UnauthorizedException('Invalid or expired verification code');
     }
   }
-  async verifyLoginCode(challengeId: string, code: string): Promise<string> {
+  async verifyLoginCode(challengeId: string, code: string) {
     const challenge = await this.prisma.twoFactorChallenge.findUnique({
       where: {
         id: challengeId,
@@ -160,6 +160,7 @@ export class TwoFactorService {
       select: {
         userId: true,
         purpose: true,
+        user: { select: { authVersion: true } },
       },
     });
 
@@ -174,6 +175,6 @@ export class TwoFactorService {
       code,
     );
 
-    return challenge.userId;
+    return { userId: challenge.userId, authVersion: challenge.user.authVersion };
   }
 }
