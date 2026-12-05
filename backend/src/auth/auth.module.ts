@@ -11,6 +11,7 @@ import { TwoFactorService } from './two-factor.service';
 import { OAuthService } from './oauth/oauth.service';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { PermissionsService } from './permissions.service';
+import { PasswordResetService } from './password-reset.service';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { PermissionsService } from './permissions.service';
     PermissionsService,
     PermissionsGuard,
     TwoFactorService,
+    PasswordResetService,
     OAuthService,
   ],
   exports: [

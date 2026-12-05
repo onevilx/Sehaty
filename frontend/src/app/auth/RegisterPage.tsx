@@ -5,13 +5,11 @@ import { Link, useNavigate } from "react-router";
 
 import backArrowAr from "../../assets/auth/back-ar.svg";
 import backArrowEn from "../../assets/auth/back-en.svg";
-import mobileAccent from "../../assets/auth/mobile-accent.svg";
-import foregroundPlants from "../../assets/landing/plants.svg";
-import patientRoom from "../../assets/landing/room-patient.svg";
 import { ApiError } from "../../auth/auth-api";
 import { useAuth } from "../../auth/AuthContext";
 import { getLanguageCode } from "../../i18n/languages";
 import {
+  AuthBackdrop,
   initialLanguage,
   LanguageMenu,
   LoginInput,
@@ -281,17 +279,7 @@ export default function RegisterPage() {
       dir={arabic ? "rtl" : "ltr"}
       lang={language}
     >
-      <div className="auth-login-backdrop" aria-hidden="true">
-        <div className="auth-login-room-art">
-          <img src={patientRoom} width="1440" height="1000" alt="" />
-        </div>
-        <div className="auth-login-plant-art">
-          <img src={foregroundPlants} width="330" height="480" alt="" />
-        </div>
-        <div className="auth-login-mobile-accent">
-          <img src={mobileAccent} width="120" height="120" alt="" />
-        </div>
-      </div>
+      <AuthBackdrop />
 
       <header className="auth-login-header">
         <SehatyLoginLogo arabic={arabic} />
