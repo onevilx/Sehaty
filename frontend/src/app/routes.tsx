@@ -7,6 +7,7 @@ import { adminRoutes } from "./admin/admin.routes";
 
 import LoginPage from "./auth/LoginPage";
 import RegisterPage from "./auth/RegisterPage";
+import { ForgotPasswordPage, ResetPasswordPage } from "./auth/PasswordRecoveryPage";
 
 import AppointmentsPage from "./appointments/AppointmentsPage";
 import BookingPage from "./booking/BookingPage";
@@ -63,6 +64,8 @@ export const router = createBrowserRouter([
         path: "/register",
         Component: RegisterPage,
       },
+      { path: "/forgot-password", Component: ForgotPasswordPage },
+      { path: "/reset-password", Component: ResetPasswordPage },
     ],
   },
 

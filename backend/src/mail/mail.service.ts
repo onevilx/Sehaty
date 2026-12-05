@@ -23,6 +23,32 @@ const verificationCopy = {
   },
 } as const;
 
+const passwordResetCopy = {
+  en: {
+    subject: 'Reset your Sehaty password',
+    instruction: 'Open this link to choose a new password:',
+    expiry: (minutes: number) => `This link expires in ${minutes} minutes and works once.`,
+    unsolicited: 'If you did not request a password reset, you can ignore this email.',
+  },
+  fr: {
+    subject: 'Réinitialisez votre mot de passe Sehaty',
+    instruction: 'Ouvrez ce lien pour choisir un nouveau mot de passe :',
+    expiry: (minutes: number) => `Ce lien est valable ${minutes} minutes et ne fonctionne qu’une fois.`,
+    unsolicited: 'Si vous n’avez pas demandé cette réinitialisation, ignorez cet e-mail.',
+  },
+  ar: {
+    subject: 'إعادة تعيين كلمة مرور صحتي',
+    instruction: 'افتح هذا الرابط لاختيار كلمة مرور جديدة:',
+    expiry: (minutes: number) => `تنتهي صلاحية الرابط بعد ${minutes} دقيقة ويمكن استخدامه مرة واحدة.`,
+    unsolicited: 'إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذا البريد.',
+  },
+} as const;
+
+function mailLanguage(locale?: string | null) {
+  const code = locale?.trim().toLowerCase().split('-')[0];
+  return code === 'fr' || code === 'ar' ? code : 'en';
+}
+
 @Injectable()
 export class MailService {
   private readonly transporter: Transporter;
@@ -61,9 +87,7 @@ export class MailService {
     code: string,
     locale?: string | null,
   ): Promise<void> {
-    const language = locale?.trim().toLowerCase().split('-')[0];
-    const supportedLanguage =
-      language === 'fr' || language === 'ar' ? language : 'en';
+    const supportedLanguage = mailLanguage(locale);
     const copy = verificationCopy[supportedLanguage];
     const direction = supportedLanguage === 'ar' ? 'rtl' : 'ltr';
 
@@ -80,6 +104,21 @@ export class MailService {
         <p>${copy.expiry}</p>
         <p>${copy.unsolicited}</p>
       </div>`,
+    });
+  }
+
+  async sendPasswordResetLink(
+    email: string,
+    link: string,
+    lifetimeMinutes: number,
+    locale?: string | null,
+  ): Promise<void> {
+    const copy = passwordResetCopy[mailLanguage(locale)];
+    await this.transporter.sendMail({
+      from: this.from,
+      to: email,
+      subject: copy.subject,
+      text: [copy.instruction, link, '', copy.expiry(lifetimeMinutes), copy.unsolicited].join('\n'),
     });
   }
 }

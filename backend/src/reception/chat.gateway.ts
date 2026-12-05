@@ -96,6 +96,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit {
       cachedUser.sub,
       requirements,
     );
+    if ((cachedUser.authVersion ?? 0) !== currentUser.authVersion) {
+      client.disconnect(true);
+      return null;
+    }
 
     client.data.user = {
       ...cachedUser,
@@ -129,6 +133,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit {
               user.sub,
               [{ action: 'read', resource: 'chat' }],
             );
+            if ((user.authVersion ?? 0) !== currentUser.authVersion) {
+              socket.disconnect(true);
+              return;
+            }
             await this.chatService.assertCanAccessBooking(
               { userId: currentUser.id, roles: currentUser.roles },
               bookingId,
@@ -217,6 +225,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit {
       payload.sub,
       [],
     );
+    if ((payload.authVersion ?? 0) !== currentUser.authVersion) {
+      throw new ForbiddenException('Session has expired');
+    }
     client.data.user = {
       ...payload,
       email: currentUser.email,

@@ -21,6 +21,7 @@ export class PermissionsService {
       select: {
         id: true,
         email: true,
+        authVersion: true,
         userRoles: {
           select: {
             role: {
@@ -62,6 +63,7 @@ export class PermissionsService {
     return {
       id: user.id,
       email: user.email,
+      authVersion: user.authVersion,
       roles: user.userRoles.map(({ role }) => role.name),
     };
   }

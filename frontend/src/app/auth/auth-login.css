@@ -18,7 +18,7 @@ body:has(.auth-login-page)::after {
   position: relative;
   isolation: isolate;
   display: flex;
-  min-height: max(1000px, 100dvh);
+  min-height: 100dvh;
   overflow: hidden;
   flex-direction: column;
   align-items: center;
@@ -64,40 +64,34 @@ body:has(.auth-login-page)::after {
 
 .auth-login-room-art {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1440px;
-  height: 1000px;
+  inset: 0;
   opacity: 0.55;
-  transform: translateX(-50%);
-  transform-origin: center top;
 }
 
-.auth-login-room-art img,
-.auth-login-plant-art img,
-.auth-login-mobile-accent img {
-  max-width: none;
+.auth-login-room-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 .auth-login-page[dir="rtl"] .auth-login-room-art {
-  transform: translateX(-50%) scaleX(-1);
+  transform: scaleX(-1);
 }
 
 .auth-login-plant-art {
   position: absolute;
-  top: 680px;
-  left: calc(50% - 550px);
-  width: 330px;
-  height: 480px;
+  inset-block-end: clamp(24px, 7.3%, 100px);
+  inset-inline-start: clamp(48px, 12%, 300px);
+  width: clamp(140px, 12%, 230px);
   opacity: 0.75;
-  transform: scale(0.5151515);
-  transform-origin: left top;
 }
 
-.auth-login-page[dir="rtl"] .auth-login-plant-art {
-  right: calc(50% - 550px);
-  left: auto;
-  transform-origin: right top;
+.auth-login-plant-art img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .auth-login-mobile-accent {
@@ -108,8 +102,7 @@ body:has(.auth-login-page)::after {
   position: absolute;
   z-index: 4;
   top: 32px;
-  left: max(64px, calc(50% - 656px));
-  right: max(64px, calc(50% - 656px));
+  inset-inline: clamp(48px, 4.45vw, 96px);
   display: flex;
   height: 54px;
   align-items: center;
@@ -281,6 +274,38 @@ body:has(.auth-login-page)::after {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.auth-login-page a.auth-password-link {
+  color: var(--auth-forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.auth-recovery-page .auth-login-card {
+  margin-bottom: 64px;
+  border: 0;
+  box-shadow: none;
+}
+
+.auth-recovery-page .auth-login-intro h1 {
+  text-wrap: balance;
+}
+
+.auth-login-page a.auth-recovery-action {
+  color: white;
+}
+
+@media (max-width: 640px) {
+  .auth-recovery-page .auth-login-card {
+    width: calc(100% - 32px);
+    padding: 20px;
+  }
 }
 
 .auth-login-field {
@@ -608,14 +633,6 @@ body:has(.auth-login-page)::after {
 }
 
 @media (max-width: 767px) {
-  .auth-login-page {
-    min-height: max(922px, 100dvh);
-  }
-
-  .auth-login-page[dir="rtl"] {
-    min-height: max(934px, 100dvh);
-  }
-
   .auth-login-room-art,
   .auth-login-plant-art {
     display: none;
@@ -636,8 +653,7 @@ body:has(.auth-login-page)::after {
 
   .auth-login-header {
     top: 20px;
-    right: 24px;
-    left: 24px;
+    inset-inline: 24px;
     height: 44px;
   }
 
