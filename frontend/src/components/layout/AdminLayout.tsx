@@ -20,3 +20,4 @@ export function AdminLayout() {
     </AdminClinicContext.Provider>
   );
 }
+

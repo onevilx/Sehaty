@@ -58,3 +58,4 @@ void i18n
   })
   .then(() => syncDirection(i18n.resolvedLanguage || i18n.language || "en"));
 export default i18n;
+

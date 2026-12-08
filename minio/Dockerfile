@@ -10,3 +10,4 @@ LABEL org.opencontainers.image.source="https://github.com/minio/minio" \
 EXPOSE 9000 9001
 ENTRYPOINT ["/usr/local/bin/minio"]
 CMD ["server", "/data", "--console-address", ":9001"]
+

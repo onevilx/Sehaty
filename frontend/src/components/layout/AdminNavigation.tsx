@@ -153,3 +153,4 @@ export function AdminNavigation({ compact = false }: { compact?: boolean }) {
     </div>
   );
 }
+

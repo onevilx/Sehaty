@@ -15,3 +15,4 @@ export interface AdminRolesResponse {
   roles: AdminRole[];
   permissions: AdminPermission[];
 }
+

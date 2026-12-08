@@ -19,3 +19,4 @@ COPY docker-entrypoint.sh /usr/local/bin/sehaty-entrypoint
 EXPOSE 3000
 ENTRYPOINT ["sh", "/usr/local/bin/sehaty-entrypoint"]
 CMD ["node", "dist/src/main"]
+

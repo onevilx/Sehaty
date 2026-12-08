@@ -11,3 +11,4 @@ export function getDocumentFileFormat(mimeType: string) {
     )[mimeType] ?? "FILE"
   );
 }
+

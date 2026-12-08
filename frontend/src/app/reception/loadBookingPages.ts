@@ -20,3 +20,4 @@ export async function loadBookingPages<T>(
   }
   return items;
 }
+

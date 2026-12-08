@@ -488,3 +488,4 @@ Codex also helped draft and organize this README. The team reviewed and adapted 
 <p align="center">
   <img src="frontend/src/assets/landing/signature-en.svg" alt="SEHATY" width="100%">
 </p>
+

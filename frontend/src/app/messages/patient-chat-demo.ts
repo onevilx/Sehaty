@@ -111,3 +111,4 @@ export const DEMO_CHAT_MESSAGES: Record<string, ChatMessage[]> = {
     },
   ],
 };
+

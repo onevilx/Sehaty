@@ -48,3 +48,4 @@ export interface AnalyticsData {
   resources: AnalyticsResource[];
   outcomes: Record<"completed" | "cancelled" | "rejected" | "pending", number>;
 }
+

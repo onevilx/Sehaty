@@ -194,3 +194,4 @@ export function Ticket({
     </article>
   );
 }
+

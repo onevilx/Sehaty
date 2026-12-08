@@ -12,3 +12,4 @@ export function useSocket(): Socket {
 
   return socket;
 }
+

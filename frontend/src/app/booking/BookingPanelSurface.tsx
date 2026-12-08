@@ -47,3 +47,4 @@ export default function BookingPanelSurface({
     </Dialog.Root>
   );
 }
+

@@ -67,3 +67,4 @@ export function Input({ label, hint, error, disabled, className = "", ...rest }:
     </div>
   );
 }
+

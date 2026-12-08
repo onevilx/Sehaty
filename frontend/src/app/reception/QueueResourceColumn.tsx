@@ -106,3 +106,4 @@ export function QueueResourceColumn({
     </section>
   );
 }
+

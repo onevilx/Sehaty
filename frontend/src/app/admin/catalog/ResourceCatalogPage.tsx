@@ -561,3 +561,4 @@ function Catalog({ clinic }: { clinic: Clinic }) {
     </section>
   );
 }
+

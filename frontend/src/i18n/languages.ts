@@ -14,3 +14,4 @@ export function getLanguageCode(language?: string): Language {
 export function getDateLocale(language?: string) {
   return { en: "en-GB", ar: "ar-MA", fr: "fr-FR" }[getLanguageCode(language)];
 }
+

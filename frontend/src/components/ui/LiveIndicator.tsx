@@ -53,3 +53,4 @@ export function LiveIndicator({ state: supplied }: LiveIndicatorProps) {
     </div>
   );
 }
+

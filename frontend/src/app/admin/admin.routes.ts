@@ -31,3 +31,4 @@ export const adminRoutes: RouteObject[] = [
   },
   { path: "/admin/settings", Component: ClinicSettingsPage },
 ];
+

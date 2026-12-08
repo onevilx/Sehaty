@@ -276,3 +276,4 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage() {
   return <PasswordRecoveryPage reset />;
 }
+

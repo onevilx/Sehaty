@@ -172,3 +172,4 @@ const dialogStyle: CSSProperties = {
   border: "1px solid var(--color-divider)",
   fontFamily: "var(--font-body)",
 };
+

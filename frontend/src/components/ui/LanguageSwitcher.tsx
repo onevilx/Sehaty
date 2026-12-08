@@ -91,3 +91,4 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
     </span>
   );
 }
+

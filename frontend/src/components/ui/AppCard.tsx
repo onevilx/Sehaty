@@ -72,3 +72,4 @@ export function KpiCard({ label, value, unit, trend, style }: KpiCardProps) {
     </AppCard>
   );
 }
+

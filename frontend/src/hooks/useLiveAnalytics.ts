@@ -45,3 +45,4 @@ export function useLiveAnalytics(reload: () => Promise<void>) {
     };
   }, [socket, reload]);
 }
+

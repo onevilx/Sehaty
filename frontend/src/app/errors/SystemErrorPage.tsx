@@ -148,3 +148,4 @@ export function RouteErrorPage() {
       : 500;
   return <SystemErrorPage status={status} />;
 }
+

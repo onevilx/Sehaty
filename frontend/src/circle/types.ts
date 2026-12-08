@@ -35,3 +35,4 @@ export interface CirclePresenceEvent {
   user_id: string;
   online: boolean;
 }
+

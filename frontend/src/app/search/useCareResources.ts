@@ -63,3 +63,4 @@ export function useCareResources({ query, type, sort, page }: ResourceFilters) {
     pageSize: PAGE_SIZE,
   };
 }
+

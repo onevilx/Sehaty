@@ -35,3 +35,4 @@ export interface AdminUserDetail extends AdminUserListItem {
   connected_accounts: OAuthProvider[];
   clinic_memberships: AdminClinicMembership[];
 }
+

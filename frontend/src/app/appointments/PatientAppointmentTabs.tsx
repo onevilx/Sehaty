@@ -37,3 +37,4 @@ export function PatientAppointmentTabs({ active, onChange }: {
     </nav>
   );
 }
+

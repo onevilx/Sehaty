@@ -102,3 +102,4 @@ export function StatusBadge({ status, label, icon, style }: StatusBadgeProps) {
     </span>
   );
 }
+

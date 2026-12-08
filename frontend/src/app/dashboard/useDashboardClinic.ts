@@ -40,3 +40,4 @@ export function useDashboardClinic(resourceId: string | undefined) {
 
   return location;
 }
+

@@ -398,3 +398,4 @@ const cellStyle: React.CSSProperties = {
   padding: "12px",
   borderBottom: "1px solid var(--color-divider)",
 };
+

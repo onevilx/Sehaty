@@ -61,3 +61,4 @@ export function useWeeklyAvailability(
 
   return { days, refresh };
 }
+

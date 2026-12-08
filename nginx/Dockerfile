@@ -21,3 +21,4 @@ CMD ["sh", "-ec", "\
     fi; \
     chmod 0600 selfsigned.key; \
     exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+

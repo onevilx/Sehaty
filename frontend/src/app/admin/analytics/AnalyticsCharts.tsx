@@ -194,3 +194,4 @@ export function BookingOutcomes({ data }: { data: AnalyticsData }) {
     </div>
   );
 }
+

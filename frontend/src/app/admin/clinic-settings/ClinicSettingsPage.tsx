@@ -638,3 +638,4 @@ function ClinicFieldView({
     </div>
   );
 }
+

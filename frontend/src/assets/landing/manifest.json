@@ -3,7 +3,7 @@
     "name": "room-exit",
     "nodeId": "2343:72984",
     "file": "room-exit.svg",
-    "bytes": 1388,
+    "bytes": 1389,
     "width": "1440",
     "height": "1000",
     "viewBox": "0 0 1440 1000"
@@ -12,7 +12,7 @@
     "name": "patient-attach",
     "nodeId": "2264:16796",
     "file": "patient-attach.svg",
-    "bytes": 7092,
+    "bytes": 7093,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -21,7 +21,7 @@
     "name": "patient-browse",
     "nodeId": "2264:16794",
     "file": "patient-browse.svg",
-    "bytes": 6911,
+    "bytes": 6912,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -30,7 +30,7 @@
     "name": "patient-select",
     "nodeId": "2264:16795",
     "file": "patient-select.svg",
-    "bytes": 6963,
+    "bytes": 6964,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -39,7 +39,7 @@
     "name": "doctor",
     "nodeId": "2336:72548",
     "file": "doctor.svg",
-    "bytes": 4304,
+    "bytes": 4305,
     "width": "600",
     "height": "720",
     "viewBox": "0 0 600 720"
@@ -48,7 +48,7 @@
     "name": "patient-send",
     "nodeId": "2275:17350",
     "file": "patient-send.svg",
-    "bytes": 6788,
+    "bytes": 6789,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -57,7 +57,7 @@
     "name": "room-consultation",
     "nodeId": "2343:72997",
     "file": "room-consultation.svg",
-    "bytes": 1065,
+    "bytes": 1066,
     "width": "1440",
     "height": "1000",
     "viewBox": "0 0 1440 1000"
@@ -66,7 +66,7 @@
     "name": "plants",
     "nodeId": "2104:553",
     "file": "plants.svg",
-    "bytes": 786,
+    "bytes": 787,
     "width": "330",
     "height": "480",
     "viewBox": "0 0 330 480"
@@ -75,7 +75,7 @@
     "name": "patient-relief",
     "nodeId": "2264:16798",
     "file": "patient-relief.svg",
-    "bytes": 6497,
+    "bytes": 6498,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -84,7 +84,7 @@
     "name": "room-reception",
     "nodeId": "2192:4081",
     "file": "room-reception.svg",
-    "bytes": 1724,
+    "bytes": 1725,
     "width": "1440",
     "height": "1000",
     "viewBox": "0 0 1440 1000"
@@ -93,7 +93,7 @@
     "name": "receptionist",
     "nodeId": "2299:47990",
     "file": "receptionist.svg",
-    "bytes": 6047,
+    "bytes": 6048,
     "width": "1000",
     "height": "720",
     "viewBox": "0 0 1000 720"
@@ -102,7 +102,7 @@
     "name": "room-patient",
     "nodeId": "2104:505",
     "file": "room-patient.svg",
-    "bytes": 2526,
+    "bytes": 2527,
     "width": "1440",
     "height": "1000",
     "viewBox": "0 0 1440 1000"
@@ -111,7 +111,7 @@
     "name": "receptionist-mobile",
     "nodeId": "2299:48077",
     "file": "receptionist-mobile.svg",
-    "bytes": 5155,
+    "bytes": 5156,
     "width": "1000",
     "height": "720",
     "viewBox": "0 0 1000 720"
@@ -120,7 +120,7 @@
     "name": "patient-read",
     "nodeId": "2264:16797",
     "file": "patient-read.svg",
-    "bytes": 6999,
+    "bytes": 7000,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -129,7 +129,7 @@
     "name": "patient-arrival",
     "nodeId": "2341:72984",
     "file": "patient-arrival.svg",
-    "bytes": 5838,
+    "bytes": 5839,
     "width": "400",
     "height": "720",
     "viewBox": "0 0 400 720"
@@ -138,7 +138,7 @@
     "name": "patient-listening",
     "nodeId": "2336:72508",
     "file": "patient-listening.svg",
-    "bytes": 6966,
+    "bytes": 6967,
     "width": "400",
     "height": "640",
     "viewBox": "0 0 400 640"
@@ -147,7 +147,7 @@
     "name": "patient-completed",
     "nodeId": "2336:72476",
     "file": "patient-completed.svg",
-    "bytes": 5440,
+    "bytes": 5441,
     "width": "400",
     "height": "720",
     "viewBox": "0 0 400 720"
@@ -156,7 +156,7 @@
     "name": "logo-en-light",
     "nodeId": "55:201",
     "file": "logo-en-light.svg",
-    "bytes": 5704,
+    "bytes": 5705,
     "width": "159",
     "height": "54",
     "viewBox": "0 0 159 54"
@@ -165,7 +165,7 @@
     "name": "logo-ar-light",
     "nodeId": "55:215",
     "file": "logo-ar-light.svg",
-    "bytes": 4099,
+    "bytes": 4100,
     "width": "131",
     "height": "54",
     "viewBox": "0 0 131 54"
@@ -174,7 +174,7 @@
     "name": "signature-en",
     "nodeId": "55:262",
     "file": "signature-en.svg",
-    "bytes": 5496,
+    "bytes": 5497,
     "width": "1312",
     "height": "392",
     "viewBox": "0 0 1312 392"
@@ -183,7 +183,7 @@
     "name": "cta-contours",
     "nodeId": "cta-en:imgContinuumInspiredInvitationContours",
     "file": "cta-contours.svg",
-    "bytes": 520,
+    "bytes": 521,
     "width": "1440",
     "height": "394",
     "viewBox": "0 0 1440 394"
@@ -192,7 +192,7 @@
     "name": "roles-connection",
     "nodeId": "roles-en:imgQuietConnectionNotTheLogo",
     "file": "roles-connection.svg",
-    "bytes": 494,
+    "bytes": 495,
     "width": "1248",
     "height": "224",
     "viewBox": "0 0 1248 224"
@@ -201,7 +201,7 @@
     "name": "roles-arc",
     "nodeId": "roles-en:imgSharedArchitecturalArc",
     "file": "roles-arc.svg",
-    "bytes": 459,
+    "bytes": 460,
     "width": "394.667",
     "height": "224",
     "viewBox": "0 0 394.667 224"
@@ -212,7 +212,7 @@
     "file": "globe.svg",
     "width": "20",
     "height": "20",
-    "bytes": 847
+    "bytes": 848
   },
   {
     "name": "chevron",
@@ -220,7 +220,7 @@
     "file": "chevron.svg",
     "width": "16",
     "height": "16",
-    "bytes": 335
+    "bytes": 336
   },
   {
     "name": "menu",
@@ -228,7 +228,7 @@
     "file": "menu.svg",
     "width": "24",
     "height": "24",
-    "bytes": 324
+    "bytes": 325
   },
   {
     "name": "check",
@@ -236,7 +236,7 @@
     "file": "check.svg",
     "width": "16",
     "height": "16",
-    "bytes": 331
+    "bytes": 332
   },
   {
     "name": "document",
@@ -244,7 +244,7 @@
     "file": "document.svg",
     "width": "16",
     "height": "16",
-    "bytes": 425
+    "bytes": 426
   },
   {
     "name": "symbol-compact",
@@ -252,7 +252,7 @@
     "file": "symbol-compact.svg",
     "width": "24",
     "height": "24",
-    "bytes": 443
+    "bytes": 444
   },
   {
     "name": "clock",
@@ -260,7 +260,7 @@
     "file": "clock.svg",
     "width": "16",
     "height": "16",
-    "bytes": 819
+    "bytes": 820
   },
   {
     "name": "roles-arc-mobile",
@@ -268,13 +268,13 @@
     "file": "roles-arc-mobile.svg",
     "width": "112",
     "height": "176",
-    "bytes": 557
+    "bytes": 558
   },
   {
     "name": "queue",
     "nodeId": "I2455:116532;2345:93685",
     "file": "queue.svg",
-    "bytes": 383,
+    "bytes": 384,
     "width": "18",
     "height": "18",
     "viewBox": "0 0 18 18"
@@ -283,7 +283,7 @@
     "name": "patient-window-base",
     "nodeId": "I2455:109562;2235:37426",
     "file": "patient-window-base.svg",
-    "bytes": 2663,
+    "bytes": 2664,
     "width": "288",
     "height": "200",
     "viewBox": "0 0 288 200"
@@ -292,7 +292,7 @@
     "name": "patient-window-detail",
     "nodeId": "I2455:109562;2235:37426",
     "file": "patient-window-detail.svg",
-    "bytes": 721,
+    "bytes": 722,
     "width": "288",
     "height": "200",
     "viewBox": "0 0 288 200"
@@ -301,7 +301,7 @@
     "name": "review",
     "nodeId": "I2455:109562;2338:74491",
     "file": "review.svg",
-    "bytes": 387,
+    "bytes": 388,
     "width": "16",
     "height": "16",
     "viewBox": "0 0 16 16"
@@ -310,7 +310,7 @@
     "name": "phone-reply",
     "nodeId": "I2455:109562;2373:118101",
     "file": "phone-reply.svg",
-    "bytes": 803,
+    "bytes": 804,
     "width": "29.6",
     "height": "29.8",
     "viewBox": "0 0 29.6 29.8"
@@ -319,7 +319,7 @@
     "name": "reception-review-base",
     "nodeId": "I2455:109562;2235:37422",
     "file": "reception-review-base.svg",
-    "bytes": 6855,
+    "bytes": 6856,
     "width": "430",
     "height": "309.6",
     "viewBox": "0 0 430 309.6"
@@ -328,7 +328,7 @@
     "name": "reception-review-detail",
     "nodeId": "I2455:109562;2235:37422",
     "file": "reception-review-detail.svg",
-    "bytes": 1190,
+    "bytes": 1191,
     "width": "430",
     "height": "309.6",
     "viewBox": "0 0 430 309.6"

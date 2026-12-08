@@ -50,3 +50,4 @@ export function notificationDestination(item: Notification, role: string) {
   }
   return null;
 }
+

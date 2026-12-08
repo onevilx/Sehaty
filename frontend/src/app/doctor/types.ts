@@ -110,3 +110,4 @@ export interface WeekBoard {
   clinic: DayBoard["clinic"];
   days: DayBoard[];
 }
+

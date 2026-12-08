@@ -759,3 +759,4 @@ function ScheduleSlots({ clinic }: { clinic: Clinic }) {
     </section>
   );
 }
+

@@ -46,3 +46,4 @@ export interface CalendarInterval {
   status: SlotStatus | "PREVIEW";
   slot?: Slot;
 }
+

@@ -91,3 +91,4 @@ export function getWorkspaceRoleForPath(
   if (roles.includes("doctor")) return "doctor";
   return "patient";
 }
+

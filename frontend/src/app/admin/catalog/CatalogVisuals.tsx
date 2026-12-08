@@ -84,3 +84,4 @@ export function restoreCatalogFocus(
       document.querySelector<HTMLElement>(".catalog-heading button"));
   target?.focus();
 }
+

@@ -40,3 +40,4 @@ export function ReceptionLayout() {
     </ReceptionClinicContext.Provider>
   );
 }
+

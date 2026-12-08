@@ -54,3 +54,4 @@ export function patientStatus(status: string): string {
     ? patientText(status)
     : patientText("Status unavailable");
 }
+

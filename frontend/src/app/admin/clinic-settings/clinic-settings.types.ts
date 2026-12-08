@@ -18,3 +18,4 @@ export type ClinicDraft = Record<
 >;
 export type ClinicPatch = Partial<Omit<ClinicSettings, "id">>;
 export type ClinicField = keyof ClinicDraft;
+

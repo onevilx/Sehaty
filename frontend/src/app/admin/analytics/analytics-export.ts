@@ -127,3 +127,4 @@ export function downloadAnalytics(data: AnalyticsData, format: "csv" | "json") {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+

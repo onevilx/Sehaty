@@ -44,3 +44,4 @@ export function localizeError(
   if (key) return i18n.t(`interface.apiErrors.${key}`);
   return i18n.exists(fallback) ? i18n.t(fallback) : fallback;
 }
+

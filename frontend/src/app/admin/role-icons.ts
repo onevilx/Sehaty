@@ -41,3 +41,4 @@ export const permissionIcons: Record<string, string> = {
 };
 export const fallbackRoleIcon = person;
 export const fallbackPermissionIcon = permission;
+

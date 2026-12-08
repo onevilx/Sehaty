@@ -81,3 +81,4 @@ export function useMyDocuments(bookings: PatientBooking[]) {
     refresh: () => setReload((value) => value + 1),
   };
 }
+

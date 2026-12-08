@@ -104,3 +104,4 @@ export function useResourceCatalog(clinicId: string) {
   }
   return { data, loading, error, reload, save, retire };
 }
+

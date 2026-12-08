@@ -166,3 +166,4 @@ export function overviewNumber(value: number | null, locale: string) {
         numberingSystem: locale.startsWith("ar") ? "arab" : undefined,
       }).format(value);
 }
+

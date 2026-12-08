@@ -470,3 +470,4 @@ model BookingHold {
 
   @@map("booking_holds")
 }
+

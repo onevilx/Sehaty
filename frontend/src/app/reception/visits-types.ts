@@ -90,3 +90,4 @@ export interface ReceptionPatient {
   nextVisit: ReceptionVisit | null;
   latestActivity: VisitBookingStatus;
 }
+

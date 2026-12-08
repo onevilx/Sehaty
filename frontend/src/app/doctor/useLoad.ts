@@ -22,3 +22,4 @@ export function useLoad<T>(path: string) {
   useEffect(() => { setData(null); void reload(); return () => { generation.current++; }; }, [reload]);
   return { data, loading, error, reload };
 }
+

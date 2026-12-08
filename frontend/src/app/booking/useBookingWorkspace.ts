@@ -516,3 +516,4 @@ function message(cause: unknown) {
 }
 
 export type BookingWorkspaceState = ReturnType<typeof useBookingWorkspace>;
+

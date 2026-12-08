@@ -56,3 +56,4 @@
 .file-upload__actions .s-button { --button-height: 44px; }
 .file-upload__progress { width: min(100%, 18rem); accent-color: var(--color-accent); }
 .file-upload__filename { overflow-wrap: anywhere; }
+

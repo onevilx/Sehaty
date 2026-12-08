@@ -13,3 +13,4 @@ export const ReceptionClinicContext = createContext<ReceptionClinic | null>(
 export function useReceptionClinic() {
   return useContext(ReceptionClinicContext);
 }
+

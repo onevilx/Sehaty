@@ -27,3 +27,4 @@ export function usePatientMobileRefresh(
     return () => setAction(null);
   }, [setAction, enabled, loading]);
 }
+

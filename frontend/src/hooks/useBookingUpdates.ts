@@ -57,3 +57,4 @@ export function useBookingUpdates(
     };
   }, [socket, reload, resourceId, bookingId]);
 }
+

@@ -40,3 +40,4 @@ export default defineConfig(({ command }) => ({
 
   assetsInclude: ['**/*.svg', '**/*.csv'],
 }))
+

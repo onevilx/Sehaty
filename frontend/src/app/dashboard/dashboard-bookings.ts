@@ -67,3 +67,4 @@ export function appointmentDetailsPath(bookingId: string) {
 export function continueDraftPath(booking: PatientBooking) {
   return `/book?resourceId=${encodeURIComponent(booking.resourceId)}&bookingId=${encodeURIComponent(booking.id)}`;
 }
+

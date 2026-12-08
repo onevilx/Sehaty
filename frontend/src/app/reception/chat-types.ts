@@ -25,3 +25,4 @@ export interface ChatExceptionPayload {
   status?: string;
   message?: string;
 }
+

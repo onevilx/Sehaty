@@ -59,3 +59,4 @@ export function QueuePosition({ position, eta, total, style }: QueuePositionProp
     </div>
   );
 }
+

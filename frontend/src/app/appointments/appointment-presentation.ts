@@ -94,3 +94,4 @@ export function formatAppointmentDate(value: string): string {
     timeStyle: "short",
   }).format(new Date(value));
 }
+

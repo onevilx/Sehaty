@@ -71,3 +71,4 @@ export function WizardStepper({ steps, style }: WizardStepperProps) {
     </div>
   );
 }
+

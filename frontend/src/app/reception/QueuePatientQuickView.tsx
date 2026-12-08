@@ -133,3 +133,4 @@ export function QueuePatientQuickView({
     </div>
   );
 }
+

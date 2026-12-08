@@ -24,3 +24,4 @@ fi
 
 echo "[startup] Database ready. Starting backend."
 exec "$@"
+

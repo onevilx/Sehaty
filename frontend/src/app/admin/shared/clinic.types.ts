@@ -36,3 +36,4 @@ export interface ClinicMember {
 }
 
 export type StaffRole = "ADMIN" | "DOCTOR" | "RECEPTIONIST";
+

@@ -93,3 +93,4 @@ export function useNotifications() {
   if (!context) throw new Error('useNotifications must be used inside NotificationProvider');
   return context;
 }
+

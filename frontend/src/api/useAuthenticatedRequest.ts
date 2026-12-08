@@ -39,3 +39,4 @@ export function useAuthenticatedRequest(): AuthenticatedRequest {
     [accessToken, refreshAccessToken, refreshUser],
   );
 }
+

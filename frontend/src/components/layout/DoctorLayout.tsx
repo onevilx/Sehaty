@@ -6,3 +6,4 @@ export function DoctorLayout() {
   const { data } = useLoad<DayBoard>("/doctor/day");
   return <AppShell role="doctor" clinic={data?.clinic?.name} />;
 }
+

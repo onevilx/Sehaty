@@ -208,3 +208,4 @@ export function usePatientBookings() {
     refresh: () => setReload((value) => value + 1),
   };
 }
+

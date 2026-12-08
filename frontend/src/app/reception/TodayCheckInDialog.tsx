@@ -247,3 +247,4 @@ export function TodayCheckInDialog({
     </Dialog.Root>
   );
 }
+

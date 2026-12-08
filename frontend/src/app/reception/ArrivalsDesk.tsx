@@ -124,3 +124,4 @@ export function ArrivalsDesk({
     </section>
   );
 }
+

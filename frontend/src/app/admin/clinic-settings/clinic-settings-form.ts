@@ -86,3 +86,4 @@ export function timezones(current: string) {
     ...new Set([...common, ...supported, ...(current ? [current] : [])]),
   ].filter(validTimezone);
 }
+

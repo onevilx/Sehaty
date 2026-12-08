@@ -18,3 +18,4 @@ logs:
 
 ps:
 	docker compose ps
+

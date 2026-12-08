@@ -11,3 +11,4 @@ export function BookingReason({ reason }: { reason: string | null }) {
     </section>
   );
 }
+

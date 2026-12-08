@@ -13,3 +13,4 @@ export function getDocumentLabel(type: string) {
       ? patientText("Referral")
       : type;
 }
+

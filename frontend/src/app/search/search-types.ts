@@ -17,3 +17,4 @@ export interface ResourceResults {
   page: number;
   pageSize: number;
 }
+

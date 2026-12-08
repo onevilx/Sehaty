@@ -18,3 +18,4 @@ export function validateUpload(file: File) {
   if (!ALLOWED_DOCUMENT_MIME_TYPES.includes(file.type))
     throw new Error("Choose a PDF, JPEG, PNG or DOCX file.");
 }
+

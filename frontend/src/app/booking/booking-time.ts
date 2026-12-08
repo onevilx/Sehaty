@@ -25,3 +25,4 @@ export function holdDeadline(hold: HoldMetadata): number {
   if (!Number.isFinite(duration)) return 0;
   return performance.now() + Math.max(0, duration);
 }
+

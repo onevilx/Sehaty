@@ -17,3 +17,4 @@ export function AppLayout() {
   if (workspaceRole === "doctor") return <DoctorLayout />;
   return <AppShell role="patient" />;
 }
+

@@ -72,3 +72,4 @@ export function receptionError(message: string | null) {
     ? message
     : receptionText("The request could not be completed. Please try again.");
 }
+

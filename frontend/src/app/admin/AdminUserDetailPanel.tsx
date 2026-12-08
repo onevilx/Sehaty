@@ -242,3 +242,4 @@ const valueStyle: React.CSSProperties = {
   margin: 0,
   fontWeight: 600,
 };
+

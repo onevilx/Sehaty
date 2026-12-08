@@ -35,3 +35,4 @@ export function useLoad<T>(path: string) {
 
   return { data, loading, error, reload };
 }
+

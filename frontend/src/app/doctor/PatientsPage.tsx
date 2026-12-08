@@ -112,3 +112,4 @@ export default function PatientsPage() {
     </section>
   );
 }
+

@@ -22,3 +22,4 @@ const icons = {
 export function ScheduleSlotsIcon({ name }: { name: keyof typeof icons }) {
   return <img className={`wb-icon wb-icon-${name}`} src={icons[name]} alt="" />;
 }
+

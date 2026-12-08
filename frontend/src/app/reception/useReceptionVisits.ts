@@ -125,3 +125,4 @@ export function useReceptionVisits() {
     checkIn,
   };
 }
+

@@ -190,3 +190,4 @@ export function useReceptionChat(bookingId: string | null) {
     clearChatError,
   };
 }
+

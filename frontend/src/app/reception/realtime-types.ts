@@ -3,3 +3,4 @@ export interface BookingUpdatedPayload {
   resourceId: string;
   status: string;
 }
+

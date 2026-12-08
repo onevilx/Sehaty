@@ -75,3 +75,4 @@ export interface TwoFactorStatusResponse {
 }
 
 export type OAuthProvider = "google" | "42";
+

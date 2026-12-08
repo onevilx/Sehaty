@@ -89,3 +89,4 @@ volumes:
   pgdata:
   miniodata:
   nginx_tls:
+
