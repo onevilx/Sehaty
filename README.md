@@ -6,7 +6,9 @@ SEHATY is a single-clinic management platform that connects patients, receptioni
 
 ## See SEHATY in action
 
-[![Watch the 38-second SEHATY demo. The SEHATY homepage is shown beside the headline “One clinic. Four roles.”](docs/media/SEHATY-README-Poster.png)](docs/media/SEHATY-README-Demo.mp4)
+[![SEHATY demo showing appointment search, reception review, consultations, scheduling, and analytics.](docs/media/SEHATY-README-Demo.webp)](docs/media/SEHATY-README-Demo.mp4)
+
+[Watch with sound (38 seconds)](docs/media/SEHATY-README-Demo.mp4)
 
 Follow the workflow from finding an appointment to reception review and consultation. See how administrators manage clinic availability and track activity.
 
