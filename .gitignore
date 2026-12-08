@@ -9,4 +9,7 @@ dist/
 *.tsbuildinfo
 /backend/generated/prisma/
 
-
+/nginx/certs/
+*.key
+*.p12
+*.pfx
