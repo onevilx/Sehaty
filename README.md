@@ -4,20 +4,15 @@
 
 SEHATY is a single-clinic management platform that connects patients, receptionists, doctors and administrators through appointment booking, document validation, real-time queues and clinical consultations.
 
-## Presentation trailer
+## See SEHATY in action
 
-![SEHATY presentation trailer showing a patient booking, clinic check-in, and consultation](presentation/sehaty-trailer.avif)
+[![Watch the 38-second SEHATY demo. The SEHATY homepage is shown beside the headline “One clinic. Four roles.”](docs/media/SEHATY-README-Poster.png)](docs/media/SEHATY-README-Demo.mp4)
 
-<details>
-<summary>Watch with sound</summary>
-
-https://github.com/user-attachments/assets/e1964ba6-d70c-4260-b428-9278c08f55d0
-
-</details>
+Follow the workflow from finding an appointment to reception review and consultation. See how administrators manage clinic availability and track activity.
 
 **Contents**
 
-[Description](#description) · [Team information](#team-information) · [Instructions](#instructions) · [Project management](#project-management) · [Technical stack](#technical-stack) · [Database schema](#database-schema) · [Booking data lifecycle](#database-lifecycle--booking-use-case) · [Technical workflows](#technical-workflows) · [Features list](#features-list) · [Official modules](#official-modules) · [Individual contributions](#individual-contributions) · [Resources](#resources)
+[See SEHATY in action](#see-sehaty-in-action) · [Description](#description) · [Team information](#team-information) · [Instructions](#instructions) · [Project management](#project-management) · [Technical stack](#technical-stack) · [Database schema](#database-schema) · [Booking data lifecycle](#database-lifecycle--booking-use-case) · [Technical workflows](#technical-workflows) · [Features list](#features-list) · [Official modules](#official-modules) · [Individual contributions](#individual-contributions) · [Resources](#resources)
 
 ## Description
 
