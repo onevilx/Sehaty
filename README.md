@@ -4,6 +4,17 @@
 
 SEHATY is a single-clinic management platform that connects patients, receptionists, doctors and administrators through appointment booking, document validation, real-time queues and clinical consultations.
 
+## Presentation trailer
+
+![SEHATY presentation trailer showing a patient booking, clinic check-in, and consultation](presentation/sehaty-trailer.avif)
+
+<details>
+<summary>Watch with sound</summary>
+
+https://github.com/user-attachments/assets/e1964ba6-d70c-4260-b428-9278c08f55d0
+
+</details>
+
 **Contents**
 
 [Description](#description) · [Team information](#team-information) · [Instructions](#instructions) · [Project management](#project-management) · [Technical stack](#technical-stack) · [Database schema](#database-schema) · [Booking data lifecycle](#database-lifecycle--booking-use-case) · [Technical workflows](#technical-workflows) · [Features list](#features-list) · [Official modules](#official-modules) · [Individual contributions](#individual-contributions) · [Resources](#resources)
