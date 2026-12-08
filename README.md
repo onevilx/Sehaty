@@ -14,7 +14,7 @@ Follow the workflow from finding an appointment to reception review and consulta
 
 **Contents**
 
-[See SEHATY in action](#see-sehaty-in-action) · [Description](#description) · [Team information](#team-information) · [Instructions](#instructions) · [Project management](#project-management) · [Technical stack](#technical-stack) · [Database schema](#database-schema) · [Booking data lifecycle](#database-lifecycle--booking-use-case) · [Technical workflows](#technical-workflows) · [Features list](#features-list) · [Official modules](#official-modules) · [Individual contributions](#individual-contributions) · [Resources](#resources)
+[See SEHATY in action](#see-sehaty-in-action) · [Description](#description) · [Team information](#team-information) · [Instructions](#instructions) · [Project management](#project-management) · [Technical stack](#technical-stack) · [Database schema](#database-schema) · [Booking data lifecycle](#database-lifecycle--booking-use-case) · [Technical workflows](#technical-workflows) · [Features list](#features-list) · [Official modules](#official-modules) · [Individual contributions](#individual-contributions) · [License](#license) · [Resources](#resources)
 
 ## Description
 
@@ -470,6 +470,10 @@ Built reception review, patient messaging, arrivals, check-in and queue operatio
 ### yaboukir
 
 Built the Doctor workspace, consultation reports and visit summaries. Integrated Socket.IO, analytics, notifications, translations, RTL, shared design components and Docker deployment. Added the friends interface and presence, tracking authenticated connections across tabs so closing one tab keeps the user online while another is connected. [Doctor](backend/src/doctor) · [Gateway](backend/src/gateway) · [Analytics](backend/src/analytics)
+
+## License
+
+Copyright (c) 2026 adechaji, sojammal, ael-gady, obouftou and yaboukir. **All rights reserved.** SEHATY is not open source. Reuse, modification and redistribution of our original work require prior written permission, subject to applicable law and the hosting platform's terms. Third-party components retain their own licenses. See [LICENSE](LICENSE). For permission requests, contact [sehatytrance@gmail.com](mailto:sehatytrance@gmail.com).
 
 ## Resources
 
